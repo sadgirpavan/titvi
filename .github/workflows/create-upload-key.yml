@@ -1,0 +1,40 @@
+name: Create Play upload key (run ONCE)
+
+# Before running: GitHub repo -> Settings -> Secrets and variables -> Actions -> New secret
+#   KEYSTORE_PASSWORD = a strong password you choose (write it down somewhere safe)
+# This workflow makes the signing key and shows it as text in the run summary.
+# Copy that text into a new secret named KEYSTORE_BASE64. Keep the repository PRIVATE.
+on:
+  workflow_dispatch:
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Create keystore
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KS_PASS" || { echo "Add the KEYSTORE_PASSWORD secret first"; exit 1; }
+          keytool -genkeypair -storetype PKCS12 -keystore titvi-upload.p12 -alias titvi \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$KS_PASS" -keypass "$KS_PASS" \
+            -dname "CN=Titvi, OU=Mobile, O=Titvi, C=IN"
+          {
+            echo "## Upload key created"
+            echo "Copy the whole text below into a new repository secret named **KEYSTORE_BASE64**."
+            echo "Do this now, then delete this run. Do not run this workflow again (a new key would not match Google Play)."
+            echo '```'
+            base64 -w0 titvi-upload.p12
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: titvi-upload-key-backup
+          path: titvi-upload.p12
+          retention-days: 90
