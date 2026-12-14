@@ -47,6 +47,20 @@
 <script src="reelmaker.js"></script>
 <script src="cloudmsg.js"></script>
 <script src="themestudio.js"></script>
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="./src/main.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register(
+      new URL("sw.js", document.baseURI),
+      { scope: new URL("./", document.baseURI).pathname, updateViaCache: "none" }
+    ).then(function (reg) {
+      reg.update();
+    }).catch(console.error);
+  });
+}
+</script>
+
 </body>
 </html>
