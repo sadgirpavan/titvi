@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function signedIn() { return request.auth != null && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'phone'); }
     function me() { return request.auth.uid; }
     function chatOf(id) { return get(/databases/$(database)/documents/chats/$(id)).data; }
     function memberOfChat(id) { return signedIn() && me() in chatOf(id).members; }
@@ -10,12 +10,16 @@ service cloud.firestore {
     // Public profile (name, about, photo, last seen). Anyone signed in reads; only the owner writes.
     // Abuse reports: anyone signed in can file one; nobody can read them in the app (review in the Firebase console).
     match /reports/{id} {
-      allow create: if signedIn() && request.resource.data.by == me();
+      allow create: if signedIn() && request.resource.data.by == me() && request.resource.data.keys().size() < 12
+                    && string(request.resource.data).size() < 4000;
     }
 
     match /users/{uid} {
       allow read: if signedIn();
-      allow create, update, delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+                    && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 60))
+                    && (!('about' in request.resource.data) || (request.resource.data.about is string && request.resource.data.about.size() <= 300));
+      allow delete: if signedIn() && me() == uid;
     }
 
     // Private things (phone, email, block list): owner only.
@@ -53,7 +57,8 @@ service cloud.firestore {
 
       match /msgs/{msgId} {
         allow read: if memberOfChat(chatId);
-        allow create: if memberOfChat(chatId) && request.resource.data.by == me();
+        allow create: if memberOfChat(chatId) && request.resource.data.by == me()
+                      && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 6000));
         // any member: reactions and poll votes. Only the author: edit text (with history), close a poll.
         allow update: if memberOfChat(chatId) && (
                         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions','votes'])

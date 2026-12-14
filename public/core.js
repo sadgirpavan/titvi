@@ -31,6 +31,11 @@ TA.chatPhoto=c=>c.type==="dm"?TA.photo(other(c)):(c.photo||null);
 TA.chatAv=(c,size)=>avatar({name:TA.chatTitle(c),photo:TA.chatPhoto(c),id:c.type==="dm"?other(c):c.id,group:c.type==="group"&&!c.photo,size});
 TA.chatById=id=>S.chats.find(c=>c.id===id)||null;
 TA.priv=name=>S.B.priv(S.myId,name);
+(o=>{for(const l of ["mr","hi","en"])Object.assign(window.TI.dict[l],o[l])})({
+ mr:{loadSlow:"इंटरनेट हळू आहे… थोडं थांबा.",loadRetry:"पुन्हा प्रयत्न करा",loadPerm:"परवानगी मिळाली नाही. ईमेल verify करून पुन्हा लॉगिन करा.",netOff:"इंटरनेट नाही. सेव्ह केलेला डेटा दिसत आहे; कनेक्शन आल्यावर आपोआप चालू होईल.",netBack:"इंटरनेट परत आले",netSlow:"कनेक्शन कमकुवत आहे…",errSoft:"काहीतरी चुकले. पुन्हा प्रयत्न करा.",loadOffEmpty:"इंटरनेट नाही आणि सेव्ह केलेला डेटा नाही."},
+ hi:{loadSlow:"इंटरनेट धीमा है… थोड़ा रुकें।",loadRetry:"फिर कोशिश करें",loadPerm:"अनुमति नहीं मिली। ईमेल verify करके फिर लॉगिन करें।",netOff:"इंटरनेट नहीं है। सेव किया डेटा दिख रहा है; कनेक्शन आते ही अपने आप चालू होगा।",netBack:"इंटरनेट वापस आ गया",netSlow:"कनेक्शन कमज़ोर है…",errSoft:"कुछ गड़बड़ हुई। फिर कोशिश करें।",loadOffEmpty:"इंटरनेट नहीं है और सेव किया डेटा भी नहीं है।"},
+ en:{loadSlow:"The internet is slow… please wait.",loadRetry:"Try again",loadPerm:"Permission denied. Verify your email and sign in again.",netOff:"No internet. Showing saved data; it will resume when you're back online.",netBack:"Back online",netSlow:"Weak connection…",errSoft:"Something went wrong. Please try again.",loadOffEmpty:"No internet and no saved data."}
+});
 TA.canWrite=()=>!S.B.caps.readOnly;
 const unreadN=TA.unreadN=c=>{
   if(c.lastBy===S.myId||!c.lastText&&!c.lastKind)return 0;
@@ -75,7 +80,7 @@ TA.start=async function(){
   TU.nav.enabled=window.top===window&&B.kind!=="claude";
   buildShell();
   const splashAt=Date.now();
-  const hideSplash=()=>{const w=Math.max(0,900-(Date.now()-splashAt));setTimeout(()=>{const s=document.getElementById("splash");if(s){s.classList.add("out");setTimeout(()=>s.remove(),400)}},w)};
+  const hideSplash=()=>{const w=Math.max(0,250-(Date.now()-splashAt));setTimeout(()=>{const s=document.getElementById("splash");if(s){s.classList.add("out");setTimeout(()=>s.remove(),400)}},w)};
   window.TS=window.TitviSettings.init({shell:root,ctx:settingsCtx()});
   paintAll();
   if(B.kind==="firebase"&&!B.configured){showSetup();hideSplash();return}
@@ -108,11 +113,12 @@ function buildShell(){
   ["chats","groups","status","calls"].forEach(k=>{
     navEl.append(h("button",{type:"button",class:"bn",role:"tab","data-tab":k,id:"nav_"+k,onclick:()=>setTab(k)},
       h("span",{class:"bn-ic"},icon({chats:"chat",groups:"users",status:"status",calls:"phone"}[k],22),h("i",{class:"bn-dot",hidden:true})),h("span",{class:"bn-lb","data-i":k})))});
+  netEl=h("div",{class:"netbar",id:"netBar",role:"status",hidden:true});
   mainEl.append(headerEl,searchEl,listEl,fabEl,navEl);
+  mainEl.append(netEl);
   const splash=h("div",{class:"splash",id:"splash"},
     h("div",{class:"splash-c"},h("div",{class:"splash-logo"},TU.logo(96,{body:"#2A1458",eye:"#fff"})),
       h("div",{class:"splash-name"},"Titvi"),h("div",{class:"splash-tag",id:"splashTag"})),
-    h("div",{class:"splash-load"},h("div",{class:"spin"}),h("div",{id:"splashLoad"})),
     h("div",{class:"splash-wave"}));
   root.append(mainEl,stackEl,layerEl,splash);
   document.body.append(root);TU.root=root;TU.layer=layerEl;
@@ -122,10 +128,26 @@ function tab_init(){S.tab=["chats","groups","status","calls"].includes(ls.get("t
 function paintStatic(){
   root.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
   searchIn.placeholder=t("search");
-  const st=$s("#splashTag"),sl=$s("#splashLoad");if(st)st.textContent=t("tagline");if(sl)sl.textContent=t("loading");
+  const st=$s("#splashTag");if(st)st.textContent=t("tagline");
 }
+(o=>{for(const l of ["mr","hi","en"])Object.assign(window.TI.dict[l],o[l])})({
+  mr:{aDomain:"हा वेब पत्ता लॉगिनसाठी मंजूर नाही. ॲप मालकाने Firebase मध्ये हा पत्ता जोडला पाहिजे.",aDisabled:"लॉगिनची ही पद्धत सध्या बंद आहे. थोड्या वेळाने प्रयत्न करा.",aBlocked:"हे खाते बंद केले आहे.",aLocked:"खूप चुकीचे प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.",pOr:"किंवा मोबाईल नंबरने",pSend:"OTP पाठवा",pVerify:"OTP तपासा",pOtp:"OTP",pSent:"OTP पाठवला आहे",pBadCode:"OTP चुकीचा आहे (६ अंक).",pExpired:"OTP ची वेळ संपली. पुन्हा पाठवा.",pQuota:"आज खूप OTP पाठवले गेले. नंतर प्रयत्न करा.",pOff:"मोबाईल OTP सध्या चालू नाही. ईमेलने लॉगिन करा."},
+  hi:{aDomain:"यह वेब पता लॉगिन के लिए अनुमत नहीं है। ऐप मालिक को Firebase में यह पता जोड़ना होगा।",aDisabled:"लॉगिन का यह तरीका अभी बंद है। कुछ देर बाद कोशिश करें।",aBlocked:"यह खाता बंद कर दिया गया है।",aLocked:"बहुत गलत प्रयास हुए। कुछ देर बाद फिर कोशिश करें।",pOr:"या मोबाइल नंबर से",pSend:"OTP भेजें",pVerify:"OTP जाँचें",pOtp:"OTP",pSent:"OTP भेज दिया गया",pBadCode:"OTP गलत है (6 अंक)।",pExpired:"OTP की अवधि समाप्त। फिर भेजें।",pQuota:"आज बहुत OTP भेजे गए। बाद में कोशिश करें।",pOff:"मोबाइल OTP अभी चालू नहीं है। ईमेल से लॉगिन करें।"},
+  en:{aDomain:"This web address is not authorised for login. The app owner must add it in Firebase.",aDisabled:"This sign-in method is turned off right now. Try again later.",aBlocked:"This account has been disabled.",aLocked:"Too many wrong attempts. Please try again in a few minutes.",pOr:"or with mobile number",pSend:"Send OTP",pVerify:"Verify OTP",pOtp:"OTP",pSent:"OTP sent",pBadCode:"Wrong OTP (6 digits).",pExpired:"OTP expired. Send it again.",pQuota:"Too many OTPs sent today. Try later.",pOff:"Mobile OTP is not available right now. Use email."}});
 const $s=s=>root.querySelector(s);
-function paintAll(){startClock();paintStatic();paintPills();paintNav();renderFab();renderList();document.documentElement.lang=window.TI.lang}
+let netEl=null,netWas=true;
+function paintNet(){
+  if(!netEl)return;const off=!navigator.onLine;
+  netEl.hidden=!(off||(S.offline&&S.myId));
+  netEl.textContent=off?t("netOff"):t("netSlow")}
+TA.paintNet=paintNet;
+window.addEventListener("offline",()=>{netWas=false;paintNet();if(!S.ready)renderList()});
+window.addEventListener("online",()=>{paintNet();if(!netWas){netWas=true;try{toast(t("netBack"))}catch(e){}}});
+let lastErrT=0;
+function softErr(msg){const n=Date.now();if(n-lastErrT<15000)return;lastErrT=n;try{console.warn("[Titvi]",msg);toast(t("errSoft"))}catch(e){}}
+window.addEventListener("error",e=>{if(!e||!e.filename||e.target!==window)return;softErr(e.message)});
+window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;const c=r&&(r.code||r.name);if(c==="AbortError"||c==="NotAllowedError"||c==="not_granted")return;if(!navigator.onLine)return;softErr(r&&r.message||r)});
+function paintAll(){startClock();paintNet();paintStatic();paintPills();paintNav();renderFab();renderList();document.documentElement.lang=window.TI.lang}
 function setTab(k){
   if(S.tab===k&&k!=="chats")return;
   S.tab=k;ls.set("tab",k);searchIn.value="";if(k==="calls")ls.set("callsSeen",Date.now());
@@ -136,8 +158,8 @@ let hdKey="",hdTimer=0;
 function paintClock(){
   const n=new Date(),L=TU.loc();
   const tm=$s("#hdTime"),dt=$s("#hdDate");if(!tm)return;
-  tm.textContent=n.toLocaleTimeString(L,{hour:"numeric",minute:"2-digit"});
-  dt.textContent=n.toLocaleDateString(L,{day:"numeric",month:"short"});
+  tm.textContent=n.toLocaleTimeString(L,{hour:"numeric",minute:"2-digit",numberingSystem:"latn"});
+  dt.textContent=n.toLocaleDateString(L,{day:"numeric",month:"short",numberingSystem:"latn"});
   const u=(S.users&&S.users[S.myId])||{},k=S.myId+"|"+(u.name||"")+"|"+((u.photo||u.avatar||"")+"").length;
   if(k!==hdKey){hdKey=k;const me=$s("#hdMe");if(me&&S.myId){me.textContent="";me.append(TA.av(S.myId,40))}}}
 function startClock(){paintClock();clearInterval(hdTimer);hdTimer=setInterval(()=>{if(!document.hidden)paintClock()},15000)}
@@ -162,11 +184,20 @@ TA.visibleChats=visibleChats;
 TA.refresh=function(){paintPills();paintNav();renderList()};
 
 /* ---------- lists ---------- */
+function loadingState(){
+  const off=!navigator.onLine||S.offline,perm=S.loadErr==="permission_denied";
+  const msg=perm?t("loadPerm"):off?t("offline"):S.slow?t("loadSlow"):t("loading");
+  const kids=[];
+  if(!perm&&!off&&!S.slow)return h("div",{class:"empty",id:"loadState"});
+  if(!perm&&!off)kids.push(h("div",{class:"spin dark"}));
+  kids.push(h("p",{text:msg}));
+  if(perm||off||S.slow)kids.push(h("button",{type:"button",class:"btn-soft",id:"loadRetry",onclick:()=>location.reload()},t("loadRetry")));
+  return h("div",{class:"empty",id:"loadState"},kids)}
 function renderList(){
   if(!listEl)return;
   const q=searchIn?searchIn.value.trim().toLowerCase():"";
   listEl.textContent="";
-  if(!S.ready){listEl.append(h("div",{class:"empty"},h("div",{class:"spin dark"}),h("p",{text:S.offline?t("offline"):t("loading")})));return}
+  if(!S.ready){listEl.append(loadingState());return}
   if(S.tab==="chats")return renderChatList(q,"dm");
   if(S.tab==="groups")return renderChatList(q,"group");
   if(S.tab==="status")return TA.renderStatusList(listEl,q);
@@ -325,13 +356,13 @@ TA.openProfile=openProfile;
 async function saveProfile(v){
   if(!v.name){toast(t("needYourName"));return false}
   const phone=(v.phone||"").replace(/[\s().-]/g,"");
-  if(!/^\+?\d{10,15}$/.test(phone)){toast(t("badPhone"));return false}
+  if(phone&&!/^\+?\d{10,15}$/.test(phone)){toast(t("badPhone"));return false}
   const email=(v.email||"").trim();
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast(t("badEmail"));return false}
   try{
     const c={phone,email};
     await S.db.doc(TA.priv("contact")).set(c);S.contact=c;
-    const data={name:v.name,about:v.about||"",share:!!v.share,phone:v.share?phone:"",email:v.share?email:"",photo:v.photo||null};
+    const data={name:v.name,about:v.about||"",share:!!v.share,phone:v.share&&phone?phone:"",email:v.share?email:"",photo:v.photo||null};
     if(S.me){await S.db.doc("users/"+S.myId).update(data)}else await S.db.doc("users/"+S.myId).set(Object.assign({joinedAt:Date.now()},data));
     S.me=Object.assign({},S.me||{},data);S.users[S.myId]=Object.assign({},S.users[S.myId]||{},data);
     TA.refresh();return true}catch(e){handleErr(e);return false}}
@@ -380,15 +411,30 @@ function showAuth(){
   const msg=e=>{const c=(e&&e.code)||"";
     if(c.includes("invalid-email"))return t("aBadEmail");if(c.includes("email-already-in-use"))return t("aInUse");if(c.includes("weak-password"))return t("aWeak");
     if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found"))return t("aWrong");if(c.includes("too-many-requests"))return t("slow");
-    if(c.includes("network"))return t("offline");if(c.includes("popup-closed")||c.includes("cancelled"))return "";return t("err")};
+    if(c.includes("network"))return t("offline");if(c.includes("unauthorized-domain"))return t("aDomain");if(c.includes("operation-not-allowed"))return t("aDisabled");if(c.includes("user-disabled"))return t("aBlocked");if(c.includes("api-key")||c.includes("app-not-authorized"))return t("aDisabled");if(c.includes("popup-closed")||c.includes("cancelled"))return "";return t("err")};
   const form=h("form",{class:"form",id:"authForm",novalidate:true},title,h("label",{for:"aEmail",text:t("aEmail")}),em,h("label",{for:"aPass",text:t("aPass")}),pw,err,go,forgot);
   form.addEventListener("submit",async e=>{e.preventDefault();err.textContent="";
     const a=em.value.trim(),p=pw.value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)){err.textContent=t("aBadEmail");return}if(p.length<6){err.textContent=t("aWeak");return}
-    go.disabled=true;try{authMode==="register"?await S.B.auth.register(a,p):await S.B.auth.login(a,p)}catch(x){err.textContent=msg(x)}go.disabled=false});
+    const lk=(()=>{try{return JSON.parse(sessionStorage.getItem("titvi.lk")||"{}")}catch(e){return {}}})();
+    if(lk.until&&Date.now()<lk.until){err.textContent=t("aLocked");return}
+    go.disabled=true;try{authMode==="register"?await S.B.auth.register(a,p):await S.B.auth.login(a,p);try{sessionStorage.removeItem("titvi.lk")}catch(e){}}catch(x){err.textContent=msg(x);
+      if(/invalid-credential|wrong-password|user-not-found/.test((x&&x.code)||"")){lk.n=(lk.n||0)+1;if(lk.n>=5){lk.until=Date.now()+60000*Math.min(30,lk.n-4);err.textContent=t("aLocked")}try{sessionStorage.setItem("titvi.lk",JSON.stringify(lk))}catch(e){}}}go.disabled=false});
   forgot.onclick=async()=>{const a=em.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)){err.textContent=t("aBadEmail");return}try{await S.B.auth.resetPassword(a);toast(t("aResetSent"))}catch(x){err.textContent=msg(x)}};
   sw2.onclick=()=>{authMode=authMode==="login"?"register":"login";paint()};
   const g=S.B.auth.googleAvailable?h("div",{class:"or"},h("span",{text:t("aOr")}),h("button",{type:"button",class:"btn ghost wide",id:"aGoogle",onclick:async()=>{err.textContent="";try{await S.B.auth.googleLogin()}catch(x){err.textContent=msg(x)}}},t("aGoogle"))):null;
-  authEl=authWrap(h("div",null,form,g,sw2));paint();stackEl.append(authEl)}
+  let ph=null;
+  if(S.B.auth.phoneAvailable){
+    const pErr=h("p",{class:"err",id:"pErr",role:"alert"}),pIn=h("input",{class:"field",id:"pNum",type:"tel",inputmode:"tel",autocomplete:"tel",maxlength:18,placeholder:"+91 98765 43210","aria-label":t("phone")});
+    const cIn=h("input",{class:"field",id:"pCode",type:"text",inputmode:"numeric",autocomplete:"one-time-code",maxlength:6,placeholder:"000000",hidden:true,"aria-label":t("pOtp")});
+    const holder=h("div",{id:"pRc"}),pGo=h("button",{type:"button",class:"btn ghost wide",id:"pGo"},t("pSend"));let sent=false,cd=0;
+    const pm=e=>{const c=(e&&e.code)||"";if(c.includes("invalid-phone"))return t("badPhone");if(c.includes("invalid-verification-code")||c.includes("missing-verification"))return t("pBadCode");if(c.includes("code-expired"))return t("pExpired");if(c.includes("too-many-requests"))return t("aLocked");if(c.includes("quota"))return t("pQuota");if(c.includes("billing")||c.includes("operation-not-allowed"))return t("pOff");if(c.includes("network"))return t("offline");if(c.includes("unauthorized-domain"))return t("aDomain");return t("err")};
+    pGo.onclick=async()=>{pErr.textContent="";
+      if(!sent){let n=pIn.value.replace(/[\s().-]/g,"");if(/^\d{10}$/.test(n))n="+91"+n;if(!/^\+\d{10,15}$/.test(n)){pErr.textContent=t("badPhone");return}
+        pGo.disabled=true;try{await S.B.auth.phoneStart(n,"pRc");sent=true;cIn.hidden=false;cIn.focus();pGo.textContent=t("pVerify");toast(t("pSent"))}catch(x){pErr.textContent=pm(x)}pGo.disabled=false;return}
+      const c=cIn.value.trim();if(!/^\d{6}$/.test(c)){pErr.textContent=t("pBadCode");return}
+      pGo.disabled=true;try{await S.B.auth.phoneConfirm(c)}catch(x){pErr.textContent=pm(x)}pGo.disabled=false};
+    ph=h("div",{class:"or",id:"phoneBox"},h("span",{text:t("pOr")}),pIn,cIn,pErr,holder,pGo)}
+  authEl=authWrap(h("div",null,form,ph,g,sw2));paint();stackEl.append(authEl)}
 function showVerify(u){
   hideAuthScreens();
   const body=h("div",{class:"form"},h("h2",{text:t("vTitle")}),h("p",{class:"lead",text:t("vBody")}),h("div",{class:"acct",id:"vMail",text:u.email||""}),
@@ -412,24 +458,37 @@ async function startSession(u){
   S.sessionOf=u.uid;S.authUser=u;S.myId=u.uid;S.offline=false;
   const db=S.db;
   if(S.B.seed)S.B.seed(t);
-  const timer=setTimeout(()=>{S.offline=true;if(!S.ready)renderList()},10000);
-  try{const d=await db.doc("users/"+S.myId).get();S.me=d.exists?d.data():null}catch(e){}
-  try{const c=await db.doc(TA.priv("contact")).get();S.contact=c.exists?c.data():null}catch(e){}
-  try{const b=await db.doc(TA.priv("blocks")).get();S.blocks=b.exists&&b.data().list||[]}catch(e){}
-  if(S.B.kind==="local"&&!S.me){const nm=new URLSearchParams(location.search).get("name")||"";if(nm){S.me={name:nm,about:"",share:false,joinedAt:Date.now()};try{await db.doc("users/"+S.myId).set(S.me)}catch(e){}}}
-  if(S.B.kind==="local"&&!S.contact){S.contact={phone:"0000000000",email:""};try{await db.doc(TA.priv("contact")).set(S.contact)}catch(e){}}
-  if(S.B.kind==="local"&&(!S.me||!S.me.name)){const nm=new URLSearchParams(location.search).get("name")||(S.myId&&S.myId!=="me"?S.myId.charAt(0).toUpperCase()+S.myId.slice(1):t("you"));S.me=Object.assign({about:"",share:false,joinedAt:Date.now()},S.me||{},{name:nm});try{await db.doc("users/"+S.myId).set(S.me)}catch(e){}}
-  if((!S.me||!S.me.name||!S.contact||!S.contact.phone)&&TA.canWrite())openProfile(true);
+  S.slow=false;S.loadErr=null;
+  const mine=()=>S.sessionOf===u.uid;
+  const timer=setTimeout(()=>{if(!mine())return;S.offline=true;paintNet();if(!S.ready)renderList()},10000);
+  const slowT=setTimeout(()=>{if(!mine())return;S.slow=true;if(!S.ready)renderList()},3500);
+  const giveUp=setTimeout(()=>{if(mine()&&!S.ready){S.ready=true;S.offline=true;paintAll()}},20000);
+  const attach=()=>{
   unsubs.push(db.collection("users").limit(500).onSnapshot(s=>{
     const m={};s.docs.forEach(d=>m[d.id]=d.data());S.users=m;if(m[S.myId])S.me=m[S.myId];
     if(S.ready){TA.refresh();TA.mods.forEach(x=>x.usersChanged&&x.usersChanged())}},()=>{}));
   unsubs.push(db.collection("chats").where("members","array-contains",S.myId).limit(300).onSnapshot(s=>{
-    if(!s.metadata.fromCache){clearTimeout(timer);S.offline=false}
-    const prev=S.chats;S.chats=s.docs.map(d=>Object.assign({id:d.id},d.data()));S.ready=true;
-    notifyNew(prev);paintAll();TA.mods.forEach(x=>x.chatsChanged&&x.chatsChanged())},()=>{clearTimeout(timer);S.offline=true;renderList()}));
+    if(!s.metadata.fromCache){clearTimeout(timer);S.offline=false;S.loadErr=null;paintNet()}
+    const prev=S.chats;S.chats=s.docs.map(d=>Object.assign({id:d.id},d.data()));S.ready=true;clearTimeout(slowT);clearTimeout(giveUp);
+    notifyNew(prev);paintAll();TA.mods.forEach(x=>x.chatsChanged&&x.chatsChanged())},e=>{clearTimeout(timer);S.loadErr=e&&e.code||"unknown";S.offline=S.loadErr==="offline";paintNet();if(!S.ready)renderList()}));
   unsubs.push(db.collection("statuses").orderBy("ts","desc").limit(300).onSnapshot(s=>{
     S.statuses=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(S.tab==="status")renderList();else TA.refresh();
     TA.mods.forEach(x=>x.statusesChanged&&x.statusesChanged())},()=>{}));
+  };
+  const withT=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(0),ms))]);
+  const rd=(path,apply)=>{const p=db.doc(path).get();p.then(x=>{apply(x);if(S.ready)TA.refresh()}).catch(()=>{});return withT(p.then(()=>1,()=>0),6000)};
+  const early=S.B.kind==="firebase";
+  if(early)attach();
+  const okAll=await Promise.all([
+    rd("users/"+S.myId,d=>{S.me=d.exists?d.data():null}),
+    rd(TA.priv("contact"),c=>{S.contact=c.exists?c.data():null}),
+    rd(TA.priv("blocks"),b=>{S.blocks=b.exists&&b.data().list||[]})]);
+  const readsOk=okAll.every(x=>x===1);
+  if(S.B.kind==="local"&&!S.me){const nm=new URLSearchParams(location.search).get("name")||"";if(nm){S.me={name:nm,about:"",share:false,joinedAt:Date.now()};try{await db.doc("users/"+S.myId).set(S.me)}catch(e){}}}
+  if(S.B.kind==="local"&&!S.contact){S.contact={phone:"0000000000",email:""};try{await db.doc(TA.priv("contact")).set(S.contact)}catch(e){}}
+  if(S.B.kind==="local"&&(!S.me||!S.me.name)){const nm=new URLSearchParams(location.search).get("name")||(S.myId&&S.myId!=="me"?S.myId.charAt(0).toUpperCase()+S.myId.slice(1):t("you"));S.me=Object.assign({about:"",share:false,joinedAt:Date.now()},S.me||{},{name:nm});try{await db.doc("users/"+S.myId).set(S.me)}catch(e){}}
+  if(readsOk&&(!S.me||!S.me.name)&&TA.canWrite())openProfile(true);
+  if(!early)attach();
   if(window.TitviCalls)TitviCalls.init({db,myId:()=>S.myId,allow:id=>!!id&&id!==S.myId&&!TA.isBlocked(id),ice:S.B.ice,enabled:S.B.caps.rtc,onHistory:l=>{S.calls=l;if(S.tab==="calls")renderList();paintNav();paintPills()},onChange:c=>TA.onCallChange(c),onEnd:(c,why)=>TA.onCallEnd(c,why)});
   heartbeat();hb=setInterval(heartbeat,60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)heartbeat()});

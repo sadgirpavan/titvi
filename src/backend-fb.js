@@ -3,7 +3,8 @@ import { initializeApp } from "firebase/app";
 import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver,
   onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  sendEmailVerification, sendPasswordResetEmail, signOut, reload, deleteUser, GoogleAuthProvider, signInWithPopup
+  sendEmailVerification, sendPasswordResetEmail, signOut, reload, deleteUser, GoogleAuthProvider, signInWithPopup,
+  RecaptchaVerifier, signInWithPhoneNumber
 } from "firebase/auth";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
@@ -82,6 +83,17 @@ export function makeBackend() {
       resendVerification: () => sendEmailVerification(auth.currentUser),
       resetPassword: email => sendPasswordResetEmail(auth, email),
       googleLogin: () => signInWithPopup(auth, new GoogleAuthProvider()),
+      /* Phone OTP. Real SMS needs the Firebase Blaze plan; Firebase "test phone numbers" work free. */
+      phoneAvailable: true,
+      phoneStart: async (phone, holderId) => {
+        try { if (window.__tvRc) { window.__tvRc.clear(); window.__tvRc = null; } } catch (e) {}
+        const rc = new RecaptchaVerifier(auth, holderId, { size: "invisible" });
+        window.__tvRc = rc;
+        try { window.__tvConf = await signInWithPhoneNumber(auth, phone, rc); }
+        catch (e) { try { rc.clear(); } catch (x) {} window.__tvRc = null; throw e; }
+        return true;
+      },
+      phoneConfirm: async code => { if (!window.__tvConf) throw { code: "auth/missing-verification-id" }; const r = await window.__tvConf.confirm(code); window.__tvConf = null; return r.user; },
       googleAvailable: gAvail,
       refreshVerified: async () => {
         const u = auth.currentUser; if (!u) return false;
