@@ -9,7 +9,7 @@ const DEF={lock:{on:false,bio:false,timeout:60,pinLen:4,hash:"",salt:"",credId:"
   theme:{preset:"purple",custom:"#6D3FD6",mode:"light"},
   wallpaper:{global:{type:"none",id:"",dim:0},chats:{}},
   privacy:{hidePreview:false,locked:[]},
-  prefs:{sound:true,vibrate:true,inapp:true,dnd:false,groupSound:true,callRing:true,hidePreviewNotif:false,dataSaver:false,muted:[],pinned:[]}};
+  prefs:{sound:true,vibrate:true,inapp:true,dnd:false,groupSound:true,callRing:true,hidePreviewNotif:false,dataSaver:false,callsFrom:"all",blurBg:false,textSize:"m",enterSendMobile:false,powerMode:"off",muted:[],pinned:[]}};
 const PRESETS=[["purple","#6D3FD6"],["blue","#2F6FED"],["green","#1F9D63"],["black","#111114"]];
 const MORE=[["lavender","#8E7CC3"],["orchid","#B5389E"],["indigo","#3F51B5"],["teal","#0E7C86"],["lapwing","#B8352A"],["amber","#B7791F"],["forest","#2E7D4F"]];
 const ALLP=PRESETS.concat(MORE);
@@ -28,6 +28,32 @@ const store=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 function init(opt){
   const shell=opt.shell,ctx=opt.ctx;
   const T=(k,v)=>ctx.t(k,v),toast=m=>ctx.toast(m);
+
+  (o=>{for(const l of ["mr","hi","en"])Object.assign(TI.dict[l],o[l])})({
+  mr:{sf_title:"सुरक्षा केंद्र",sf_score:"सुरक्षा गुण",sf_weak:"कमकुवत",sf_ok:"ठीक",sf_strong:"मजबूत",sf_next:"पुढचे पाऊल",sf_allDone:"सर्व संरक्षण चालू आहे. छान!",
+   sf_cLock:"ॲप लॉक चालू करा",sf_cBio:"फिंगरप्रिंट चालू करा",sf_cEmail:"ईमेल पडताळा",sf_cAuto:"ऑटो-लॉक १ मिनिट किंवा कमी ठेवा",sf_cPrev:"मेसेज पूर्वावलोकन लपवा",sf_cBlur:"ॲप बदलताना स्क्रीन झाका",sf_cChat:"एक तरी चॅट लॉक करा",
+   sf_quick:"एका टॅपचे संरक्षण",sf_tLock:"ॲप लॉक",sf_tBlur:"स्क्रीन झाकणी",sf_tPrev:"पूर्वावलोकन लपवा",sf_tNow:"आत्ता लॉक करा",sf_on:"चालू",sf_off:"बंद",
+   sf_callsT:"मला कोण कॉल करू शकते",sf_callsAll:"सर्वजण",sf_callsChat:"ज्यांच्याशी चॅट केले",sf_callsNone:"कोणीही नाही",sf_callsNote:"नको असलेले कॉल आपोआप नाकारले जातात. हे या फोनवर लागू होते.",
+   sf_blurSub:"ॲप स्विचर किंवा बॅकग्राऊंडमध्ये स्क्रीन लपवते",sf_acct:"खात्याची सुरक्षा",sf_emailOk:"ईमेल पडताळलेला",sf_emailNo:"पडताळलेला नाही. टॅप करून लिंक पाठवा.",sf_emailSent:"पडताळणी लिंक पाठवली",
+   sf_pw:"पासवर्ड बदला",sf_pwSub:"ईमेलवर रीसेट लिंक येईल",sf_pwSent:"पासवर्ड रीसेट लिंक पाठवली",sf_log:"सुरक्षा नोंदी",sf_logNone:"अजून नोंदी नाहीत",sf_logClear:"नोंदी पुसा",
+   sf_e_login:"ॲप सुरू केले",sf_e_pinfail:"चुकीचा पिन",sf_e_lockon:"ॲप लॉक चालू केला",sf_e_lockoff:"ॲप लॉक बंद केला",sf_e_block:"कुणाला ब्लॉक केले",sf_e_unblock:"ब्लॉक काढला",sf_e_calls:"कॉल नियम बदलला",sf_e_blur:"स्क्रीन झाकणी बदलली",sf_e_pwreset:"पासवर्ड रीसेट मागितला",sf_e_declined:"नको असलेला कॉल नाकारला",
+   sf_lockedTip:"चॅटच्या मेनूतून चॅट लॉक करता येते."},
+  hi:{sf_title:"सुरक्षा केंद्र",sf_score:"सुरक्षा स्कोर",sf_weak:"कमज़ोर",sf_ok:"ठीक",sf_strong:"मज़बूत",sf_next:"अगला कदम",sf_allDone:"सभी सुरक्षा चालू है। बढ़िया!",
+   sf_cLock:"ऐप लॉक चालू करें",sf_cBio:"फिंगरप्रिंट चालू करें",sf_cEmail:"ईमेल सत्यापित करें",sf_cAuto:"ऑटो-लॉक 1 मिनट या कम रखें",sf_cPrev:"मैसेज प्रीव्यू छिपाएँ",sf_cBlur:"ऐप बदलते समय स्क्रीन ढकें",sf_cChat:"कम से कम एक चैट लॉक करें",
+   sf_quick:"एक टैप की सुरक्षा",sf_tLock:"ऐप लॉक",sf_tBlur:"स्क्रीन कवर",sf_tPrev:"प्रीव्यू छिपाएँ",sf_tNow:"अभी लॉक करें",sf_on:"चालू",sf_off:"बंद",
+   sf_callsT:"मुझे कौन कॉल कर सकता है",sf_callsAll:"सभी",sf_callsChat:"जिनसे चैट की",sf_callsNone:"कोई नहीं",sf_callsNote:"अनचाहे कॉल अपने-आप अस्वीकार हो जाते हैं। यह इसी फ़ोन पर लागू है।",
+   sf_blurSub:"ऐप स्विचर या बैकग्राउंड में स्क्रीन छिपाता है",sf_acct:"खाते की सुरक्षा",sf_emailOk:"ईमेल सत्यापित",sf_emailNo:"सत्यापित नहीं। टैप करके लिंक भेजें।",sf_emailSent:"सत्यापन लिंक भेजा गया",
+   sf_pw:"पासवर्ड बदलें",sf_pwSub:"ईमेल पर रीसेट लिंक आएगा",sf_pwSent:"पासवर्ड रीसेट लिंक भेजा गया",sf_log:"सुरक्षा लॉग",sf_logNone:"अभी कोई प्रविष्टि नहीं",sf_logClear:"लॉग मिटाएँ",
+   sf_e_login:"ऐप शुरू किया",sf_e_pinfail:"गलत पिन",sf_e_lockon:"ऐप लॉक चालू किया",sf_e_lockoff:"ऐप लॉक बंद किया",sf_e_block:"किसी को ब्लॉक किया",sf_e_unblock:"ब्लॉक हटाया",sf_e_calls:"कॉल नियम बदला",sf_e_blur:"स्क्रीन कवर बदला",sf_e_pwreset:"पासवर्ड रीसेट माँगा",sf_e_declined:"अनचाहा कॉल अस्वीकार किया",
+   sf_lockedTip:"चैट के मेनू से चैट लॉक कर सकते हैं।"},
+  en:{sf_title:"Safety Center",sf_score:"Safety score",sf_weak:"Weak",sf_ok:"Fair",sf_strong:"Strong",sf_next:"Next step",sf_allDone:"All protection is on. Nice!",
+   sf_cLock:"Turn on App lock",sf_cBio:"Turn on fingerprint",sf_cEmail:"Verify your email",sf_cAuto:"Keep auto-lock at 1 minute or less",sf_cPrev:"Hide message previews",sf_cBlur:"Cover screen when switching apps",sf_cChat:"Lock at least one chat",
+   sf_quick:"One-tap protection",sf_tLock:"App lock",sf_tBlur:"Screen cover",sf_tPrev:"Hide previews",sf_tNow:"Lock now",sf_on:"On",sf_off:"Off",
+   sf_callsT:"Who can call me",sf_callsAll:"Everyone",sf_callsChat:"People I chat with",sf_callsNone:"Nobody",sf_callsNote:"Unwanted calls are declined automatically. This applies on this phone.",
+   sf_blurSub:"Hides the screen in the app switcher and background",sf_acct:"Account safety",sf_emailOk:"Email verified",sf_emailNo:"Not verified. Tap to send the link.",sf_emailSent:"Verification link sent",
+   sf_pw:"Change password",sf_pwSub:"A reset link will be emailed",sf_pwSent:"Password reset link sent",sf_log:"Security log",sf_logNone:"No entries yet",sf_logClear:"Clear log",
+   sf_e_login:"App opened",sf_e_pinfail:"Wrong PIN entered",sf_e_lockon:"App lock turned on",sf_e_lockoff:"App lock turned off",sf_e_block:"Blocked someone",sf_e_unblock:"Unblocked someone",sf_e_calls:"Call rule changed",sf_e_blur:"Screen cover changed",sf_e_pwreset:"Password reset requested",sf_e_declined:"Declined an unwanted call",
+   sf_lockedTip:"You can lock a chat from the chat menu."}});
   let S;
   try{S=JSON.parse(store(KEY)||"{}");for(const k of Object.keys(DEF))S[k]=Object.assign(clone(DEF[k]),S[k]||{})}catch(e){S=clone(DEF)}
   if(!store(KEY)){const old=store("titvi.theme");if(old==="dark"||old==="light"||old==="system")S.theme.mode=old}
@@ -38,6 +64,31 @@ function init(opt){
   /* ---------- prefs ---------- */
   const pref=k=>S.prefs[k]!==undefined?S.prefs[k]:DEF.prefs[k];
   const setPref=(k,v)=>{S.prefs[k]=v;save()};
+    (o=>{for(const l of ["mr","hi","en"])Object.assign(TI.dict[l],o[l])})({
+  mr:{cs_row:"चॅट सेटिंग्ज",cs_size:"अक्षरांचा आकार",cs_s:"लहान",cs_m:"मध्यम",cs_l:"मोठा",cs_xl:"खूप मोठा",cs_prev:"हा मेसेजचा नमुना आहे. अक्षरे अशी दिसतील.",cs_enter:"Enter ने मेसेज पाठवा",cs_enterSub:"फोनवर Enter दाबल्यावर मेसेज जाईल (नवी ओळ: Shift+Enter)",cs_gText:"मजकूर",cs_gSend:"पाठवणे",
+   pw_row:"पॉवर सेव्हिंग",pw_mode:"मोड",pw_off:"बंद",pw_auto:"बॅटरी कमी असताना",pw_on:"नेहमी चालू",pw_note:"अ‍ॅनिमेशन आणि काचेचा परिणाम बंद करून बॅटरी आणि वेग वाचवते. कमी रॅमच्या फोनवर उपयुक्त.",pw_state:"सध्या",pw_active:"चालू आहे",pw_inactive:"बंद आहे",pw_noBat:"या ब्राउझरमध्ये बॅटरीची माहिती मिळत नाही. 'नेहमी चालू' वापरा.",gUsage:"वापर"},
+  hi:{cs_row:"चैट सेटिंग्स",cs_size:"अक्षर का आकार",cs_s:"छोटा",cs_m:"मध्यम",cs_l:"बड़ा",cs_xl:"बहुत बड़ा",cs_prev:"यह मैसेज का नमूना है। अक्षर ऐसे दिखेंगे।",cs_enter:"Enter से मैसेज भेजें",cs_enterSub:"फ़ोन पर Enter दबाने से मैसेज जाएगा (नई लाइन: Shift+Enter)",cs_gText:"टेक्स्ट",cs_gSend:"भेजना",
+   pw_row:"पावर सेविंग",pw_mode:"मोड",pw_off:"बंद",pw_auto:"बैटरी कम होने पर",pw_on:"हमेशा चालू",pw_note:"एनिमेशन और काँच का असर बंद करके बैटरी और स्पीड बचाता है। कम RAM वाले फ़ोन पर उपयोगी।",pw_state:"अभी",pw_active:"चालू है",pw_inactive:"बंद है",pw_noBat:"इस ब्राउज़र में बैटरी की जानकारी नहीं मिलती। 'हमेशा चालू' चुनें।",gUsage:"उपयोग"},
+  en:{cs_row:"Chat settings",cs_size:"Text size",cs_s:"Small",cs_m:"Medium",cs_l:"Large",cs_xl:"Extra large",cs_prev:"This is a sample message. Your text will look like this.",cs_enter:"Send with Enter",cs_enterSub:"Pressing Enter sends the message on phones too (new line: Shift+Enter)",cs_gText:"Text",cs_gSend:"Sending",
+   pw_row:"Power saving",pw_mode:"Mode",pw_off:"Off",pw_auto:"When battery is low",pw_on:"Always on",pw_note:"Turns off animations and glass effects to save battery and run faster. Helpful on phones with low RAM.",pw_state:"Right now",pw_active:"Active",pw_inactive:"Not active",pw_noBat:"This browser cannot read battery level. Use 'Always on'.",gUsage:"Usage"}});
+  const TSZ={s:.9,m:1,l:1.15,xl:1.3};
+  const applyText=()=>{document.documentElement.style.setProperty("--chat-scale",String(TSZ[pref("textSize")]||1))};
+  let lowBat=false,batObj=null;
+  const applyPower=()=>{const m=pref("powerMode");document.documentElement.classList.toggle("lowpower",m==="on"||(m==="auto"&&lowBat))};
+  try{if(navigator.getBattery)navigator.getBattery().then(b=>{batObj=b;const u=()=>{lowBat=b.level<=.2&&!b.charging;applyPower();if(pages.some(p=>p.name==="power"))redraw()};b.addEventListener("levelchange",u);b.addEventListener("chargingchange",u);u()}).catch(()=>{})}catch(e){}
+  applyText();applyPower();
+  /* ---------- safety center helpers: local security log, screen cover, call rule ---------- */
+  const LOGK="titvi.seclog";
+  const readLog=()=>{try{const a=JSON.parse(localStorage.getItem(LOGK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}};
+  const secLog=k=>{try{const a=readLog();a.unshift({ts:Date.now(),k:String(k).slice(0,20)});localStorage.setItem(LOGK,JSON.stringify(a.slice(0,30)))}catch(e){}};
+  let sfCover=null;
+  const sfCoverOn=()=>{if(sfCover||!pref("blurBg"))return;sfCover=h("div",{class:"sf-cover","aria-hidden":"true"},TU.logo(96));document.body.append(sfCover)};
+  const sfCoverOff=()=>{if(sfCover){sfCover.remove();sfCover=null}};
+  document.addEventListener("visibilitychange",()=>{document.hidden?sfCoverOn():sfCoverOff()});
+  window.addEventListener("pagehide",sfCoverOn);window.addEventListener("pageshow",sfCoverOff);window.addEventListener("focus",sfCoverOff);
+  const callAllowed=id=>{const m=pref("callsFrom");let ok=true;
+    if(m==="none")ok=false;else if(m==="chat")ok=!!(ctx.hasChatWith&&ctx.hasChatWith(id));
+    if(!ok)secLog("declined");return ok};
   const togglePref=(k,id)=>{const a=S.prefs[k]||[],i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);S.prefs[k]=a;save();return i<0};
 
   /* ---------- theme ---------- */
@@ -127,7 +178,7 @@ function init(opt){
     if(waitLeft()>0)return "wait";
     const ok=(await derive(pin,S.lock.salt))===S.lock.hash;
     if(ok){S.lock.fails=0;S.lock.until=0;save();return true}
-    S.lock.fails++;if(S.lock.fails%5===0)S.lock.until=Date.now()+Math.min(30*Math.pow(2,S.lock.fails/5-1),3600)*1000;save();return false}
+    S.lock.fails++;secLog("pinfail");if(S.lock.fails%5===0)S.lock.until=Date.now()+Math.min(30*Math.pow(2,S.lock.fails/5-1),3600)*1000;save();return false}
   const NB=opt.nativeBio||window.TitviNativeBio||null;
   const bio={
     async available(){try{
@@ -208,8 +259,8 @@ function init(opt){
       for(const id of [...unlocked]){unlocked.delete(id);ctx.leaveChat(id)}}});
   if(S.lock.on&&hasPin()){cover.hidden=false;setTimeout(lockApp,0)}
   async function toggleLock(){
-    if(S.lock.on){if(!(await verifyFlow(T("turnOff"),null)))return;S.lock.on=false;maybeClearPin();save();redraw();return}
-    if(!hasPin()&&!(await setupPin()))return;S.lock.on=true;save();redraw()}
+    if(S.lock.on){if(!(await verifyFlow(T("turnOff"),null)))return;S.lock.on=false;secLog("lockoff");maybeClearPin();save();redraw();return}
+    if(!hasPin()&&!(await setupPin()))return;S.lock.on=true;secLog("lockon");save();redraw()}
 
   /* ---------- privacy lock ---------- */
   const isLocked=id=>S.privacy.locked.includes(id);
@@ -232,9 +283,8 @@ function init(opt){
   const card=(...k)=>h("div",{class:"s-card"},k);
   const group=(t,...k)=>[t?h("div",{class:"s-glabel"},t):null,card(...k)];
   const note=(txt,id)=>h("p",{class:"s-note",id:id||null},txt);
-  const LANGS=[["mr","मराठी","Marathi"],["hi","हिन्दी","Hindi"],["en","English","English"]];
   const TIMEOUTS=[[0,"now"],[30,"s30"],[60,"m1"],[300,"m5"],[900,"m15"]];
-  const langName=()=>(LANGS.find(x=>x[0]===ctx.getLang())||LANGS[2])[1];
+  const langName=()=>{const l=TI.tr&&TI.tr.by(ctx.getLang());return l?l.name:"English"};
   const presetName=()=>S.theme.preset==="custom"?T("custom"):T("p_"+S.theme.preset);
   const prefRow=(ic,k,title,sub,id)=>row(ic,title,sub,sw(pref(k),()=>{setPref(k,!pref(k));redraw()},title),null,id);
 
@@ -244,6 +294,7 @@ function init(opt){
     return [
       h("button",{type:"button",class:"s-hero",id:"sHero",onclick:()=>open("about")},h("span",{class:"s-herologo"},TU.logo(52,{body:"#2A1458",eye:"#fff"})),
         h("span",{class:"s-tx"},h("b",null,"Titvi"),h("small",null,"v1.0.0"),h("small",null,T("tagline2"))),chev()),
+      ...HOME.top.map(f=>f()).flat(),
       ...group(T("gAccount"),
         row("gear",T("accountSettings"),null,chev(),()=>open("account"),"sAccount")),
       ...group(null,
@@ -251,20 +302,22 @@ function init(opt){
       ...group(T("gAppearance"),
         window.TitviStudio?row("palette",T("tsTitle"),null,h("i",{class:"s-dot",style:"background:"+accentHex()}),()=>window.TitviStudio.open(),"sThemeStudio"):row("palette",T("themes"),null,h("i",{class:"s-dot",style:"background:"+accentHex()}),()=>open("theme"),"sTheme"),
         row("image",T("wallpaper"),null,chev(),()=>open("wallpaper"),"sWallpaper"),
-        row("globe",T("changeLanguage"),null,h("span",{class:"s-val",id:"sLangVal"},langName(),icon("down",16)),langMenu,"sLanguage")),
+        row("globe",T("lgRow"),langName(),chev(),()=>open("language"),"sLanguage")),
       ...group(null,
         row("bell",T("notifSettings"),null,chev(),()=>open("notifications"),"sNotif")),
       ...group(null,
         row("phone",T("cl_setT"),null,chev(),()=>TA.callSettings(),"sCallSet")),
       ...group(null,
+        row("chat",T("cs_row"),null,chev(),()=>open("chats"),"sChats"),
+        ...HOME.chats.map(f=>f()),
+        row("bolt",T("pw_row"),null,h("small",{class:"s-val"},T(pref("powerMode")==="off"?"pw_off":pref("powerMode")==="auto"?"pw_auto":"pw_on")),()=>open("power"),"sPower"),
         row("db",T("storageData"),null,chev(),()=>open("storage"),"sStorage"),
+        ...HOME.data.map(f=>f()),
         TA.features.list().some(f=>f.id==="cloudmsg")?row("cloud",T("cmsTitle"),null,chev(),F("cloudmsg"),"sCloud"):null),
       ...group(T("gOthers"),
         row("info",T("aboutUs"),null,chev(),()=>open("about"),"sAbout"),
         row("help",T("helpSupport"),null,chev(),()=>open("help"),"sHelp"),
         S.lock.on?row("timer",T("lockNow"),null,null,()=>lockApp(),"sLockNow"):null)]}
-  function langMenu(){
-    TU.actionSheet(T("changeLanguage"),LANGS.map(([id,name,en])=>({icon:ctx.getLang()===id?"check":"globe",label:name,sub:en,fn:()=>ctx.setLang(id)})))}
   function accountPage(){
     const a=ctx.account(),p=ctx.profile();
     return [
@@ -273,7 +326,6 @@ function init(opt){
         row("user",T("myProfile"),T("editProfile"),chev(),()=>ctx.openProfile(),"aProfile"),
         row("mail",T("email"),a.email||"—",null,null),
         row("phone",T("phone"),a.phone||"—",null,null),
-        row("globe",T("language"),langName(),chev(),()=>open("language"),"aLanguage"),
         ctx.backend().kind==="firebase"?row("key",T("changePassword"),T("changePasswordSub"),chev(),async()=>{toast(await ctx.changePassword()?T("aResetSent"):T("err"))},"aPass"):null),
       ctx.canLogout()?h("button",{type:"button",class:"btn lg dangerline",id:"aLogout",onclick:()=>ctx.logout()},icon("logout",20)," ",T("logout")):null,
       ctx.canDeleteAccount&&ctx.canDeleteAccount()?h("button",{type:"button",class:"btn lg dangerline",id:"aDelete",onclick:()=>ctx.deleteAccount()},icon("trash",20)," ",T("delAcc")):null]}
@@ -290,17 +342,78 @@ function init(opt){
       h("div",{class:"s-chips"},TIMEOUTS.map(([s,k])=>h("button",{type:"button",class:"s-chip"+(S.lock.timeout===s?" on":""),"aria-pressed":String(S.lock.timeout===s),onclick:()=>{S.lock.timeout=s;save();redraw()}},T(k))))));
     if(hasPin())out.push(...group(null,row("key",T("changePin"),null,chev(),async()=>{if(!(await verifyFlow(T("currentPin"),null)))return;await setupPin();redraw()},"lkChange")));
     out.push(note(T("lockNote")));return out}
+  function safetyChecks(){
+    const es=ctx.emailState?ctx.emailState():"na";
+    const L=[
+      {id:"lock",w:30,ok:S.lock.on,ap:true,k:"sf_cLock",act:()=>open("lock")},
+      {id:"bio",w:10,ok:S.lock.bio,ap:S.lock.on,k:"sf_cBio",act:()=>open("lock")},
+      {id:"email",w:20,ok:es==="yes",ap:es!=="na",k:"sf_cEmail",act:()=>sendVerify()},
+      {id:"auto",w:10,ok:S.lock.on&&S.lock.timeout<=60,ap:S.lock.on,k:"sf_cAuto",act:()=>open("lock")},
+      {id:"prev",w:10,ok:S.privacy.hidePreview,ap:true,k:"sf_cPrev",act:()=>togglePreview()},
+      {id:"blur",w:10,ok:!!pref("blurBg"),ap:true,k:"sf_cBlur",act:()=>toggleBlur()},
+      {id:"chat",w:10,ok:S.privacy.locked.length>0,ap:true,k:"sf_cChat",act:()=>toast(T("sf_lockedTip"))}];
+    const ap=L.filter(x=>x.ap),tot=ap.reduce((a,x)=>a+x.w,0)||1,got=ap.filter(x=>x.ok).reduce((a,x)=>a+x.w,0);
+    return {list:ap,score:Math.round(got/tot*100)}}
+  const togglePreview=()=>{S.privacy.hidePreview=!S.privacy.hidePreview;save();ctx.refreshList();redraw()};
+  const toggleBlur=()=>{setPref("blurBg",!pref("blurBg"));secLog("blur");redraw()};
+  async function sendVerify(){try{const ok=ctx.resendVerify?await ctx.resendVerify():false;toast(T(ok?"sf_emailSent":"err"))}catch(e){toast(T("err"))}}
+  const fmtTs=ts=>{try{return new Date(ts).toLocaleString(TI.tr&&TI.tr.locale?TI.tr.locale():undefined,{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",numberingSystem:"latn"})}catch(e){return new Date(ts).toLocaleString()}};
+  function chatSettingsPage(){
+    const SZ=[["s","cs_s"],["m","cs_m"],["l","cs_l"],["xl","cs_xl"]];
+    return [...group(T("cs_gText"),
+      h("div",{class:"s-row"},h("span",{class:"s-ic"},icon("chat",20)),h("span",{class:"s-tx"},h("b",null,T("cs_size")))),
+      h("div",{class:"s-chips",id:"csSize"},SZ.map(([v,k])=>h("button",{type:"button",id:"csSize_"+v,class:"s-chip"+(pref("textSize")===v?" on":""),"aria-pressed":String(pref("textSize")===v),onclick:()=>{setPref("textSize",v);applyText();redraw()}},T(k)))),
+      h("div",{class:"cs-prev",id:"csPrev"},h("span",{class:"bubble in"},T("cs_prev")))),
+      ...group(T("cs_gSend"),row("send",T("cs_enter"),T("cs_enterSub"),sw(!!pref("enterSendMobile"),()=>{setPref("enterSendMobile",!pref("enterSendMobile"));redraw()},T("cs_enter")),null,"csEnter"))]}
+  function powerPage(){
+    const M=[["off","pw_off"],["auto","pw_auto"],["on","pw_on"]];
+    const active=document.documentElement.classList.contains("lowpower");
+    return [...group(T("pw_mode"),
+      h("div",{class:"s-chips",id:"pwMode"},M.map(([v,k])=>h("button",{type:"button",id:"pwMode_"+v,class:"s-chip"+(pref("powerMode")===v?" on":""),"aria-pressed":String(pref("powerMode")===v),onclick:()=>{setPref("powerMode",v);applyPower();redraw()}},T(k)))),
+      row("bolt",T("pw_state"),null,h("b",{id:"pwState",class:"pw-st"+(active?" on":"")},T(active?"pw_active":"pw_inactive")),null)),
+      note(T("pw_note")),pref("powerMode")==="auto"&&!navigator.getBattery?note(T("pw_noBat"),"pwNoBat"):null]}
+  const AUD=[["all","au_all"],["contacts","au_contacts"],["none","au_none"]];
+  const audVal=v=>h("small",{class:"s-val"},T("au_"+(v||"all")));
+  function audSheet(key,titleKey){
+    const f=ctx.flags(),cur=f[key+"Aud"]||"all";
+    const body=h("div",{class:"s-chips s-aud"},AUD.map(([v,k])=>h("button",{type:"button",id:"aud_"+key+"_"+v,class:"s-chip"+(cur===v?" on":""),"aria-pressed":String(cur===v),onclick:async()=>{
+      await ctx.setFlag(key+"Aud",v);if(key==="seen")await ctx.setFlag("hideSeen",v==="none");if(key==="photo")await ctx.setFlag("hidePhoto",v==="none");
+      secLog("aud");sh.close();redraw()}},T(k))));
+    const sh=TU.sheet({title:T(titleKey),body:h("div",null,body,h("p",{class:"s-note"},T("au_note")))})}
   function privacyPage(){
     const f=ctx.flags();
-    const out=[...group(T("gSecurity"),
-      row("lock",T("appLock"),S.lock.on?T("on"):T("off"),chev(),()=>open("lock"),"pvLock"),
-      TA.features.list().some(f=>f.id==="safe")?row("shield",T("sfTitle"),null,chev(),()=>TA.features.open("safe"),"pvSafe"):null,
-      TA.features.list().some(f=>f.id==="hidden")?row("eyeoff",T("sfHidden"),null,chev(),()=>TA.features.open("hidden"),"pvHidden"):null,
-      row("eye",T("hidePrev"),T("hidePrevSub"),sw(S.privacy.hidePreview,()=>{S.privacy.hidePreview=!S.privacy.hidePreview;save();ctx.refreshList();redraw()},T("hidePrev")))),
+    const sc=safetyChecks(),score=sc.score,level=score>=80?"sf_strong":score>=50?"sf_ok":"sf_weak",next=sc.list.find(x=>!x.ok);
+    const ring=h("div",{class:"sf-ring",id:"sfRing","data-score":String(score),style:"--p:"+score+";--c:"+(score>=80?"#1F9D63":score>=50?"#E0A020":"#D8483C")},h("b",null,String(score)),h("small",null,"/100"));
+    const hero=h("div",{class:"sf-hero",id:"sfHero"},ring,h("div",{class:"sf-ht"},h("small",null,T("sf_score")),h("b",{id:"sfLevel"},T(level)),
+      next?h("button",{type:"button",class:"sf-next",id:"sfNext",onclick:next.act},h("small",null,T("sf_next")),h("span",null,T(next.k)),icon("chev",16)):h("p",{class:"sf-done",id:"sfDone"},T("sf_allDone"))));
+    const tile=(id,ic,label,on,fn)=>h("button",{type:"button",class:"sf-tile"+(on?" on":""),id,"aria-pressed":String(!!on),onclick:fn},h("span",{class:"sf-ti"},icon(ic,22)),h("b",null,label),h("small",null,on===null?"":T(on?"sf_on":"sf_off")));
+    const tiles=h("div",{class:"sf-tiles"},
+      tile("sfLock","lock",T("sf_tLock"),S.lock.on,()=>open("lock")),
+      tile("sfBlur","eyeoff",T("sf_tBlur"),!!pref("blurBg"),toggleBlur),
+      tile("sfPrev","eye",T("sf_tPrev"),S.privacy.hidePreview,togglePreview),
+      h("button",{type:"button",class:"sf-tile now",id:"sfNow",onclick:()=>{if(S.lock.on||hasPin())ctx.lockNow?ctx.lockNow():lockApp();else open("lock")}},h("span",{class:"sf-ti"},icon("shield",22)),h("b",null,T("sf_tNow")),h("small",null,"")));
+    const CALLS=[["all","sf_callsAll"],["chat","sf_callsChat"],["none","sf_callsNone"]];
+    const calls=card(h("div",{class:"s-row sf-crow"},h("span",{class:"s-ic"},icon("phone",20)),h("span",{class:"s-tx"},h("b",null,T("sf_callsT")))),
+      h("div",{class:"s-chips",id:"sfCalls"},CALLS.map(([v,k])=>h("button",{type:"button",id:"sfCalls_"+v,class:"s-chip"+(pref("callsFrom")===v?" on":""),"aria-pressed":String(pref("callsFrom")===v),onclick:()=>{setPref("callsFrom",v);secLog("calls");redraw()}},T(k)))),
+      note(T("sf_callsNote")));
+    const es=ctx.emailState?ctx.emailState():"na";
+    const acct=[];
+    if(es!=="na")acct.push(row("mail",es==="yes"?T("sf_emailOk"):T("sf_cEmail"),es==="yes"?ctx.account().email:T("sf_emailNo"),es==="yes"?h("span",{class:"sf-tick"},icon("check",18)):chev(),es==="yes"?null:sendVerify,"sfEmail"));
+    if(ctx.account().email&&ctx.changePassword)acct.push(row("key",T("sf_pw"),T("sf_pwSub"),chev(),async()=>{const ok=await ctx.changePassword();if(ok)secLog("pwreset");toast(T(ok?"sf_pwSent":"err"))},"sfPw"));
+    const log=readLog().slice(0,8);
+    const out=[hero,h("div",{class:"s-glabel"},T("sf_quick")),tiles,
+      ...group(T("gSecurity"),
+        TA.features.list().some(x=>x.id==="safe")?row("shield",T("sfTitle"),null,chev(),()=>TA.features.open("safe"),"pvSafe"):null,
+        TA.features.list().some(x=>x.id==="hidden")?row("eyeoff",T("sfHidden"),null,chev(),()=>TA.features.open("hidden"),"pvHidden"):null,
+        null),
       ...group(T("gWhoSees"),
-        row("eye",T("lastSeenShow"),T("lastSeenShowSub"),sw(!f.hideSeen,async()=>{await ctx.setFlag("hideSeen",!f.hideSeen);redraw()},T("lastSeenShow")),null,"pvSeen"),
-        row("user",T("photoShow"),T("photoShowSub"),sw(!f.hidePhoto,async()=>{await ctx.setFlag("hidePhoto",!f.hidePhoto);redraw()},T("photoShow")),null,"pvPhoto"),
-        row("checks",T("receipts"),T("receiptsSub"),sw(!f.noReceipts,async()=>{await ctx.setFlag("noReceipts",!f.noReceipts);redraw()},T("receipts")),null,"pvReceipts"))];
+        row("eye",T("lastSeenShow"),null,audVal(f.seenAud),()=>audSheet("seen","lastSeenShow"),"pvSeen"),
+        row("user",T("photoShow"),null,audVal(f.photoAud),()=>audSheet("photo","photoShow"),"pvPhoto"),
+        row("phone",T("au_phone"),T("au_phoneSub"),audVal(f.phoneAud),()=>audSheet("phone","au_phone"),"pvPhone"),
+        row("userplus",T("au_invite"),T("au_inviteSub"),audVal(f.inviteAud),()=>audSheet("invite","au_invite"),"pvInvite"),
+        row("checks",T("receipts"),T("receiptsSub"),sw(!f.noReceipts,async()=>{await ctx.setFlag("noReceipts",!f.noReceipts);redraw()},T("receipts")),null,"pvReceipts")),
+      calls];
+    if(acct.length)out.push(...group(T("sf_acct"),...acct));
     out.push(h("div",{class:"s-glabel"},T("lockedChats")));
     if(!S.privacy.locked.length)out.push(card(note(T("noLocked"))));
     else out.push(card(...S.privacy.locked.map(id=>row("lock",ctx.chatTitle(id)||T("chat"),T("lockedSub"),h("button",{type:"button",class:"s-link",onclick:e=>{e.stopPropagation();setChatLocked(id,false)}},T("removeLock")),null))));
@@ -309,6 +422,9 @@ function init(opt){
     if(!bl.length)out.push(card(note(T("noBlocked"))));
     else out.push(card(...bl.map(b=>h("div",{class:"s-row"},h("span",{class:"s-ic"},TU.avatar({name:b.name,photo:b.photo,id:b.id,size:36})),h("span",{class:"s-tx"},h("b",null,b.name)),
       h("button",{type:"button",class:"s-link","data-unblock":b.id,onclick:async()=>{await ctx.unblock(b.id);redraw()}},T("unblock"))))));
+    out.push(h("div",{class:"s-glabel"},T("sf_log")));
+    out.push(card(...(log.length?log.map(e=>h("div",{class:"sf-log"},h("i"),h("span",null,T("sf_e_"+e.k)),h("small",null,fmtTs(e.ts)))):[note(T("sf_logNone"),"sfLogNone")]),
+      log.length?h("button",{type:"button",class:"s-link sf-clear",id:"sfLogClear",onclick:()=>{try{localStorage.removeItem(LOGK)}catch(e){}redraw()}},T("sf_logClear")):null));
     out.push(note(T("privNote")));return out}
   const studioOff=()=>{try{window.TitviStudioOff&&window.TitviStudioOff()}catch(e){}};
   function themePage(){
@@ -333,10 +449,47 @@ function init(opt){
     const out=[h("div",{class:"s-glabel"},T("wpAll")),card(wpPicker("global",()=>{})),note(T("wpCount",{n}))];
     if(n)out.push(h("button",{type:"button",class:"btn ghost s-btn",id:"wpResetAll",onclick:()=>{for(const id of Object.keys(S.wallpaper.chats))setImg(id,null);S.wallpaper.chats={};save();redraw()}},T("wpResetAll")));
     return out}
+  let lgQ="";
+  function lgStatus(l){return l.builtin?T("lgFull"):TI.dict[l.code]?T("lgSaved"):l.exp?T("lgExp"):T("lgAuto")}
+  function translateWithUI(l){return new Promise(res=>{
+    const ctl=new AbortController(),bar=h("i",{class:"lg-bar-i"}),pct=h("b",{id:"lgPct",class:"lg-pct"},"0%");
+    const ov=h("div",{class:"lg-ov",id:"lgOv",role:"dialog","aria-modal":"true"},h("div",{class:"lg-box"},h("div",{class:"spin dark"}),
+      h("b",{class:"lg-t"},T("lgTrTitle",{name:l.name})),h("div",{class:"lg-bar"},bar),pct,h("small",{class:"lg-n"},T("lgTrNote")),
+      h("button",{type:"button",class:"btn lg dangerline",id:"lgCancel",onclick:()=>ctl.abort()},T("lgTrCancel"))));
+    (document.getElementById("app")||document.body).append(ov);
+    TI.tr.translate(l.code,{signal:ctl.signal,onProgress:p=>{const v=Math.round(p*100);bar.style.width=v+"%";pct.textContent=v+"%"}})
+      .then(r=>{ov.remove();if(r&&r.kept)toast(T("lgPartial",{n:r.kept}));res(true)})
+      .catch(e=>{ov.remove();if(!e||e.code!=="cancelled")toast(T("lgTrFail"));res(false)})})}
+  async function chooseLang(l){
+    if(TI.dict[l.code]){ctx.setLang(l.code);redraw();return}
+    if(!TI.tr.canTranslate(l.code)){toast(T("lgNoEngine"));return}
+    if(!navigator.onLine){toast(T("lgNeedNet"));return}
+    if(await translateWithUI(l))ctx.setLang(l.code);
+    redraw()}
   function languagePage(){
-    return [...group(null,...LANGS.map(([id,name,en])=>h("button",{type:"button",class:"s-row tap s-lang"+(ctx.getLang()===id?" on":""),id:"lang_"+id,"aria-pressed":String(ctx.getLang()===id),onclick:()=>ctx.setLang(id)},
-      h("span",{class:"s-ic s-lg"},name.charAt(0)),h("span",{class:"s-tx"},h("b",null,name),h("small",null,en)),ctx.getLang()===id?h("span",{class:"s-chev ok"},icon("check",20)):null))),
-      note(T("langNote"))]}
+    const cur=ctx.getLang();
+    const q=h("input",{type:"search",class:"field",id:"langSearch",placeholder:T("lgSearch"),autocomplete:"off",value:lgQ,"aria-label":T("lgSearch"),oninput:e=>{lgQ=e.target.value;paintList()}});
+    const box=h("div",{id:"langList"});
+    const norm=x=>String(x).toLowerCase();
+    const match=l=>{const k=norm(lgQ).trim();return !k||[l.name,l.en,l.code].some(x=>norm(x).includes(k))};
+    const rowFor=l=>h("button",{type:"button",class:"s-row tap s-lang"+(ctx.getLang()===l.code?" on":""),id:"lang_"+l.code,"aria-pressed":String(ctx.getLang()===l.code),"data-lang":l.code,onclick:()=>chooseLang(l)},
+      h("span",{class:"s-ic s-lg"},[...l.name][0]),h("span",{class:"s-tx"},h("b",null,l.name),h("small",null,l.en+" · "+lgStatus(l))),
+      ctx.getLang()===l.code?h("span",{class:"s-chev ok"},icon("check",20)):null);
+    function paintList(){box.textContent="";let any=false;
+      [["in",T("lgIndia")],["int",T("lgIntl")]].forEach(([g,title])=>{const ls=TI.langs.filter(l=>l.group===g&&match(l));if(!ls.length)return;any=true;
+        box.append(h("div",{class:"s-glabel",id:"lgSec_"+g},title+" ("+ls.length+")"),h("div",{class:"s-card"},ls.map(rowFor)))});
+      if(!any)box.append(note(T("lgNone"),"lgNone"))}
+    paintList();
+    const cl=TI.tr.by(cur),miss=TI.tr.missing(cur);
+    const extra=[];
+    if(miss>0)extra.push(row("refresh",T("lgUpdate",{n:miss}),null,null,async()=>{const l=TI.tr.by(cur);if(l&&navigator.onLine&&await translateWithUI(l)){ctx.setLang(cur)}redraw()},"lgUpdate"));
+    extra.push(row("globe",T("lgTest"),null,null,async()=>{toast(T("lgTesting"));const r=await TI.tr.test();toast(r.some(x=>x.ok)?T("lgSvcOk"):T("lgSvcBad"))},"lgTest"));
+    const saved=TI.tr.stored().filter(c=>c!==cur&&TI.tr.by(c));
+    return [h("div",{class:"s-search"},q),
+      cl?h("div",{class:"s-glabel"},T("lgCurrent")):null,cl?card(h("div",{class:"s-row s-lang on",id:"lgCurrent"},h("span",{class:"s-ic s-lg"},[...cl.name][0]),h("span",{class:"s-tx"},h("b",null,cl.name),h("small",null,cl.en+" · "+lgStatus(cl))),h("span",{class:"s-chev ok"},icon("check",20)))):null,
+      box,
+      ...group(T("lgEngine"),...extra,...saved.map(c=>row("trash",T("lgDelete",{name:TI.tr.by(c).name}),null,null,()=>{TI.tr.remove(c);toast(T("lgDeleted"));redraw()},"lgDel_"+c))),
+      note(T("lgNote")),note(T("langNote"))]}
   function notifPage(){
     const muted=S.prefs.muted||[];
     return [...group(null,
@@ -379,10 +532,11 @@ function init(opt){
     return [h("div",{class:"s-about"},h("div",{class:"s-aboutlogo"},TU.logo(84,{body:"#2A1458",eye:"#fff"})),h("h2",null,"Titvi"),h("p",{class:"v"},"v1.0.0"),h("p",{class:"tg"},T("tagline2"))),
       ...group(null,h("div",{class:"s-row"},h("p",{class:"s-para"},T("aboutBody")))),
       ...group(T("aboutFeat"),...["f1","f2","f3","f4","f5"].map((k,i)=>row(["chat","status","phone","lock","palette"][i],T("about_"+k),null,null,null))),
-      ...group(null,row("share",T("inviteTitle"),null,chev(),()=>ctx.invite(),"abInvite"),row("help",T("helpSupport"),null,chev(),()=>open("help"),"abHelp")),
       note(T("madeIn"))]}
-  const PAGES={home:["settings",homePage],account:["accountSettings",accountPage],lock:["appLock",lockPage],privacy:["privacySecurity",privacyPage],theme:["themes",themePage],
+  const HOME={top:[],chats:[],data:[],end:[]};
+  const PAGES={home:["settings",homePage],account:["accountSettings",accountPage],lock:["appLock",lockPage],privacy:["privacySecurity",privacyPage],chats:["cs_row",chatSettingsPage],power:["pw_row",powerPage],theme:["themes",themePage],
     wallpaper:["wallpaper",wallpaperPage],language:["language",languagePage],notifications:["notifSettings",notifPage],storage:["storageData",storagePage],help:["helpSupport",helpPage],about:["aboutTitvi",aboutPage]};
+  const X=()=>(window.TitviSettingsExt||[]);
   function open(name){
     const def=PAGES[name||"home"]||PAGES.home;name=PAGES[name]?name:"home";
     const body=h("div",{class:"body s-body"});let scr=null;
@@ -397,8 +551,10 @@ function init(opt){
       h("div",{class:"s-glabel"},T("wpThis")),card(wpPicker(id,()=>{})))};
     render();return TU.sheet({title:T("chatOpts"),body:wrap})}
 
+  const api={h,icon,T,toast,ctx,row,card,group,note,sw,chev,pref,setPref,open,redraw,secLog,PAGES,HOME,S,save,TU,sheet:o=>TU.sheet(o)};
+  X().forEach(f=>{try{f(api)}catch(e){console.error("settings ext",e)}});
   return {open,chatOptions,pref,setPref,togglePref,isChatLocked:isLocked,unlockChat,setChatLocked,relockChat:id=>unlocked.delete(id),applyWallpaper,wpPicker,maskPreview,
-    lockNow:()=>lockApp(),langChanged(){redraw()},hidePreviews:()=>S.privacy.hidePreview,dataSaver:()=>!!S.prefs.dataSaver,applyTheme,redraw,_state:()=>S,_bio:bio};
+    lockNow:()=>lockApp(),enterSendMobile:()=>!!pref("enterSendMobile"),secLog,callAllowed,langChanged(){redraw()},hidePreviews:()=>S.privacy.hidePreview,dataSaver:()=>!!S.prefs.dataSaver,applyTheme,redraw,_state:()=>S,_bio:bio};
 }
 window.TitviSettings={init};
 })();

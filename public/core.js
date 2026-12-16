@@ -20,10 +20,12 @@ TA.myId=me;
 TA.user=id=>S.users[id]||null;
 TA.realName=id=>(S.users[id]&&S.users[id].name)||(id===S.myId&&S.authUser&&S.authUser.displayName)||t("someone");
 TA.nm=id=>id===S.myId?t("you"):((S.users[id]&&S.users[id].name)||t("someone"));
-TA.photo=id=>{const u=S.users[id];if(!u)return null;if(id===S.myId)return u.photo||null;return u.hidePhoto?null:(u.photo||null)};
+/* Audience choices (everyone / contacts / nobody). Enforced here in the app: profiles are readable by signed-in users, so this hides data in Titvi, it is not encryption. "Contacts" = people you have a one-to-one chat with. */
+TA.audOk=(id,key)=>{if(!id||id===S.myId)return true;const u=S.users[id];if(!u)return true;const a=u[key+"Aud"]||"all";if(a==="all")return true;if(a==="none")return false;return (S.chats||[]).some(c=>c.type==="dm"&&(c.members||[]).includes(id))};
+TA.photo=id=>{const u=S.users[id];if(!u)return null;if(id===S.myId)return u.photo||null;return (u.hidePhoto||!TA.audOk(id,"photo"))?null:(u.photo||null)};
 TA.av=(id,size)=>avatar({name:TA.realName(id),photo:TA.photo(id),id,size});
-TA.online=id=>{const u=S.users[id];return !!(u&&u.lastSeen&&!u.hideSeen&&Date.now()-u.lastSeen<100000)};
-TA.seenText=id=>{const u=S.users[id];if(!u||u.hideSeen||!u.lastSeen)return "";return TA.online(id)?t("online"):t("lastSeen",{when:TU.when(u.lastSeen)})};
+TA.online=id=>{const u=S.users[id];return !!(u&&u.lastSeen&&!u.hideSeen&&TA.audOk(id,"seen")&&Date.now()-u.lastSeen<100000)};
+TA.seenText=id=>{const u=S.users[id];if(!u||u.hideSeen||!u.lastSeen||!TA.audOk(id,"seen"))return "";return TA.online(id)?t("online"):t("lastSeen",{when:TU.when(u.lastSeen)})};
 TA.isBlocked=id=>S.blocks.includes(id);
 const other=TA.other=c=>(c.members||[]).find(x=>x!==S.myId)||null;
 TA.chatTitle=c=>c.type==="dm"?TA.nm(other(c)):(c.name||"");
@@ -117,7 +119,7 @@ function buildShell(){
   mainEl.append(headerEl,searchEl,listEl,fabEl,navEl);
   mainEl.append(netEl);
   const splash=h("div",{class:"splash",id:"splash"},
-    h("div",{class:"splash-c"},h("div",{class:"splash-logo"},TU.logo(96,{body:"#2A1458",eye:"#fff"})),
+    h("div",{class:"splash-c"},h("div",{class:"splash-logo"},TU.logo(170)),
       h("div",{class:"splash-name"},"Titvi"),h("div",{class:"splash-tag",id:"splashTag"})),
     h("div",{class:"splash-wave"}));
   root.append(mainEl,stackEl,layerEl,splash);
@@ -215,7 +217,8 @@ function renderChatList(q,type){
       :TA.empty({illus:TA.illus("group","plus"),title:t("noGroups"),body:t("noGroupsBody"),btn:S.myId&&TA.canWrite()?{label:t("newGroup"),icon:"plus",fn:()=>TA.newGroup()}:null}));
     listEl.classList.add("leafy");return}
   listEl.classList.remove("leafy");
-  const shown=all.filter(c=>!q||TA.chatTitle(c).toLowerCase().includes(q)||(c.lastText||"").toLowerCase().includes(q));
+  const fl=TA.folderBar?TA.folderBar(listEl):null;
+  const shown=all.filter(c=>(!fl||fl(c))&&(!q||TA.chatTitle(c).toLowerCase().includes(q)||(c.lastText||"").toLowerCase().includes(q)));
   if(!shown.length){listEl.append(h("div",{class:"empty"},h("p",{text:t("noMatch")})));return}
   const pins=window.TS?window.TS.pref("pinned"):[],muted=window.TS?window.TS.pref("muted"):[];
   for(const c of shown){
@@ -264,14 +267,14 @@ TA.pickPeople=function(o){
   const draw=()=>{
     listE.textContent="";
     const q=inp.value.trim().toLowerCase();
-    const ppl=Object.keys(S.users).filter(id=>id!==S.myId&&id!=="bot"||(id==="bot"&&S.B.kind==="local")).filter(id=>id!==S.myId&&!(o.exclude||[]).includes(id)&&!TA.isBlocked(id));
+    const ppl=Object.keys(S.users).filter(id=>id!==S.myId&&id!=="bot"||(id==="bot"&&S.B.kind==="local")).filter(id=>id!==S.myId&&!(o.exclude||[]).includes(id)&&!TA.isBlocked(id)&&(!o.invite||TA.audOk(id,"invite")));
     const sorted=ppl.sort((a,b)=>TA.nm(a).localeCompare(TA.nm(b)));
     const shown=sorted.filter(id=>!q||TA.nm(id).toLowerCase().includes(q));
     if(!sorted.length){listE.append(TA.empty({illus:TA.illus("users"),title:t("nobodyTitle"),body:t("nobody"),btn:{label:t("inviteTitle"),icon:"share",fn:invite}}));return}
     if(!shown.length){listE.append(h("div",{class:"empty"},h("p",{text:t("noMatch")})));return}
     for(const id of shown){
       const u=S.users[id];
-      const sub=[u.about,u.share&&u.phone].filter(Boolean).join(" · ");
+      const sub=[u.about,u.share&&TA.audOk(id,"phone")&&u.phone].filter(Boolean).join(" · ");
       const row=h("button",{type:"button",class:"li pick"+(chosen.has(id)?" on":""),"data-uid":id,onclick:()=>{
         if(!o.multi){scr.close();o.onDone([id]);return}
         chosen.has(id)?chosen.delete(id):chosen.add(id);row.classList.toggle("on",chosen.has(id));cta.disabled=!chosen.size;cta.textContent=(o.ctaLabel||t("done"))+(chosen.size?" ("+chosen.size+")":"")}},
@@ -378,8 +381,8 @@ TA.openContact=function(uid){
   const act=(ic,label,fn,id)=>h("button",{type:"button",class:"ci-act",id,onclick:fn},h("span",null,icon(ic,22)),h("small",{text:label}));
   const rows=h("div",{class:"card"});
   if(u.about)rows.append(h("div",{class:"kv"},h("small",{text:t("about")}),h("b",{text:u.about})));
-  if(u.share&&u.phone)rows.append(h("div",{class:"kv"},h("small",{text:t("phone")}),h("b",{text:u.phone})));
-  if(u.share&&u.email)rows.append(h("div",{class:"kv"},h("small",{text:t("email")}),h("b",{text:u.email})));
+  if(u.share&&u.phone&&TA.audOk(uid,"phone"))rows.append(h("div",{class:"kv"},h("small",{text:t("phone")}),h("b",{text:u.phone})));
+  if(u.share&&u.email&&TA.audOk(uid,"phone"))rows.append(h("div",{class:"kv"},h("small",{text:t("email")}),h("b",{text:u.email})));
   const seen=TA.seenText(uid);if(seen)rows.append(h("div",{class:"kv"},h("small",{text:t("seen")}),h("b",{text:seen})));
   const scr=TA.pushScreen(h("section",{class:"sc",id:"contactScreen"},
     TA.header({title:t("contactInfo"),backId:"ciBack",onBack:()=>scr.close()}),
@@ -392,10 +395,10 @@ TA.openContact=function(uid){
   return scr};
 TA.block=async function(uid){
   const list=[...new Set([...S.blocks,uid])];
-  try{await S.db.doc(TA.priv("blocks")).set({list});S.blocks=list;TA.refresh();toast(t("blocked"))}catch(e){handleErr(e)}};
+  try{await S.db.doc(TA.priv("blocks")).set({list});S.blocks=list;TS.secLog("block");TA.refresh();toast(t("blocked"))}catch(e){handleErr(e)}};
 TA.unblock=async function(uid){
   const list=S.blocks.filter(x=>x!==uid);
-  try{await S.db.doc(TA.priv("blocks")).set({list});S.blocks=list;TA.refresh();toast(t("unblocked"))}catch(e){handleErr(e)}};
+  try{await S.db.doc(TA.priv("blocks")).set({list});S.blocks=list;TS.secLog("unblock");TA.refresh();toast(t("unblocked"))}catch(e){handleErr(e)}};
 
 /* ---------- auth screens (Firebase build) ---------- */
 let authEl=null,verifyEl=null,setupEl=null,authMode="login";
@@ -433,7 +436,7 @@ function showAuth(){
         pGo.disabled=true;try{await S.B.auth.phoneStart(n,"pRc");sent=true;cIn.hidden=false;cIn.focus();pGo.textContent=t("pVerify");toast(t("pSent"))}catch(x){pErr.textContent=pm(x)}pGo.disabled=false;return}
       const c=cIn.value.trim();if(!/^\d{6}$/.test(c)){pErr.textContent=t("pBadCode");return}
       pGo.disabled=true;try{await S.B.auth.phoneConfirm(c)}catch(x){pErr.textContent=pm(x)}pGo.disabled=false};
-    ph=h("div",{class:"or",id:"phoneBox"},h("span",{text:t("pOr")}),pIn,cIn,pErr,holder,pGo)}
+    ph=h("div",{class:"or",id:"phoneBox"},h("span",{text:t("pOr")}),pIn,cIn,pErr,holder,pGo,h("p",{class:"rc-note",text:"Protected by reCAPTCHA · Google Privacy Policy & Terms apply."}))}
   authEl=authWrap(h("div",null,form,ph,g,sw2));paint();stackEl.append(authEl)}
 function showVerify(u){
   hideAuthScreens();
@@ -455,7 +458,7 @@ function stopSession(){
   notifyReady=false;paintAll()}
 async function startSession(u){
   if(S.sessionOf===u.uid)return;
-  S.sessionOf=u.uid;S.authUser=u;S.myId=u.uid;S.offline=false;
+  S.sessionOf=u.uid;S.authUser=u;S.myId=u.uid;S.offline=false;try{TS.secLog("login")}catch(e){}
   const db=S.db;
   if(S.B.seed)S.B.seed(t);
   S.slow=false;S.loadErr=null;
@@ -489,7 +492,7 @@ async function startSession(u){
   if(S.B.kind==="local"&&(!S.me||!S.me.name)){const nm=new URLSearchParams(location.search).get("name")||(S.myId&&S.myId!=="me"?S.myId.charAt(0).toUpperCase()+S.myId.slice(1):t("you"));S.me=Object.assign({about:"",share:false,joinedAt:Date.now()},S.me||{},{name:nm});try{await db.doc("users/"+S.myId).set(S.me)}catch(e){}}
   if(readsOk&&(!S.me||!S.me.name)&&TA.canWrite())openProfile(true);
   if(!early)attach();
-  if(window.TitviCalls)TitviCalls.init({db,myId:()=>S.myId,allow:id=>!!id&&id!==S.myId&&!TA.isBlocked(id),ice:S.B.ice,enabled:S.B.caps.rtc,onHistory:l=>{S.calls=l;if(S.tab==="calls")renderList();paintNav();paintPills()},onChange:c=>TA.onCallChange(c),onEnd:(c,why)=>TA.onCallEnd(c,why)});
+  if(window.TitviCalls)TitviCalls.init({db,myId:()=>S.myId,allow:id=>!!id&&id!==S.myId&&!TA.isBlocked(id)&&TS.callAllowed(id),ice:S.B.ice,enabled:S.B.caps.rtc,onHistory:l=>{S.calls=l;if(S.tab==="calls")renderList();paintNav();paintPills()},onChange:c=>TA.onCallChange(c),onEnd:(c,why)=>TA.onCallEnd(c,why)});
   heartbeat();hb=setInterval(heartbeat,60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)heartbeat()});
   TA.mods.forEach(x=>x.sessionStarted&&x.sessionStarted());
@@ -520,10 +523,15 @@ function settingsCtx(){
     account:()=>({email:(S.authUser&&S.authUser.email)||"",phone:(S.contact&&S.contact.phone)||"",name:TA.realName(S.myId)}),
     profile:()=>({name:S.me&&S.me.name||"",sub:S.me&&S.me.about||"",photo:S.me&&S.me.photo||null,id:S.myId}),
     openProfile:()=>openProfile(),
-    flags:()=>({hideSeen:!!(S.me&&S.me.hideSeen),hidePhoto:!!(S.me&&S.me.hidePhoto),noReceipts:!!(S.me&&S.me.noReceipts)}),
+    flags:()=>{const m=S.me||{};return {hideSeen:!!m.hideSeen,hidePhoto:!!m.hidePhoto,noReceipts:!!m.noReceipts,seenAud:m.seenAud||(m.hideSeen?"none":"all"),photoAud:m.photoAud||(m.hidePhoto?"none":"all"),phoneAud:m.phoneAud||"all",inviteAud:m.inviteAud||"all"}},
+    idToken:async()=>{try{return S.B.auth&&S.B.auth.idToken?await S.B.auth.idToken():null}catch(e){return null}},backendKind:()=>S.B.kind,myId:()=>S.myId,db:()=>S.db,chatList:()=>S.chats||[],
     setFlag:(k,v)=>TA.setProfileFlag(k,v),
     blocked:()=>S.blocks.map(id=>({id,name:TA.nm(id),photo:TA.photo(id)})),unblock:id=>TA.unblock(id),
     canLogout:()=>!!S.B.caps.logout,logout:()=>doLogout(),canDeleteAccount:()=>!!(S.B.auth&&S.B.auth.deleteAccount),deleteAccount:()=>TA.deleteAccount(),
+    emailState:()=>S.authUser&&S.authUser.email?(S.authUser.emailVerified===false?"no":"yes"):"na",
+    resendVerify:async()=>{try{await S.B.auth.resendVerification();return true}catch(e){return false}},
+    hasChatWith:id=>S.chats.some(c=>c.type==="dm"&&(c.members||[]).includes(id)),
+    lockNow:()=>{try{TS.lockNow()}catch(e){}},
     changePassword:async()=>{const em=S.authUser&&S.authUser.email;if(!em||!S.B.auth.resetPassword)return false;try{await S.B.auth.resetPassword(em);return true}catch(e){return false}},
     chatTitle:id=>{const c=TA.chatById(id);return c?TA.chatTitle(c):""},
     openChatId:()=>S.openChatId,leaveChat:id=>{if(S.openChatId===id&&TA.closeChat)TA.closeChat()},

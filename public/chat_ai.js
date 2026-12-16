@@ -79,7 +79,7 @@ const QR={mr:{q:["हो","नाही","नंतर सांगतो"],gree
  hi:{q:["हाँ","नहीं","बाद में बताता हूँ"],greet:["नमस्ते!","कैसे हो?","बोलो"],thanks:["स्वागत है","कोई बात नहीं","😊"],time:["आता हूँ","5 मिनट में","अभी नहीं"],def:["ठीक है","👍","देखता हूँ"]},
  en:{q:["Yes","No","Will tell you later"],greet:["Hello!","How are you?","Tell me"],thanks:["You're welcome","No problem","😊"],time:["Coming","In 5 minutes","Not now"],def:["Okay","👍","Will check"]}};
 function ruleReplies(m){
-  const L=TI.lang||"mr",s=(m.text||"").toLowerCase(),pack=QR[L];
+  const L=TI.base||"mr",s=(m.text||"").toLowerCase(),pack=QR[L]||QR.en;
   if(/\?|का\b|कसा|कसे|काय|कुठे|कधी|क्या|कहाँ|कब|कैसे/.test(s)){if(/(when|कधी|कब|time|वेळ|वाजता)/.test(s))return pack.time;return pack.q}
   if(/(thank|आभार|धन्यवाद|शुक्रिया)/.test(s))return pack.thanks;
   if(/^(hi|hello|hey|नमस्कार|नमस्ते|हाय|good morning|शुभ)/.test(s))return pack.greet;
@@ -105,14 +105,14 @@ function needs(text,to){ // does the text look like a different language/script 
   if(to==="en")return dev(text)>0&&dev(text)>=lat(text)*.5;
   return lat(text)>=4&&lat(text)>dev(text)}
 async function trMsg(m,box,force){
-  const to=TI.lang||"mr";
+  const to=TI.base||"mr";
   if(trCache[m.id]){showTr(box,trCache[m.id]);return}
   try{const r=await translate(m.text,to);trCache[m.id]=r.text;LS.set("tr",trCache);showTr(box,r.text)}catch(e){if(force)toast(t("caiTrFail"))}}
 function showTr(box,text){let e=box.querySelector(".cai-tr");if(!e){e=h("div",{class:"cai-tr"});const meta=box.querySelector(".meta");box.insertBefore(e,meta)}e.textContent=text}
 /* ---------- voice note text ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let sr=null,srText="";
-function startSR(){stopSR();if(!SR)return;srText="";try{sr=new SR();sr.lang={mr:"mr-IN",hi:"hi-IN",en:"en-IN"}[TI.lang||"mr"];sr.continuous=true;sr.interimResults=true;
+function startSR(){stopSR();if(!SR)return;srText="";try{sr=new SR();sr.lang=TI.tr?TI.tr.locale():({mr:"mr-IN",hi:"hi-IN",en:"en-IN"}[TI.lang||"mr"]);sr.continuous=true;sr.interimResults=true;
   sr.onresult=e=>{let s="";for(const r of e.results)s+=r[0].transcript;srText=s.trim()};sr.onend=()=>{};sr.onerror=()=>{};sr.start()}catch(e){sr=null}}
 function stopSR(){try{sr&&sr.stop()}catch(e){}sr=null}
 /* ---------- chat summary ---------- */
@@ -142,7 +142,7 @@ X.menuItems.push(c=>({icon:"wand",label:t("caiSummary"),fn:()=>summarize(c)}));
 X.msgItems.push((m,c)=>m.kind==="text"&&m.text?{icon:"lang2",label:t("caiTranslate"),fn:()=>{const b=document.querySelector('[data-mid="'+m.id+'"]');if(b)trMsg(m,b,true)}}:null);
 X.beforeSend.push(async(doc)=>{if(doc.kind==="audio"){stopSR();if(srText){doc=Object.assign({},doc,{tr:srText.slice(0,600)});srText="";return doc}}});
 X.decorate.push((b,m,c)=>{
-  if(m.kind==="text"&&m.text&&m.by!==S.myId&&c&&(autoOn(c.id)||trCache[m.id])&&needs(m.text,TI.lang||"mr"))trMsg(m,b,false);
+  if(m.kind==="text"&&m.text&&m.by!==S.myId&&c&&(autoOn(c.id)||trCache[m.id])&&needs(m.text,TI.base||"mr"))trMsg(m,b,false);
   if(m.kind==="audio"){
     const vb=h("button",{type:"button",class:"cai-vb","data-vt":m.id,onclick:e=>{e.stopPropagation();let e2=b.querySelector(".cai-vt");
       if(e2){e2.remove();vb.textContent=t("caiVoiceText");return}

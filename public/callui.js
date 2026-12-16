@@ -96,7 +96,7 @@ TA.renderCallList=function(box,q0){
     body.append(h("div",{class:"cl-h"},t("cl_recent")));
     if(!rows.length){
       body.append(h("div",{class:"cl-empty",id:"clEmpty"},h("div",{class:"cl-empty-ic"},icon("phone",34)),h("b",{text:all.length?t("cl_none"):t("noCalls")}),h("small",{text:all.length?"":t("noCallsBody")}),
-        !all.length&&TA.canWrite()?h("button",{type:"button",class:"cl-cta",onclick:()=>TA.pickNewCall()},icon("phone",18)," ",t("newCall")):null));
+        null));
       return}
     for(const d of rows){
       const x=TitviCalls.describe(d),bad=x.kind==="missed";

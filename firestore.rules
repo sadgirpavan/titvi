@@ -18,8 +18,21 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if signedIn() && me() == uid
                     && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 60))
-                    && (!('about' in request.resource.data) || (request.resource.data.about is string && request.resource.data.about.size() <= 300));
+                    && (!('about' in request.resource.data) || (request.resource.data.about is string && request.resource.data.about.size() <= 300))
+                    && (!('seenAud' in request.resource.data) || request.resource.data.seenAud in ['all','contacts','none'])
+                    && (!('photoAud' in request.resource.data) || request.resource.data.photoAud in ['all','contacts','none'])
+                    && (!('phoneAud' in request.resource.data) || request.resource.data.phoneAud in ['all','contacts','none'])
+                    && (!('inviteAud' in request.resource.data) || request.resource.data.inviteAud in ['all','contacts','none']);
       allow delete: if signedIn() && me() == uid;
+    }
+
+    // Premium: only the verification server (service account) writes this. A user can read only their own.
+    match /entitlements/{uid} {
+      allow read: if signedIn() && me() == uid;
+      allow write: if false;
+    }
+    match /purchaseTokens/{id} {
+      allow read, write: if false;
     }
 
     // Private things (phone, email, block list): owner only.

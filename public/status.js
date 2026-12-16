@@ -29,7 +29,7 @@ const ring=(el,seen)=>h("span",{class:"ring"+(seen?" seen":"")},el);
 TA.renderStatusList=function(box,q){
   const groups=byUser(),mine=groups[S.myId]||[],sm=seenMap();
   box.classList.remove("leafy");
-  box.append(h("div",{class:"sec-h",text:t("myStatus")}));
+  if(!mine.length)box.append(h("div",{class:"sec-h",text:t("myStatus")}));
   const last=mine[mine.length-1];
   box.append(h("div",{class:"my-st"},
     h("button",{type:"button",class:"my-main",id:"myStatus",onclick:()=>mine.length?openViewer(S.myId):TA.addStatusMenu()},
@@ -66,25 +66,26 @@ async function post(doc,chunks){
     else await S.db.doc("statuses/"+id).set(full);
     return true}catch(e){TA.handleErr(e);return false}}
 function textStatus(){
-  let bg=0;
+  let bg=0;const SG=TA.songs&&TA.songs.control();
   const ta=h("textarea",{id:"stText",class:"st-ta",maxlength:200,placeholder:t("typeStatus"),"aria-label":t("typeStatus")});
   const paint=()=>{pg.style.background="linear-gradient(160deg,"+BG[bg].split(",").join(",")+")"};
   const go=h("button",{type:"button",class:"sendbtn",id:"stPost","aria-label":t("post"),onclick:async()=>{
     const v=ta.value.trim();if(!v){ta.focus();return}go.disabled=true;
-    if(await post({kind:"text",text:v,color:BG[bg]})){scr.close();toast(t("statusPosted"))}go.disabled=false}},icon("send",22,2));
+    const sg=SG&&SG.get();if(await post(Object.assign({kind:"text",text:v,color:BG[bg]},sg?{song:sg}:{}))){scr.close();toast(t("statusPosted"))}go.disabled=false}},icon("send",22,2));
   const pg=h("section",{class:"sc st-compose",id:"statusText"},
     h("header",{class:"hd dark"},h("button",{type:"button",class:"ib",id:"stBack",onclick:()=>scr.close()},icon("close",24)),h("span",{class:"grow"}),
-      h("button",{type:"button",class:"ib",id:"stColor","aria-label":t("color"),onclick:()=>{bg=(bg+1)%BG.length;paint()}},icon("palette",24))),
+      SG&&SG.button,h("button",{type:"button",class:"ib",id:"stColor","aria-label":t("color"),onclick:()=>{bg=(bg+1)%BG.length;paint()}},icon("palette",24))),
     h("div",{class:"st-mid"},ta),h("div",{class:"st-foot"},h("span",{class:"grow"}),go));
   const scr=TA.pushScreen(pg);paint();setTimeout(()=>ta.focus(),150)}
 async function photoStatus(cam){
   const f=await TU.pickFile("image/*",cam?"environment":null);if(!f)return;
   let img;try{img=await TU.imageToData(f,S.B.limits.img,S.B.limits.imgQ)}catch(e){toast(t("photoBad"));return}
   const cap=h("input",{class:"field",id:"stCaption",maxlength:120,placeholder:t("addCaption"),"aria-label":t("addCaption")});
+  const SG=TA.songs&&TA.songs.control();
   const go=h("button",{type:"button",class:"sendbtn",id:"stPost","aria-label":t("post"),onclick:async()=>{go.disabled=true;
-    if(await post({kind:"image",text:cap.value.trim(),img})){scr.close();toast(t("statusPosted"))}go.disabled=false}},icon("send",22,2));
+    const sg=SG&&SG.get();if(await post(Object.assign({kind:"image",text:cap.value.trim(),img},sg?{song:sg}:{}))){scr.close();toast(t("statusPosted"))}go.disabled=false}},icon("send",22,2));
   const scr=TA.pushScreen(h("section",{class:"sc st-compose img",id:"statusPhoto"},
-    h("header",{class:"hd dark"},h("button",{type:"button",class:"ib",id:"stBack",onclick:()=>scr.close()},icon("close",24))),
+    h("header",{class:"hd dark"},h("button",{type:"button",class:"ib",id:"stBack",onclick:()=>scr.close()},icon("close",24)),h("span",{class:"grow"}),SG&&SG.button),
     h("div",{class:"st-mid"},h("img",{src:img,alt:""})),h("div",{class:"st-foot"},cap,go)))}
 
 /* video: use as is when small enough, otherwise re-encode at a lower bitrate */
@@ -135,17 +136,17 @@ async function loadVideoSrc(x){
 function openViewer(uid){
   const items=(byUser()[uid]||[]);if(!items.length)return;
   const sm=seenMap();let idx=Math.max(0,items.findIndex(x=>!sm[x.id]));if(uid===S.myId)idx=0;
-  let tm=null,vurl=null,vsub=null,paused=false,gone=false;
+  let tm=null,vurl=null,vsub=null,paused=false,gone=false,sga=null;const stopSong=()=>{if(sga){try{sga.pause()}catch(e){}sga=null}};
   const bars=h("div",{class:"st-bars"},items.map(()=>h("i",null,h("b"))));
   const stage=h("div",{class:"st-stage"});
   const nameEl=h("b",{text:uid===S.myId?t("myStatus"):TA.nm(uid)}),timeEl=h("small");
   const foot=h("div",{class:"st-vfoot"});
   const hdr=h("div",{class:"st-vhead"},h("button",{type:"button",class:"ib",id:"svBack",onclick:()=>scr.close()},icon("back",24)),TA.av(uid,38),h("div",{class:"st-who"},nameEl,timeEl));
   const left=h("button",{type:"button",class:"st-nav l","aria-label":"prev",id:"svPrev",onclick:()=>go(idx-1)}),right=h("button",{type:"button",class:"st-nav r","aria-label":"next",id:"svNext",onclick:()=>go(idx+1)});
-  const scr=TA.pushScreen(h("section",{class:"sc st-view",id:"statusViewer"},stage,left,right,bars,hdr,foot),{onClose:()=>{gone=true;clearTimeout(tm);if(vurl)URL.revokeObjectURL(vurl);if(vsub)vsub();viewer=null}});
+  const scr=TA.pushScreen(h("section",{class:"sc st-view",id:"statusViewer"},stage,left,right,bars,hdr,foot),{onClose:()=>{gone=true;stopSong();clearTimeout(tm);if(vurl)URL.revokeObjectURL(vurl);if(vsub)vsub();viewer=null}});
   viewer=scr;
   function go(i){
-    clearTimeout(tm);if(vsub){vsub();vsub=null}
+    clearTimeout(tm);stopSong();if(vsub){vsub();vsub=null}
     if(i<0)i=0;if(i>=items.length){scr.close();return}
     idx=i;show()}
   async function show(){
@@ -165,6 +166,7 @@ function openViewer(uid){
         stage.textContent="";
         const v=h("video",{src:vurl,autoplay:true,playsinline:true,class:"st-video",id:"svVideo"});v.onended=()=>go(idx+1);
         v.onloadedmetadata=()=>animate(((isFinite(v.duration)&&v.duration)||10)*1000,false);v.play().catch(()=>{});stage.append(v);if(x.text)stage.append(h("p",{class:"st-cap",text:x.text}));ms=0}}
+    if(x.song&&x.kind!=="video"&&TA.songs&&TA.songs.ok(x.song)){try{sga=new Audio(x.song.u);sga.loop=true;sga.volume=.9;sga.play().catch(()=>{});stage.append(h("p",{class:"st-song",text:"🎵 "+String(x.song.t||"").slice(0,60)}))}catch(e){sga=null}}
     if(ms)animate(ms,true);
     if(uid===S.myId)ownFoot(x);else replyFoot(x)}
   function animate(ms,timed){

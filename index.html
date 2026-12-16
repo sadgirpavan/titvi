@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#FFFFFF">
 <title>Titvi</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
@@ -19,6 +20,7 @@
 <script>
 (function(){var t=setTimeout(function(){if(document.getElementById("app"))return;var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:999;background:#fff;color:#2A1458;font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center";d.innerHTML="<b style=\"font-size:28px\">Titvi</b><p>ॲप सुरू होऊ शकले नाही. इंटरनेट तपासा आणि पान पुन्हा लोड करा.<br>Could not start. Check your internet and reload.</p><button onclick=\"location.reload()\" style=\"padding:12px 24px;border:0;border-radius:24px;background:#6D3AEA;color:#fff;font-size:16px\">पुन्हा प्रयत्न / Reload</button>";document.body.appendChild(d)},12000);window.__titviBoot=t})();
 </script>
+<script src="ai-endpoint.js"></script>
 <script src="i18n.js"></script>
 <script src="langs.js"></script>
 <script src="ui.js"></script>
@@ -28,6 +30,7 @@
 <script src="settings.js"></script>
 <script src="chat.js"></script>
 <script src="groups.js"></script>
+<script src="songs.js"></script>
 <script src="status.js"></script>
 <script src="features.js"></script>
 <script src="callui.js"></script>
@@ -47,6 +50,7 @@
 <script src="reelmaker.js"></script>
 <script src="cloudmsg.js"></script>
 <script src="themestudio.js"></script>
+<script src="settings2.js"></script>
 <script type="module" src="./src/main.js"></script>
 
 <script>
@@ -61,6 +65,5 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-
 </body>
 </html>

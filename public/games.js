@@ -64,7 +64,7 @@ function openHub(){
   const hero=h("div",{class:"gz-hero"},
     h("div",{class:"gz-brand"},h("span",{class:"gz-logo"},TU.logo(46,{body:"#fff",eye:"#2A1458"})),
       h("div",{},h("b",{text:"Titvi"}),h("small",{text:"Play • Enjoy • Relax"}))),
-    h("div",{class:"gz-banner"},h("span",{class:"gz-bic"},icon("games",24,1.8)),h("b",{text:t("fx_gamesT")}),h("em",{text:t("gTen")+" ★"})));
+    h("div",{class:"gz-banner"},h("span",{class:"gz-bic"},icon("games",24,1.8)),h("em",{text:t("gTen")+" ★"})));
   const scroll=h("div",{class:"gz-scroll"},hero,grid);
   const paint=()=>{
     grid.textContent="";

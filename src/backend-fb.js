@@ -66,6 +66,7 @@ export function makeBackend() {
       register: async (email, pass) => { const c = await createUserWithEmailAndPassword(auth, email, pass); await sendEmailVerification(c.user); return c.user; },
       login: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
       logout: () => signOut(auth),
+      idToken: async () => (auth.currentUser ? auth.currentUser.getIdToken() : null),
       /* Play Store rule: the person can delete the account inside the app. Erases profile, contact info, private data,
          own reels and statuses, then the login itself. Messages already delivered stay in the other person's chat. */
       deleteAccount: async () => {
@@ -103,7 +104,7 @@ export function makeBackend() {
     },
     priv: (u, name) => name === "contact" ? "contacts/" + u : "userdata/" + u + "/private/" + name,
     caps: { rtc: true, media: true, logout: true, readOnly: false, push: false },
-    limits: { img: 1024, imgQ: 0.72, avatar: 256, docChars: 700000, vidBytes: 5e6, vidSec: 30 },
+    limits: { img: 1024, imgQ: 0.72, avatar: 256, docChars: 700000, vidBytes: 9e6, vidSec: 120 },
     ice: iceServers,
     label: "firebase",
     seed() {}, wipe() {}, usageBytes() { return 0; }

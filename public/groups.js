@@ -9,7 +9,7 @@ TA.mod({reset(){info=null},chatsChanged(){if(info)info.render()},usersChanged(){
 
 TA.newGroup=function(){
   if(!TA.canWrite())return;
-  TA.pickPeople({title:t("newGroup"),multi:true,ctaLabel:t("next"),onDone:ids=>nameStep(ids)})};
+  TA.pickPeople({title:t("newGroup"),multi:true,invite:true,ctaLabel:t("next"),onDone:ids=>nameStep(ids)})};
 
 function nameStep(ids){
   let photo=null;
@@ -74,7 +74,7 @@ async function changePhoto(c){
   actionSheet(t("changePhoto"),[{icon:"image",label:t("fromGallery"),fn:async()=>{const f=await TU.pickFile("image/*");if(!f)return;try{upd(c,{photo:await TU.squareToData(f,S.B.limits.avatar,.8)})}catch(e){toast(t("photoBad"))}}},
     c.photo?{icon:"trash",label:t("removePhoto"),danger:true,fn:()=>upd(c,{photo:null})}:null])}
 function addMembers(c){
-  TA.pickPeople({title:t("addMembers"),multi:true,exclude:c.members||[],ctaLabel:t("add"),onDone:async ids=>{
+  TA.pickPeople({title:t("addMembers"),multi:true,invite:true,exclude:c.members||[],ctaLabel:t("add"),onDone:async ids=>{
     const members=[...new Set([...(c.members||[]),...ids])];
     if(await upd(c,{members}))for(const u of ids)await sys(c.id,"added",u)}})}
 function memberMenu(c,u){

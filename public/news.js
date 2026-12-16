@@ -37,10 +37,10 @@ TU.addCSS(`
 .nw-brk em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;background:rgba(255,255,255,.22);padding:3px 8px;border-radius:99px;flex:none}
 .nw-brk span{font-weight:600;line-height:1.35;font-size:14.5px}
 .nw-hero{display:block;margin:8px 14px;border-radius:20px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 18px rgba(75,33,168,.1);text-align:left;width:calc(100% - 28px);padding:0}
-.nw-hero .im{height:170px;background:var(--soft) center/cover no-repeat}
+.nw-hero .im{height:170px;background:var(--soft)}.nw-hero .im img,.nw-card .im img{width:100%;height:100%;object-fit:cover;display:block}
 .nw-hero .tx{padding:12px 14px}
 .nw-card{display:flex;gap:12px;padding:12px 14px;margin:0 14px;border-bottom:1px solid var(--line);text-align:left;width:calc(100% - 28px);background:none;align-items:flex-start}
-.nw-card .im{width:92px;height:76px;border-radius:12px;background:var(--soft) center/cover no-repeat;flex:none}
+.nw-card .im{width:92px;height:76px;border-radius:12px;background:var(--soft);overflow:hidden;flex:none}
 .nw-card .tx{flex:1;min-width:0}
 .nw-t{font-weight:600;line-height:1.35;font-size:15px;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .nw-m{margin-top:5px;font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -96,13 +96,14 @@ window.__news={parseXML,guess,loadLang,fetchFeed,SRC};
 /* ---- ui ---- */
 const ago=ts=>{if(!ts)return "";const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?t("nwNow"):m<60?t("nwMin",{n:m}):m<1440?t("nwHr",{n:Math.round(m/60)}):t("nwDay",{n:Math.round(m/1440)})};
 const bmKey=i=>i.link;
+function imEl(i){if(!i.img)return null;const d=document.createElement("div");d.className="im";const g=document.createElement("img");g.alt="";g.loading="lazy";g.decoding="async";g.referrerPolicy="no-referrer";g.onerror=()=>d.remove();g.onload=()=>{if(g.naturalWidth<40)d.remove()};g.src=i.img;d.append(g);return d}
 function open(){
   let lang=LS.get("lang",TI.lang||"mr");if(!SRC[lang])lang="mr";
   let cat="top",data=null,loading=false,liveT=null,brkT=null,brkI=0,offline=false;
   const sc=TA.features.screen({id:"newsScreen",title:t("nwTitle"),sub:t("nwLangs")+": "+({mr:"मराठी",hi:"हिन्दी",en:"English"}[lang]),
    right:[h("button",{type:"button",class:"ib",id:"nwRefresh","aria-label":"refresh",onclick:()=>refresh(true)},icon("refresh",22))],
    onClose:()=>{clearInterval(liveT);clearInterval(brkT)}});
-  const langBox=h("div",{class:"nw-langs",id:"nwLangs"},[["mr","मराठी"],["hi","हिन्दी"],["en","English"]].map(([k,n])=>h("button",{type:"button",id:"nwl_"+k,class:k===lang?"on":"",onclick:()=>{lang=k;LS.set("lang",k);langBox.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.id==="nwl_"+k));load()}},n)));
+  const langBox=h("div",{class:"nw-langs",id:"nwLangs"},[["mr","मराठी"],["hi","हिन्दी"],["en","English"]].map(([k,n])=>h("button",{type:"button",id:"nwl_"+k,class:k===lang?"on":"",onclick:()=>{lang=k;LS.set("lang",k);{const sp=document.querySelector("#newsScreen .hd-tx p");if(sp)sp.textContent=t("nwLangs")+": "+({mr:"मराठी",hi:"हिन्दी",en:"English"}[k])}langBox.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.id==="nwl_"+k));load()}},n)));
   const tabs=h("div",{class:"fx-tabs",id:"nwTabs"});
   const status=h("div",{class:"nw-status",id:"nwStatus"});
   const scroll=h("div",{class:"fx-scroll",id:"nwList"});
@@ -121,15 +122,15 @@ function open(){
   function article(i){
     const a=TA.features.screen({id:"newsArt",title:i.src||t("nwTitle"),sub:ago(i.ts)});
     const bm=h("button",{type:"button",class:"btn ghost nw-bm"+(isBm(i)?" on":""),id:"nwArtSave",onclick:()=>{toggleBm(i);bm.classList.toggle("on",isBm(i));if(cat==="saved")draw()}},icon("bookmark",18)," ",t("nwSave"));
-    a.body.append(h("div",{class:"nw-art"},i.img?h("div",{class:"im",style:"background-image:url('"+i.img.replace(/'/g,"%27")+"')"}):null,h("h2",{text:i.title}),h("p",{text:i.desc||t("nwNoDesc")}),
+    a.body.append(h("div",{class:"nw-art"},imEl(i),h("h2",{text:i.title}),h("p",{text:i.desc||t("nwNoDesc")}),
       h("div",{class:"acts"},
         h("button",{type:"button",class:"btn",id:"nwArtOpen",onclick:()=>{window.open(i.link,"_blank","noopener")}},icon("external",18)," ",t("nwRead")),
         h("button",{type:"button",class:"btn ghost",id:"nwArtShare",onclick:()=>TA.shareText(i.title+"\n"+i.link,t("nwShare"))},icon("share",18)," ",t("nwShare")),bm)))}
   function card(i,hero){
     const bg=i.img?`background-image:url('${i.img.replace(/'/g,"%27")}')`:"";
     const meta=h("div",{class:"nw-m"},h("b",{text:i.src||""}),h("span",{text:ago(i.ts)}));
-    if(hero)return h("button",{type:"button",class:"nw-hero","data-n":"hero",onclick:()=>article(i)},i.img?h("div",{class:"im",style:bg}):null,h("div",{class:"tx"},h("div",{class:"nw-t",style:"font-size:17px",text:i.title}),meta));
-    return h("button",{type:"button",class:"nw-card",onclick:()=>article(i)},i.img?h("div",{class:"im",style:bg}):null,h("div",{class:"tx"},h("div",{class:"nw-t",text:i.title}),meta))}
+    if(hero)return h("button",{type:"button",class:"nw-hero","data-n":"hero",onclick:()=>article(i)},imEl(i),h("div",{class:"tx"},h("div",{class:"nw-t",style:"font-size:17px",text:i.title}),meta));
+    return h("button",{type:"button",class:"nw-card",onclick:()=>article(i)},imEl(i),h("div",{class:"tx"},h("div",{class:"nw-t",text:i.title}),meta))}
   function draw(){
     scroll.textContent="";clearInterval(brkT);
     status.textContent="";status.classList.toggle("off",offline);

@@ -8,6 +8,20 @@ export default{
     if(req.method==="OPTIONS")return new Response(null,{headers:CORS});
     if(req.method!=="POST")return json({error:"POST only"},405);
     let b;try{b=await req.json()}catch(e){return json({error:"bad json"},400)}
+    if(b.task==="translate"){
+      // UI translation for the Titvi language system: {task:"translate",target:"gu",targetName:"Gujarati",texts:[...]} -> {texts:[...]}
+      try{
+        const texts=(Array.isArray(b.texts)?b.texts:[]).slice(0,60).map(x=>String(x).slice(0,400));
+        const name=String(b.targetName||b.target||"").slice(0,60);if(!texts.length||!name)return json({error:"bad request"},400);
+        const r=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[
+          {role:"system",content:"You translate app interface text from English to "+name+". The user sends a JSON array of strings. Reply with ONLY a JSON array of the same length, same order, each string translated naturally and briefly. Keep placeholders like {0}, {1} exactly as they are. Keep emoji and punctuation. Do not add explanations."},
+          {role:"user",content:JSON.stringify(texts)}],max_tokens:3500});
+        let out=r.response||"";const m=/\[[\s\S]*\]/.exec(out);if(m)out=m[0];
+        const arr=JSON.parse(out);
+        if(!Array.isArray(arr)||arr.length!==texts.length)return json({error:"length mismatch"},502);
+        return json({texts:arr.map(String)});
+      }catch(e){return json({error:String(e&&e.message||e)},500)}
+    }
     if(b.task==="image"){
       try{
         let p=String(b.prompt||"").slice(0,300);if(!p)return json({error:"no prompt"},400);

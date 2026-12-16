@@ -44,7 +44,7 @@ async function sendRaw(c,doc){
 const queue=()=>LS.get("q",[]).filter(x=>x.by===S.myId);
 const saveQ=q=>LS.set("q",q);
 async function pump(){
-  if(!S.myId||!TA.canWrite())return;
+  if(document.hidden||!S.myId||!TA.canWrite())return;
   const all=LS.get("q",[]),now=Date.now(),due=all.filter(x=>x.by===S.myId&&x.at<=now);
   if(!due.length)return;
   saveQ(all.filter(x=>!due.includes(x)));
@@ -126,10 +126,10 @@ X.attachItems.push(c=>({icon:"clock",label:t("cmSched"),fn:()=>{const ta=documen
 X.menuItems.push(c=>({icon:"clock",label:t("cmSchedList"),fn:()=>schedList(c)}));
 X.menuItems.push(c=>({icon:"timer",label:t("cmDis")+": "+t((DIS.find(d=>d[0]===(c.disap||0))||DIS[0])[1]),fn:()=>disSheet(c)}));
 X.kinds.poll=renderPoll;
-X.beforeSend.push((doc,c)=>{if(c&&c.disap&&doc.kind!=="system")return Object.assign({},doc,{exp:Date.now()+c.disap})});
+X.beforeSend.push((doc,c)=>{const d=c&&(c.disap||(window.TS&&TS.pref("autoDel"))||0);if(c&&d&&doc.kind!=="system")return Object.assign({},doc,{exp:Date.now()+d})});
 X.filter.push(list=>{const now=Date.now();return list.filter(m=>!(m.exp&&m.exp<now))});
 X.onMsgs.push((msgs,c)=>sweep(msgs,c));
-setInterval(()=>{const c=TA.chatCur&&TA.chatCur();if(c){sweep(TA.chatMsgs(),TA.chatById(c.id));TA.chatRedraw()}},30000);
+setInterval(()=>{if(document.hidden)return;const c=TA.chatCur&&TA.chatCur();if(c){sweep(TA.chatMsgs(),TA.chatById(c.id));TA.chatRedraw()}},30000);
 X.msgItems.push((m,c)=>m.by===S.myId&&m.kind==="text"&&!m.exp?{icon:"edit2",label:t("cmEdit"),fn:()=>editSheet(m,c)}:(m.by===S.myId&&m.kind==="text"?{icon:"edit2",label:t("cmEdit"),fn:()=>editSheet(m,c)}:null));
 X.decorate.push((b,m,c)=>{
   const meta=b.querySelector(".meta");if(!meta)return;

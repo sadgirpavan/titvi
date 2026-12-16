@@ -161,7 +161,7 @@ function paintComposer(){
   const paintAct=()=>{const has=!!ta.value.trim();act.textContent="";act.append(icon(has?"send":"mic",22,2));act.setAttribute("aria-label",t(has?"send":"voiceMsg"));act.dataset.mode=has?"send":"mic"};
   const grow=()=>{ta.style.height="auto";ta.style.height=Math.min(120,ta.scrollHeight)+"px"};
   ta.addEventListener("input",()=>{paintAct();grow()});
-  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!/Android|iPhone|iPad/i.test(navigator.userAgent)){e.preventDefault();doSend()}});
+  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&(TS.enterSendMobile()||!/Android|iPhone|iPad/i.test(navigator.userAgent))){e.preventDefault();doSend()}});
   ta.addEventListener("focus",()=>{setPanel(null)});
   const doSend=()=>{const v=ta.value.trim();if(!v)return;ta.value="";paintAct();grow();send({kind:"text",text:v})};
   act.onclick=()=>{act.dataset.mode==="send"?doSend():startRec()};
