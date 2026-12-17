@@ -51,7 +51,18 @@ jobs:
       - name: Put the APK on the Releases page
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "gapp-${{ github.run_number }}" gapp.apk --title "Gapp 1.0.${{ github.run_number }}" --notes "Download gapp.apk on your phone and open it." --target "$GITHUB_SHA"
+        run: |
+          T="gapp-${{ github.run_number }}"
+          # GitHub sometimes answers with a temporary error, so try again and finish a half-made release.
+          for n in 1 2 3 4 5 6; do
+            if gh release view "$T" >/dev/null 2>&1; then
+              gh release upload "$T" gapp.apk --clobber && gh release edit "$T" --draft=false && exit 0
+            else
+              gh release create "$T" gapp.apk --title "Gapp 1.0.${{ github.run_number }}" --notes "Download gapp.apk on your phone and open it." --target "$GITHUB_SHA" && exit 0
+            fi
+            sleep $((n * 15))
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: gapp-apk

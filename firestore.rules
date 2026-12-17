@@ -231,7 +231,7 @@ service cloud.firestore {
           allow create: if g_inRoom(id) && g_now().u == g_me() && g_now().k == id && g_now().get('t', '').size() <= 4000
                         && !g_blocked(g_room(id)) && (g_room(id).get('ao', false) == false || g_room(id).by == g_me());
           allow update: if g_inRoom(id) && g_now().u == g_was().u && (
-              (g_was().u == g_me() && g_changed().hasOnly(['t', 'e', 'x', 'p', 'poll', 'o1', 'sq', 'au', 'r', 'v']))
+              (g_was().u == g_me() && g_changed().hasOnly(['t', 'e', 'x', 'p', 'poll', 'o1', 'sq', 'au', 'f', 'r', 'v']))
               || (g_changed().hasOnly(['r']) && g_ownKey('r'))
               || (g_changed().hasOnly(['v']) && g_ownKey('v'))
               || (g_changed().hasOnly(['sn']) && g_ownKey('sn')));
