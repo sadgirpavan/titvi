@@ -102,7 +102,12 @@ export function makeBackend(me, email) {
     watch(c, fn, bad) { cb[c] = fn; if (c === "rooms") fail = bad; emit(c); },
     set: (c, i, d) => run(async () => {
       if (c === "rooms") { const s = await getDoc(D("rooms", i)); if (s.exists()) return; }
-      if (c === "stories" || c === "pics" && d.st) d = { ...d, to: contacts() };
+      if (c === "stories" || c === "pics" && d.st) {
+        // Who may see a status: all contacts, only the picked ones, or all but some; mentioned people always.
+        const all = contacts(); let to = Array.isArray(d.only) ? d.only.filter(u => all.includes(u)) : all;
+        if (Array.isArray(d.skip)) to = to.filter(u => !d.skip.includes(u));
+        d = { ...d, to: [...new Set([me, ...to, ...(d.mn || []).filter(u => all.includes(u))])].slice(0, 400) }; delete d.only; delete d.skip;
+      }
       if (c === "pics") d = { ...d, u: me };
       if (c === "msgs") where4.set(i, d.k);
       if (c === "pics" && d.n) return setDoc(ref(c, i, d), d); // part of a file: wait until the server has it

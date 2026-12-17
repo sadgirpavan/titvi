@@ -254,7 +254,10 @@ service cloud.firestore {
       match /stories/{id} {
         allow get, list: if g_ok() && g_me() in g_was().to;
         allow create: if g_ok() && g_now().u == g_me() && g_me() in g_now().to && g_now().to.size() <= 400;
-        allow update: if g_ok() && g_me() in g_was().to && g_changed().hasOnly(['vw', 'r']) && g_ownKey('vw') && g_ownKey('r');
+        // viewers: seen, reaction, like and their own comments; the owner may also remove comments.
+        allow update: if g_ok() && g_me() in g_was().to && (
+                        (g_changed().hasOnly(['vw', 'r', 'lk', 'cm']) && g_ownKey('vw') && g_ownKey('r') && g_ownKey('lk') && g_ownKey('cm'))
+                        || (g_was().u == g_me() && g_changed().hasOnly(['cm'])));
         allow delete: if g_ok() && g_was().u == g_me();
       }
 
