@@ -29,7 +29,10 @@ jobs:
           path: .android-home/debug.keystore
           key: gapp-debug-key-1
       - name: Install packages
-        run: npm install
+        run: |
+          # The package site sometimes misses a file for a minute, so try again.
+          for n in 1 2 3 4; do npm install && exit 0; npm cache clean --force; sleep $((n * 20)); done
+          exit 1
       - name: Build web app
         run: npm run build
       - name: Create Android project, icons, permissions and sync
