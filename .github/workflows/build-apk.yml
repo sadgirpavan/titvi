@@ -35,6 +35,7 @@ jobs:
       - name: Create Android project, icons, permissions and sync
         run: |
           npx cap add android
+          cp native/*.java android/app/src/main/java/com/sadgirpavan/gapp/
           npx capacitor-assets generate --android
           M=android/app/src/main/AndroidManifest.xml
           for P in CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS VIBRATE POST_NOTIFICATIONS; do

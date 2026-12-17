@@ -1,4 +1,4 @@
-import { Capacitor, SystemBars } from "@capacitor/core";
+import { Capacitor, SystemBars, registerPlugin } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Filesystem, Directory } from "@capacitor/filesystem";
@@ -10,6 +10,8 @@ import { boot } from "./app.js";
 const native = Capacitor.isNativePlatform();
 // Clock and battery icons: light on dark themes, dark on light ones.
 window.gappBars = dark => { if (native) SystemBars?.setStyle?.({ style: dark ? "DARK" : "LIGHT" })?.catch?.(() => {}); };
+// Bytes moved by the phone so far; the page turns two readings into a speed.
+if (native) { const net = registerPlugin("NetSpeed"); window.gappNet = async () => (await net.read()).bytes; }
 let nid = 1, allowed = false;
 boot({
   fb, iceServers, native,
