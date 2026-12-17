@@ -1,0 +1,128 @@
+// Firebase side of Gapp: sign-in, private rooms, live messages, stories, calls.
+import { initializeApp } from "firebase/app";
+import {
+  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification,
+  sendPasswordResetEmail, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential
+} from "firebase/auth";
+import {
+  initializeFirestore, persistentLocalCache, doc, collection, setDoc, getDoc, getDocs, deleteDoc,
+  query, where, orderBy, limit, onSnapshot, documentId, arrayUnion, arrayRemove
+} from "firebase/firestore";
+import { firebaseConfig } from "./firebase-config.js";
+
+export const configured = !String(firebaseConfig.apiKey || "").startsWith("PASTE");
+const app = configured ? initializeApp(firebaseConfig) : null;
+const auth = app && initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+const db = app && initializeFirestore(app, { localCache: persistentLocalCache(), ignoreUndefinedProperties: true });
+
+export const account = {
+  watch: fn => onAuthStateChanged(auth, fn),
+  user: () => auth.currentUser,
+  async signUp(email, pass) {
+    const c = await createUserWithEmailAndPassword(auth, email, pass);
+    await sendEmailVerification(c.user);
+    return c.user;
+  },
+  async signIn(email, pass) { return (await signInWithEmailAndPassword(auth, email, pass)).user; },
+  resend: () => sendEmailVerification(auth.currentUser),
+  async verified() {
+    await auth.currentUser.reload();
+    if (!auth.currentUser.emailVerified) return false;
+    await auth.currentUser.getIdToken(true);
+    return true;
+  },
+  reset: email => sendPasswordResetEmail(auth, email),
+  signOut: () => signOut(auth),
+  async remove(pass) {
+    const u = auth.currentUser;
+    await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, pass));
+    await deleteDoc(doc(db, "mail", u.email.toLowerCase())).catch(() => {});
+    await deleteDoc(doc(db, "people", u.uid)).catch(() => {});
+    await deleteUser(u);
+  }
+};
+
+const code = e => ({ "permission-denied": "invalid_argument", "resource-exhausted": "quota_exceeded", unavailable: "unavailable" }[e?.code] || "other");
+const run = async fn => { try { return await fn(); } catch (e) { console.warn("gapp", e?.code || e); throw { code: code(e) }; } };
+const PAGE = 120;
+
+export function makeBackend(me, email) {
+  const cb = {}, timer = {}, rooms = new Map(), msgs = new Map(), reads = new Map(), people = new Map(), stories = new Map(), calls = new Map();
+  const roomOff = new Map(), peopleOff = new Map(), where4 = new Map();
+  let ready = false, fail = null;
+  const flat = M => { const o = new Map(); for (const m of M.values()) for (const [k, v] of m) o.set(k, v); return o; };
+  const data = { rooms: () => new Map(rooms), msgs: () => flat(msgs), reads: () => flat(reads), people: () => new Map(people), stories: () => new Map(stories), calls: () => new Map(calls) };
+  const emit = c => { if (!ready || !cb[c]) return; clearTimeout(timer[c]); timer[c] = setTimeout(() => cb[c](data[c](), false), 30); };
+  const open = () => { if (ready) return; ready = true; for (const c in cb) emit(c); };
+  const contacts = () => { const s = new Set([me]); for (const r of rooms.values()) if (r.t === "d" && !(r.bl && Object.values(r.bl).some(Boolean))) r.m.forEach(u => s.add(u)); return [...s].slice(0, 400); };
+  const needPeople = () => {
+    const s = new Set([me]); for (const r of rooms.values()) (r.m || []).forEach(u => s.add(u)); for (const x of stories.values()) s.add(x.u);
+    const miss = [...s].filter(u => !peopleOff.has(u));
+    for (let i = 0; i < miss.length; i += 30) {
+      const part = miss.slice(i, i + 30);
+      const off = onSnapshot(query(collection(db, "people"), where(documentId(), "in", part)), q => { q.docs.forEach(d => people.set(d.id, { ...d.data(), id: d.id })); emit("people"); }, () => part.forEach(u => peopleOff.delete(u)));
+      part.forEach(u => peopleOff.set(u, off));
+    }
+  };
+  const joinRoom = id => {
+    if (roomOff.has(id)) return;
+    const a = onSnapshot(query(collection(db, "rooms", id, "msgs"), orderBy("at", "desc"), limit(PAGE)), q => {
+      msgs.set(id, new Map(q.docs.map(d => [d.id, { ...d.data(), id: d.id, k: id }]))); q.docs.forEach(d => where4.set(d.id, id)); emit("msgs");
+    }, () => {});
+    const b = onSnapshot(collection(db, "rooms", id, "reads"), q => { reads.set(id, new Map(q.docs.map(d => [id + "~" + d.id, { at: 0, ...d.data(), k: id, u: d.id }]))); emit("reads"); }, () => {});
+    roomOff.set(id, () => { a(); b(); });
+  };
+  const stop = [
+    onSnapshot(query(collection(db, "rooms"), where("m", "array-contains", me)), { includeMetadataChanges: true }, q => {
+      rooms.clear(); q.docs.forEach(d => rooms.set(d.id, { ...d.data(), id: d.id }));
+      for (const id of rooms.keys()) joinRoom(id);
+      for (const [id, off] of roomOff) if (!rooms.has(id)) { off(); roomOff.delete(id); msgs.delete(id); reads.delete(id); emit("msgs"); }
+      needPeople(); emit("rooms");
+      if (!q.metadata.fromCache || rooms.size) setTimeout(open, 250);
+    }, e => fail?.(e)),
+    onSnapshot(query(collection(db, "stories"), where("to", "array-contains", me)), q => { stories.clear(); q.docs.forEach(d => stories.set(d.id, { ...d.data(), id: d.id })); needPeople(); emit("stories"); }, () => {}),
+    onSnapshot(query(collection(db, "calls"), where("p", "array-contains", me)), q => { calls.clear(); q.docs.forEach(d => calls.set(d.id, { ...d.data(), id: d.id })); emit("calls"); }, () => {})
+  ];
+  needPeople();
+  setTimeout(open, 6000);
+  setDoc(doc(db, "mail", email.toLowerCase()), { u: me }).catch(() => {});
+
+  const ref = (c, i, d) => {
+    if (c === "msgs") return doc(db, "rooms", d?.k || where4.get(i) || "none", "msgs", i);
+    if (c === "reads") { const [k, u] = i.split("~"); return doc(db, "rooms", k, "reads", u); }
+    return doc(db, c, i);
+  };
+  // Firestore finishes a write only when the server answers. Offline, it is already queued on the phone.
+  const queued = p => Promise.race([p, new Promise(r => setTimeout(r, navigator.onLine === false ? 50 : 8000))]);
+  return {
+    live: true, native: true,
+    watch(c, fn, bad) { cb[c] = fn; if (c === "rooms") fail = bad; emit(c); },
+    set: (c, i, d) => run(async () => {
+      if (c === "rooms") { const s = await getDoc(doc(db, "rooms", i)); if (s.exists()) return; }
+      if (c === "stories" || c === "pics" && d.st) d = { ...d, to: contacts() };
+      if (c === "pics") d = { ...d, u: me };
+      if (c === "msgs") where4.set(i, d.k);
+      return queued(setDoc(ref(c, i, d), d, c === "people" || c === "reads" ? { merge: true } : {}));
+    }),
+    update: (c, i, d) => run(() => queued(setDoc(ref(c, i, d), d, { merge: true }))),
+    del: (c, i) => run(() => queued(deleteDoc(ref(c, i)))),
+    one: (c, i) => run(async () => { const s = await getDoc(ref(c, i)); return s.exists() ? s.data() : null; }),
+    room: id => run(async () => { const q = await getDocs(query(collection(db, "rooms", id, "msgs"), orderBy("at", "desc"), limit(1000))); q.docs.forEach(d => where4.set(d.id, id)); return q.docs.map(d => ({ ...d.data(), id: d.id, k: id })); }),
+    more: id => (msgs.get(id)?.size || 0) >= PAGE,
+    find: mail => run(async () => { const s = await getDoc(doc(db, "mail", mail.trim().toLowerCase())); if (!s.exists()) return null; const u = s.data().u, p = await getDoc(doc(db, "people", u)); if (p.exists()) { people.set(u, { ...p.data(), id: u }); emit("people"); } return u; }),
+    members: (id, add, u) => run(() => setDoc(doc(db, "rooms", id), { m: add ? arrayUnion(u) : arrayRemove(u) }, { merge: true })),
+    typing: k => setDoc(doc(db, "rooms", k, "reads", me), { k, u: me, ty: Date.now() }, { merge: true }).catch(() => {}),
+    here: on => setDoc(doc(db, "people", me), { on: on ? Date.now() : 0 }, { merge: true }).catch(() => {}),
+    report: d => run(() => setDoc(doc(collection(db, "reports")), { ...d, by: me, at: Date.now() })),
+    call: {
+      make: d => run(async () => { const r = doc(collection(db, "calls")); await setDoc(r, d); return r.id; }),
+      put: (id, d) => run(() => setDoc(doc(db, "calls", id), d, { merge: true })),
+      drop: id => deleteDoc(doc(db, "calls", id)).catch(() => {}),
+      watch: (id, fn) => onSnapshot(doc(db, "calls", id), s => fn(s.exists() ? s.data() : null), () => fn(null)),
+      ice: (id, c) => setDoc(doc(collection(db, "calls", id, "ice")), { u: me, c }).catch(() => {}),
+      onIce: (id, fn) => { const had = new Set(); return onSnapshot(collection(db, "calls", id, "ice"), q => q.docs.forEach(d => { if (!had.has(d.id)) { had.add(d.id); if (d.data().u !== me) fn(d.data().c); } }), () => {}); }
+    },
+    close() { stop.forEach(f => f()); roomOff.forEach(f => f()); new Set(peopleOff.values()).forEach(f => f()); }
+  };
+}

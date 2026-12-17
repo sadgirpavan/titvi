@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ok() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.uid; }
+    function room(id) { return get(/databases/$(database)/documents/rooms/$(id)).data; }
+    function inRoom(id) { return ok() && me() in room(id).m; }
+    function now() { return request.resource.data; }
+    function was() { return resource.data; }
+    function changed() { return now().diff(was()).affectedKeys(); }
+    // Of a map field, only the writer's own entry may change.
+    function ownKey(f) { return now().get(f, {}).diff(was().get(f, {})).affectedKeys().hasOnly([me()]); }
+    function blocked(r) { return 'bl' in r && r.bl.values().hasAny([true]); }
+
+    // Name and photo. Only signed-in people read them, one by one or by id; only the owner writes.
+    match /people/{uid} {
+      allow read: if ok();
+      allow create, update: if ok() && uid == me() && now().get('name', '').size() <= 30;
+      allow delete: if request.auth != null && uid == me();
+    }
+
+    // Find a friend by their exact email. The list itself cannot be read.
+    match /mail/{email} {
+      allow get: if ok();
+      allow create, update: if ok() && email == request.auth.token.email.lower() && now().u == me();
+      allow delete: if request.auth != null && email == request.auth.token.email.lower();
+    }
+
+    match /rooms/{id} {
+      allow get: if ok() && (resource == null || me() in was().m);
+      allow list: if ok() && me() in was().m;
+      allow create: if ok() && now().by == me() && me() in now().m
+                    && (now().get('t', 'g') == 'd' ? now().m.size() <= 2 : now().m == [me()]);
+      allow update: if ok() && me() in was().m && now().by == was().by && now().get('t', 'g') == was().get('t', 'g') && (
+          // one-to-one chat: board, petal timer, own block switch
+          (was().get('t', 'g') == 'd' && changed().hasOnly(['pin', 'ttl', 'bl']) && (!changed().hasAny(['bl']) || ownKey('bl')))
+          // group: its maker changes everything
+          || (was().get('t', 'g') != 'd' && was().by == me() && me() in now().m)
+          // group: a member puts a message on the board
+          || (was().get('t', 'g') != 'd' && was().get('ao', false) == false && changed().hasOnly(['pin']))
+          // group: a member leaves
+          || (was().get('t', 'g') != 'd' && changed().hasOnly(['m']) && was().m.removeAll([me()]) == now().m)
+      );
+      allow delete: if ok() && was().get('t', 'g') != 'd' && was().by == me();
+
+      match /msgs/{mid} {
+        allow read: if inRoom(id);
+        allow create: if inRoom(id) && now().u == me() && now().k == id && now().get('t', '').size() <= 4000
+                      && !blocked(room(id)) && (room(id).get('ao', false) == false || room(id).by == me());
+        allow update: if inRoom(id) && now().u == was().u && (
+            (was().u == me() && changed().hasOnly(['t', 'e', 'x', 'p', 'poll', 'o1', 'sq', 'au', 'r', 'v']))
+            || (changed().hasOnly(['r']) && ownKey('r'))
+            || (changed().hasOnly(['v']) && ownKey('v'))
+            || (changed().hasOnly(['sn']) && ownKey('sn')));
+        allow delete: if inRoom(id) && (was().u == me() || room(id).by == me());
+      }
+      match /reads/{uid} {
+        allow read: if inRoom(id);
+        allow create, update: if inRoom(id) && uid == me();
+      }
+    }
+
+    // Photos and voice notes: for the people of that room, or of that story.
+    match /pics/{id} {
+      allow get: if ok() && (resource == null || was().u == me() || (('k' in was()) && me() in room(was().k).m) || (('to' in was()) && me() in was().to));
+      allow create: if ok() && now().u == me() && now().d is string && now().d.size() < 950000
+                    && (!('k' in now()) || me() in room(now().k).m);
+      allow delete: if ok() && (was().u == me() || (('k' in was()) && me() in room(was().k).m));
+    }
+
+    match /stories/{id} {
+      allow get, list: if ok() && me() in was().to;
+      allow create: if ok() && now().u == me() && me() in now().to && now().to.size() <= 400;
+      allow update: if ok() && me() in was().to && changed().hasOnly(['vw', 'r']) && ownKey('vw') && ownKey('r');
+      allow delete: if ok() && was().u == me();
+    }
+
+    match /calls/{id} {
+      allow get: if ok() && me() in was().p;
+      allow list: if ok() && me() in was().p;
+      allow create: if ok() && now().a == me() && now().p == [now().a, now().b] && !blocked(room(now().k))
+                    && now().a in room(now().k).m && now().b in room(now().k).m;
+      allow update: if ok() && me() in was().p && now().p == was().p && now().a == was().a && now().b == was().b;
+      allow delete: if ok() && me() in was().p;
+      match /ice/{i} {
+        allow read: if ok() && me() in get(/databases/$(database)/documents/calls/$(id)).data.p;
+        allow create: if ok() && now().u == me() && me() in get(/databases/$(database)/documents/calls/$(id)).data.p;
+      }
+    }
+
+    // Anyone can report; only you can read reports, in the Firebase console.
+    match /reports/{id} {
+      allow create: if ok() && now().by == me() && now().keys().size() < 10 && now().get('why', '').size() <= 600;
+    }
+  }
+}

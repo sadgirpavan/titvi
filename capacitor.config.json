@@ -1,0 +1,6 @@
+{
+  "appId": "com.sadgirpavan.gapp",
+  "appName": "Gapp",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#F3E6FD" }
+}

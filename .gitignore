@@ -1,0 +1,8 @@
+node_modules/
+dist/
+android/
+*.jks
+*.p12
+*.keystore
+.env
+serviceAccount*.json
