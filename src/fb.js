@@ -105,6 +105,7 @@ export function makeBackend(me, email) {
       if (c === "stories" || c === "pics" && d.st) d = { ...d, to: contacts() };
       if (c === "pics") d = { ...d, u: me };
       if (c === "msgs") where4.set(i, d.k);
+      if (c === "pics" && d.n) return setDoc(ref(c, i, d), d); // part of a file: wait until the server has it
       return queued(setDoc(ref(c, i, d), d, c === "people" || c === "reads" ? { merge: true } : {}));
     }),
     update: (c, i, d) => run(() => queued(setDoc(ref(c, i, d), d, { merge: true }))),
