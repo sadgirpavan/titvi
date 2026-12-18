@@ -10,6 +10,30 @@ import {
   query, where, orderBy, limit, onSnapshot, documentId, arrayUnion, arrayRemove
 } from "firebase/firestore";
 import { firebaseConfig } from "./firebase-config.js";
+import { Capacitor } from "@capacitor/core";
+import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
+
+/* A copy of every photo, voice note and file part that this phone has opened, so it stays after the server copy goes. */
+const onPhone = Capacitor.isNativePlatform();
+const cpath = i => "media/" + String(i).replace(/[^\w~-]/g, "_") + ".txt";
+const cget = async i => { if (!onPhone) return null; try { return JSON.parse((await Filesystem.readFile({ path: cpath(i), directory: Directory.Data, encoding: Encoding.UTF8 })).data); } catch { return null; } };
+const cput = async (i, v) => { if (!onPhone) return; try { await Filesystem.writeFile({ path: cpath(i), directory: Directory.Data, encoding: Encoding.UTF8, data: JSON.stringify(v), recursive: true }); } catch {} };
+export const media = onPhone ? {
+  put: (id, json) => Filesystem.writeFile({ path: cpath(id), directory: Directory.Data, encoding: Encoding.UTF8, data: json, recursive: true }),
+  // One text file: a first line "GAPP1", then one line per item: name, tab, content.
+  async backup(onP, c) {
+    const list = (await Filesystem.readdir({ path: "media", directory: Directory.Data }).catch(() => ({ files: [] }))).files.map(f => f.name || f).filter(n => n.endsWith(".txt"));
+    const name = "Gapp-backup-" + new Date().toISOString().slice(0, 10) + ".gapp";
+    await Filesystem.writeFile({ path: name, directory: Directory.Cache, encoding: Encoding.UTF8, data: "GAPP1\n" });
+    let k = 0;
+    for (const n of list) {
+      if (c?.off) return null;
+      try { const d = await Filesystem.readFile({ path: "media/" + n, directory: Directory.Data, encoding: Encoding.UTF8 }); await Filesystem.appendFile({ path: name, directory: Directory.Cache, encoding: Encoding.UTF8, data: n.slice(0, -4) + "\t" + d.data + "\n" }); } catch {}
+      onP?.(++k / list.length);
+    }
+    return { uri: (await Filesystem.getUri({ path: name, directory: Directory.Cache })).uri, name, count: list.length };
+  }
+} : null;
 
 export const configured = !String(firebaseConfig.apiKey || "").startsWith("PASTE");
 const app = configured ? initializeApp(firebaseConfig) : null;
@@ -115,7 +139,12 @@ export function makeBackend(me, email) {
     }),
     update: (c, i, d) => run(() => queued(setDoc(ref(c, i, d), d, { merge: true }))),
     del: (c, i) => run(() => queued(deleteDoc(ref(c, i)))),
-    one: (c, i) => run(async () => { const s = await getDoc(ref(c, i)); return s.exists() ? s.data() : null; }),
+    one: (c, i) => run(async () => {
+      if (c === "pics") { const h = await cget(i); if (h) return h; }
+      const s = await getDoc(ref(c, i)), v = s.exists() ? s.data() : null;
+      if (c === "pics" && v && !v.st && typeof v.d === "string") cput(i, { d: v.d });
+      return v;
+    }),
     room: id => run(async () => { const q = await getDocs(query(C("rooms", id, "msgs"), orderBy("at", "desc"), limit(1000))); q.docs.forEach(d => where4.set(d.id, id)); return q.docs.map(d => ({ ...d.data(), id: d.id, k: id })); }),
     more: id => (msgs.get(id)?.size || 0) >= PAGE,
     find: mail => run(async () => { const s = await getDoc(D("mail", mail.trim().toLowerCase())); if (!s.exists()) return null; const u = s.data().u, p = await getDoc(D("people", u)); if (p.exists()) { people.set(u, { ...p.data(), id: u }); emit("people"); } return u; }),
