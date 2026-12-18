@@ -152,6 +152,16 @@ export function makeBackend(me, email) {
     members: (id, add, u) => run(() => setDoc(D("rooms", id), { m: add ? arrayUnion(u) : arrayRemove(u) }, { merge: true })),
     typing: k => setDoc(D("rooms", k, "reads", me), { k, u: me, ty: Date.now() }, { merge: true }).catch(() => {}),
     here: on => setDoc(D("people", me), { on: on ? Date.now() : 0 }, { merge: true }).catch(() => {}),
+    // Find by phone number: the doc id is a one-way code of the number, the doc only says whose it is.
+    tel: (() => {
+      const H = async n => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("gapp-tel:" + n)))].map(b => b.toString(16).padStart(2, "0")).join("");
+      const got = async u => { const p = await getDoc(D("people", u)); if (p.exists()) { people.set(u, { ...p.data(), id: u }); emit("people"); } return u; };
+      return {
+        set: (n, old) => run(async () => { const h = await H(n), s = await getDoc(D("tel", h)); if (s.exists()) return s.data().u === me; await setDoc(D("tel", h), { u: me }); if (old && old !== n) await deleteDoc(D("tel", await H(old))).catch(() => {}); return true; }),
+        drop: n => run(async () => { await deleteDoc(D("tel", await H(n))).catch(() => {}); }),
+        find: n => run(async () => { const s = await getDoc(D("tel", await H(n))); return s.exists() ? got(s.data().u) : null; })
+      };
+    })(),
     // Phones logged in to this account: a private doc only the owner can read (outside gapp/v1, already allowed by the rules).
     dev: (() => { const R = doc(db, "userdata", me, "private", "gappdev"); return {
       watch: fn => onSnapshot(R, s => fn(s.exists() ? s.data() : {}), () => {}),

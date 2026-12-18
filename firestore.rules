@@ -209,6 +209,13 @@ service cloud.firestore {
         allow delete: if request.auth != null && email == request.auth.token.email.lower();
       }
 
+      // Phone number lookup. The id is a one-way code of the number; the doc holds only whose it is.
+      match /tel/{h} {
+        allow get: if g_ok();
+        allow create: if g_ok() && g_now().keys().hasOnly(['u']) && g_now().u == g_me();
+        allow delete: if g_ok() && resource.data.u == g_me();
+      }
+
       match /rooms/{id} {
         allow get: if g_ok() && (resource == null || g_me() in g_was().m);
         allow list: if g_ok() && g_me() in g_was().m;
