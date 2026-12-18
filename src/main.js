@@ -28,6 +28,7 @@ if (native) { const net = registerPlugin("NetSpeed"); window.gappNet = async () 
 }
 let nid = 1, allowed = false;
 window.gappMedia = fb.media;
+window.gappShareText = async text => { await Share.share({ text }).catch(() => {}); };
 window.gappShare = async (uri, title) => { await Share.share({ title, files: [uri] }).catch(() => {}); };
 boot({
   fb, iceServers, native,

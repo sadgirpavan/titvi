@@ -19,6 +19,7 @@ const cpath = i => "media/" + String(i).replace(/[^\w~-]/g, "_") + ".txt";
 const cget = async i => { if (!onPhone) return null; try { return JSON.parse((await Filesystem.readFile({ path: cpath(i), directory: Directory.Data, encoding: Encoding.UTF8 })).data); } catch { return null; } };
 const cput = async (i, v) => { if (!onPhone) return; try { await Filesystem.writeFile({ path: cpath(i), directory: Directory.Data, encoding: Encoding.UTF8, data: JSON.stringify(v), recursive: true }); } catch {} };
 export const media = onPhone ? {
+  clear: () => Filesystem.rmdir({ path: "media", directory: Directory.Data, recursive: true }).catch(() => {}),
   put: (id, json) => Filesystem.writeFile({ path: cpath(id), directory: Directory.Data, encoding: Encoding.UTF8, data: json, recursive: true }),
   // One text file: a first line "GAPP1", then one line per item: name, tab, content.
   async backup(onP, c) {
