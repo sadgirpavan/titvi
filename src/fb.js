@@ -7,7 +7,7 @@ import {
 } from "firebase/auth";
 import {
   initializeFirestore, persistentLocalCache, doc, collection, setDoc, getDoc, getDocs, deleteDoc,
-  query, where, orderBy, limit, onSnapshot, documentId, arrayUnion, arrayRemove
+  query, where, orderBy, limit, onSnapshot, documentId, arrayUnion, arrayRemove, deleteField
 } from "firebase/firestore";
 import { firebaseConfig } from "./firebase-config.js";
 import { Capacitor } from "@capacitor/core";
@@ -152,6 +152,12 @@ export function makeBackend(me, email) {
     members: (id, add, u) => run(() => setDoc(D("rooms", id), { m: add ? arrayUnion(u) : arrayRemove(u) }, { merge: true })),
     typing: k => setDoc(D("rooms", k, "reads", me), { k, u: me, ty: Date.now() }, { merge: true }).catch(() => {}),
     here: on => setDoc(D("people", me), { on: on ? Date.now() : 0 }, { merge: true }).catch(() => {}),
+    // Phones logged in to this account: a private doc only the owner can read (outside gapp/v1, already allowed by the rules).
+    dev: (() => { const R = doc(db, "userdata", me, "private", "gappdev"); return {
+      watch: fn => onSnapshot(R, s => fn(s.exists() ? s.data() : {}), () => {}),
+      put: d => setDoc(R, d, { merge: true }).catch(() => {}),
+      drop: id => setDoc(R, { devs: { [id]: deleteField() }, kick: { [id]: Date.now() } }, { merge: true })
+    }; })(),
     report: d => run(() => setDoc(doc(C("reports")), { ...d, by: me, at: Date.now() })),
     call: {
       make: d => run(async () => { const r = doc(C("calls")); await setDoc(r, d); return r.id; }),
