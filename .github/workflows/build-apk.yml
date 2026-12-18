@@ -39,6 +39,7 @@ jobs:
         run: |
           npx cap add android
           cp native/*.java android/app/src/main/java/com/sadgirpavan/gapp/
+          printf '\ndependencies {\n  implementation "androidx.media3:media3-transformer:1.4.1"\n  implementation "androidx.media3:media3-effect:1.4.1"\n  implementation "androidx.media3:media3-common:1.4.1"\n}\n' >> android/app/build.gradle
           npx capacitor-assets generate --android
           M=android/app/src/main/AndroidManifest.xml
           for P in CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS VIBRATE POST_NOTIFICATIONS; do

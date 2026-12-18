@@ -11,7 +11,21 @@ const native = Capacitor.isNativePlatform();
 // Clock and battery icons: light on dark themes, dark on light ones.
 window.gappBars = dark => { if (native) SystemBars?.setStyle?.({ style: dark ? "DARK" : "LIGHT" })?.catch?.(() => {}); };
 // Bytes moved by the phone so far; the page turns two readings into a speed.
-if (native) { const net = registerPlugin("NetSpeed"); window.gappNet = async () => (await net.read()).bytes; }
+if (native) { const net = registerPlugin("NetSpeed"); window.gappNet = async () => (await net.read()).bytes;
+  // Status video: the phone's own chip makes it small (first 2 minutes, one file).
+  const vq = registerPlugin("VideoSqueeze");
+  window.gappVideo = {
+    async pick(onP) {
+      const h = await vq.addListener("progress", e => onP(e.p));
+      try {
+        const r = await vq.pick({ maxMs: 120000, height: 640, bitrate: 800000 });
+        const b = await (await fetch(Capacitor.convertFileSrc("file://" + r.path))).blob();
+        return { b: new Blob([b], { type: "video/mp4" }), d: r.ms / 1000, long: r.long };
+      } finally { h.remove(); }
+    },
+    cancel: () => vq.cancel(),
+  };
+}
 let nid = 1, allowed = false;
 boot({
   fb, iceServers, native,
