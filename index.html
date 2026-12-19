@@ -255,6 +255,15 @@ dialog .stc{border-color:#0003}dialog .stc.on{border-color:var(--p)}
 .sttx{width:100%;box-sizing:border-box;font-size:20px}
 .chipb{padding:7px 12px;border-radius:99px;font-weight:700;background:color-mix(in srgb,var(--p) 12%,transparent)}.chipb.on{background:var(--p)!important;color:#fff!important}
 .stkg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.stk{font-size:30px;padding:4px;border-radius:12px}
+
+#sfab{position:fixed;right:16px;bottom:calc(112px + var(--sab,0px));z-index:5;display:grid;gap:12px;justify-items:center}
+#sfab button{border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 18px #0005}.sfp{width:46px;height:46px;min-height:46px;background:var(--card,#fff)!important;font-size:20px}.sfc{width:60px;height:60px;background:var(--grad)!important;color:#fff!important}.sfc svg{width:28px;height:28px}
+#stxt{position:fixed;inset:0;z-index:9;color:#fff;display:flex;flex-direction:column}
+.stxa{flex:1;margin:10px 18px;background:none;border:0;color:#fff;text-align:center;resize:none;outline:none;line-height:1.3;padding-top:28vh;text-shadow:0 1px 6px #0004}.stxa::placeholder{color:#fffa}
+.sxft{display:flex;align-items:center;gap:10px;padding:10px 14px calc(14px + var(--sab,0px));background:#0003}.sxau{flex:1;border-radius:99px!important;font-size:14px!important;text-align:left;padding:0 14px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stgo2{width:56px;height:56px;border-radius:50%;background:#fff!important;color:var(--p)!important;display:grid;place-items:center;flex:none}.stgo2 svg{width:26px;height:26px}
+.vcap{position:absolute;left:0;right:0;bottom:70px;padding:10px 16px;background:#0008;color:#fff;font-size:16px;text-align:center;white-space:pre-wrap}
+.stcap{width:92%;box-sizing:border-box;border-radius:22px;border:0;padding:10px 16px;background:#ffffff26;color:#fff;font-size:15px}.stcap::placeholder{color:#fffb}
 /* ---- settings ---- */
 .mecard{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;margin:2px 0 10px;border-radius:24px;background:color-mix(in srgb,var(--row) 88%,transparent);color:var(--rink);text-align:start;box-shadow:0 6px 20px #00000029,inset 0 0 0 1px var(--edge)}.mecard .av{width:62px;height:62px;flex:none;font-size:26px;border:2.500px solid var(--p)}.mecard .tx{flex:1;min-width:0;font-weight:800;font-size:19px;display:grid}.mecard small{font-weight:600;font-size:13.500px;color:var(--rsoft);overflow:hidden;text-overflow:ellipsis}.mecard .nx{width:20px;color:var(--rsoft)}
 .tile .sw{width:46px!important;max-width:46px;height:28px;flex:0 0 46px!important;border-radius:99px;background:var(--line2);position:relative;transition:background .2s}.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}.sw.on{background:var(--btn)}.sw.on::after{transform:translateX(18px)}
@@ -331,7 +340,7 @@ dialog label{display:block;font-weight:500;margin-bottom:14px}dialog input{displ
 #vb{flex:1;min-height:0;width:100%;display:grid;place-items:center;padding:20px;font:700 30px/1.35 Nunito,"Baloo 2",Mukta,sans-serif;overflow-wrap:anywhere;text-align:center;white-space:pre-wrap}#vb img{max-width:100%;max-height:60vh;border-radius:18px}
 </style>
 <div id="view" hidden><div class="bars" id="vbars"></div><header><span class="av" id="vav"></span><span id="vn"></span><button type="button" class="ib" id="vmute" data-l="stMute"><svg class="i" viewBox="0 0 24 24"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM4 4l16 16"/></svg></button><button type="button" class="ib" id="vdel" data-l="del"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button type="button" class="ib" id="vx" data-l="back"><svg class="i" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><button type="button" id="vb"></button><button type="button" id="vwho"></button><form id="vf"><div id="ve"></div><input id="vt" maxlength="300" autocomplete="off" data-p="zCmP"><button class="ib" data-l="send"><svg class="i" viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z"/></svg></button></form></div>
-<input type="file" id="gfile" accept="image/*" hidden><input type="file" id="pfile" accept="image/*" hidden><input type="file" id="sfile" accept="image/*" hidden>
+<input type="file" id="gfile" accept="image/*" hidden><input type="file" id="pfile" accept="image/*" hidden><input type="file" id="sfile" accept="image/*" multiple hidden><input type="file" id="scam" accept="image/*" capture="environment" hidden>
 <div id="hello" hidden><form id="hf"><div class="logo"><img src="w/logo.webp" alt="Titvi" width="200" height="200"></div><h1>Titvi</h1><p>Connect • Share • Enjoy</p><label for="hn" data-t="name"></label><input id="hn" maxlength="30" autocomplete="off"><button class="main" data-t="go"></button></form></div>
 <script src="tai.js"></script>
 <style>
