@@ -547,3 +547,37 @@ window.TITVI_AI_ENDPOINT="";
 /* Premium is switched off for now: set enabled:true when Play Store subscriptions and the verification server are ready. */
 window.TITVI_PREMIUM={enabled:false,endpoint:"",package:"com.titvi.app",monthly:{product:"titvi_premium",plan:"monthly"},yearly:{product:"titvi_premium",plan:"yearly"}};
 window.TITVI_SITE="https://sadgirpavan.github.io/titvi/";
+
+/* Titvi AI: three online engines, tried in this order, falling to the next if one fails:
+   1) Titvi's Cloudflare server (window.TITVI_AI_ENDPOINT or Settings → AI server address)
+   2) Google Gemini with the user's own free key (Google AI Studio)
+   3) OpenAI GPT-6 Astra with the user's own key.
+   Keys live only on this phone (window.taiKeys comes from the app's settings). */
+(function(){
+"use strict";
+if(!window.TA||!TA.ai)return;
+const E=TA.ai,mode0=E.mode,complete0=E.complete;
+const keys=()=>{try{return (window.taiKeys&&window.taiKeys())||{}}catch(e){return {}}};
+const SYSD=()=>"You are Titvi AI, a friendly, concise assistant inside the Titvi messenger app. Reply in the same language the user writes in (default "+(TI.lang==="en"?"English":"Marathi")+"). Keep answers short and clear.";
+const J=async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.error&&j.error.message)||("HTTP "+r.status));e.status=r.status;throw e}return j};
+const split=u=>{const m=/^data:([^;,]+);base64,(.*)$/.exec(u||"");return m?{mime:m[1],data:m[2]}:null};
+async function gemini(k,messages,opt){
+  const body={systemInstruction:{parts:[{text:opt.system||SYSD()}]},contents:messages.map((m,i)=>{const parts=[{text:String(m.content)}];if(opt.image&&i===messages.length-1){const s=split(opt.image);if(s)parts.unshift({inlineData:{mimeType:s.mime,data:s.data}})}return {role:m.role==="assistant"?"model":"user",parts}})};
+  let last;for(const m of["gemini-3.8-flash","gemini-3.5-flash-lite"]){try{const j=await J(await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify(body)}));
+    const tx=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||"").join("");if(tx)return tx;throw new Error("empty")}catch(e){last=e;if(!(e.status===404||e.status===429||e.message==="empty"))break}}
+  throw last}
+async function astra(k,messages,opt){
+  const msgs=[{role:"system",content:opt.system||SYSD()}].concat(messages.map((m,i)=>({role:m.role==="assistant"?"assistant":"user",content:opt.image&&i===messages.length-1?[{type:"text",text:String(m.content)},{type:"image_url",image_url:{url:opt.image}}]:String(m.content)})));
+  const j=await J(await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+k},body:JSON.stringify({model:"gpt-6.3-astra",messages:msgs})}));
+  const tx=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!tx)throw new Error("empty");return tx}
+E.mode=async function(){const m=await mode0();if(m!=="offline")return m;const k=keys();return (k.gm||k.oa)?"keys":"offline"};
+E.complete=async function(messages,opt){
+  opt=opt||{};if(typeof messages==="string")messages=[{role:"user",content:messages}];
+  const m=await mode0(),k=keys(),tries=[];
+  if(m!=="offline")tries.push(()=>complete0(messages,opt));
+  if(k.gm)tries.push(()=>gemini(k.gm,messages,opt));
+  if(k.oa)tries.push(()=>astra(k.oa,messages,opt));
+  if(!tries.length)throw new Error("noai");
+  let last;for(const f of tries){try{const tx=await f();if(opt.onText)try{opt.onText(tx)}catch(e){}return tx}catch(e){last=e}}
+  throw last};
+})();
