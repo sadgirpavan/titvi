@@ -16,10 +16,10 @@ if (native) { const net = registerPlugin("NetSpeed"); window.gappNet = async () 
   const sec = registerPlugin("Secure"); window.gappSecure = on => sec.set({ on: !!on }).catch(() => {}); window.gappAppSet = () => sec.appSettings().catch(() => {}); window.gappPerms = () => sec.perms();
   const vq = registerPlugin("VideoSqueeze");
   window.gappVideo = {
-    async pick(onP) {
+    async pick(onP, o = {}) {
       const h = await vq.addListener("progress", e => onP(e.p));
       try {
-        const r = await vq.pick({ maxMs: 120000, height: 640, bitrate: 800000 });
+        const r = await vq.pick({ maxMs: o.maxMs || 120000, height: 640, bitrate: o.bitrate || 800000, cam: !!o.cam });
         const b = await (await fetch(Capacitor.convertFileSrc("file://" + r.path))).blob();
         return { b: new Blob([b], { type: "video/mp4" }), d: r.ms / 1000, long: r.long };
       } finally { h.remove(); }

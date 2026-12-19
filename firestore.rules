@@ -252,7 +252,7 @@ service cloud.firestore {
 
       // Photos and voice notes: for the people of that room, or of that story.
       match /pics/{id} {
-        allow get: if g_ok() && (resource == null || g_was().u == g_me() || (('k' in g_was()) && g_me() in g_room(g_was().k).m) || (('to' in g_was()) && g_me() in g_was().to));
+        allow get: if g_ok() && (resource == null || g_was().u == g_me() || g_was().get('pub', false) == true || (('k' in g_was()) && g_me() in g_room(g_was().k).m) || (('to' in g_was()) && g_me() in g_was().to));
         allow create: if g_ok() && g_now().u == g_me() && g_now().d is string && g_now().d.size() < 950000
                       && (!('k' in g_now()) || g_me() in g_room(g_now().k).m);
         allow delete: if g_ok() && (g_was().u == g_me() || (('k' in g_was()) && g_me() in g_room(g_was().k).m));
@@ -265,6 +265,17 @@ service cloud.firestore {
         allow update: if g_ok() && g_me() in g_was().to && (
                         (g_changed().hasOnly(['vw', 'r', 'lk', 'cm']) && g_ownKey('vw') && g_ownKey('r') && g_ownKey('lk') && g_ownKey('cm'))
                         || (g_was().u == g_me() && g_changed().hasOnly(['cm'])));
+        allow delete: if g_ok() && g_was().u == g_me();
+      }
+
+      // Reels: everyone (pub), or the people in "to". Viewers add their own view, like and comments.
+      match /reels/{id} {
+        allow get, list: if g_ok() && (g_was().pub == true || g_me() in g_was().to);
+        allow create: if g_ok() && g_now().u == g_me() && g_now().pub is bool && g_now().to is list && g_me() in g_now().to
+                      && g_now().to.size() <= 400 && g_now().get('c', '').size() <= 500 && g_now().keys().size() < 14;
+        allow update: if g_ok() && (g_was().pub == true || g_me() in g_was().to) && (
+                        (g_changed().hasOnly(['vw', 'lk', 'cm']) && g_ownKey('vw') && g_ownKey('lk') && g_ownKey('cm'))
+                        || (g_was().u == g_me() && g_changed().hasOnly(['cm', 'c'])));
         allow delete: if g_ok() && g_was().u == g_me();
       }
 

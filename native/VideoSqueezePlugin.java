@@ -41,6 +41,14 @@ public class VideoSqueezePlugin extends Plugin {
 
     @PluginMethod
     public void pick(PluginCall call) {
+        if (call.getBoolean("cam", false)) {
+            // Record with the phone's camera app, stopped at the time limit.
+            Intent c = new Intent(android.provider.MediaStore.ACTION_VIDEO_CAPTURE);
+            c.putExtra(android.provider.MediaStore.EXTRA_DURATION_LIMIT, call.getInt("maxMs", 120000) / 1000);
+            c.putExtra(android.provider.MediaStore.EXTRA_VIDEO_QUALITY, 1);
+            try { startActivityForResult(call, c, "picked"); } catch (Exception e) { call.reject("nocam " + e.getMessage()); }
+            return;
+        }
         Intent i = new Intent(Intent.ACTION_GET_CONTENT);
         i.setType("video/*");
         i.addCategory(Intent.CATEGORY_OPENABLE);

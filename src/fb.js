@@ -44,7 +44,7 @@ const db = app && initializeFirestore(app, { localCache: persistentLocalCache(),
 
 // Gapp AI: Google's Gemini through Firebase AI Logic. No API key lives in the app; the
 // Firebase project must have AI Logic turned on with the "Gemini Developer API" (free tier).
-const AI_MODELS = { online: ["gemini-4-hydrogen", "gemini-2.5-flash"], basic: ["gemini-2.5-flash-lite", "gemini-2.5-flash"] };
+const AI_MODELS = { online: ["gemini-4-hydrogen", "gemini-2.5-flash", "gemini-2.5-flash-lite"], basic: ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"] };
 export const ai = {
   async ask(turns, opts = {}) {
     if (!app) throw new Error("no-firebase");
@@ -56,7 +56,7 @@ export const ai = {
         const chat = model.startChat({ history: turns.slice(0, -1).map(x => ({ role: x.r === "me" ? "user" : "model", parts: [{ text: x.t }] })) });
         const res = await chat.sendMessage(turns[turns.length - 1].t);
         return res.response.text();
-      } catch (e) { last = e; if (!/not.?found|404|not supported|unsupported model/i.test(String(e && e.message || e))) break; }
+      } catch (e) { last = e; if (!/not.?found|404|not supported|unsupported model|quota|429|RESOURCE_EXHAUSTED/i.test(String(e && e.message || e))) break; }
     }
     throw last;
   }
@@ -96,16 +96,16 @@ const run = async fn => { try { return await fn(); } catch (e) { console.warn("g
 const PAGE = 120;
 
 export function makeBackend(me, email) {
-  const cb = {}, timer = {}, rooms = new Map(), msgs = new Map(), reads = new Map(), people = new Map(), stories = new Map(), calls = new Map();
+  const cb = {}, timer = {}, rooms = new Map(), msgs = new Map(), reads = new Map(), people = new Map(), stories = new Map(), calls = new Map(), reels = new Map(), rlA = new Map(), rlB = new Map();
   const roomOff = new Map(), peopleOff = new Map(), where4 = new Map();
   let ready = false, fail = null;
   const flat = M => { const o = new Map(); for (const m of M.values()) for (const [k, v] of m) o.set(k, v); return o; };
-  const data = { rooms: () => new Map(rooms), msgs: () => flat(msgs), reads: () => flat(reads), people: () => new Map(people), stories: () => new Map(stories), calls: () => new Map(calls) };
+  const data = { rooms: () => new Map(rooms), msgs: () => flat(msgs), reads: () => flat(reads), people: () => new Map(people), stories: () => new Map(stories), calls: () => new Map(calls), reels: () => new Map(reels) };
   const emit = c => { if (!ready || !cb[c]) return; clearTimeout(timer[c]); timer[c] = setTimeout(() => cb[c](data[c](), false), 30); };
   const open = () => { if (ready) return; ready = true; for (const c in cb) emit(c); };
   const contacts = () => { const s = new Set([me]); for (const r of rooms.values()) if (r.t === "d" && !(r.bl && Object.values(r.bl).some(Boolean))) r.m.forEach(u => s.add(u)); return [...s].slice(0, 400); };
   const needPeople = () => {
-    const s = new Set([me]); for (const r of rooms.values()) (r.m || []).forEach(u => s.add(u)); for (const x of stories.values()) s.add(x.u);
+    const s = new Set([me]); for (const r of rooms.values()) (r.m || []).forEach(u => s.add(u)); for (const x of stories.values()) s.add(x.u); for (const x of reels.values()) s.add(x.u);
     const miss = [...s].filter(u => !peopleOff.has(u));
     for (let i = 0; i < miss.length; i += 30) {
       const part = miss.slice(i, i + 30);
@@ -130,6 +130,10 @@ export function makeBackend(me, email) {
       if (!q.metadata.fromCache || rooms.size) setTimeout(open, 250);
     }, e => fail?.(e)),
     onSnapshot(query(C("stories"), where("to", "array-contains", me)), q => { stories.clear(); q.docs.forEach(d => stories.set(d.id, { ...d.data(), id: d.id })); needPeople(); emit("stories"); }, () => {}),
+    // Reels: public ones, and the ones shared with me (friends only, or only me).
+    ...[["pub", "==", true, rlA], ["to", "array-contains", me, rlB]].map(([k, o, v, M]) => onSnapshot(query(C("reels"), where(k, o, v), limit(150)), q => {
+      M.clear(); q.docs.forEach(d => M.set(d.id, { ...d.data(), id: d.id })); reels.clear(); for (const [i, x] of [...rlA, ...rlB]) reels.set(i, x); needPeople(); emit("reels");
+    }, () => {})),
     onSnapshot(query(C("calls"), where("p", "array-contains", me)), q => { calls.clear(); q.docs.forEach(d => calls.set(d.id, { ...d.data(), id: d.id })); emit("calls"); }, () => {})
   ];
   needPeople();
@@ -164,7 +168,7 @@ export function makeBackend(me, email) {
     one: (c, i) => run(async () => {
       if (c === "pics") { const h = await cget(i); if (h) return h; }
       const s = await getDoc(ref(c, i)), v = s.exists() ? s.data() : null;
-      if (c === "pics" && v && !v.st && typeof v.d === "string") cput(i, { d: v.d });
+      if (c === "pics" && v && !v.st && !v.rl && typeof v.d === "string") cput(i, { d: v.d });
       return v;
     }),
     room: id => run(async () => { const q = await getDocs(query(C("rooms", id, "msgs"), orderBy("at", "desc"), limit(1000))); q.docs.forEach(d => where4.set(d.id, id)); return q.docs.map(d => ({ ...d.data(), id: d.id, k: id })); }),
