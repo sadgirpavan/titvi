@@ -9,6 +9,7 @@ import {
   initializeFirestore, persistentLocalCache, doc, collection, setDoc, getDoc, getDocs, deleteDoc,
   query, where, orderBy, limit, onSnapshot, documentId, arrayUnion, arrayRemove, deleteField
 } from "firebase/firestore";
+import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 import { firebaseConfig } from "./firebase-config.js";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
@@ -40,6 +41,26 @@ export const configured = !String(firebaseConfig.apiKey || "").startsWith("PASTE
 const app = configured ? initializeApp(firebaseConfig) : null;
 const auth = app && initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
 const db = app && initializeFirestore(app, { localCache: persistentLocalCache(), ignoreUndefinedProperties: true });
+
+// Gapp AI: Google's Gemini through Firebase AI Logic. No API key lives in the app; the
+// Firebase project must have AI Logic turned on with the "Gemini Developer API" (free tier).
+const AI_MODELS = { online: ["gemini-4-hydrogen", "gemini-2.5-flash"], basic: ["gemini-2.5-flash-lite", "gemini-2.5-flash"] };
+export const ai = {
+  async ask(turns, opts = {}) {
+    if (!app) throw new Error("no-firebase");
+    const svc = getAI(app, { backend: new GoogleAIBackend() });
+    let last;
+    for (const name of AI_MODELS[opts.mode] || AI_MODELS.basic) {
+      try {
+        const model = getGenerativeModel(svc, { model: name, systemInstruction: opts.system });
+        const chat = model.startChat({ history: turns.slice(0, -1).map(x => ({ role: x.r === "me" ? "user" : "model", parts: [{ text: x.t }] })) });
+        const res = await chat.sendMessage(turns[turns.length - 1].t);
+        return res.response.text();
+      } catch (e) { last = e; if (!/not.?found|404|not supported|unsupported model/i.test(String(e && e.message || e))) break; }
+    }
+    throw last;
+  }
+};
 
 export const account = {
   watch: fn => onAuthStateChanged(auth, fn),
