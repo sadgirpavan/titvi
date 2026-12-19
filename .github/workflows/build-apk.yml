@@ -5,9 +5,14 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_USER_HOME: ${{ github.workspace }}/.android-home
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,24 +22,53 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - run: mkdir -p "$ANDROID_USER_HOME"
+      # Same test key every time, so a new APK installs over the old one.
+      - uses: actions/cache@v4
+        with:
+          path: .android-home/debug.keystore
+          key: titvi-debug-key-1
       - name: Install packages
-        run: npm install
+        run: |
+          # The package site sometimes misses a file for a minute, so try again.
+          for n in 1 2 3 4; do npm install && exit 0; npm cache clean --force; sleep $((n * 20)); done
+          exit 1
       - name: Build web app
         run: npm run build
       - name: Create Android project, icons, permissions and sync
         run: |
           npx cap add android
+          cp native/*.java android/app/src/main/java/com/titvi/app/
+          printf '\ndependencies {\n  implementation "androidx.media3:media3-transformer:1.4.1"\n  implementation "androidx.media3:media3-effect:1.4.1"\n  implementation "androidx.media3:media3-common:1.4.1"\n}\n' >> android/app/build.gradle
           npx capacitor-assets generate --android
           M=android/app/src/main/AndroidManifest.xml
-          for P in USE_BIOMETRIC CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS VIBRATE; do
+          for P in CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS VIBRATE POST_NOTIFICATIONS; do
             grep -q "android.permission.$P\"" $M || sed -i "s#<application#<uses-permission android:name=\"android.permission.$P\" />\n    <application#" $M
           done
           grep -q "android.hardware.camera" $M || sed -i 's#<application#<uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
           npx cap sync android
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"2.0.${{ github.run_number }}\"/" app/build.gradle
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../titvi.apk
+      - name: Put the APK on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="titvi-${{ github.run_number }}"
+          # GitHub sometimes answers with a temporary error, so try again and finish a half-made release.
+          for n in 1 2 3 4 5 6; do
+            if gh release view "$T" >/dev/null 2>&1; then
+              gh release upload "$T" titvi.apk --clobber && gh release edit "$T" --draft=false && exit 0
+            else
+              gh release create "$T" titvi.apk --title "Titvi 2.0.${{ github.run_number }}" --notes "Download titvi.apk on your phone and open it." --target "$GITHUB_SHA" && exit 0
+            fi
+            sleep $((n * 15))
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: titvi-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: titvi.apk

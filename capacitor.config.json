@@ -2,7 +2,5 @@
   "appId": "com.titvi.app",
   "appName": "Titvi",
   "webDir": "dist",
-  "android": {
-    "backgroundColor": "#FFFFFF"
-  }
+  "android": { "backgroundColor": "#04031A" }
 }
