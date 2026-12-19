@@ -9,6 +9,17 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 /** Turns screenshot and screen-recording blocking on or off for the Gapp window. */
 @CapacitorPlugin(name = "Secure")
 public class SecurePlugin extends Plugin {
+    /** Whether the phone has given Gapp the camera, the microphone and notifications. */
+    @PluginMethod
+    public void perms(PluginCall call) {
+        android.content.Context c = getContext();
+        com.getcapacitor.JSObject o = new com.getcapacitor.JSObject();
+        o.put("camera", c.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+        o.put("mic", c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+        o.put("notif", androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled());
+        call.resolve(o);
+    }
+
     /** Opens this app's page in the phone's settings (permissions, notifications, storage). */
     @PluginMethod
     public void appSettings(PluginCall call) {

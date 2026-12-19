@@ -13,7 +13,7 @@ window.gappBars = dark => { if (native) SystemBars?.setStyle?.({ style: dark ? "
 // Bytes moved by the phone so far; the page turns two readings into a speed.
 if (native) { const net = registerPlugin("NetSpeed"); window.gappNet = async () => (await net.read()).bytes;
   // Status video: the phone's own chip makes it small (first 2 minutes, one file).
-  const sec = registerPlugin("Secure"); window.gappSecure = on => sec.set({ on: !!on }).catch(() => {}); window.gappAppSet = () => sec.appSettings().catch(() => {});
+  const sec = registerPlugin("Secure"); window.gappSecure = on => sec.set({ on: !!on }).catch(() => {}); window.gappAppSet = () => sec.appSettings().catch(() => {}); window.gappPerms = () => sec.perms();
   const vq = registerPlugin("VideoSqueeze");
   window.gappVideo = {
     async pick(onP) {
