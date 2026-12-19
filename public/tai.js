@@ -148,7 +148,7 @@ TU.addStrings({
  hi:{fx_news:"समाचार",fx_ai:"टिटवी AI",fx_reels:"रील्स",fx_games:"गेम्स",fx_newsD:"ताज़ा खबरें",fx_aiD:"सवाल पूछें",fx_reelsD:"छोटे वीडियो",fx_gamesD:"खेलें और जीतें",fx_explore:"एक्सप्लोर"},
  en:{fx_news:"News",fx_ai:"Titvi AI",fx_reels:"Reels",fx_games:"Games",fx_newsD:"Latest headlines",fx_aiD:"Ask anything",fx_reelsD:"Short videos",fx_gamesD:"Play & win",fx_explore:"Explore"}});
 TU.addCSS(`
-.tai-sc{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);--text:var(--ink);--surface:var(--card,#fff);--line:color-mix(in srgb,var(--p) 22%,transparent);--accent:var(--p);--muted:color-mix(in srgb,var(--ink) 62%,transparent);--soft:color-mix(in srgb,var(--p) 14%,var(--card,#fff));--sab:var(--sab,0px)}
+.tai-sc{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);--text:var(--ink);--surface:var(--card,#fff);--line:color-mix(in srgb,var(--p) 22%,transparent);--accent:var(--p);--muted:color-mix(in srgb,var(--ink) 62%,transparent);--soft:color-mix(in srgb,var(--p) 14%,var(--card,#fff))}
 .tai-hd{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--sat,0px)) 8px 6px;background:var(--grad);color:#fff;flex:none}.tai-hd .ib{color:#fff}.tai-back{font-size:30px;line-height:1}
 .tai-tt{flex:1;display:grid}.tai-tt b{font-size:19px}.tai-tt small{opacity:.85;font-size:12.5px}
 .tai-body{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -159,6 +159,8 @@ TU.addCSS(`
 .tai-btn{padding:8px 18px;border-radius:14px;background:var(--grad);color:#fff;font-weight:700}.tai-btn.ghost{background:none;color:var(--p)}
 .tai-toast{position:fixed;left:50%;bottom:calc(90px + var(--sab,0px));transform:translateX(-50%);z-index:30;background:#222;color:#fff;padding:10px 16px;border-radius:14px;max-width:90vw;font-weight:600}
 .tai-sc .ai-comp .rb.go{background:var(--grad);color:#fff}
+.tai-sc .ai-comp{padding:8px 8px calc(12px + var(--sab,0px))!important;gap:6px!important}.tai-sc .ai-comp textarea{min-width:0;width:0;flex:1 1 auto}.tai-sc .ai-comp .rb{width:40px!important;height:40px!important;min-height:40px;flex:none}
+.tai-sc .ai-tools{flex:none}.tai-sc .ai-mode{flex:none}
 `,"taiBridge");
 })();
 
