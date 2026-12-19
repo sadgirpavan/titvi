@@ -44,7 +44,7 @@ const db = app && initializeFirestore(app, { localCache: persistentLocalCache(),
 
 // Gapp AI: Google's Gemini through Firebase AI Logic. No API key lives in the app; the
 // Firebase project must have AI Logic turned on with the "Gemini Developer API" (free tier).
-const AI_MODELS = { online: ["gemini-4-hydrogen", "gemini-2.5-flash", "gemini-2.5-flash-lite"], basic: ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"] };
+const AI_MODELS = { online: ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"], basic: ["gemini-3.5-flash-lite", "gemini-3.8-flash"] };
 export const ai = {
   async ask(turns, opts = {}) {
     if (!app) throw new Error("no-firebase");
