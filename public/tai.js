@@ -562,9 +562,22 @@ const SYSD=()=>"You are Titvi AI, a friendly, concise assistant inside the Titvi
 const J=async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.error&&j.error.message)||("HTTP "+r.status));e.status=r.status;throw e}return j};
 const split=u=>{const m=/^data:([^;,]+);base64,(.*)$/.exec(u||"");return m?{mime:m[1],data:m[2]}:null};
 async function gemini(k,messages,opt){
-  const body={systemInstruction:{parts:[{text:opt.system||SYSD()}]},contents:messages.map((m,i)=>{const parts=[{text:String(m.content)}];if(opt.image&&i===messages.length-1){const s=split(opt.image);if(s)parts.unshift({inlineData:{mimeType:s.mime,data:s.data}})}return {role:m.role==="assistant"?"model":"user",parts}})};
-  let last;for(const m of["gemini-4-hydrogen","gemini-3.8-flash","gemini-3.5-flash-lite"]){try{const j=await J(await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify(body)}));
-    const tx=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||"").join("");if(tx)return tx;throw new Error("empty")}catch(e){last=e;if(!(e.status===404||e.status===400||e.status===429||e.status===503||e.message==="empty"))break}}
+  const base={systemInstruction:{parts:[{text:opt.system||SYSD()}]},contents:messages.map((m,i)=>{const parts=[{text:String(m.content)}];if(opt.image&&i===messages.length-1){const s=split(opt.image);if(s)parts.unshift({inlineData:{mimeType:s.mime,data:s.data}})}return {role:m.role==="assistant"?"model":"user",parts}})};
+  /* stream the answer (words appear as they come), think little so it answers fast; stop waiting after 30 s and try the next model */
+  async function once(model,think){const ac=new AbortController();let tm=setTimeout(()=>ac.abort(),30000);
+    const body=Object.assign({},base,think?{generationConfig:{thinkingConfig:{thinkingLevel:"low"}}}:{});
+    try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":streamGenerateContent?alt=sse",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify(body),signal:ac.signal});
+      if(!r.ok){const j=await r.json().catch(()=>({}));const e=new Error((j.error&&j.error.message)||("HTTP "+r.status));e.status=r.status;throw e}
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf="",out="";
+      for(;;){const {done,value}=await rd.read();if(done)break;clearTimeout(tm);tm=setTimeout(()=>ac.abort(),30000);buf+=dec.decode(value,{stream:true});let i;
+        while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith("data:"))continue;
+          try{const j=JSON.parse(line.slice(5));const p=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];const tx=p.filter(x=>!x.thought).map(x=>x.text||"").join("");if(tx){out+=tx;opt.onText&&opt.onText(out)}}catch(e){}}}
+      if(!out)throw new Error("empty");return out}
+    catch(e){if(e.name==="AbortError"){const x=new Error("timeout");x.status=408;throw x}throw e}
+    finally{clearTimeout(tm)}}
+  let last;for(const m of["gemini-3.8-flash","gemini-4-hydrogen","gemini-3.5-flash-lite"]){
+    for(const think of[true,false]){try{return await once(m,think)}catch(e){last=e;if(e.status===400&&think)continue;break}}
+    if(!(last.status===404||last.status===400||last.status===408||last.status===429||last.status===503||last.message==="empty"))break}
   throw last}
 async function astra(k,messages,opt){
   const msgs=[{role:"system",content:opt.system||SYSD()}].concat(messages.map((m,i)=>({role:m.role==="assistant"?"assistant":"user",content:opt.image&&i===messages.length-1?[{type:"text",text:String(m.content)},{type:"image_url",image_url:{url:opt.image}}]:String(m.content)})));
