@@ -563,8 +563,8 @@ const J=async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){const e=new E
 const split=u=>{const m=/^data:([^;,]+);base64,(.*)$/.exec(u||"");return m?{mime:m[1],data:m[2]}:null};
 async function gemini(k,messages,opt){
   const body={systemInstruction:{parts:[{text:opt.system||SYSD()}]},contents:messages.map((m,i)=>{const parts=[{text:String(m.content)}];if(opt.image&&i===messages.length-1){const s=split(opt.image);if(s)parts.unshift({inlineData:{mimeType:s.mime,data:s.data}})}return {role:m.role==="assistant"?"model":"user",parts}})};
-  let last;for(const m of["gemini-3.8-flash","gemini-3.5-flash-lite"]){try{const j=await J(await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify(body)}));
-    const tx=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||"").join("");if(tx)return tx;throw new Error("empty")}catch(e){last=e;if(!(e.status===404||e.status===429||e.message==="empty"))break}}
+  let last;for(const m of["gemini-4-hydrogen","gemini-3.8-flash","gemini-3.5-flash-lite"]){try{const j=await J(await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify(body)}));
+    const tx=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||"").join("");if(tx)return tx;throw new Error("empty")}catch(e){last=e;if(!(e.status===404||e.status===400||e.status===429||e.status===503||e.message==="empty"))break}}
   throw last}
 async function astra(k,messages,opt){
   const msgs=[{role:"system",content:opt.system||SYSD()}].concat(messages.map((m,i)=>({role:m.role==="assistant"?"assistant":"user",content:opt.image&&i===messages.length-1?[{type:"text",text:String(m.content)},{type:"image_url",image_url:{url:opt.image}}]:String(m.content)})));
