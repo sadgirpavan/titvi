@@ -210,6 +210,13 @@ service cloud.firestore {
       }
 
       // Phone number lookup. The id is a one-way code of the number; the doc holds only whose it is.
+      // Titvi ID (@username): one person per ID, ID only a-z 0-9 . _ (3 to 20 long).
+      match /names/{h} {
+        allow get: if g_ok();
+        allow create: if g_ok() && g_now().keys().hasOnly(['u']) && g_now().u == g_me() && h.matches('^[a-z0-9._]{3,20}$');
+        allow delete: if g_ok() && resource.data.u == g_me();
+      }
+
       match /tel/{h} {
         allow get: if g_ok();
         allow create: if g_ok() && g_now().keys().hasOnly(['u']) && g_now().u == g_me();

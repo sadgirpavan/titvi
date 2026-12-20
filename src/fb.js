@@ -187,6 +187,16 @@ export function makeBackend(me, email) {
         find: n => run(async () => { const s = await getDoc(D("tel", await H(n))); return s.exists() ? got(s.data().u) : null; })
       };
     })(),
+    // Titvi ID (@username): names/{id} says whose it is; the people doc also carries it (h) so others can see it.
+    nm: (() => {
+      const got = async u => { const p = await getDoc(D("people", u)); if (p.exists()) { people.set(u, { ...p.data(), id: u }); emit("people"); } return u; };
+      return {
+        set: (h, old) => run(async () => { const s = await getDoc(D("names", h)); if (s.exists() && s.data().u !== me) return false; if (!s.exists()) await setDoc(D("names", h), { u: me });
+          await setDoc(D("people", me), { h }, { merge: true }); if (old && old !== h) await deleteDoc(D("names", old)).catch(() => {}); return true; }),
+        drop: h => run(async () => { await deleteDoc(D("names", h)).catch(() => {}); await setDoc(D("people", me), { h: "" }, { merge: true }); }),
+        find: h => run(async () => { const s = await getDoc(D("names", h)); return s.exists() ? got(s.data().u) : null; })
+      };
+    })(),
     // Phones logged in to this account: a private doc only the owner can read (outside gapp/v1, already allowed by the rules).
     dev: (() => { const R = doc(db, "userdata", me, "private", "gappdev"); return {
       watch: fn => onSnapshot(R, s => fn(s.exists() ? s.data() : {}), () => {}),
