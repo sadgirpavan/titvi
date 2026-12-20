@@ -55,6 +55,63 @@ public class VideoSqueezePlugin extends Plugin {
         startActivityForResult(call, i, "picked");
     }
 
+    // Trim: choose a video first (returns its length and a strip of frames), then squeeze only the chosen part.
+    private Uri chosen;
+
+    @PluginMethod
+    public void choose(PluginCall call) {
+        if (call.getBoolean("cam", false)) {
+            Intent c = new Intent(android.provider.MediaStore.ACTION_VIDEO_CAPTURE);
+            c.putExtra(android.provider.MediaStore.EXTRA_DURATION_LIMIT, call.getInt("maxMs", 120000) / 1000);
+            c.putExtra(android.provider.MediaStore.EXTRA_VIDEO_QUALITY, 1);
+            try { startActivityForResult(call, c, "chosenCb"); } catch (Exception e) { call.reject("nocam " + e.getMessage()); }
+            return;
+        }
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+        i.setType("video/*");
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        startActivityForResult(call, i, "chosenCb");
+    }
+
+    @ActivityCallback
+    private void chosenCb(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null || r.getData().getData() == null) { call.reject("cancel"); return; }
+        chosen = r.getData().getData();
+        final Uri u = chosen;
+        new Thread(() -> {
+            MediaMetadataRetriever m = new MediaMetadataRetriever();
+            JSObject o = new JSObject();
+            try {
+                m.setDataSource(getContext(), u);
+                String s = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+                long d = s != null ? Long.parseLong(s) : 0;
+                o.put("ms", d);
+                com.getcapacitor.JSArray fr = new com.getcapacitor.JSArray();
+                int n = 8;
+                for (int k = 0; k < n; k++) {
+                    android.graphics.Bitmap b = m.getFrameAtTime(d * 1000L * k / n + 1, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                    if (b == null) continue;
+                    int h = 120, w = Math.max(1, b.getWidth() * h / Math.max(1, b.getHeight()));
+                    android.graphics.Bitmap sb = android.graphics.Bitmap.createScaledBitmap(b, w, h, true);
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    sb.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, bo);
+                    fr.put("data:image/jpeg;base64," + android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP));
+                }
+                o.put("frames", fr);
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject("bad " + e.getMessage());
+            } finally { try { m.release(); } catch (Exception ignored) {} }
+        }).start();
+    }
+
+    @PluginMethod
+    public void squeezeChosen(PluginCall call) {
+        if (chosen == null) { call.reject("nochosen"); return; }
+        squeeze(call, chosen);
+    }
+
     @ActivityCallback
     private void picked(PluginCall call, ActivityResult r) {
         if (call == null) return;
@@ -63,7 +120,10 @@ public class VideoSqueezePlugin extends Plugin {
     }
 
     private void squeeze(PluginCall call, Uri uri) {
-        final int max = call.getInt("maxMs", 120000), height = call.getInt("height", 640), bitrate = call.getInt("bitrate", 800000);
+        final int max0 = call.getInt("maxMs", 120000), height = call.getInt("height", 640), bitrate = call.getInt("bitrate", 800000);
+        final long start = Math.max(0, call.getInt("startMs", 0));
+        final int endReq = call.getInt("endMs", 0);
+        final int max = endReq > 0 ? (int) Math.min(max0, endReq - start) : max0;
         long d = -1;
         MediaMetadataRetriever m = new MediaMetadataRetriever();
         try { m.setDataSource(getContext(), uri); String s = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION); if (s != null) d = Long.parseLong(s); } catch (Exception ignored) {
@@ -75,7 +135,7 @@ public class VideoSqueezePlugin extends Plugin {
         main.post(() -> {
             try {
                 MediaItem item = new MediaItem.Builder().setUri(uri)
-                    .setClippingConfiguration(new MediaItem.ClippingConfiguration.Builder().setEndPositionMs(max).build()).build();
+                    .setClippingConfiguration(new MediaItem.ClippingConfiguration.Builder().setStartPositionMs(start).setEndPositionMs(start + max).build()).build();
                 ArrayList<Effect> video = new ArrayList<>();
                 video.add(Presentation.createForHeight(height));
                 EditedMediaItem edited = new EditedMediaItem.Builder(item)
@@ -92,8 +152,8 @@ public class VideoSqueezePlugin extends Plugin {
                             JSObject o = new JSObject();
                             o.put("path", out.getAbsolutePath());
                             o.put("size", out.length());
-                            o.put("ms", res.durationMs > 0 ? res.durationMs : Math.min(dur, max));
-                            o.put("long", dur > max + 500);
+                            o.put("ms", res.durationMs > 0 ? res.durationMs : Math.min(dur - start, max));
+                            o.put("long", endReq <= 0 && dur > start + max + 500);
                             finish(call, o, null);
                         }
 

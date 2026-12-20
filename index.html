@@ -317,6 +317,12 @@ dialog .stc{border-color:#0003}dialog .stc.on{border-color:var(--p)}
 #ste .stsch,#stxt .stsch{font-size:18px}#ste .stsch.on,#stxt .stsch.on{background:#ffcc00!important;color:#000!important}
 .sti.pinned{outline:2px solid #ffcc00!important;outline-offset:3px}
 .sts.zm{cursor:grab}.sts .stbase{transform-origin:50% 50%}
+
+#vtrim{position:fixed;inset:0;z-index:9;background:#0d0a1a;color:#fff;display:flex;flex-direction:column;gap:12px;padding:0 16px calc(18px + var(--sab,0px))}
+#vtrim .stt{margin:0 -16px}.vttl{font-size:18px}.vtmid{flex:1;display:grid;place-content:center;justify-items:center;gap:6px;opacity:.85}.vtbig{font-size:60px}
+.vtstrip{position:relative;display:flex;height:64px;border-radius:12px;overflow:hidden;background:#222}.vtstrip img{flex:1;min-width:0;height:100%;object-fit:cover;opacity:.55}
+.vtsel{position:absolute;top:0;bottom:0;border:3px solid #ffcc00;border-radius:10px;box-shadow:0 0 0 999px #0007;background:#ffcc0014}
+.vtlab{text-align:center;font-size:18px}.vtr{display:grid;gap:4px;font-weight:700}.vtr input{width:100%}.vth{margin:0;opacity:.8;text-align:center}
 /* ---- settings ---- */
 .mecard{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;margin:2px 0 10px;border-radius:24px;background:color-mix(in srgb,var(--row) 88%,transparent);color:var(--rink);text-align:start;box-shadow:0 6px 20px #00000029,inset 0 0 0 1px var(--edge)}.mecard .av{width:62px;height:62px;flex:none;font-size:26px;border:2.500px solid var(--p)}.mecard .tx{flex:1;min-width:0;font-weight:800;font-size:19px;display:grid}.mecard small{font-weight:600;font-size:13.500px;color:var(--rsoft);overflow:hidden;text-overflow:ellipsis}.mecard .nx{width:20px;color:var(--rsoft)}
 .tile .sw{width:46px!important;max-width:46px;height:28px;flex:0 0 46px!important;border-radius:99px;background:var(--line2);position:relative;transition:background .2s}.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}.sw.on{background:var(--btn)}.sw.on::after{transform:translateX(18px)}
