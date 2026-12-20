@@ -11,6 +11,7 @@ import androidx.media3.common.Effect;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.audio.AudioProcessor;
+import androidx.media3.common.audio.SpeedProvider;
 import androidx.media3.effect.Presentation;
 import androidx.media3.transformer.Composition;
 import androidx.media3.transformer.DefaultEncoderFactory;
@@ -129,6 +130,8 @@ public class VideoSqueezePlugin extends Plugin {
         try { m.setDataSource(getContext(), uri); String s = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION); if (s != null) d = Long.parseLong(s); } catch (Exception ignored) {
         } finally { try { m.release(); } catch (Exception ignored) {} }
         final long dur = d;
+        final boolean mute = Boolean.TRUE.equals(call.getBoolean("mute", false));
+        final float speed = Math.max(0.25f, Math.min(4f, call.getFloat("speed", 1f)));
         final File out = new File(getContext().getCacheDir(), "status-" + System.currentTimeMillis() + ".mp4");
         call.setKeepAlive(true);
         current = call;
@@ -138,8 +141,18 @@ public class VideoSqueezePlugin extends Plugin {
                     .setClippingConfiguration(new MediaItem.ClippingConfiguration.Builder().setStartPositionMs(start).setEndPositionMs(start + max).build()).build();
                 ArrayList<Effect> video = new ArrayList<>();
                 video.add(Presentation.createForHeight(height));
+                ArrayList<AudioProcessor> audio = new ArrayList<>();
+                if (Math.abs(speed - 1f) > 0.01f) {
+                    android.util.Pair<AudioProcessor, Effect> sp = Effects.createExperimentalSpeedChangingEffect(new SpeedProvider() {
+                        @Override public float getSpeed(long timeUs) { return speed; }
+                        @Override public long getNextSpeedChangeTimeUs(long timeUs) { return androidx.media3.common.C.TIME_UNSET; }
+                    });
+                    video.add(0, sp.second);
+                    if (!mute) audio.add(sp.first);
+                }
                 EditedMediaItem edited = new EditedMediaItem.Builder(item)
-                    .setEffects(new Effects(Collections.<AudioProcessor>emptyList(), video)).build();
+                    .setRemoveAudio(mute)
+                    .setEffects(new Effects(audio, video)).build();
                 job = new Transformer.Builder(getContext())
                     .setVideoMimeType(MimeTypes.VIDEO_H264)
                     .setAudioMimeType(MimeTypes.AUDIO_AAC)
