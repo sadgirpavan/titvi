@@ -1,5 +1,5 @@
 (() => {
-  const CHATS_KEY = 'titvi_chats_v2';
+  const CHATS_KEY = 'titvi_chats_v3'; // v3: फोटोसारख्या नवीन नमुना चॅट्स
   const PIN_KEY = 'titvi_chat_pin_v1';
   const LANG_KEY = 'titvi_translate_lang_v1';
 
@@ -8,45 +8,49 @@
       ? window.escapeHtml(String(s ?? ''))
       : String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
+  // नमुना चॅट्स — Pavan च्या फोटोप्रमाणे
   const DEFAULT_CHATS = [
     {
-      id: 'c1',
-      name: 'राहुल देशमुख',
-      initials: 'रा',
-      ring: '#34d399',
-      time: '10:08 PM',
-      unread: 2,
-      starred: true,
-      locked: false,
+      id: 'c1', name: 'राहुल देशमुख', initials: 'रा', ring: '#14b8a6', time: '10:08 PM',
+      unread: 2, starred: false, locked: false, online: true, voice: true,
       messages: [
         { id: 'm1', from: 'them', text: 'नमस्कार! कसा आहेस?', time: '10:05 PM' },
-        { id: 'm2', from: 'them', text: 'उद्या संध्याकाळी ५ वाजता भेटूया! 👍', time: '10:08 PM' }
+        { id: 'm2', from: 'them', text: 'उद्या संध्याकाळी ५ वाजता नक्की भेटूया! 👍', time: '10:08 PM' }
       ]
     },
     {
-      id: 'c2',
-      name: 'प्रिया पाटील',
-      initials: 'प्रि',
-      ring: '#c084fc',
-      time: '09:45 PM',
-      unread: 0,
-      starred: false,
-      locked: true,
+      id: 'c2', name: 'प्रिया पाटील', initials: 'प्रि', ring: '#ec4899', time: '09:45 PM',
+      unread: 0, starred: false, locked: false,
       messages: [
-        { id: 'm3', from: 'them', text: 'PIN लॉक केलेला संवाद', time: '09:45 PM' }
+        { id: 'm3', from: 'me', text: 'प्रोजेक्ट रिपोर्ट शेअर केलाय, चेक कर.', time: '09:45 PM' }
       ]
     },
     {
-      id: 'c3',
-      name: 'सतीश काळे',
-      initials: 'स',
-      ring: '#22d3ee',
-      time: '08:30 PM',
-      unread: 0,
-      starred: false,
-      locked: false,
+      id: 'c3', name: 'सतीश काळे', initials: 'स', ring: '#3b82f6', time: '08:30 PM',
+      unread: 0, starred: false, locked: false,
       messages: [
-        { id: 'm4', from: 'them', text: 'नवीन रील्स खूप भारी वाटली! 🔥', time: '08:30 PM' }
+        { id: 'm4', from: 'them', text: 'नवीन रील्स खूप भारी वाटली! 🔥🚀', time: '08:30 PM' }
+      ]
+    },
+    {
+      id: 'c4', name: 'स्नेहा सावंत', initials: 'स्ने', ring: '#f59e0b', time: '07:15 PM',
+      unread: 1, starred: false, locked: false,
+      messages: [
+        { id: 'm5', from: 'them', text: 'टिटवी ॲपवर नवीन अपडेट मिळाले का?', time: '07:15 PM' }
+      ]
+    },
+    {
+      id: 'c5', name: 'अमित साळुंखे', initials: 'अ', ring: '#8b5cf6', time: '06:12 PM',
+      unread: 0, starred: false, locked: false, group: true,
+      messages: [
+        { id: 'm6', from: 'them', text: '📷 Sent a photo', time: '06:12 PM' }
+      ]
+    },
+    {
+      id: 'c6', name: 'किरण जोशी', initials: 'कि', ring: '#10b981', time: 'Yesterday',
+      unread: 0, starred: false, locked: false,
+      messages: [
+        { id: 'm7', from: 'them', text: 'उद्या गावी निघतोय, भेटूया!', time: 'Yesterday' }
       ]
     }
   ];
@@ -284,20 +288,30 @@
 
     const rows = list.map((c) => {
       const lastMsg = c.locked ? '🔒 PIN लॉक केलेला संवाद' : (c.messages[c.messages.length - 1]?.text || 'नवीन संवाद सुरू करा');
+      const last = c.messages[c.messages.length - 1];
+      const ticks = !c.locked && last?.from === 'me'
+        ? '<svg class="row-ticks" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l4 4 8-9M10 16l1 1 9-10"/></svg>'
+        : '';
+      const voice = c.voice
+        ? '<svg class="row-voice" viewBox="0 0 28 16" width="26" height="14" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round"><path d="M2 6v4M6 3v10M10 5v6M14 2v12M18 5v6M22 3v10M26 6v4"/></svg>'
+        : '';
       return `
         <div class="chat-row-card" onclick="window.openChatThread('${c.id}')">
-          <div style="width:44px;height:44px;border-radius:50%;border:2px solid ${esc(c.ring)};display:grid;place-items:center;font-weight:700;flex-shrink:0;">${esc(c.initials)}</div>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;align-items:center;gap:6px;font-weight:700;">
-              <span>${esc(c.name)}</span>
-              ${c.starred ? '<span style="color:#fbbf24;">★</span>' : ''}
-              ${c.locked ? '<span>🔒</span>' : ''}
-            </div>
-            <div style="font-size:12.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lastMsg)}</div>
+          <div class="row-avatar${c.online ? ' online' : ''}" style="--ring:${esc(c.ring)}">
+            <span>${c.group ? '👥' : esc(c.initials)}</span>
           </div>
-          <div style="text-align:right;flex-shrink:0;">
-            <div style="font-size:11px;color:#94a3b8;">${esc(c.time)}</div>
-            ${c.unread > 0 ? `<span style="display:inline-block;margin-top:4px;padding:1px 7px;border-radius:999px;background:#ec4899;color:#fff;font-size:11px;font-weight:700;">${c.unread}</span>` : ''}
+          <div class="row-main">
+            <div class="row-top">
+              <span class="row-name">${esc(c.name)}</span>
+              ${c.starred ? '<span style="color:#f59e0b;">★</span>' : ''}
+              ${c.locked ? '<span>🔒</span>' : ''}
+              <span class="row-time">${esc(c.time)}</span>
+            </div>
+            <div class="row-bottom">
+              <span class="row-last">${ticks}${esc(lastMsg)}</span>
+              ${voice}
+              ${c.unread > 0 ? `<span class="row-unread">${c.unread}</span>` : ''}
+            </div>
           </div>
         </div>
       `;

@@ -915,3 +915,44 @@ body:has(.chats-header-row) .chat-row-card [style*="background:#0f172a"] {
   box-shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
 }
 #mainView .profile-quick span { font-size: 20px; }
+
+/* =====================================================================
+   Pavan (21 Dec): फोटोची हुबेहूब कॉपी — लोगो, चॅट ओळी
+   ===================================================================== */
+.brand-logo { width: 46px !important; height: 46px !important; }
+.brand-logo svg { display: block; }
+.brand h1 { font-size: 24px !important; font-weight: 800; }
+
+.chat-row-card { padding: 10px 12px !important; gap: 12px !important; border-radius: 14px !important; margin-bottom: 9px !important; }
+.row-avatar {
+  position: relative; width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+  padding: 2.5px; background: var(--ring);
+}
+.row-avatar span {
+  width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
+  background: #ffffff; border: 2px solid #ffffff;
+  background: radial-gradient(circle at 50% 35%, #ffffff, #f1f5f9);
+  color: #1f2937; font-weight: 700; font-size: 15px;
+}
+.row-avatar.online::after {
+  content: ''; position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px;
+  border-radius: 50%; background: #22c55e; border: 2px solid #ffffff;
+}
+.row-main { flex: 1; min-width: 0; }
+.row-top { display: flex; align-items: center; gap: 6px; }
+.row-name { font-weight: 700; font-size: 15.5px; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-time { margin-left: auto; font-size: 12px; color: #374151; flex-shrink: 0; }
+.row-bottom { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.row-last { flex: 1; min-width: 0; font-size: 13px; color: #1f2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+.row-ticks { flex-shrink: 0; }
+.row-voice { flex-shrink: 0; }
+.row-unread {
+  flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: #e11d48; color: #fff; font-size: 11.5px; font-weight: 700; display: grid; place-items: center;
+}
+/* गडद स्क्रीनमध्ये (उदा. Status) नवीन ओळी वाचता याव्यात */
+body:not(:has(.chats-header-row)) .row-name,
+body:not(:has(.chats-header-row)) .row-last,
+body:not(:has(.chats-header-row)) .row-time { color: #f8fafc; }
+.chat-row-card > .row-avatar { background: var(--ring) !important; }
+#mainView .search-filter-btn2 { border-radius: 0 !important; box-shadow: none !important; border-top: none !important; border-right: none !important; border-bottom: none !important; }
