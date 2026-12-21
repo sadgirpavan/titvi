@@ -4,6 +4,7 @@ const CACHE_NAME = 'titvi-pwa-v12'; // v11: नवीन groups.js (+ खर्�
 const ASSETS = [
   './',
   './index.html',
+  './app.html',
   './style.css',
   './utils.js',
   './app.js',

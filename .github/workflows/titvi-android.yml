@@ -1,8 +1,12 @@
 name: Titvi Android APK
 
 on:
+  # APK फक्त ॲपचा बाहेरचा भाग (आयकॉन, सेटिंग्स) बदलला तरच बनतो.
+  # www/ मधले बदल लाइव्ह अपडेटने थेट फोनवर जातात — पुन्हा इन्स्टॉल नको.
   push:
     branches: [titvi-new]
+    paths-ignore:
+      - 'www/**'
   workflow_dispatch:
 
 permissions:

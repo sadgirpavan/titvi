@@ -77,7 +77,7 @@ setInterval(updateSpeed, 3000);
 window.addEventListener('online', updateSpeed);
 window.addEventListener('offline', updateSpeed);
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !window.Capacitor) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 

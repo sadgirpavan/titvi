@@ -1,0 +1,23 @@
+name: Titvi live update
+
+# www/ मध्ये बदल झाला की jsDelivr चा जुना कॅशे साफ करतो,
+# म्हणजे फोनवर ॲप पुन्हा उघडताच नवीन टिटवी दिसतो.
+on:
+  push:
+    branches: [titvi-new]
+    paths:
+      - 'www/**'
+  workflow_dispatch:
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Purge jsDelivr cache
+        run: |
+          for f in www/*; do
+            name=$(basename "$f")
+            curl -s "https://purge.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/$name" > /dev/null || true
+            echo "purged $name"
+          done
