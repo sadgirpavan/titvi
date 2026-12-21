@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="fan" x1="0.2" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#4ade80"/><stop offset=".3" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#a78bfa"/><stop offset=".8" stop-color="#d946ef"/><stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#0d9488"/><stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+    <linearGradient id="shoulder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#86efac"/><stop offset=".5" stop-color="#34d399"/><stop offset="1" stop-color="#0ea5a4"/>
+    </linearGradient>
+    <linearGradient id="body" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/><stop offset=".5" stop-color="#0ea5e9"/><stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="breast" x1="0.6" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#f472b6"/><stop offset=".5" stop-color="#fb7185"/><stop offset=".75" stop-color="#fb923c"/><stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a3e635"/><stop offset=".45" stop-color="#34d399"/><stop offset="1" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2563eb"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="sw" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#e9a8f5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- wing fan (back) -->
+  <path d="M268 278 C228 266 176 256 116 230 C146 226 168 222 184 216 C140 206 106 190 86 164 C128 172 158 176 184 176 C140 160 108 140 94 114 C150 128 204 160 246 204 Z" fill="url(#fan)"/>
+  <!-- dark upright feather -->
+  <path d="M252 222 C226 176 206 128 206 86 C238 114 264 166 278 220 Z" fill="url(#teal)"/>
+  <path d="M236 214 C214 182 196 150 190 116 C216 140 236 172 248 206 Z" fill="#14b8a6"/>
+
+  <!-- tail -->
+  <path d="M200 368 C164 390 132 404 96 412 C124 420 150 418 172 410 C150 426 128 434 106 432 C146 444 188 428 220 394 Z" fill="url(#tail)"/>
+  <path d="M212 384 C186 410 160 428 132 440 C170 436 202 416 226 392 Z" fill="#0ea5e9" opacity=".7"/>
+
+  <!-- body -->
+  <path d="M318 198 C352 210 360 268 334 306 C304 348 246 372 194 388 C176 392 170 382 178 370 C206 334 230 290 262 256 C280 234 294 208 318 198 Z" fill="url(#body)"/>
+  <!-- front wing / shoulder -->
+  <path d="M168 176 C216 170 272 192 304 236 C300 272 268 298 232 304 C246 268 226 214 168 176 Z" fill="url(#shoulder)"/>
+  <path d="M190 196 C226 196 262 214 284 244 C272 262 254 274 236 280 C240 248 226 220 190 196 Z" fill="#5eead4" opacity=".55"/>
+  <!-- breast -->
+  <path d="M340 208 C362 230 356 282 328 312 C306 334 282 348 258 356 C288 322 304 282 310 246 C314 226 326 212 340 208 Z" fill="url(#breast)"/>
+
+  <!-- head -->
+  <circle cx="334" cy="190" r="34" fill="url(#head)"/>
+  <path d="M318 178 C300 166 282 158 264 156 C284 150 302 152 316 160 C302 146 290 138 276 134 C298 130 322 142 336 160 Z" fill="#65a30d"/>
+  <path d="M346 196 C366 198 372 218 362 234 C350 242 338 238 330 228 C342 220 346 208 346 196 Z" fill="#f472b6"/>
+  <path d="M362 190 L414 202 L362 206 Z" fill="#334155"/>
+  <circle cx="345" cy="184" r="7" fill="#fff"/>
+  <circle cx="346.5" cy="184.5" r="4.6" fill="#0f172a"/>
+  <circle cx="348" cy="182.8" r="1.5" fill="#fff"/>
+
+  <!-- swoosh -->
+  <path d="M232 402 C292 398 350 360 378 292" fill="none" stroke="url(#sw)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M302 410 C332 400 360 376 372 346" fill="none" stroke="url(#sw)" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+  <path d="M314 406 L334 392 L340 412 Z" fill="#2dd4bf"/>
+  <!-- sparkle, dots -->
+  <path d="M120 296 Q124 312 138 316 Q124 320 120 336 Q116 320 102 316 Q116 312 120 296 Z" fill="#fde047"/>
+  <circle cx="92" cy="268" r="6" fill="#d8b4fe"/>
+  <circle cx="258" cy="366" r="4" fill="#c4b5fd"/>
+</svg>
