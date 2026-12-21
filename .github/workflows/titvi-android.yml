@@ -40,6 +40,8 @@ jobs:
           # फोनच्या वरच्या/खालच्या पट्टीवर गडद आयकॉन (लाइट थीमसाठी)
           sed -i 's#<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">#&\n        <item name="android:windowLightStatusBar">true</item>\n        <item name="android:windowLightNavigationBar">true</item>\n        <item name="android:statusBarColor">@android:color/white</item>\n        <item name="android:navigationBarColor">@android:color/white</item>\n        <item name="android:windowBackground">@android:color/white</item>#' android/app/src/main/res/values/styles.xml
           cat android/app/src/main/res/values/styles.xml
+          # फोनची वरची पट्टी लपवणारी MainActivity
+          cp resources/native/MainActivity.java android/app/src/main/java/com/sadgirpavan/titvi/app/MainActivity.java
 
       - name: Build APK
         working-directory: android
