@@ -58,8 +58,7 @@ window.renderProfileModule = function renderProfileModule() {
       <button onclick="window.editProfileName()" style="padding:6px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.85);color:#fff;font-size:12px;cursor:pointer;">बदला</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-      <button class="profile-quick" onclick="openTab('ai')"><span>🤖</span>टिटवी AI</button>
+    <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px;">
       <button class="profile-quick" onclick="openTab('music')"><span>🎵</span>Music</button>
     </div>
 

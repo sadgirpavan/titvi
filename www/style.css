@@ -1156,3 +1156,8 @@ body #mainView:has(#chatMsgInput, #groupMsgInput) {
 #mainView .back-btn:active { background: #f3f4f6 !important; }
 /* टायपिंग बारची पार्श्वभूमी पूर्ण रुंदीत (डावीकडची पट्टी नको) */
 #mainView:has(#chatMsgInput, #groupMsgInput) > form { margin: auto -12px 0 !important; padding: 10px 12px 12px !important; }
+/* खालच्या बारमधील AI: उघडल्यावर रंगीत */
+.bottom-nav .hex-wrap[data-tab="ai"].active .ico { color: #7c3aed !important; }
+.bottom-nav .hex-wrap[data-tab="ai"].active .ico svg path:first-child { fill: #c4b5fd; }
+/* वरचा प्रोफाइल फोटो उघडल्यावर कडा जाड */
+body:has(.bottom-nav) .avatar-ring.active { box-shadow: 0 0 0 2px #7c3aed; }
