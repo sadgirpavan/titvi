@@ -7,7 +7,9 @@
   <link rel="manifest" href="./manifest.json" />
   <script>
     // प्रत्येक वेळी नवीन CSS/JS मिळावा (फोनचा जुना कॅशे वापरू नये)
-    window.TITVI_V = Date.now();
+    // नेमक्या आवृत्तीवरून (commit) लोड होत असेल तर फाइल्स फोनमध्येच साठवल्या जातात — वेगवान.
+    var _m = (document.baseURI || '').match(/@([0-9a-f]{40})\//);
+    window.TITVI_V = _m ? _m[1].slice(0, 10) : Date.now();
     document.write('<link rel="stylesheet" href="./style.css?v=' + window.TITVI_V + '" />');
   </script>
   <title>Titvi • टिटवी</title>

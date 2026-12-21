@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#070b14" />
+  <meta name="theme-color" content="#f1f5fb" />
   <title>Titvi • टिटवी</title>
   <style>
-    html,body{margin:0;height:100%;background:#070b14;color:#94a3b8;font-family:system-ui,sans-serif}
+    html,body{margin:0;height:100%;background:#f1f5fb;color:#4b5563;font-family:system-ui,sans-serif}
     .boot{height:100%;display:grid;place-items:center;text-align:center}
     .boot b{display:block;font-size:42px;margin-bottom:10px}
   </style>
@@ -22,31 +22,46 @@
       const REPO = 'sadgirpavan/titvi';
       const BRANCH = 'titvi-new';
       const SHA_KEY = 'titvi_live_sha_v1';
-      const withTimeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
-      try {
-        // १. GitHub वरचा सगळ्यात नवीन बदल (commit) कोणता ते विचारा
-        let sha = '';
+      const isSha = (x) => /^[0-9a-f]{40}$/.test(x || '');
+      const timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+      const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+      const read = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+
+      async function newestSha() {
         try {
           const r = await fetch('https://api.github.com/repos/' + REPO + '/commits/' + BRANCH, {
-            headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store', signal: withTimeout(5000)
+            headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store', signal: timeout(4000)
           });
-          if (r.ok) sha = (await r.text()).trim();
-        } catch (e) {}
-        if (/^[0-9a-f]{40}$/.test(sha)) { try { localStorage.setItem(SHA_KEY, sha); } catch (e) {} }
-        else { try { sha = localStorage.getItem(SHA_KEY) || ''; } catch (e) {} }
-        // २. त्या नेमक्या बदलाच्या फाइल्स लोड करा (जुना कॅशे कधीच येत नाही)
-        const BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + (sha || BRANCH) + '/www/';
-        const res = await fetch(BASE + 'app.html', { cache: 'no-store', signal: withTimeout(8000) });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const html = (await res.text()).replace('<head>', '<head><base href="' + BASE + '">');
-        if (!html.includes('mainView')) throw new Error('bad page');
-        document.open();
-        document.write(html);
-        document.close();
-      } catch (e) {
-        // इंटरनेट नसेल तर APK मधलं टिटवी
-        location.replace('./app.html');
+          const t = r.ok ? (await r.text()).trim() : '';
+          return isSha(t) ? t : '';
+        } catch (e) { return ''; }
       }
+      async function getApp(ref, ms) {
+        const base = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + ref + '/www/';
+        const r = await fetch(base + 'app.html', { signal: timeout(ms) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const html = await r.text();
+        if (!html.includes('mainView')) throw new Error('bad page');
+        return html.replace('<head>', '<head><base href="' + base + '">');
+      }
+      function show(html) { document.open(); document.write(html); document.close(); }
+
+      const last = read(SHA_KEY);
+      const newest = await newestSha();
+      // १. सगळ्यात नवीन आवृत्ती (उशीर झाला तरी १५ सेकंद थांबा)
+      if (newest) {
+        try { const h = await getApp(newest, 15000); store(SHA_KEY, newest); show(h); return; } catch (e) {}
+      }
+      // २. शेवटची चाललेली आवृत्ती (फोनमध्ये साठवलेली, लगेच उघडते)
+      if (isSha(last) && last !== newest) {
+        try { show(await getApp(last, 8000)); return; } catch (e) {}
+      }
+      // ३. GitHub ला विचारता आलं नाही तर branch ची आवृत्ती
+      if (!newest) {
+        try { show(await getApp(BRANCH, 10000)); return; } catch (e) {}
+      }
+      // ४. इंटरनेट नाही: APK मधलं टिटवी
+      location.replace('./app.html');
     })();
   </script>
 </body>

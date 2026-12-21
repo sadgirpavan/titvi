@@ -38,8 +38,10 @@ jobs:
           cp -r resources/android/* android/app/src/main/res/
           npx cap sync android
           # फोनच्या वरच्या/खालच्या पट्टीवर गडद आयकॉन (लाइट थीमसाठी)
-          sed -i 's#<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">#&\n        <item name="android:windowLightStatusBar">true</item>\n        <item name="android:windowLightNavigationBar">true</item>\n        <item name="android:statusBarColor">@android:color/white</item>\n        <item name="android:navigationBarColor">@android:color/white</item>\n        <item name="android:windowBackground">@android:color/white</item>#' android/app/src/main/res/values/styles.xml
+          sed -i 's#<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">#&\n        <item name="android:windowLightStatusBar">true</item>\n        <item name="android:windowLightNavigationBar">true</item>\n        <item name="android:statusBarColor">@color/titviBg</item>\n        <item name="android:navigationBarColor">@android:color/white</item>\n        <item name="android:windowBackground">@color/titviBg</item>#' android/app/src/main/res/values/styles.xml
           cat android/app/src/main/res/values/styles.xml
+          # ॲपच्या पार्श्वभूमीचा रंग (वरची रिकामी पट्टी पांढरी न दिसता ॲपसारखी)
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="titviBg">#F1F5FB</color></resources>\n' > android/app/src/main/res/values/titvi_colors.xml
           # फोनची वरची पट्टी लपवणारी MainActivity
           cp resources/native/MainActivity.java android/app/src/main/java/com/sadgirpavan/titvi/app/MainActivity.java
 
