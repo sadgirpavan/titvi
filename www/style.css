@@ -1093,3 +1093,18 @@ body #mainView#mainView [style*="linear-gradient(135deg,#78350f"] *:not(input):n
 .brand-logo, .brand-logo img { width: 50px !important; height: 48px !important; }
 .brand h1 { font-size: 22px !important; }
 .brand small { font-size: 13.5px !important; }
+
+/* Pavan (21 Dec): वरची बटणे अजून छोटी */
+.hub-card .ico { width: 44px !important; height: 46px !important; margin-bottom: 1px !important; }
+.hub-card .ico img { width: 44px; height: 46px; }
+.hub-card .title { font-size: 11px !important; }
+.hub-card .sub { font-size: 8.5px !important; }
+.top-nav { padding: 2px 14px 8px !important; }
+.icon-btn { width: 30px !important; height: 30px !important; }
+.icon-btn svg { width: 15px; height: 15px; }
+.avatar-ring { width: 33px !important; height: 33px !important; }
+.notif-badge { font-size: 8px !important; top: -5px !important; right: -6px !important; }
+.brand-logo, .brand-logo img { width: 42px !important; height: 40px !important; }
+.brand h1 { font-size: 19px !important; }
+.brand small { font-size: 12px !important; }
+.app-header { padding: 4px 16px 4px !important; }
