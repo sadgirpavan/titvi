@@ -823,22 +823,9 @@ body {
 
 /* बाकीच्या स्क्रीन (Groups, Status...) अजून गडद रंगात आहेत:
    त्या नीट वाचता याव्यात म्हणून त्यांना गडद पॅनेल. पुढे त्याही लाइट करू. */
-body:not(:has(.chats-header-row, .chats-home)) #mainView {
-  background: #0b1120;
-  color: #f8fafc;
-  border-radius: 22px 22px 0 0;
-  margin: 0 6px;
-}
-body:not(:has(.chats-header-row, .chats-home)) #mainView .shell-card {
-  background: linear-gradient(180deg, rgba(28, 36, 56, 0.85), rgba(18, 24, 40, 0.9)) !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 255, 255, 0.13) !important;
-}
-body:not(:has(.chats-header-row, .chats-home)) .chat-row-card {
-  background: linear-gradient(180deg, rgba(28, 36, 56, 0.85), rgba(18, 24, 40, 0.9)) !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 255, 255, 0.13) !important;
-}
+
+
+
 
 /* लाइट स्क्रीनवरची साधी बटणे व अवतार */
 body:has(.chats-header-row, .chats-home) #mainView button:not([class]):not([style*="gradient"]),
@@ -951,9 +938,7 @@ body:has(.chats-header-row, .chats-home) .chat-row-card [style*="background:#0f1
   background: #e11d48; color: #fff; font-size: 11.5px; font-weight: 700; display: grid; place-items: center;
 }
 /* गडद स्क्रीनमध्ये (उदा. Status) नवीन ओळी वाचता याव्यात */
-body:not(:has(.chats-header-row, .chats-home)) .row-name,
-body:not(:has(.chats-header-row, .chats-home)) .row-last,
-body:not(:has(.chats-header-row, .chats-home)) .row-time { color: #f8fafc; }
+
 .chat-row-card > .row-avatar { background: var(--ring) !important; }
 #mainView .search-filter-btn2 { border-radius: 0 !important; box-shadow: none !important; border-top: none !important; border-right: none !important; border-bottom: none !important; }
 
@@ -1028,3 +1013,59 @@ body {
 .fab-compose { bottom: 96px !important; right: 18px !important; }
 /* Chats ओळ काढल्यावर सर्च बार वर */
 .search-pill-box.chats-home { margin-top: 2px; }
+
+/* =====================================================================
+   Pavan (21 Dec): सगळ्या स्क्रीन होम पेजसारख्या लाइट (Profile, News, Calls...)
+   ===================================================================== */
+body #mainView { background: transparent !important; color: #111827 !important; margin: 0 !important; border-radius: 0 !important; }
+body #mainView h2, body #mainView h3 { color: #111827 !important; -webkit-text-fill-color: #111827 !important; background: none !important; }
+body #mainView .shell-card,
+body #mainView .chat-row-card {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.06) !important;
+}
+/* Calls मधली जांभळी पट्टी काढा */
+body #mainView .chat-row-card > div:first-child:not(.row-avatar) { background: none !important; color: inherit !important; }
+
+/* गडद आतले डबे/बटणे → हलके */
+body #mainView [style*="background:#0f172a"],
+body #mainView [style*="background:#1e293b"],
+body #mainView [style*="background:#0d1424"],
+body #mainView [style*="background:rgba(15,23,42"],
+body #mainView [style*="background:rgba(19,27,46"],
+body #mainView [style*="background:rgba(30,41,59"],
+body #mainView [style*="background:rgba(255,255,255,0.08)"],
+body #mainView [style*="background:rgba(255,255,255,0.14)"],
+body #mainView [style*="background:rgba(0,0,0,0.28)"] {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+  border-color: #e5e7eb !important;
+}
+/* फिकट पांढरी अक्षरे → गडद (रंगीत बटणांवरची सोडून) */
+body #mainView [style*="color:#fff"]:not([style*="background:#e"]):not([style*="background:#c"]):not([style*="gradient"]),
+body #mainView [style*="color:#f8fafc"],
+body #mainView [style*="color:#e2e8f0"],
+body #mainView [style*="color:#cbd5e1"] { color: #111827 !important; }
+body #mainView [style*="color:#94a3b8"] { color: #4b5563 !important; }
+body #mainView [style*="color:#fbcfe8"] { color: #be185d !important; }
+body #mainView input, body #mainView textarea, body #mainView select {
+  color: #111827 !important;
+}
+body #mainView input:not(#chatSearchBox), body #mainView textarea, body #mainView select {
+  background: #ffffff !important;
+  border: 1px solid #d1d5db !important;
+}
+body #mainView button:not([class]):not([style*="gradient"]):not([style*="background:#e"]) {
+  background: #ffffff !important; color: #111827 !important; border: 1px solid #d1d5db !important;
+}
+/* Status मधला रंगीत मजकूर डबा तसाच राहू द्या, पण आतला input पारदर्शक */
+body #mainView form.shell-card [style*="linear-gradient"] input,
+body #mainView form.shell-card [style*="linear-gradient"] textarea {
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+
+/* News उघडल्यावर षटकोनामागचा रंगीत चौकोन नको */
+.top-nav .hub-card[data-tab].active { background: none !important; border: none !important; box-shadow: none !important; }
+.top-nav .hub-card.active .title { color: #6d28d9 !important; font-weight: 700 !important; }
