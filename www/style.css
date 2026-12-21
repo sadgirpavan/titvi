@@ -1154,3 +1154,5 @@ body #mainView:has(#chatMsgInput, #groupMsgInput) {
   box-shadow: none !important;
 }
 #mainView .back-btn:active { background: #f3f4f6 !important; }
+/* टायपिंग बारची पार्श्वभूमी पूर्ण रुंदीत (डावीकडची पट्टी नको) */
+#mainView:has(#chatMsgInput, #groupMsgInput) > form { margin: auto -12px 0 !important; padding: 10px 12px 12px !important; }

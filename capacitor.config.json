@@ -2,7 +2,7 @@
   "appId": "com.sadgirpavan.titvi.app",
   "appName": "Titvi",
   "webDir": "www",
-  "backgroundColor": "#070b14",
+  "backgroundColor": "#f1f5fb",
   "android": {
     "allowMixedContent": false,
     "adjustMarginsForEdgeToEdge": "force"
