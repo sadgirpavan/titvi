@@ -47,7 +47,7 @@ window.renderProfileModule = function renderProfileModule() {
   const pin = localStorage.getItem(CHAT_PIN_KEY_P) || '1234';
 
   container.innerHTML = `
-    <h2 style="font-size:19px;margin-bottom:10px;">Profile &amp; Settings</h2>
+    <h2 data-i18n="settings" style="font-size:19px;margin-bottom:10px;">${window.titviT ? window.titviT('settings') : 'Profile &amp; Settings'}</h2>
 
     <div class="shell-card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
       <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#34d399,#22d3ee,#c084fc);display:grid;place-items:center;color:#070b14;font-weight:800;font-size:18px;">${escapeHtml(nameInitials(name))}</div>
@@ -56,6 +56,14 @@ window.renderProfileModule = function renderProfileModule() {
         <div style="font-size:12px;color:#94a3b8;">PWA स्थानिक प्रोफाइल</div>
       </div>
       <button onclick="window.editProfileName()" style="padding:6px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.85);color:#fff;font-size:12px;cursor:pointer;">बदला</button>
+    </div>
+
+    <div class="shell-card" style="margin-bottom:10px;">
+      <div data-i18n="applang" style="font-weight:600;margin-bottom:8px;">🌐 ${window.titviT ? window.titviT('applang') : 'ॲपची भाषा'}</div>
+      <select onchange="window.setAppLang(this.value)" style="width:100%;padding:10px 12px;border-radius:12px;font-size:14px;">
+        ${window.appLangOptions ? window.appLangOptions() : ''}
+      </select>
+      <div style="font-size:11.5px;color:#94a3b8;margin-top:6px;">२२ भारतीय भाषा + १५ आंतरराष्ट्रीय भाषा</div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px;">

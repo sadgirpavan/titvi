@@ -1,0 +1,122 @@
+// टिटवी — ॲपची भाषा (भारतीय २२ भाषा + आंतरराष्ट्रीय भाषा)
+// शब्द: वरची ५ बटणे (खालची ओळ), खालचा बार, सर्च, मेसेज बॉक्स, पाठवा, सेटिंग्स.
+(function () {
+  const KEY = 'titvi_app_lang_v1';
+
+  // [code, स्वतःच्या लिपीतले नाव, गट]
+  const LANGS = [
+    ['mr', 'मराठी', 'in'], ['hi', 'हिन्दी', 'in'], ['en', 'English', 'in'],
+    ['as', 'অসমীয়া', 'in'], ['bn', 'বাংলা', 'in'], ['brx', 'बड़ो (Bodo)', 'in'],
+    ['doi', 'डोगरी (Dogri)', 'in'], ['gu', 'ગુજરાતી', 'in'], ['kn', 'ಕನ್ನಡ', 'in'],
+    ['ks', 'کٲشُر (Kashmiri)', 'in'], ['kok', 'कोंकणी (Konkani)', 'in'], ['mai', 'मैथिली (Maithili)', 'in'],
+    ['ml', 'മലയാളം', 'in'], ['mni', 'মৈতৈলোন্ (Manipuri)', 'in'], ['ne', 'नेपाली', 'in'],
+    ['or', 'ଓଡ଼ିଆ', 'in'], ['pa', 'ਪੰਜਾਬੀ', 'in'], ['sa', 'संस्कृतम्', 'in'],
+    ['sat', 'ᱥᱟᱱᱛᱟᱲᱤ (Santali)', 'in'], ['sd', 'سنڌي (Sindhi)', 'in'], ['ta', 'தமிழ்', 'in'],
+    ['te', 'తెలుగు', 'in'], ['ur', 'اردو', 'in'],
+    ['es', 'Español', 'world'], ['fr', 'Français', 'world'], ['de', 'Deutsch', 'world'],
+    ['pt', 'Português', 'world'], ['it', 'Italiano', 'world'], ['ru', 'Русский', 'world'],
+    ['ar', 'العربية', 'world'], ['zh', '中文', 'world'], ['ja', '日本語', 'world'],
+    ['ko', '한국어', 'world'], ['id', 'Bahasa Indonesia', 'world'], ['tr', 'Türkçe', 'world'],
+    ['th', 'ไทย', 'world'], ['vi', 'Tiếng Việt', 'world'], ['sw', 'Kiswahili', 'world']
+  ];
+
+  // क्रम: news, channel, reel, post, gems, chats, groups, status, calls, ai, search, msg, send, settings, applang
+  const T = {
+    mr: ['बातम्या', 'चॅनेल्स', 'रील्स', 'पोस्ट', 'जेम्स', 'Chats', 'Groups', 'Status', 'Calls', 'AI', 'संवाद किंवा व्यक्ती शोधा... (Search chats...)', 'मेसेज लिहा...', 'पाठवा', 'प्रोफाइल व सेटिंग्स', 'ॲपची भाषा'],
+    hi: ['समाचार', 'चैनल', 'रील्स', 'पोस्ट', 'जेम्स', 'चैट', 'ग्रुप', 'स्टेटस', 'कॉल', 'AI', 'चैट या व्यक्ति खोजें...', 'संदेश लिखें...', 'भेजें', 'प्रोफ़ाइल और सेटिंग्स', 'ऐप की भाषा'],
+    en: ['News', 'Channels', 'Reels', 'Posts', 'Gems', 'Chats', 'Groups', 'Status', 'Calls', 'AI', 'Search chats or people...', 'Type a message...', 'Send', 'Profile & Settings', 'App language'],
+    as: ['বাতৰি', 'চেনেল', 'ৰিল', 'পোষ্ট', 'জেমছ', 'চেট', 'গ্ৰুপ', 'ষ্টেটাছ', 'কল', 'AI', 'চেট বা ব্যক্তি বিচাৰক...', 'বাৰ্তা লিখক...', 'পঠিয়াওক', 'প্ৰফাইল আৰু ছেটিংছ', 'এপৰ ভাষা'],
+    bn: ['খবর', 'চ্যানেল', 'রিলস', 'পোস্ট', 'জেমস', 'চ্যাট', 'গ্রুপ', 'স্ট্যাটাস', 'কল', 'AI', 'চ্যাট বা ব্যক্তি খুঁজুন...', 'বার্তা লিখুন...', 'পাঠান', 'প্রোফাইল ও সেটিংস', 'অ্যাপের ভাষা'],
+    brx: ['खौरां', 'चेनेल', 'रिल', 'पोस्ट', 'जेम्स', 'चेट', 'ग्रुप', 'स्टेटास', 'कल', 'AI', 'चेट एबा मानसि नागिर...', 'खौरां लिर...', 'दैथाय', 'प्रफाइल आरो सेटिंस', 'एपनि राव'],
+    doi: ['खबरां', 'चैनल', 'रील्स', 'पोस्ट', 'जेम्स', 'चैट', 'ग्रुप', 'स्टेटस', 'कॉल', 'AI', 'चैट जां व्यक्ति लब्भो...', 'संदेश लिखो...', 'भेजो', 'प्रोफाइल ते सेटिंग्स', 'ऐप दी भाशा'],
+    gu: ['સમાચાર', 'ચેનલ', 'રીલ્સ', 'પોસ્ટ', 'જેમ્સ', 'ચેટ', 'ગ્રુપ', 'સ્ટેટસ', 'કૉલ', 'AI', 'ચેટ અથવા વ્યક્તિ શોધો...', 'સંદેશ લખો...', 'મોકલો', 'પ્રોફાઇલ અને સેટિંગ્સ', 'એપની ભાષા'],
+    kn: ['ಸುದ್ದಿ', 'ಚಾನೆಲ್', 'ರೀಲ್ಸ್', 'ಪೋಸ್ಟ್', 'ಜೆಮ್ಸ್', 'ಚಾಟ್', 'ಗುಂಪು', 'ಸ್ಟೇಟಸ್', 'ಕರೆ', 'AI', 'ಚಾಟ್ ಅಥವಾ ವ್ಯಕ್ತಿ ಹುಡುಕಿ...', 'ಸಂದೇಶ ಬರೆಯಿರಿ...', 'ಕಳುಹಿಸಿ', 'ಪ್ರೊಫೈಲ್ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್ಸ್', 'ಆ್ಯಪ್ ಭಾಷೆ'],
+    ks: ['خبر', 'چینل', 'ریلز', 'پوسٹ', 'جیمز', 'چیٹ', 'گروپ', 'سٹیٹس', 'کال', 'AI', 'چیٹ یا شخص ژھانڈِو...', 'پیغام لیکھِو...', 'سوزِو', 'پروفائل تہٕ سیٹنگز', 'ایپ ہُند زبان'],
+    kok: ['खबरो', 'चॅनल', 'रील्स', 'पोस्ट', 'जेम्स', 'चॅट', 'ग्रुप', 'स्टेटस', 'कॉल', 'AI', 'चॅट वा मनीस सोदात...', 'संदेश बरयात...', 'धाडात', 'प्रोफायल आनी सेटिंग्स', 'ॲपाची भास'],
+    mai: ['समाचार', 'चैनल', 'रील्स', 'पोस्ट', 'जेम्स', 'चैट', 'ग्रुप', 'स्टेटस', 'कॉल', 'AI', 'चैट वा व्यक्ति खोजू...', 'संदेश लिखू...', 'पठाउ', 'प्रोफाइल आ सेटिंग्स', 'ऐपक भाषा'],
+    ml: ['വാർത്ത', 'ചാനൽ', 'റീൽസ്', 'പോസ്റ്റ്', 'ജെംസ്', 'ചാറ്റ്', 'ഗ്രൂപ്പ്', 'സ്റ്റാറ്റസ്', 'കോൾ', 'AI', 'ചാറ്റ് അല്ലെങ്കിൽ ആളെ തിരയുക...', 'സന്ദേശം എഴുതുക...', 'അയയ്ക്കുക', 'പ്രൊഫൈലും ക്രമീകരണങ്ങളും', 'ആപ്പ് ഭാഷ'],
+    mni: ['পাউ', 'চেনেল', 'রিল', 'পোস্ট', 'জেম', 'চেট', 'গ্রুপ', 'স্টেটস', 'কল', 'AI', 'চেট নত্রগা মী থিবা...', 'পাউ ইবা...', 'থাবা', 'প্রোফাইল অমসুং সেটিংস', 'এপকী লোন'],
+    ne: ['समाचार', 'च्यानल', 'रिल्स', 'पोस्ट', 'जेम्स', 'च्याट', 'समूह', 'स्टाटस', 'कल', 'AI', 'च्याट वा व्यक्ति खोज्नुहोस्...', 'सन्देश लेख्नुहोस्...', 'पठाउनुहोस्', 'प्रोफाइल र सेटिङ', 'एपको भाषा'],
+    or: ['ଖବର', 'ଚ୍ୟାନେଲ', 'ରିଲ୍ସ', 'ପୋଷ୍ଟ', 'ଜେମ୍ସ', 'ଚାଟ୍', 'ଗ୍ରୁପ୍', 'ଷ୍ଟାଟସ୍', 'କଲ୍', 'AI', 'ଚାଟ୍ ବା ବ୍ୟକ୍ତି ଖୋଜନ୍ତୁ...', 'ବାର୍ତ୍ତା ଲେଖନ୍ତୁ...', 'ପଠାନ୍ତୁ', 'ପ୍ରୋଫାଇଲ୍ ଓ ସେଟିଂସ୍', 'ଆପ୍ ଭାଷା'],
+    pa: ['ਖ਼ਬਰਾਂ', 'ਚੈਨਲ', 'ਰੀਲਾਂ', 'ਪੋਸਟ', 'ਜੈਮਜ਼', 'ਚੈਟ', 'ਗਰੁੱਪ', 'ਸਟੇਟਸ', 'ਕਾਲ', 'AI', 'ਚੈਟ ਜਾਂ ਵਿਅਕਤੀ ਲੱਭੋ...', 'ਸੁਨੇਹਾ ਲਿਖੋ...', 'ਭੇਜੋ', 'ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਸੈਟਿੰਗਾਂ', 'ਐਪ ਦੀ ਭਾਸ਼ਾ'],
+    sa: ['वार्ताः', 'प्रणालिकाः', 'रील्स', 'प्रकाशनम्', 'मणयः', 'संवादाः', 'समूहाः', 'स्थितिः', 'आह्वानानि', 'AI', 'संवादं जनं वा अन्विष्यतु...', 'सन्देशं लिखतु...', 'प्रेषयतु', 'परिचयः विन्यासाः च', 'अनुप्रयोगस्य भाषा'],
+    sat: ['ᱠᱷᱚᱵᱚᱨ', 'ᱪᱮᱱᱮᱞ', 'ᱨᱤᱞᱥ', 'ᱯᱚᱥᱴ', 'ᱡᱮᱢᱥ', 'ᱪᱮᱴ', 'ᱜᱽᱨᱩᱯ', 'ᱥᱴᱮᱴᱟᱥ', 'ᱠᱚᱞ', 'AI', 'ᱪᱮᱴ ᱥᱮ ᱦᱚᱲ ᱥᱮᱸᱫᱽᱨᱟ...', 'ᱠᱷᱚᱵᱚᱨ ᱚᱞ ᱢᱮ...', 'ᱠᱩᱞ ᱢᱮ', 'ᱯᱨᱚᱯᱷᱟᱭᱤᱞ ᱟᱨ ᱥᱮᱴᱤᱝ', 'ᱮᱯ ᱨᱮᱭᱟᱜ ᱯᱟᱹᱨᱥᱤ'],
+    sd: ['خبرون', 'چينل', 'ريلز', 'پوسٽ', 'جيمز', 'چيٽ', 'گروپ', 'اسٽيٽس', 'ڪال', 'AI', 'چيٽ يا ماڻهو ڳوليو...', 'پيغام لکو...', 'موڪليو', 'پروفائيل ۽ سيٽنگون', 'ايپ جي ٻولي'],
+    ta: ['செய்திகள்', 'சேனல்', 'ரீல்ஸ்', 'பதிவு', 'ஜெம்ஸ்', 'அரட்டை', 'குழு', 'நிலை', 'அழைப்பு', 'AI', 'அரட்டை அல்லது நபரைத் தேடு...', 'செய்தியை எழுது...', 'அனுப்பு', 'சுயவிவரம் & அமைப்புகள்', 'ஆப் மொழி'],
+    te: ['వార్తలు', 'ఛానెల్', 'రీల్స్', 'పోస్ట్', 'జెమ్స్', 'చాట్', 'గ్రూప్', 'స్టేటస్', 'కాల్', 'AI', 'చాట్ లేదా వ్యక్తిని వెతకండి...', 'సందేశం రాయండి...', 'పంపు', 'ప్రొఫైల్ & సెట్టింగ్స్', 'యాప్ భాష'],
+    ur: ['خبریں', 'چینل', 'ریلز', 'پوسٹ', 'جیمز', 'چیٹ', 'گروپ', 'اسٹیٹس', 'کال', 'AI', 'چیٹ یا شخص تلاش کریں...', 'پیغام لکھیں...', 'بھیجیں', 'پروفائل اور ترتیبات', 'ایپ کی زبان'],
+    es: ['Noticias', 'Canales', 'Reels', 'Publicar', 'Gemas', 'Chats', 'Grupos', 'Estados', 'Llamadas', 'IA', 'Buscar chats o personas...', 'Escribe un mensaje...', 'Enviar', 'Perfil y ajustes', 'Idioma de la app'],
+    fr: ['Actualités', 'Chaînes', 'Reels', 'Publier', 'Gemmes', 'Discussions', 'Groupes', 'Statut', 'Appels', 'IA', 'Rechercher...', 'Écrire un message...', 'Envoyer', 'Profil et paramètres', "Langue de l'app"],
+    de: ['Nachrichten', 'Kanäle', 'Reels', 'Posten', 'Edelsteine', 'Chats', 'Gruppen', 'Status', 'Anrufe', 'KI', 'Chats oder Personen suchen...', 'Nachricht schreiben...', 'Senden', 'Profil & Einstellungen', 'App-Sprache'],
+    pt: ['Notícias', 'Canais', 'Reels', 'Postar', 'Gemas', 'Conversas', 'Grupos', 'Status', 'Chamadas', 'IA', 'Pesquisar conversas...', 'Escreva uma mensagem...', 'Enviar', 'Perfil e configurações', 'Idioma do app'],
+    it: ['Notizie', 'Canali', 'Reel', 'Pubblica', 'Gemme', 'Chat', 'Gruppi', 'Stato', 'Chiamate', 'IA', 'Cerca chat o persone...', 'Scrivi un messaggio...', 'Invia', 'Profilo e impostazioni', "Lingua dell'app"],
+    ru: ['Новости', 'Каналы', 'Рилс', 'Пост', 'Самоцветы', 'Чаты', 'Группы', 'Статус', 'Звонки', 'ИИ', 'Поиск чатов...', 'Напишите сообщение...', 'Отправить', 'Профиль и настройки', 'Язык приложения'],
+    ar: ['الأخبار', 'القنوات', 'ريلز', 'نشر', 'الجواهر', 'الدردشات', 'المجموعات', 'الحالة', 'المكالمات', 'ذكاء', 'ابحث في الدردشات...', 'اكتب رسالة...', 'إرسال', 'الملف الشخصي والإعدادات', 'لغة التطبيق'],
+    zh: ['新闻', '频道', '短视频', '发布', '宝石', '聊天', '群组', '动态', '通话', 'AI', '搜索聊天或联系人...', '输入消息...', '发送', '个人资料和设置', '应用语言'],
+    ja: ['ニュース', 'チャンネル', 'リール', '投稿', 'ジェム', 'チャット', 'グループ', 'ステータス', '通話', 'AI', 'チャットや人を検索...', 'メッセージを入力...', '送信', 'プロフィールと設定', 'アプリの言語'],
+    ko: ['뉴스', '채널', '릴스', '게시', '젬', '채팅', '그룹', '상태', '통화', 'AI', '채팅 또는 사람 검색...', '메시지 입력...', '보내기', '프로필 및 설정', '앱 언어'],
+    id: ['Berita', 'Saluran', 'Reels', 'Posting', 'Permata', 'Obrolan', 'Grup', 'Status', 'Panggilan', 'AI', 'Cari obrolan atau orang...', 'Tulis pesan...', 'Kirim', 'Profil & Pengaturan', 'Bahasa aplikasi'],
+    tr: ['Haberler', 'Kanallar', 'Reels', 'Gönderi', 'Mücevherler', 'Sohbetler', 'Gruplar', 'Durum', 'Aramalar', 'YZ', 'Sohbet veya kişi ara...', 'Mesaj yaz...', 'Gönder', 'Profil ve Ayarlar', 'Uygulama dili'],
+    th: ['ข่าว', 'ช่อง', 'รีล', 'โพสต์', 'อัญมณี', 'แชท', 'กลุ่ม', 'สถานะ', 'โทร', 'AI', 'ค้นหาแชทหรือบุคคล...', 'พิมพ์ข้อความ...', 'ส่ง', 'โปรไฟล์และการตั้งค่า', 'ภาษาของแอป'],
+    vi: ['Tin tức', 'Kênh', 'Reels', 'Đăng', 'Đá quý', 'Trò chuyện', 'Nhóm', 'Trạng thái', 'Cuộc gọi', 'AI', 'Tìm cuộc trò chuyện...', 'Nhập tin nhắn...', 'Gửi', 'Hồ sơ & Cài đặt', 'Ngôn ngữ ứng dụng'],
+    sw: ['Habari', 'Chaneli', 'Reels', 'Chapisha', 'Vito', 'Gumzo', 'Vikundi', 'Hali', 'Simu', 'AI', 'Tafuta gumzo au mtu...', 'Andika ujumbe...', 'Tuma', 'Wasifu na Mipangilio', 'Lugha ya programu']
+  };
+  const K = ['news', 'channel', 'reel', 'post', 'gems', 'chats', 'groups', 'status', 'calls', 'ai', 'search', 'msg', 'send', 'settings', 'applang'];
+  const RTL = new Set(['ar', 'ur', 'ks', 'sd']);
+
+  const getLang = () => { try { return localStorage.getItem(KEY) || 'mr'; } catch (e) { return 'mr'; } };
+  const t = (key) => {
+    const row = T[getLang()] || T.mr;
+    return row[K.indexOf(key)] ?? T.mr[K.indexOf(key)];
+  };
+
+  function apply() {
+    const lang = getLang();
+    document.documentElement.lang = lang;
+    ['news', 'channel', 'reel', 'post', 'gems'].forEach((k) => {
+      const el = document.querySelector(`.hub-card[data-tab="${k}"] .sub`);
+      if (el) el.textContent = t(k);
+    });
+    ['chats', 'groups', 'status', 'calls', 'ai'].forEach((k) => {
+      const el = document.querySelector(`.bottom-nav .hex-wrap[data-tab="${k}"] .lbl`);
+      if (el) el.textContent = t(k);
+    });
+    const view = document.getElementById('mainView');
+    if (!view) return;
+    const sb = view.querySelector('#chatSearchBox');
+    if (sb && sb.placeholder !== t('search')) sb.placeholder = t('search');
+    view.querySelectorAll('#chatMsgInput, #groupMsgInput').forEach((i) => {
+      if (i.placeholder !== t('msg')) i.placeholder = t('msg');
+      i.dir = RTL.has(lang) ? 'rtl' : 'auto';
+      const btn = i.form && i.form.querySelector('button[type="submit"]');
+      if (btn && btn.textContent !== t('send')) btn.textContent = t('send');
+    });
+    const h = view.querySelector('[data-i18n="settings"]');
+    if (h && h.textContent !== t('settings')) h.textContent = t('settings');
+    const lh = view.querySelector('[data-i18n="applang"]');
+    if (lh && lh.textContent !== '🌐 ' + t('applang')) lh.textContent = '🌐 ' + t('applang');
+  }
+
+  window.TITVI_LANGS = LANGS;
+  window.titviT = t;
+  window.getAppLang = getLang;
+  window.setAppLang = (code) => {
+    if (!T[code]) return;
+    try { localStorage.setItem(KEY, code); } catch (e) {}
+    apply();
+    if (typeof window.renderProfileModule === 'function' && document.querySelector('[data-i18n="applang"]')) window.renderProfileModule();
+  };
+  window.appLangOptions = () => {
+    const cur = getLang();
+    const opt = (g) => LANGS.filter((l) => l[2] === g)
+      .map(([c, n]) => `<option value="${c}" ${c === cur ? 'selected' : ''}>${n}</option>`).join('');
+    return `<optgroup label="🇮🇳 भारतीय भाषा">${opt('in')}</optgroup><optgroup label="🌍 आंतरराष्ट्रीय भाषा">${opt('world')}</optgroup>`;
+  };
+  window.applyAppLang = apply;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    apply();
+    const view = document.getElementById('mainView');
+    if (view) new MutationObserver(() => apply()).observe(view, { childList: true, subtree: true });
+  });
+})();
