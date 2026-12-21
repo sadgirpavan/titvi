@@ -21,3 +21,9 @@ jobs:
             curl -s "https://purge.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/$name" > /dev/null || true
             echo "purged $name"
           done
+      - name: Check what phones will get
+        run: |
+          sleep 15
+          echo "svg icons in live app.html: $(curl -s "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/app.html?t=$(date +%s)" | grep -c '<svg')"
+          curl -sI "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/app.html" | grep -i -E "^(age|cache-control|x-cache|last-modified|x-jsd-version)"
+          echo "style.css has photo-buttons block: $(curl -s "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/style.css" | grep -c 'search-mic-btn')"
