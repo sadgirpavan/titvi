@@ -956,3 +956,73 @@ body:not(:has(.chats-header-row)) .row-last,
 body:not(:has(.chats-header-row)) .row-time { color: #f8fafc; }
 .chat-row-card > .row-avatar { background: var(--ring) !important; }
 #mainView .search-filter-btn2 { border-radius: 0 !important; box-shadow: none !important; border-top: none !important; border-right: none !important; border-bottom: none !important; }
+
+/* =====================================================================
+   Pavan (21 Dec): फोटोची 100% कॉपी — फोटोमधले आयकॉन/लोगो/अवतार, अंतर
+   ===================================================================== */
+body {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(191, 219, 254, 0.55), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgba(254, 215, 170, 0.45), transparent 45%),
+    linear-gradient(180deg, #f1f5fb 0%, #f8fafc 50%, #faf7f2 100%) !important;
+}
+.sys-bar { background: transparent !important; border-bottom: none !important; font-size: 12.5px !important; font-weight: 500; padding: 8px 18px 2px !important; }
+.net-speed { color: #111827 !important; font-size: 10px !important; font-weight: 600; }
+
+.app-header { padding: 8px 16px 6px !important; }
+.brand { gap: 6px !important; }
+.brand-logo { width: 58px !important; height: 56px !important; font-size: 0 !important; }
+.brand-logo img { width: 58px; height: 56px; object-fit: contain; display: block; }
+.brand h1 { font-size: 25px !important; background: linear-gradient(90deg, #0d9488, #6d28d9) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+.brand small { font-size: 15px !important; color: #6d28d9 !important; font-weight: 800 !important; margin-top: 1px; }
+.header-actions { gap: 10px !important; }
+.icon-btn { width: 38px !important; height: 38px !important; border: 1.5px solid #9ca3af !important; background: rgba(255,255,255,0.6) !important; box-shadow: none !important; }
+.icon-btn svg { width: 19px; height: 19px; }
+.notif-badge { background: #e11d48 !important; font-size: 9px !important; top: -6px !important; right: -6px !important; padding: 1px 4px !important; }
+.avatar-ring { width: 42px !important; height: 42px !important; padding: 2px !important; background: linear-gradient(135deg, #8b5cf6, #ec4899, #14b8a6) !important; }
+.avatar-ring span { overflow: hidden; padding: 0 !important; border: 2px solid #fff; }
+.avatar-ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.top-nav { filter: none !important; padding: 6px 10px 14px !important; border-bottom: 1px solid #e5e7eb !important; }
+.hub-card .ico { width: 64px !important; height: 66px !important; clip-path: none !important; background: none !important; margin-bottom: 2px !important; }
+.hub-card .ico img { width: 64px; height: 66px; object-fit: contain; display: block; filter: drop-shadow(0 4px 6px rgba(17,24,39,0.12)); }
+.hub-card.active .ico { transform: none !important; filter: none !important; }
+.hub-card .title { font-size: 13px !important; font-weight: 500 !important; color: #111827 !important; }
+.hub-card.active .title { color: #111827 !important; }
+.hub-card .sub { font-size: 10.5px !important; color: #4b5563 !important; }
+
+.chats-title-box h2 { font-size: 20px !important; font-weight: 700; }
+.chats-title-box h2 small { font-size: 12.5px !important; color: #111827 !important; border: 1.3px solid #374151 !important; font-weight: 500 !important; }
+.chats-subtitle { font-size: 12.5px; color: #374151; }
+.pill-btn { padding: 5px 13px !important; font-size: 13px !important; border-color: #9ca3af !important; background: rgba(255,255,255,0.7) !important; }
+.search-pill-box { padding: 6px 8px 6px 12px !important; border: 1.5px solid #1f2937 !important; margin-bottom: 14px !important; }
+#chatSearchBox { font-size: 13px !important; }
+
+.chat-row-card { padding: 8px 12px !important; border-radius: 12px !important; border: 1px solid #e5e7eb !important; box-shadow: 0 2px 6px rgba(17,24,39,0.07) !important; margin-bottom: 10px !important; }
+.chat-row-card > .row-avatar { width: 46px; height: 46px; padding: 0; background: none !important; }
+.row-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.chat-row-card > .row-avatar.online { padding: 2.5px; background: #1e3a5f !important; }
+.row-avatar.online img { border: 2px solid #fff; }
+.row-avatar.online::after { right: 0; bottom: 0; width: 13px; height: 13px; background: #22c55e; }
+.row-name { font-size: 15px !important; }
+.row-time { font-size: 12px !important; color: #111827 !important; }
+.row-last { font-size: 13px !important; color: #111827 !important; }
+
+.fab-compose { width: 58px !important; height: 58px !important; background: linear-gradient(135deg, #f43f5e, #c026d3 45%, #6366f1 80%, #38bdf8) !important; border: 2px solid rgba(255,255,255,0.7) !important; box-shadow: 0 8px 20px rgba(192, 38, 211, 0.35) !important; }
+
+.bottom-nav { padding: 8px 6px 10px !important; }
+.bottom-nav .hex-wrap .lbl { font-size: 12px !important; color: #374151; }
+.bottom-nav .hex-wrap.active .lbl { color: #111827; font-weight: 500 !important; }
+.bottom-nav .hex-wrap .ico { color: #1f2937 !important; }
+.bottom-nav .hex-wrap[data-tab="groups"] .ico { color: #4b5563 !important; }
+.top-nav .hub-card[data-tab] .ico { background: none !important; clip-path: none !important; }
+.top-nav { padding-top: 10px !important; padding-bottom: 16px !important; }
+.hub-card .ico img { width: 62px; height: 64px; }
+.hub-card .ico { width: 72px !important; height: 74px !important; }
+.hub-card .ico img { width: 72px; height: 74px; }
+.hub-card .title { font-size: 13.5px !important; }
+.top-nav { padding: 6px 4px 14px !important; }
+.pill-btn.active { font-weight: 500 !important; }
+.chats-header-row { gap: 14px !important; }
+.icon-btn { border: 1.2px solid #6b7280 !important; width: 36px !important; height: 36px !important; }
+.fab-compose { bottom: 96px !important; right: 18px !important; }

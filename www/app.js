@@ -1,6 +1,6 @@
 function updateClock() {
   const now = new Date();
-  const dateStr = now.toLocaleDateString('mr-IN', {
+  const dateStr = now.toLocaleDateString('en-US', {
     weekday: 'short',
     day: 'numeric',
     month: 'short'

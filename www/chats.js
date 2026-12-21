@@ -1,5 +1,5 @@
 (() => {
-  const CHATS_KEY = 'titvi_chats_v3'; // v3: फोटोसारख्या नवीन नमुना चॅट्स
+  const CHATS_KEY = 'titvi_chats_v4'; // v3: फोटोसारख्या नवीन नमुना चॅट्स
   const PIN_KEY = 'titvi_chat_pin_v1';
   const LANG_KEY = 'titvi_translate_lang_v1';
 
@@ -11,7 +11,7 @@
   // नमुना चॅट्स — Pavan च्या फोटोप्रमाणे
   const DEFAULT_CHATS = [
     {
-      id: 'c1', name: 'राहुल देशमुख', initials: 'रा', ring: '#14b8a6', time: '10:08 PM',
+      id: 'c1', avatar: './img/av-rahul.png', name: 'राहुल देशमुख', initials: 'रा', ring: '#14b8a6', time: '10:08 PM',
       unread: 2, starred: false, locked: false, online: true, voice: true,
       messages: [
         { id: 'm1', from: 'them', text: 'नमस्कार! कसा आहेस?', time: '10:05 PM' },
@@ -19,35 +19,35 @@
       ]
     },
     {
-      id: 'c2', name: 'प्रिया पाटील', initials: 'प्रि', ring: '#ec4899', time: '09:45 PM',
+      id: 'c2', avatar: './img/av-priya.png', name: 'प्रिया पाटील', initials: 'प्रि', ring: '#ec4899', time: '09:45 PM',
       unread: 0, starred: false, locked: false,
       messages: [
         { id: 'm3', from: 'me', text: 'प्रोजेक्ट रिपोर्ट शेअर केलाय, चेक कर.', time: '09:45 PM' }
       ]
     },
     {
-      id: 'c3', name: 'सतीश काळे', initials: 'स', ring: '#3b82f6', time: '08:30 PM',
+      id: 'c3', avatar: './img/av-satish.png', name: 'सतीश काळे', initials: 'स', ring: '#3b82f6', time: '08:30 PM',
       unread: 0, starred: false, locked: false,
       messages: [
         { id: 'm4', from: 'them', text: 'नवीन रील्स खूप भारी वाटली! 🔥🚀', time: '08:30 PM' }
       ]
     },
     {
-      id: 'c4', name: 'स्नेहा सावंत', initials: 'स्ने', ring: '#f59e0b', time: '07:15 PM',
+      id: 'c4', avatar: './img/av-sneha.png', name: 'स्नेहा सावंत', initials: 'स्ने', ring: '#f59e0b', time: '07:15 PM',
       unread: 1, starred: false, locked: false,
       messages: [
         { id: 'm5', from: 'them', text: 'टिटवी ॲपवर नवीन अपडेट मिळाले का?', time: '07:15 PM' }
       ]
     },
     {
-      id: 'c5', name: 'अमित साळुंखे', initials: 'अ', ring: '#8b5cf6', time: '06:12 PM',
+      id: 'c5', avatar: './img/av-amit.png', name: 'अमित साळुंखे', initials: 'अ', ring: '#8b5cf6', time: '06:12 PM',
       unread: 0, starred: false, locked: false, group: true,
       messages: [
         { id: 'm6', from: 'them', text: '📷 Sent a photo', time: '06:12 PM' }
       ]
     },
     {
-      id: 'c6', name: 'किरण जोशी', initials: 'कि', ring: '#10b981', time: 'Yesterday',
+      id: 'c6', avatar: './img/av-kiran.png', name: 'किरण जोशी', initials: 'कि', ring: '#10b981', time: 'Yesterday',
       unread: 0, starred: false, locked: false,
       messages: [
         { id: 'm7', from: 'them', text: 'उद्या गावी निघतोय, भेटूया!', time: 'Yesterday' }
@@ -298,7 +298,9 @@
       return `
         <div class="chat-row-card" onclick="window.openChatThread('${c.id}')">
           <div class="row-avatar${c.online ? ' online' : ''}" style="--ring:${esc(c.ring)}">
-            <span>${c.group ? '👥' : esc(c.initials)}</span>
+            ${c.avatar && /^\.\/img\/[\w-]+\.png$/.test(c.avatar)
+              ? `<img src="${c.avatar}" alt="" />`
+              : `<span>${c.group ? '👥' : esc(c.initials)}</span>`}
           </div>
           <div class="row-main">
             <div class="row-top">
@@ -320,7 +322,7 @@
     view.innerHTML = `
       <div class="chats-header-row">
         <div class="chats-title-box">
-          <h2 style="font-size:19px;">Chats <small style="color:#34d399;font-size:13px;">${list.length}</small></h2>
+          <h2 style="font-size:19px;">Chats <small style="color:#34d399;font-size:13px;">(${chats.length})</small></h2>
           <div class="chats-subtitle">संवाद</div>
         </div>
         <div class="filter-pills">${pills}</div>
