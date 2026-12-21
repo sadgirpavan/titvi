@@ -1069,3 +1069,14 @@ body #mainView form.shell-card [style*="linear-gradient"] textarea {
 /* News उघडल्यावर षटकोनामागचा रंगीत चौकोन नको */
 .top-nav .hub-card[data-tab].active { background: none !important; border: none !important; box-shadow: none !important; }
 .top-nav .hub-card.active .title { color: #6d28d9 !important; font-weight: 700 !important; }
+
+/* Status मधले रंगीत (गडद) स्टेटस — अक्षरे पांढरी */
+body #mainView#mainView [style*="linear-gradient(135deg,#0f172a"],
+body #mainView#mainView [style*="linear-gradient(135deg,#1e1b4b"],
+body #mainView#mainView [style*="linear-gradient(135deg,#0c4a6e"],
+body #mainView#mainView [style*="linear-gradient(135deg,#78350f"],
+body #mainView#mainView [style*="linear-gradient(135deg,#0f172a"] *:not(input):not(textarea),
+body #mainView#mainView [style*="linear-gradient(135deg,#1e1b4b"] *:not(input):not(textarea),
+body #mainView#mainView [style*="linear-gradient(135deg,#0c4a6e"] *:not(input):not(textarea),
+body #mainView#mainView [style*="linear-gradient(135deg,#78350f"] *:not(input):not(textarea) { color: #ffffff !important; }
+#chatSearchBox { font-size: 12.5px !important; }

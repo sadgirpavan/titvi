@@ -14,6 +14,20 @@
   <meta name="claude:search" content="Titvi (टिटवी) is a Marathi social super-app shell built as a mobile PWA. People switch between hexagon tabs for chats, groups, status, calls, profile, news, channels, reels, posts and gems games like ludo and chess, plus an AI helper, music list and chat translation. Dark glassy theme with cyan and purple gradients." />
 </head>
 <body>
+  <script>
+    // CSS लोड झाला नाही (नेट हळू) तर पुन्हा प्रयत्न; दोनदा फेल झालं तर ॲपमधली आवृत्ती
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        var ok = getComputedStyle(document.body).overflow === 'hidden';
+        if (ok) { try { sessionStorage.removeItem('titvi_css_retry'); } catch (e) {} return; }
+        var n = 0;
+        try { n = +(sessionStorage.getItem('titvi_css_retry') || 0); sessionStorage.setItem('titvi_css_retry', n + 1); } catch (e) {}
+        if (location.protocol === 'file:' || !window.Capacitor) return;
+        if (n < 2) location.reload();
+        else location.replace(location.origin + '/app.html');
+      }, 1500);
+    });
+  </script>
   <div class="sys-bar">
     <span id="liveDateTime">लोड होत आहे...</span>
     <span class="net-speed" id="netSpeed">↓ 0.0 Mbps</span>
