@@ -665,3 +665,6 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.16);
   cursor: pointer;
 }
+
+/* "Chats (3)" एकाच ओळीत राहावं (फोनवर मोठा फॉन्ट असला तरी) */
+.chats-header-row h2 { white-space: nowrap; flex-shrink: 0; }
