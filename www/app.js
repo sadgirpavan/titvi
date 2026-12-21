@@ -40,6 +40,7 @@ const TAB_RENDERERS = {
   profile: () => callRenderer('renderProfileModule'),
   post: () => callRenderer('renderPostsModule'),
   music: () => callRenderer('renderMusicModule'),
+  library: () => callRenderer('renderLibraryModule'),
   games: () => callRenderer('renderGamesModule'),
   ai: () => callRenderer('renderAiModule'),
   // The top hub's function is named renderTopHubModule in tophub.js.

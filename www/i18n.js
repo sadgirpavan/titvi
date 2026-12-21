@@ -62,6 +62,8 @@
     sw: ['Habari', 'Chaneli', 'Reels', 'Chapisha', 'Vito', 'Gumzo', 'Vikundi', 'Hali', 'Simu', 'AI', 'Tafuta gumzo au mtu...', 'Andika ujumbe...', 'Tuma', 'Wasifu na Mipangilio', 'Lugha ya programu']
   };
   const MUSIC = {"mr": "गाणी", "hi": "संगीत", "en": "Music", "as": "সংগীত", "bn": "গান", "brx": "मेथाइ", "doi": "संगीत", "gu": "સંગીત", "kn": "ಸಂಗೀತ", "ks": "موسیقی", "kok": "संगीत", "mai": "संगीत", "ml": "സംഗീതം", "mni": "ঈশৈ", "ne": "सङ्गीत", "or": "ସଙ୍ଗୀତ", "pa": "ਸੰਗੀਤ", "sa": "सङ्गीतम्", "sat": "ᱥᱮᱨᱮᱧ", "sd": "موسيقي", "ta": "இசை", "te": "సంగీతం", "ur": "موسیقی", "es": "Música", "fr": "Musique", "de": "Musik", "pt": "Música", "it": "Musica", "ru": "Музыка", "ar": "الموسيقى", "zh": "音乐", "ja": "音楽", "ko": "음악", "id": "Musik", "tr": "Müzik", "th": "เพลง", "vi": "Âm nhạc", "sw": "Muziki"};
+  const LIB = {"mr": "पुस्तकं", "hi": "पुस्तकें", "en": "Books", "as": "কিতাপ", "bn": "বই", "brx": "बिजाब", "doi": "कताबां", "gu": "પુસ્તકો", "kn": "ಪುಸ್ತಕ", "ks": "کِتابہٕ", "kok": "पुस्तकां", "mai": "पोथी", "ml": "പുസ്തകം", "mni": "লাইরিক", "ne": "पुस्तक", "or": "ବହି", "pa": "ਕਿਤਾਬਾਂ", "sa": "पुस्तकानि", "sat": "ᱯᱚᱛᱷᱤ", "sd": "ڪتاب", "ta": "புத்தகங்கள்", "te": "పుస్తకాలు", "ur": "کتابیں", "es": "Libros", "fr": "Livres", "de": "Bücher", "pt": "Livros", "it": "Libri", "ru": "Книги", "ar": "الكتب", "zh": "图书", "ja": "本", "ko": "도서", "id": "Buku", "tr": "Kitaplar", "th": "หนังสือ", "vi": "Sách", "sw": "Vitabu"};
+  const GAM = {"mr": "Games", "hi": "गेम्स", "en": "Games", "as": "খেল", "bn": "গেম", "brx": "गेम", "doi": "खेढां", "gu": "ગેમ્સ", "kn": "ಆಟಗಳು", "ks": "گیمز", "kok": "खेळ", "mai": "खेल", "ml": "ഗെയിമുകൾ", "mni": "শান্নবা", "ne": "खेल", "or": "ଖେଳ", "pa": "ਗੇਮਾਂ", "sa": "क्रीडाः", "sat": "ᱮᱱᱮᱡ", "sd": "رانديون", "ta": "விளையாட்டு", "te": "ఆటలు", "ur": "گیمز", "es": "Juegos", "fr": "Jeux", "de": "Spiele", "pt": "Jogos", "it": "Giochi", "ru": "Игры", "ar": "الألعاب", "zh": "游戏", "ja": "ゲーム", "ko": "게임", "id": "Game", "tr": "Oyunlar", "th": "เกม", "vi": "Trò chơi", "sw": "Michezo"};
   const K = ['news', 'channel', 'reel', 'post', 'gems', 'chats', 'groups', 'status', 'calls', 'ai', 'search', 'msg', 'send', 'settings', 'applang'];
   const RTL = new Set(['ar', 'ur', 'ks', 'sd']);
 
@@ -80,7 +82,11 @@
     });
     const ms = document.querySelector('.hub-card[data-tab="music"] .sub');
     if (ms) ms.textContent = MUSIC[lang] || 'Music';
-    ['chats', 'groups', 'status', 'calls', 'ai'].forEach((k) => {
+    const ls = document.querySelector('.hub-card[data-tab="library"] .sub');
+    if (ls) ls.textContent = LIB[lang] || 'Books';
+    const gl = document.querySelector('.bottom-nav .hex-wrap[data-tab="gems"] .lbl');
+    if (gl) gl.textContent = GAM[lang] || 'Games';
+    ['chats', 'groups', 'status', 'calls'].forEach((k) => {
       const el = document.querySelector(`.bottom-nav .hex-wrap[data-tab="${k}"] .lbl`);
       if (el) el.textContent = t(k);
     });

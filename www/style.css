@@ -1282,3 +1282,45 @@ body #mainView input.set-switch:checked { background: linear-gradient(135deg, #8
 body #mainView#mainView input.set-switch { background: #d1d5db !important; border: none !important; }
 body #mainView#mainView input.set-switch:checked { background: linear-gradient(135deg, #8b5cf6, #ec4899) !important; }
 body #mainView#mainView .attach-btn { background: #fff !important; }
+
+/* =====================================================================
+   Pavan (21 Dec): गुलाबी लिहा बटणाच्या वर गोल AI बटण; Library
+   ===================================================================== */
+.fab-ai {
+  position: fixed; right: 22px; bottom: 166px; z-index: 35; width: 50px; height: 50px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  background: linear-gradient(135deg, #14b8a6, #6366f1 60%, #a855f7); color: #fff; cursor: pointer; padding: 0;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+}
+.fab-ai span { font-size: 9.5px; font-weight: 800; line-height: 1; margin-top: -1px; }
+/* AI स्क्रीनवर, चॅट उघडल्यावर किंवा कीबोर्ड उघडा असताना AI बटण नको */
+body:has(.bottom-nav .hex-wrap.active) .fab-ai { display: flex; }
+body:has(#chatMsgInput, #groupMsgInput) .fab-ai,
+body.kb-open .fab-ai,
+body:has(#libReader) .fab-ai { display: none !important; }
+body.has-mini-music .fab-ai { bottom: 232px; }
+.bottom-nav .hex-wrap[data-tab="gems"].active .ico { color: #b45309 !important; }
+
+.lib-add { margin-bottom: 12px; background: linear-gradient(135deg, #f59e0b, #b45309) !important; box-shadow: 0 6px 16px rgba(180, 83, 9, 0.3) !important; }
+.lib-row { cursor: pointer; text-decoration: none; color: inherit; }
+.lib-cover { width: 44px; height: 56px; border-radius: 6px 10px 10px 6px; flex-shrink: 0; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 12px;
+  background: linear-gradient(135deg, #f59e0b, #b45309); box-shadow: inset 4px 0 0 rgba(0,0,0,.15); }
+body #mainView#mainView div.lib-cover { background: linear-gradient(135deg, #f59e0b, #b45309) !important; }
+.lib-cover-img { width: 44px; height: 60px; border-radius: 4px; object-fit: cover; flex-shrink: 0; background: #e5e7eb; }
+.lib-progress { height: 4px; border-radius: 4px; background: #fde68a; margin-top: 5px; overflow: hidden; }
+.lib-progress div { height: 100%; background: linear-gradient(90deg, #f59e0b, #b45309); }
+#mainView .lib-mini { flex-shrink: 0; width: 32px; height: 32px; padding: 0 !important; border: none !important; background: none !important; font-size: 16px; }
+.lib-empty { text-align: center; color: #4b5563; line-height: 1.7; }
+.lib-cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.lib-note { font-size: 11.5px; color: #6b7280; margin: -4px 2px 10px; }
+
+#libReader { position: fixed; inset: 0; z-index: 70; background: #f3f4f6; display: flex; flex-direction: column; }
+.lib-reader-top, .lib-reader-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+.lib-reader-bar { border-top: 1px solid #e5e7eb; border-bottom: none; justify-content: space-between; }
+.lib-reader-title { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-reader-body { flex: 1; overflow: auto; padding: 8px; text-align: center; }
+.lib-reader-body canvas { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12); border-radius: 4px; }
+.lib-msg { padding: 40px 16px; color: #4b5563; }
+.lib-btn { min-width: 38px; height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid #e5e7eb; background: #fff; color: #111827; font-size: 14px; cursor: pointer; }
+.lib-btn:disabled { opacity: .4; }
+.lib-page { padding: 8px 14px; border-radius: 999px; border: none; background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; font-weight: 700; }

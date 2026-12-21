@@ -142,6 +142,17 @@
     window.renderChatsModule();
   };
 
+  // Library मधून पुस्तक पाठवण्यासाठी
+  window.titviChatList = () => chats.map((c) => ({ id: c.id, name: c.name }));
+  window.addChatAttachmentTo = (chatId, payload) => {
+    const chat = chats.find((c) => c.id === chatId);
+    if (!chat) return;
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    chat.messages.push({ id: 'm_' + Date.now(), from: 'me', time: now, ...payload });
+    chat.time = now;
+    saveChats();
+  };
+
   window.sendChatMessage = (e) => {
     e.preventDefault();
     const input = document.getElementById('chatMsgInput');
