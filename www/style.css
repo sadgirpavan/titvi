@@ -1080,3 +1080,16 @@ body #mainView#mainView [style*="linear-gradient(135deg,#1e1b4b"] *:not(input):n
 body #mainView#mainView [style*="linear-gradient(135deg,#0c4a6e"] *:not(input):not(textarea),
 body #mainView#mainView [style*="linear-gradient(135deg,#78350f"] *:not(input):not(textarea) { color: #ffffff !important; }
 #chatSearchBox { font-size: 12.5px !important; }
+
+/* Pavan (21 Dec): वरची बटणे छोटी */
+.hub-card .ico { width: 56px !important; height: 58px !important; }
+.hub-card .ico img { width: 56px; height: 58px; }
+.hub-card .title { font-size: 12px !important; }
+.hub-card .sub { font-size: 9.5px !important; }
+.top-nav { padding: 4px 10px 10px !important; }
+.icon-btn { width: 34px !important; height: 34px !important; }
+.icon-btn svg { width: 17px; height: 17px; }
+.avatar-ring { width: 38px !important; height: 38px !important; }
+.brand-logo, .brand-logo img { width: 50px !important; height: 48px !important; }
+.brand h1 { font-size: 22px !important; }
+.brand small { font-size: 13.5px !important; }
