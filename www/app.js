@@ -1,0 +1,89 @@
+function updateClock() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('mr-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short'
+  });
+  const timeStr = now.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  const el = document.getElementById('liveDateTime');
+  if (el) el.textContent = `${dateStr} • ${timeStr}`;
+}
+
+function updateSpeed() {
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const el = document.getElementById('netSpeed');
+  if (!el) return;
+  if (conn && typeof conn.downlink === 'number') {
+    el.textContent = `↓ ${conn.downlink.toFixed(1)} Mbps • ${conn.effectiveType.toUpperCase()}`;
+  } else {
+    el.textContent = navigator.onLine ? '↓ ऑनलाइन' : 'ऑफलाइन';
+  }
+}
+
+// Calls a module's render function if it exists. Returns true when something was drawn.
+function callRenderer(name, ...args) {
+  const fn = window[name];
+  if (typeof fn !== 'function') return false;
+  fn(...args);
+  return true;
+}
+
+const TAB_RENDERERS = {
+  chats: () => callRenderer('renderChatsModule'),
+  groups: () => callRenderer('renderGroupsModule'),
+  status: () => callRenderer('renderStatusModule'),
+  calls: () => callRenderer('renderCallsModule'),
+  profile: () => callRenderer('renderProfileModule'),
+  post: () => callRenderer('renderPostsModule'),
+  music: () => callRenderer('renderMusicModule'),
+  games: () => callRenderer('renderGamesModule'),
+  ai: () => callRenderer('renderAiModule'),
+  // The top hub's function is named renderTopHubModule in tophub.js.
+  news: () => callRenderer('renderTopHubModule', 'news'),
+  channel: () => callRenderer('renderTopHubModule', 'channel'),
+  reel: () => callRenderer('renderTopHubModule', 'reel'),
+  gems: () => callRenderer('renderTopHubModule', 'gems')
+};
+
+window.openTab = function openTab(tabName) {
+  const safeTab = TAB_RENDERERS[tabName] ? tabName : 'chats';
+  try {
+    localStorage.setItem('titvi_active_tab_v1', safeTab);
+  } catch {}
+
+  document.querySelectorAll('[data-tab]').forEach((el) => {
+    el.classList.toggle('active', el.dataset.tab === safeTab);
+  });
+
+  const view = document.getElementById('mainView');
+  if (!view) return;
+
+  const fn = TAB_RENDERERS[safeTab];
+  const result = fn?.();
+  // Show the placeholder whenever the module is missing, not only when the view is empty.
+  if (!result) {
+    view.innerHTML = `<div class="shell-card"><h3>${safeTab}</h3><p>हे मॉड्यूल अद्याप जोडलेले नाही.</p></div>`;
+  }
+};
+
+updateClock();
+updateSpeed();
+setInterval(updateClock, 1000);
+setInterval(updateSpeed, 3000);
+window.addEventListener('online', updateSpeed);
+window.addEventListener('offline', updateSpeed);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Reopen the tab the person used last.
+let lastTab = 'chats';
+try {
+  lastTab = localStorage.getItem('titvi_active_tab_v1') || 'chats';
+} catch {}
+openTab(lastTab);

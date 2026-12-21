@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+  <title>Titvi • टिटवी</title>
+  <meta name="claude:search" content="Titvi (टिटवी) is a Marathi social super-app shell built as a mobile PWA. People switch between hexagon tabs for chats, groups, status, calls, profile, news, channels, reels, posts and gems games like ludo and chess, plus an AI helper, music list and chat translation. Dark glassy theme with cyan and purple gradients." />
+</head>
+<body>
+  <div class="sys-bar">
+    <span id="liveDateTime">लोड होत आहे...</span>
+    <span class="net-speed" id="netSpeed">↓ 0.0 Mbps</span>
+  </div>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">🐦</div>
+      <div>
+        <h1>Titvi</h1>
+        <small>टिटवी • PWA शेल</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openTab('ai')" title="Titvi AI">🤖</button>
+      <button class="icon-btn" onclick="openTab('music')" title="Music">🎵</button>
+      <button class="icon-btn" onclick="openTab('chats')" title="Search">🔍</button>
+      <div class="notif-wrap">
+        <button class="icon-btn" onclick="openTab('profile')" title="Notifications">🔔</button>
+        <span class="notif-badge">+9</span>
+      </div>
+      <div class="avatar-ring" onclick="openTab('profile')" title="Profile">
+        <span>टि</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="top-nav">
+    <button class="hub-card active" data-tab="news" onclick="openTab('news')">
+      <span class="ico">📰</span><span class="title">News</span><span class="sub">बातम्या</span>
+    </button>
+    <button class="hub-card" data-tab="channel" onclick="openTab('channel')">
+      <span class="ico">📢</span><span class="title">Channel</span><span class="sub">चॅनेल्स</span>
+    </button>
+    <button class="hub-card" data-tab="reel" onclick="openTab('reel')">
+      <span class="ico">🎬</span><span class="title">Reel</span><span class="sub">रील्स</span>
+    </button>
+    <button class="hub-card" data-tab="post" onclick="openTab('post')">
+      <span class="ico">🖼</span><span class="ico-alt"></span><span class="title">Post</span><span class="sub">पोस्ट</span>
+    </button>
+    <button class="hub-card" data-tab="gems" onclick="openTab('gems')">
+      <span class="ico">💎</span><span class="title">Gems</span><span class="sub">जेम्स</span>
+    </button>
+  </nav>
+
+  <main class="main-view" id="mainView"></main>
+
+  <nav class="bottom-nav">
+    <button class="hex-wrap active" data-tab="chats" onclick="openTab('chats')">
+      <span class="ico">💬</span>
+      <span class="lbl">Chats</span>
+    </button>
+    <button class="hex-wrap" data-tab="groups" onclick="openTab('groups')">
+      <span class="ico">👥</span>
+      <span class="lbl">Groups</span>
+    </button>
+    <button class="hex-wrap" data-tab="status" onclick="openTab('status')">
+      <span class="ico">⭕</span>
+      <span class="lbl">Status</span>
+    </button>
+    <button class="hex-wrap" data-tab="calls" onclick="openTab('calls')">
+      <span class="ico">📞</span>
+      <span class="lbl">Calls</span>
+    </button>
+    <button class="hex-wrap" data-tab="profile" onclick="openTab('profile')">
+      <span class="ico">👤</span>
+      <span class="lbl">Profile</span>
+    </button>
+  </nav>
+
+  <script src="./utils.js"></script>
+  <script src="./translate.js"></script>
+  <script src="./chats.js"></script>
+  <script src="./groups.js"></script>
+  <script src="./status.js"></script>
+  <script src="./calls.js"></script>
+  <script src="./profile.js"></script>
+  <script src="./posts.js"></script>
+  <script src="./music.js"></script>
+  <script src="./games.js"></script>
+  <script src="./ai.js"></script>
+  <script src="./tophub.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

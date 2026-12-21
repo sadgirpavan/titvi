@@ -1,0 +1,9 @@
+{
+  "appId": "com.sadgirpavan.titvi.app",
+  "appName": "Titvi",
+  "webDir": "www",
+  "backgroundColor": "#070b14",
+  "android": {
+    "allowMixedContent": false
+  }
+}

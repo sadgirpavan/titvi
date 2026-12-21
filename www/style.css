@@ -1,0 +1,667 @@
+:root {
+  --bg-main: #070b14;
+  --bg-card: rgba(19, 27, 46, 0.74);
+  --border-glass: rgba(255, 255, 255, 0.12);
+  --text-main: #f8fafc;
+  --text-sub: #94a3b8;
+  --cyan: #22d3ee;
+  --purple: #c084fc;
+  --pink: #f472b6;
+  --emerald: #34d399;
+  --gold: #fbbf24;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(192, 132, 252, 0.22), transparent 40%),
+    radial-gradient(circle at 88% 16%, rgba(34, 211, 238, 0.20), transparent 42%),
+    radial-gradient(circle at 20% 85%, rgba(52, 211, 153, 0.18), transparent 45%),
+    var(--bg-main);
+  color: var(--text-main); height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+}
+.sys-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; font-size: 11px; color: #cbd5e1; background: rgba(7, 11, 20, 0.72); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.06); flex-shrink: 0; }
+.net-speed { color: var(--cyan); font-weight: 600; font-variant-numeric: tabular-nums; }
+.app-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 6px; flex-shrink: 0; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-logo { width: 34px; height: 34px; border-radius: 12px; background: linear-gradient(135deg, var(--emerald), var(--cyan), var(--purple)); display: grid; place-items: center; font-size: 18px; }
+.brand h1 { font-size: 18px; line-height: 1.1; background: linear-gradient(90deg, var(--cyan), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.brand small { font-size: 11px; color: var(--text-sub); display: block; }
+.header-actions { display: flex; gap: 8px; }
+.icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-glass); background: var(--bg-card); color: var(--text-main); display: grid; place-items: center; cursor: pointer; font-size: 14px; }
+.hex-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: var(--text-sub); cursor: pointer; font-size: 10.5px; font-weight: 500; }
+.hex-btn { position: relative; display: grid; place-items: center; clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); background: rgba(255, 255, 255, 0.1); transition: transform 0.15s ease, filter 0.2s ease; }
+.hex-btn::before { content: ""; position: absolute; inset: 1.5px; clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); background: #0d1424; z-index: 0; }
+.hex-btn span { position: relative; z-index: 1; }
+.hex-wrap.active { color: #fff; }
+.hex-wrap.active .hex-btn { transform: translateY(-2px) scale(1.04); filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.45)); }
+.top-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 6px 10px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); flex-shrink: 0; }
+.top-nav .hex-btn { width: 46px; height: 50px; font-size: 18px; }
+.hex-news .hex-btn { background: linear-gradient(135deg, var(--emerald), var(--cyan)); }
+.hex-channel .hex-btn { background: linear-gradient(135deg, var(--cyan), var(--purple)); }
+
+/* ---- Below: completed by Claude (Pavan's paste ended at .hex-reel) ---- */
+.hex-reel .hex-btn { background: linear-gradient(135deg, var(--purple), var(--pink)); }
+.hex-post .hex-btn { background: linear-gradient(135deg, var(--pink), var(--gold)); }
+.hex-gems .hex-btn { background: linear-gradient(135deg, var(--gold), var(--emerald)); }
+
+.main-view {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shell-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: 18px;
+  padding: 18px 16px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.shell-card h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.shell-card p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-sub);
+}
+
+.bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: rgba(7, 11, 20, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.bottom-nav .hex-btn {
+  width: 40px;
+  height: 44px;
+  font-size: 16px;
+}
+
+.bottom-nav .hex-wrap.active .hex-btn {
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+}
+
+/* ===== नवीन UI (Pavan, 2026-12-20): hub-card top nav, badge, avatar, pills, chat rows, FAB ===== */
+:root {
+  --bg-main: #060a13;
+  --card-bg: rgba(24, 30, 48, 0.78);
+  --card-border: rgba(255, 255, 255, 0.11);
+  --text-main: #f8fafc;
+  --text-sub: #94a3b8;
+  --neon-cyan: #22d3ee;
+  --neon-purple: #c084fc;
+  --neon-pink: #ec4899;
+  --neon-mint: #34d399;
+}
+
+.app-header {
+  padding: 10px 14px 8px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-wrap {
+  position: relative;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #e11d48;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+
+.avatar-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.avatar-ring span {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #141c2f;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* वरची ५ मोठी ग्लास कार्ड-बटणे (फोन गरम होऊ नये म्हणून हेवी blur नाही) */
+.top-nav {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  padding: 6px 12px 12px;
+}
+
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 4px;
+  border-radius: 16px;
+  background: rgba(18, 25, 42, 0.85);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.hub-card.active {
+  border-color: rgba(192, 132, 252, 0.85);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 8px 20px rgba(192, 132, 252, 0.22);
+  transform: translateY(-1px);
+}
+
+.hub-card .ico {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.hub-card .title {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hub-card .sub {
+  font-size: 9.5px;
+  color: var(--text-sub);
+}
+
+/* फिल्टर पिल्स */
+.filter-pills {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+}
+
+.pill-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: rgba(19, 27, 46, 0.8);
+  color: #cbd5e1;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pill-btn.active {
+  border-color: var(--neon-purple);
+  background: rgba(192, 132, 252, 0.16);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* चॅट रो कार्ड */
+.chat-row-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  margin-bottom: 9px;
+  cursor: pointer;
+}
+
+/* फ्लोटिंग कंपोझ बटन */
+.fab-compose {
+  position: fixed;
+  right: 16px;
+  bottom: 84px;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  border: none;
+  background: linear-gradient(135deg, var(--neon-mint), var(--neon-cyan), var(--neon-purple));
+  color: #060a13;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(34, 211, 238, 0.28);
+  cursor: pointer;
+  z-index: 25;
+}
+
+/* बॉटम नेव्हिगेशनमध्ये फक्त २ बारवर हलका blur */
+.bottom-nav,
+.sys-bar {
+  backdrop-filter: blur(10px);
+}
+
+/* Empty .ico-alt in the Post card added an extra gap; hide it while empty. */
+.hub-card .ico-alt:empty { display: none; }
+
+/* Chats list, matching Pavan's mockup */
+.chats-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.chats-head h2 { font-size: 19px; display: flex; align-items: center; gap: 8px; }
+.chats-head small { font-size: 12px; color: var(--text-sub); }
+.chats-head .filter-pills { margin-bottom: 0; }
+.chat-count { font-size: 12px; color: var(--neon-mint); border: 1px solid rgba(52, 211, 153, 0.6); border-radius: 999px; padding: 1px 8px; }
+.chat-search { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(52, 211, 153, 0.55); background: rgba(15, 23, 42, 0.85); box-shadow: 0 0 14px rgba(34, 211, 238, 0.18), inset 0 0 0 1px rgba(192, 132, 252, 0.15); margin-bottom: 12px; }
+.chat-search input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: #fff; font-size: 13px; }
+.chat-pin-btn { flex: none; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--card-border); background: rgba(19, 27, 46, 0.85); color: #cbd5e1; font-size: 11px; cursor: pointer; }
+.chat-avatar { width: 46px; height: 46px; border-radius: 50%; border: 2px solid; display: grid; place-items: center; font-weight: 700; background: #111a2e; flex-shrink: 0; }
+.chat-main { flex: 1; min-width: 0; }
+.chat-name { font-weight: 700; font-size: 15px; }
+.chat-last { font-size: 13px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.chat-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font-size: 11px; color: var(--text-sub); flex-shrink: 0; }
+.chat-unread { background: #ec4899; color: #fff; border-radius: 999px; min-width: 20px; padding: 1px 6px; font-weight: 700; text-align: center; }
+
+/* ===== Pavan चे बदल: Chats + पिल्स एका ओळीत, हब कार्ड ग्लो, FAB जागा ===== */
+/* १. Chats आणि पिल्स एकाच ओळीत ठेवण्यासाठी */
+.chats-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.filter-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 0;
+  margin-bottom: 0;
+  scrollbar-width: none;
+}
+
+.filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+/* २. वरच्या कार्डला मॉकअपसारखा निऑन ग्लो */
+.hub-card {
+  background: linear-gradient(180deg, rgba(22, 32, 54, 0.92), rgba(13, 19, 34, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.hub-card.active {
+  border: 1.5px solid #22d3ee;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.35), inset 0 0 12px rgba(192, 132, 252, 0.2);
+}
+
+/* ३. फ्लोटिंग बटनला थोडी सुरक्षित जागा (मेसेज कट होऊ नयेत) */
+#mainView {
+  padding-bottom: 92px;
+}
+
+.fab-compose {
+  bottom: 78px;
+  right: 14px;
+  width: 50px;
+  height: 50px;
+}
+
+/* Added: let the pill row shrink and scroll instead of pushing the page wider */
+.chats-header-row > div:first-child { flex-shrink: 0; }
+.chats-header-row .filter-pills { min-width: 0; }
+.pill-btn { flex-shrink: 0; }
+
+/* Bottom nav without hexagons (ico + lbl), like the mockup */
+.bottom-nav .hex-wrap { position: relative; gap: 3px; padding: 4px 0 2px; }
+.bottom-nav .hex-wrap .ico { font-size: 20px; line-height: 1.2; filter: grayscale(0.4); opacity: 0.75; transition: transform 0.15s ease; }
+.bottom-nav .hex-wrap .lbl { font-size: 11px; }
+.bottom-nav .hex-wrap.active { color: var(--neon-cyan); }
+.bottom-nav .hex-wrap.active .ico { filter: none; opacity: 1; transform: translateY(-1px); }
+.bottom-nav .hex-wrap.active::before { content: ""; position: absolute; top: -8px; left: 25%; right: 25%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--neon-mint), var(--neon-cyan)); box-shadow: 0 0 8px rgba(34, 211, 238, 0.6); }
+
+/* ===== Pavan: टॉप कार्ड ऑरोरा रंग, सर्च बार, FAB जागा ===== */
+/* १. प्रत्येक टॉप कार्डला स्वतःचा हलका ऑरोरा ग्लो */
+.hub-card[data-tab="news"] { border-color: rgba(52, 211, 153, 0.45); background: linear-gradient(180deg, rgba(20, 62, 68, 0.72), rgba(13, 18, 32, 0.96)); }
+.hub-card[data-tab="channel"] { border-color: rgba(96, 165, 250, 0.42); background: linear-gradient(180deg, rgba(28, 44, 86, 0.72), rgba(13, 18, 32, 0.96)); }
+.hub-card[data-tab="reel"] { border-color: rgba(236, 72, 153, 0.45); background: linear-gradient(180deg, rgba(72, 28, 78, 0.72), rgba(13, 18, 32, 0.96)); }
+.hub-card[data-tab="post"] { border-color: rgba(34, 211, 238, 0.42); background: linear-gradient(180deg, rgba(18, 56, 72, 0.72), rgba(13, 18, 32, 0.96)); }
+.hub-card[data-tab="gems"] { border-color: rgba(251, 191, 36, 0.42); background: linear-gradient(180deg, rgba(64, 52, 24, 0.72), rgba(13, 18, 32, 0.96)); }
+
+/* Added: the colour rules above would otherwise hide the active card's cyan border */
+.hub-card.active[data-tab] { border: 1.5px solid #22d3ee; }
+
+/* २. सर्च बारला मॉकअपसारखी ग्रेडियंट बॉर्डर */
+.search-pill-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(13, 19, 34, 0.92);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.22);
+  margin-bottom: 12px;
+}
+
+/* ३. फ्लोटिंग बटनला शेवटच्या कार्डखाली सुरक्षित जागा */
+#mainView {
+  padding-bottom: 136px;
+}
+
+.fab-compose {
+  right: 16px;
+  bottom: 84px;
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  box-shadow: 0 10px 26px rgba(34, 211, 238, 0.35);
+}
+
+/* ===== Pavan: मॉकअपसारखा अंतिम लुक (2026-12-20) ===== */
+/* १. पार्श्वभूमीला मॉकअपसारखा ऑरोरा ग्लो */
+body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(52, 211, 153, 0.22), transparent 34%),
+    radial-gradient(circle at 88% 10%, rgba(192, 132, 252, 0.22), transparent 36%),
+    radial-gradient(circle at 82% 86%, rgba(236, 72, 153, 0.16), transparent 35%),
+    #060a13 !important;
+}
+
+/* २. वरची ५ कार्ड्स — चमकती बॉर्डर आणि रंग */
+.hub-card {
+  position: relative;
+  border-radius: 16px !important;
+  padding: 10px 4px 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: linear-gradient(180deg, rgba(25, 34, 58, 0.88), rgba(11, 16, 28, 0.96)) !important;
+}
+
+.hub-card[data-tab="news"].active,
+.hub-card.active {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(180deg, rgba(16, 48, 56, 0.95), rgba(32, 20, 56, 0.95)) padding-box,
+    linear-gradient(135deg, #34d399, #22d3ee, #c084fc, #ec4899) border-box !important;
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.35), 0 0 24px rgba(192, 132, 252, 0.25) !important;
+}
+
+/* अ‍ॅक्टिव्ह कार्डवर उजव्या कोपऱ्यात हिरवा डॉट */
+.hub-card.active::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+
+/* ३. All पिल बटन — जांभळा-गुलाबी निऑन ग्लो */
+.pill-btn.active {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(rgba(19, 27, 46, 0.95), rgba(19, 27, 46, 0.95)) padding-box,
+    linear-gradient(135deg, #34d399, #c084fc, #ec4899) border-box !important;
+  color: #fff !important;
+  box-shadow: 0 0 12px rgba(192, 132, 252, 0.35) !important;
+}
+
+/* ४. सर्च बार — डावीकडे हिरवी ते उजवीकडे जांभळी ग्रेडियंट बॉर्डर */
+.search-pill-box,
+#chatSearchInput {
+  color: #f8fafc;
+}
+
+.search-pill-box {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(rgba(13, 19, 34, 0.95), rgba(13, 19, 34, 0.95)) padding-box,
+    linear-gradient(90deg, #34d399, #22d3ee, #c084fc, #ec4899) border-box !important;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.18), 0 0 14px rgba(236, 72, 153, 0.18) !important;
+}
+
+/* ५. चॅट कार्ड्स — थोडे उजळ व स्वच्छ */
+.shell-card,
+.chat-row-card {
+  background: linear-gradient(180deg, rgba(28, 36, 56, 0.85), rgba(18, 24, 40, 0.9)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: 18px !important;
+}
+
+/* ६. फ्लोटिंग कंपोझ बटन — मॉकअपसारखा जांभळा-गुलाबी-मिंट रंग */
+.fab-compose {
+  background: linear-gradient(135deg, #c084fc 0%, #ec4899 48%, #34d399 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 50% !important;
+  width: 52px !important;
+  height: 52px !important;
+  right: 14px !important;
+  bottom: 78px !important;
+  box-shadow: 0 8px 22px rgba(236, 72, 153, 0.42), 0 0 16px rgba(52, 211, 153, 0.3) !important;
+}
+
+/* ७. खालचा बार — स्वच्छ डार्क ग्लास */
+.bottom-nav {
+  background: rgba(11, 16, 28, 0.94) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Added by Claude to match the mockup more closely */
+.chats-title h2 { font-size: 20px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.chats-title small { display: block; font-size: 12px; color: var(--text-sub); margin-top: 1px; }
+.chat-count-pill { font-size: 12px; font-weight: 700; color: #34d399; border: 1.5px solid rgba(52, 211, 153, 0.7); border-radius: 999px; padding: 1px 8px; box-shadow: 0 0 8px rgba(52, 211, 153, 0.25); }
+.chat-avatar { position: relative; }
+.chat-avatar.online { box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18); }
+.chat-avatar.online::after { content: ''; position: absolute; right: -1px; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: #34d399; border: 2px solid #0d1424; }
+.search-filter-btn { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: none; border-left: 1px solid rgba(255, 255, 255, 0.15); background: none; color: #cbd5e1; font-size: 15px; cursor: pointer; padding-left: 8px; }
+.bottom-nav .hex-wrap.active .ico { background: rgba(34, 211, 238, 0.14); border-radius: 12px; padding: 2px 10px; }
+
+/* ===== Pavan: षटकोनी (Hexagon) बटणे — वर, खाली आणि FAB ===== */
+/* १. वरची ५ बटणे — लहान षटकोनी (Hexagon) आकार */
+.top-nav {
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  gap: 4px !important;
+  padding: 6px 8px 10px !important;
+  justify-items: center;
+}
+
+.hub-card {
+  width: 58px !important;
+  height: 64px !important;
+  padding: 4px 2px !important;
+  border-radius: 0 !important;
+  clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%) !important;
+  border: none !important;
+  background: linear-gradient(180deg, rgba(28, 38, 66, 0.96), rgba(12, 18, 32, 0.98)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  transition: transform 0.15s ease;
+}
+
+/* प्रत्येक षटकोनाला हलका ऑरोरा बॉर्डर इफेक्ट (active वर चमकता) */
+.hub-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.35), rgba(192, 132, 252, 0.35));
+}
+
+.hub-card.active {
+  background: linear-gradient(135deg, #34d399, #22d3ee, #c084fc, #ec4899) !important;
+  box-shadow: none !important;
+  transform: scale(1.05);
+}
+
+.hub-card.active::after {
+  display: none !important;
+}
+
+/* आतील मजकूर व आयकॉन लहान ठेवा म्हणजे षटकोनात नीट बसेल */
+.hub-card .ico {
+  font-size: 16px !important;
+  line-height: 1 !important;
+}
+
+.hub-card .title {
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+}
+
+.hub-card .sub {
+  font-size: 7.5px !important;
+  line-height: 1 !important;
+  opacity: 0.85;
+}
+
+/* २. खालची ५ बटणे — लहान षटकोनी (Hexagon) आकार */
+.bottom-nav {
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  justify-items: center;
+  padding: 6px 6px 8px !important;
+}
+
+.bottom-nav .hex-wrap {
+  width: 50px !important;
+  height: 54px !important;
+  clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%) !important;
+  background: rgba(20, 28, 48, 0.92) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  padding: 2px !important;
+}
+
+.bottom-nav .hex-wrap.active {
+  background: linear-gradient(135deg, #22d3ee, #c084fc) !important;
+  color: #060a13 !important;
+}
+
+.bottom-nav .hex-wrap .ico {
+  font-size: 15px !important;
+  line-height: 1 !important;
+}
+
+.bottom-nav .hex-wrap .lbl {
+  font-size: 8.5px !important;
+  font-weight: 700 !important;
+}
+
+/* ३. फ्लोटिंग कंपोझ बटनही लहान षटकोनी */
+.fab-compose {
+  width: 48px !important;
+  height: 52px !important;
+  border-radius: 0 !important;
+  clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%) !important;
+  bottom: 74px !important;
+  right: 12px !important;
+  font-size: 18px !important;
+}
+
+/* ===== Pavan: हेक्स बटणांना ऑरोरा रंग, बटणे व कार्ड्सना निऑन स्टाइल ===== */
+/* १. षटकोनी (Hex) बटणे — तीक्ष्ण ऑरोरा रंग व अ‍ॅक्टिव्ह ग्लो */
+.hub-card,
+.bottom-nav .hex-wrap {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.hub-card[data-tab="news"].active {
+  background: linear-gradient(145deg, #10b981, #06b6d4, #6366f1) !important;
+  color: #041016 !important;
+}
+.hub-card[data-tab="channel"].active {
+  background: linear-gradient(145deg, #38bdf8, #818cf8, #c084fc) !important;
+  color: #070b18 !important;
+}
+.hub-card[data-tab="reel"].active {
+  background: linear-gradient(145deg, #ec4899, #c084fc, #38bdf8) !important;
+  color: #090612 !important;
+}
+.hub-card[data-tab="post"].active {
+  background: linear-gradient(145deg, #22d3ee, #34d399, #a78bfa) !important;
+  color: #041016 !important;
+}
+.hub-card[data-tab="gems"].active {
+  background: linear-gradient(145deg, #f59e0b, #ec4899, #8b5cf6) !important;
+  color: #0b0812 !important;
+}
+
+.bottom-nav .hex-wrap.active {
+  background: linear-gradient(145deg, #34d399, #22d3ee, #c084fc) !important;
+  color: #050a14 !important;
+}
+
+/* २. सर्व मुख्य अ‍ॅक्शन बटणांना एकसंध ऑरोरा निऑन स्टाइल */
+#mainView button:not(.pill-btn):not(.hub-card):not(.hex-wrap) {
+  border-radius: 12px;
+  font-weight: 700;
+  transition: transform 0.12s ease;
+}
+
+#mainView button:active {
+  transform: scale(0.97);
+}
+
+/* ३. कार्ड्स व गेम्स/पोस्ट/प्रोफाइल बॉक्स — जास्त उठावदार ऑरोरा बॉर्डर */
+#mainView .shell-card,
+#mainView [style*="background:rgba(19,27,46"],
+#mainView [style*="background: rgba(19,27,46"] {
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ४. Gems बॅज आणि Chess/Ludo कंट्रोल पॅनेल */
+#mainView [style*="background:#0d1424"],
+#mainView [style*="background: #0d1424"] {
+  border-color: rgba(192, 132, 252, 0.35) !important;
+}
+
+/* Added: plain buttons inside screens (no class, no own colours) get the dark glass look
+   instead of the browser's white default. Inline background/color still win. */
+#mainView button:not([class]) {
+  background: rgba(19, 27, 46, 0.9);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+}
