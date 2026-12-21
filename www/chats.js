@@ -342,6 +342,15 @@
     });
   }
 
+  // ⋮ मेन्यू उघड/बंद
+  window.toggleThreadMenu = (e) => {
+    e.stopPropagation();
+    document.getElementById('threadMenu')?.classList.toggle('open');
+  };
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest?.('.thread-menu-wrap')) document.getElementById('threadMenu')?.classList.remove('open');
+  });
+
   function renderThread(view, chat) {
     const curLang = getLang();
     const opts = LANGS.map(([code, label]) => `<option value="${code}" ${curLang === code ? 'selected' : ''}>${label}</option>`).join('');
@@ -375,10 +384,19 @@
           <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(chat.name)}</strong>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <button onclick="window.toggleChatStar('${chat.id}')" style="padding:6px 8px;">${chat.starred ? '★' : '☆'}</button>
-          <select onchange="window.changeChatTranslateLang(this.value)" style="padding:5px 6px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:11px;">
-            ${opts}
-          </select>
+          <div class="thread-menu-wrap">
+            <button type="button" class="thread-more-btn" onclick="window.toggleThreadMenu(event)" title="अधिक">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </button>
+            <div class="thread-menu" id="threadMenu">
+              <label class="thread-menu-item">🌐 भाषांतराची भाषा
+                <select onchange="window.changeChatTranslateLang(this.value)">
+                  ${opts}
+                </select>
+              </label>
+              <button type="button" class="thread-menu-item" onclick="window.toggleChatStar('${chat.id}')">${chat.starred ? '★ Star काढा' : '☆ Star करा'}</button>
+            </div>
+          </div>
         </div>
       </div>
       <div style="min-height:240px;margin-bottom:12px;">${msgs || '<div class="shell-card">पहिला मेसेज पाठवा.</div>'}</div>
