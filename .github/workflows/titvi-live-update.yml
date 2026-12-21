@@ -25,5 +25,6 @@ jobs:
         run: |
           sleep 15
           echo "svg icons in live app.html: $(curl -s "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/app.html?t=$(date +%s)" | grep -c '<svg')"
-          curl -sI "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/app.html" | grep -i -E "^(age|cache-control|x-cache|last-modified|x-jsd-version)"
+          curl -s -D - -o /tmp/a.html "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/app.html?t=$(date +%s)" | head -20
+          head -c 400 /tmp/a.html; echo; grep -c "hummingbird\|row-avatar\|TITVI_V" /tmp/a.html || true
           echo "style.css has photo-buttons block: $(curl -s "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/style.css" | grep -c 'search-mic-btn')"
