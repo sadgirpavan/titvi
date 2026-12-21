@@ -17,14 +17,26 @@
     // लाइव्ह अपडेट: ॲप उघडताना GitHub वरून सगळ्यात नवीन टिटवी लोड होतो.
     // इंटरनेट नसेल तर APK मध्ये असलेलं टिटवी (app.html) उघडतं.
     (async () => {
-      const BASE = 'https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/';
       // वेब ब्राउझरमध्ये (APK बाहेर) थेट app.html उघडा.
       if (!window.Capacitor) { location.replace('./app.html'); return; }
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 6000);
+      const REPO = 'sadgirpavan/titvi';
+      const BRANCH = 'titvi-new';
+      const SHA_KEY = 'titvi_live_sha_v1';
+      const withTimeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
       try {
-        const res = await fetch(BASE + 'app.html?t=' + Date.now(), { signal: ctrl.signal, cache: 'no-store' });
-        clearTimeout(timer);
+        // १. GitHub वरचा सगळ्यात नवीन बदल (commit) कोणता ते विचारा
+        let sha = '';
+        try {
+          const r = await fetch('https://api.github.com/repos/' + REPO + '/commits/' + BRANCH, {
+            headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store', signal: withTimeout(5000)
+          });
+          if (r.ok) sha = (await r.text()).trim();
+        } catch (e) {}
+        if (/^[0-9a-f]{40}$/.test(sha)) { try { localStorage.setItem(SHA_KEY, sha); } catch (e) {} }
+        else { try { sha = localStorage.getItem(SHA_KEY) || ''; } catch (e) {} }
+        // २. त्या नेमक्या बदलाच्या फाइल्स लोड करा (जुना कॅशे कधीच येत नाही)
+        const BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + (sha || BRANCH) + '/www/';
+        const res = await fetch(BASE + 'app.html', { cache: 'no-store', signal: withTimeout(8000) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const html = (await res.text()).replace('<head>', '<head><base href="' + BASE + '">');
         if (!html.includes('mainView')) throw new Error('bad page');
@@ -32,6 +44,7 @@
         document.write(html);
         document.close();
       } catch (e) {
+        // इंटरनेट नसेल तर APK मधलं टिटवी
         location.replace('./app.html');
       }
     })();

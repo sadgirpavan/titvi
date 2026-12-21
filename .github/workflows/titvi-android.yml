@@ -37,6 +37,9 @@ jobs:
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           cp -r resources/android/* android/app/src/main/res/
           npx cap sync android
+          # फोनच्या वरच्या/खालच्या पट्टीवर गडद आयकॉन (लाइट थीमसाठी)
+          sed -i 's#<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">#&\n        <item name="android:windowLightStatusBar">true</item>\n        <item name="android:windowLightNavigationBar">true</item>\n        <item name="android:statusBarColor">@android:color/white</item>\n        <item name="android:navigationBarColor">@android:color/white</item>\n        <item name="android:windowBackground">@android:color/white</item>#' android/app/src/main/res/values/styles.xml
+          cat android/app/src/main/res/values/styles.xml
 
       - name: Build APK
         working-directory: android
