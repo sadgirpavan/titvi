@@ -1108,3 +1108,20 @@ body #mainView#mainView [style*="linear-gradient(135deg,#78350f"] *:not(input):n
 .brand h1 { font-size: 19px !important; }
 .brand small { font-size: 12px !important; }
 .app-header { padding: 4px 16px 4px !important; }
+
+/* Pavan (21 Dec): चॅट उघडल्यावर वरची बटणे लपवा, टायपिंग बार अगदी खाली */
+body:has(#chatMsgInput, #groupMsgInput) .app-header,
+body:has(#chatMsgInput, #groupMsgInput) .top-nav,
+body:has(#chatMsgInput, #groupMsgInput) .bottom-nav { display: none !important; }
+body #mainView:has(#chatMsgInput, #groupMsgInput) {
+  display: flex; flex-direction: column; padding: 8px 12px 0 !important;
+}
+#mainView:has(#chatMsgInput, #groupMsgInput) > .shell-card:first-child {
+  position: sticky; top: 0; z-index: 5; margin-bottom: 10px !important; padding: 10px 12px !important;
+}
+#mainView:has(#chatMsgInput, #groupMsgInput) > div:nth-child(2) { flex: 1; min-height: 0 !important; }
+#mainView:has(#chatMsgInput, #groupMsgInput) > form {
+  position: sticky; bottom: 0; z-index: 5;
+  padding: 10px 0 12px; margin-top: auto;
+  background: linear-gradient(180deg, rgba(250, 247, 242, 0), #faf7f2 30%);
+}
