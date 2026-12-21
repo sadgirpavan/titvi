@@ -44,7 +44,7 @@ jobs:
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="titviBg">#F1F5FB</color></resources>\n' > android/app/src/main/res/values/titvi_colors.xml
           # कीबोर्ड उघडल्यावर ॲप वर सरकावं + लोकेशन/कॅमेरा परवानग्या
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<activity #<activity android:windowSoftInputMode="adjustResize" #' $M
+          sed -i -E 's#<activity( |$)#<activity android:windowSoftInputMode="adjustResize"\1#' $M
           sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <application#' $M
           grep -n "permission\|windowSoftInputMode" $M
           # फोनची वरची पट्टी लपवणारी MainActivity
