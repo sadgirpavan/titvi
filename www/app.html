@@ -24,11 +24,9 @@
       </div>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" onclick="openTab('ai')" title="Titvi AI">🤖</button>
-      <button class="icon-btn" onclick="openTab('music')" title="Music">🎵</button>
-      <button class="icon-btn" onclick="openTab('chats')" title="Search">🔍</button>
+      <button class="icon-btn" onclick="window.focusChatSearch && window.focusChatSearch()" title="Search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <div class="notif-wrap">
-        <button class="icon-btn" onclick="openTab('profile')" title="Notifications">🔔</button>
+        <button class="icon-btn" onclick="openTab('profile')" title="Notifications"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></button>
         <span class="notif-badge">+9</span>
       </div>
       <div class="avatar-ring" onclick="openTab('profile')" title="Profile">
@@ -39,19 +37,19 @@
 
   <nav class="top-nav">
     <button class="hub-card active" data-tab="news" onclick="openTab('news')">
-      <span class="ico">📰</span><span class="title">News</span><span class="sub">बातम्या</span>
+      <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="15" height="16" rx="2"/><path d="M18 8h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H6"/><path d="M7 8h7M7 12h7M7 16h4"/></svg></span><span class="title">News</span><span class="sub">बातम्या</span>
     </button>
     <button class="hub-card" data-tab="channel" onclick="openTab('channel')">
-      <span class="ico">📢</span><span class="title">Channel</span><span class="sub">चॅनेल्स</span>
+      <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></span><span class="title">Channel</span><span class="sub">चॅनेल्स</span>
     </button>
     <button class="hub-card" data-tab="reel" onclick="openTab('reel')">
-      <span class="ico">🎬</span><span class="title">Reel</span><span class="sub">रील्स</span>
+      <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M3 9h18M8 5l2 4M13 5l2 4"/><path d="M10.5 12.5v4.5l4-2.25z" fill="currentColor"/></svg></span><span class="title">Reel</span><span class="sub">रील्स</span>
     </button>
     <button class="hub-card" data-tab="post" onclick="openTab('post')">
-      <span class="ico">🖼</span><span class="ico-alt"></span><span class="title">Post</span><span class="sub">पोस्ट</span>
+      <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2.5"/><circle cx="8" cy="10" r="1.5"/><path d="M17 15l-4-4-7 8"/><path d="M20 3v6M17 6h6"/></svg></span><span class="title">Post</span><span class="sub">पोस्ट</span>
     </button>
     <button class="hub-card" data-tab="gems" onclick="openTab('gems')">
-      <span class="ico">💎</span><span class="title">Gems</span><span class="sub">जेम्स</span>
+      <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9.5 3L8 9l4 12 4-12-1.5-6"/></svg></span><span class="title">Gems</span><span class="sub">जेम्स</span>
     </button>
   </nav>
 
@@ -59,23 +57,23 @@
 
   <nav class="bottom-nav">
     <button class="hex-wrap active" data-tab="chats" onclick="openTab('chats')">
-      <span class="ico">💬</span>
+      <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 3.2 6.4L3 20l1.4-3.9A8 8 0 0 1 4 12z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg></span>
       <span class="lbl">Chats</span>
     </button>
     <button class="hex-wrap" data-tab="groups" onclick="openTab('groups')">
-      <span class="ico">👥</span>
+      <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.9.2 5 2.1 5 5"/></svg></span>
       <span class="lbl">Groups</span>
     </button>
     <button class="hex-wrap" data-tab="status" onclick="openTab('status')">
-      <span class="ico">⭕</span>
+      <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 1-8.5 6"/><path d="M5.5 5.5l.01 0M8 3.6l.01 0" stroke-width="2.6"/><circle cx="12" cy="12" r="4.5"/></svg></span>
       <span class="lbl">Status</span>
     </button>
     <button class="hex-wrap" data-tab="calls" onclick="openTab('calls')">
-      <span class="ico">📞</span>
+      <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 7.1 7.1l1.4-2.3L21 15.5V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span>
       <span class="lbl">Calls</span>
     </button>
     <button class="hex-wrap" data-tab="profile" onclick="openTab('profile')">
-      <span class="ico">👤</span>
+      <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.5c1.3-2.2 3.4-3.4 5.8-3.4s4.5 1.2 5.8 3.4"/></svg></span>
       <span class="lbl">Profile</span>
     </button>
   </nav>

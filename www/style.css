@@ -851,3 +851,67 @@ body:has(.chats-header-row) .chat-row-card [style*="background:#0f172a"] {
   background: #f5f3ff !important;
   color: #4c1d95 !important;
 }
+
+/* =====================================================================
+   Pavan (21 Dec): बटणेही फोटोसारखी — रेषांचे आयकॉन, चमकदार षटकोन
+   ===================================================================== */
+/* वरची गोल बटणे */
+.icon-btn { width: 40px !important; height: 40px !important; }
+.icon-btn svg { width: 21px; height: 21px; }
+.avatar-ring { width: 42px !important; height: 42px !important; padding: 2px !important; }
+.avatar-ring span { font-size: 14px !important; }
+
+/* वरचे चमकदार (3D) षटकोन, आत पांढरे आयकॉन */
+.hub-card .ico { color: #ffffff; position: relative; }
+.hub-card .ico svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); }
+.hub-card[data-tab="news"] .ico { background: radial-gradient(circle at 32% 18%, rgba(255,255,255,0.65), transparent 38%), linear-gradient(160deg, #fdba74, #f97316 55%, #c2410c) !important; }
+.hub-card[data-tab="channel"] .ico { background: radial-gradient(circle at 32% 18%, rgba(255,255,255,0.6), transparent 38%), linear-gradient(160deg, #fb7185, #e11d48 55%, #9f1239) !important; }
+.hub-card[data-tab="reel"] .ico { background: radial-gradient(circle at 32% 18%, rgba(255,255,255,0.6), transparent 38%), linear-gradient(160deg, #6ee7b7, #10b981 55%, #065f46) !important; }
+.hub-card[data-tab="post"] .ico { background: radial-gradient(circle at 32% 18%, rgba(255,255,255,0.6), transparent 38%), linear-gradient(160deg, #93c5fd, #3b82f6 55%, #1e40af) !important; }
+.hub-card[data-tab="gems"] .ico { background: radial-gradient(circle at 32% 18%, rgba(255,255,255,0.7), transparent 38%), linear-gradient(160deg, #fde68a, #f59e0b 55%, #92400e) !important; }
+.top-nav { filter: drop-shadow(0 6px 8px rgba(17, 24, 39, 0.12)); }
+
+/* Chats शीर्षक: संख्या गोल पिलमध्ये, खाली "संवाद" */
+.chats-title-box { flex-shrink: 0; }
+.chats-title-box h2 { display: flex; align-items: center; gap: 6px; font-size: 21px !important; line-height: 1.1; }
+.chats-title-box h2 small { font-size: 13px !important; padding: 0 8px !important; margin-left: 2px !important; }
+.chats-subtitle { font-size: 12px; color: #4b5563; margin-top: 1px; }
+
+/* सर्च बार: डावीकडे भिंग, उजवीकडे माइक व फिल्टर */
+.search-pill-box { padding: 8px 10px 8px 14px !important; }
+.search-ico { color: #111827; display: grid; }
+#mainView .search-mic-btn,
+#mainView .search-filter-btn2 {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none !important;
+  background: none !important;
+  color: #111827 !important;
+  padding: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#mainView .search-filter-btn2 { border-left: 1px solid #d1d5db !important; border-radius: 0; padding-left: 6px; width: 38px; }
+
+/* गोल लिहा बटन */
+.fab-compose { display: grid !important; place-items: center !important; }
+
+/* खालचा बार: रेषांचे आयकॉन */
+.bottom-nav .hex-wrap .ico { filter: none !important; opacity: 1 !important; color: #4b5563; display: grid; }
+.bottom-nav .hex-wrap .ico svg { width: 25px; height: 25px; }
+.bottom-nav .hex-wrap.active .ico { color: #1e1b4b; }
+.bottom-nav .hex-wrap.active .ico svg { stroke-width: 2.4; }
+.bottom-nav .hex-wrap[data-tab="chats"].active .ico svg path:first-child { fill: #1e1b4b; }
+.bottom-nav .hex-wrap[data-tab="chats"].active .ico svg path:last-child { stroke: #ffffff; }
+
+/* Profile मधली AI व Music बटणे */
+#mainView .profile-quick {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 10px; border-radius: 16px !important;
+  background: #ffffff; color: #111827; border: 1px solid #e5e7eb; font-size: 14px;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
+}
+#mainView .profile-quick span { font-size: 20px; }

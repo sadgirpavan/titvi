@@ -239,6 +239,35 @@
     window.renderChatsModule();
   };
 
+  // वरच्या 🔍 बटणाने: Chats उघडून सर्च बारवर कर्सर
+  window.focusChatSearch = () => {
+    window.openTab('chats');
+    setTimeout(() => document.getElementById('chatSearchBox')?.focus(), 50);
+  };
+
+  // फिल्टर बटण: All → Unread → Starred
+  window.cycleChatFilter = () => {
+    const modes = ['all', 'unread', 'starred'];
+    window.setChatFilter(modes[(modes.indexOf(filterMode) + 1) % modes.length]);
+  };
+
+  // 🎤 बोलून शोधा (फोनमध्ये सोय असेल तर)
+  window.voiceChatSearch = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      alert('या फोनमध्ये बोलून शोधायची सोय अजून नाही. कृपया टाइप करा.');
+      return;
+    }
+    const rec = new SR();
+    rec.lang = 'mr-IN';
+    rec.onresult = (e) => {
+      searchText = e.results[0][0].transcript || '';
+      window.renderChatsModule();
+    };
+    rec.onerror = () => alert('आवाज ऐकू आला नाही. पुन्हा प्रयत्न करा.');
+    rec.start();
+  };
+
   function renderList(view) {
     const q = searchText.trim().toLowerCase();
     const list = chats.filter((c) => {
@@ -276,15 +305,20 @@
 
     view.innerHTML = `
       <div class="chats-header-row">
-        <h2 style="font-size:19px;">Chats <small style="color:#34d399;font-size:13px;">(${list.length})</small></h2>
+        <div class="chats-title-box">
+          <h2 style="font-size:19px;">Chats <small style="color:#34d399;font-size:13px;">${list.length}</small></h2>
+          <div class="chats-subtitle">संवाद</div>
+        </div>
         <div class="filter-pills">${pills}</div>
       </div>
       <div class="search-pill-box">
-        <span>🔍</span>
-        <input id="chatSearchBox" value="${esc(searchText)}" placeholder="संवाद किंवा व्यक्ती शोधा..." style="flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:13px;" />
+        <span class="search-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+        <input id="chatSearchBox" value="${esc(searchText)}" placeholder="संवाद किंवा व्यक्ती शोधा... (Search chats...)" style="flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:13px;" />
+        <button class="search-mic-btn" type="button" onclick="window.voiceChatSearch()" title="बोलून शोधा"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+        <button class="search-filter-btn2" type="button" onclick="window.cycleChatFilter()" title="फिल्टर"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
       </div>
       ${rows || '<div class="shell-card">कोणतेही संवाद सापडले नाहीत.</div>'}
-      <button class="fab-compose" onclick="window.createNewChat()" title="नवीन चॅट">✏️</button>
+      <button class="fab-compose" onclick="window.createNewChat()" title="नवीन चॅट"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8l-3.8.9.9-3.8z"/></svg></button>
     `;
 
     const input = document.getElementById('chatSearchBox');
