@@ -1207,3 +1207,78 @@ body.has-mini-music .fab-compose { bottom: 160px !important; }
 .top-nav { grid-template-columns: repeat(6, 1fr) !important; }
 /* गाण्याचं चित्र नसेल तर रंगीत डबा */
 body #mainView#mainView div.music-art, #miniMusic div.music-art { background: linear-gradient(135deg, #f472b6, #a855f7) !important; }
+
+/* =====================================================================
+   Pavan (21 Dec): 📎 जोडणी, फोटो/फाइल/लोकेशन मेसेज, कीबोर्ड
+   ===================================================================== */
+#mainView .attach-btn {
+  flex-shrink: 0; width: 44px; height: 44px; padding: 0 !important; display: grid; place-items: center;
+  border-radius: 50% !important; border: 1px solid #e5e7eb !important; background: #fff !important; color: #6d28d9 !important;
+}
+#attachSheet { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+#attachSheet .attach-backdrop { position: absolute; inset: 0; background: rgba(17, 24, 39, 0.35); opacity: 0; transition: opacity .2s; }
+#attachSheet .attach-panel {
+  position: absolute; left: 10px; right: 10px; bottom: 12px; background: #fff; border-radius: 22px; padding: 18px 10px 14px;
+  box-shadow: 0 -10px 30px rgba(17, 24, 39, 0.18); transform: translateY(120%); transition: transform .25s ease;
+}
+#attachSheet.open { pointer-events: auto; }
+#attachSheet.open .attach-backdrop { opacity: 1; }
+#attachSheet.open .attach-panel { transform: none; }
+.attach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 6px; }
+.attach-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; color: #111827; background: none; border: none; cursor: pointer; padding: 0; font-family: inherit; }
+.attach-ic { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; box-shadow: 0 6px 14px rgba(17, 24, 39, 0.15); }
+
+.msg-photo { display: block; max-width: 230px; width: 100%; min-height: 80px; border-radius: 12px; margin-bottom: 4px; background: #e5e7eb; object-fit: cover; }
+.msg-file, .msg-loc {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; text-decoration: none;
+  background: rgba(255, 255, 255, 0.7); border: 1px solid #e5e7eb; color: #111827; min-width: 200px; margin-bottom: 2px;
+}
+.msg-file b, .msg-loc b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+.msg-file small, .msg-loc small { display: block; font-size: 11px; color: #6b7280; }
+.msg-file-ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: #ede9fe; font-size: 20px; flex-shrink: 0; }
+.msg-loc-map { width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+  background: repeating-linear-gradient(45deg, #dcfce7 0 8px, #bbf7d0 8px 16px); }
+.media-full { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.92); display: grid; place-items: center; }
+.media-full img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.media-full button { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,.15); color: #fff; font-size: 18px; }
+
+/* कीबोर्ड उघडा असताना जागा वाचवा */
+body.kb-open .sys-bar { display: none !important; }
+
+/* सेटिंग्स */
+.set-card { margin-bottom: 10px; padding: 12px 14px !important; }
+.set-head { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid #f3f4f6; cursor: pointer; }
+.set-head + .set-row { border-top: none; }
+.set-row b { display: block; font-size: 14px; font-weight: 600; color: #111827; }
+.set-row small { display: block; font-size: 11.5px; color: #6b7280; margin-top: 1px; }
+.set-switch {
+  appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 44px; height: 26px; border-radius: 999px;
+  background: #d1d5db !important; border: none !important; position: relative; cursor: pointer; transition: background .2s; padding: 0 !important;
+}
+.set-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s; }
+.set-switch:checked { background: linear-gradient(135deg, #8b5cf6, #ec4899) !important; }
+.set-switch:checked::after { left: 21px; }
+.set-choices { display: flex; gap: 8px; flex-wrap: wrap; padding: 2px 0 8px; }
+.wall-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 2px 0 10px; }
+#mainView .wall-opt { height: 58px; border-radius: 12px !important; border: 2px solid #e5e7eb !important; padding: 0 !important; display: flex; align-items: flex-end; justify-content: center; font-size: 11px; }
+#mainView .wall-opt span { padding-bottom: 4px; font-weight: 600; }
+#mainView .wall-opt.active { border-color: #8b5cf6 !important; box-shadow: 0 0 0 2px #ddd6fe; }
+
+/* चॅट पार्श्वभूमी (चॅट उघडल्यावर) */
+body:has(#chatMsgInput, #groupMsgInput) #mainView { background: var(--chat-wall, transparent) !important; }
+body.wall-dark:has(#chatMsgInput, #groupMsgInput) #mainView > div:nth-child(2) > div > div { border-color: rgba(255,255,255,.15) !important; }
+/* अक्षराचा आकार */
+body.fs-s #mainView { font-size: 13px; }
+body.fs-l #mainView { font-size: 16.5px; }
+body.fs-s #mainView [style*="font-size:14px"] { font-size: 12.5px !important; }
+body.fs-l #mainView [style*="font-size:14px"] { font-size: 17px !important; }
+body.fs-l .row-name { font-size: 17px !important; }
+body.fs-l .row-last { font-size: 15px !important; }
+/* वाचल्याच्या खुणा बंद */
+body.no-read-ticks .row-ticks { display: none !important; }
+body #mainView input.set-switch { background: #d1d5db !important; border: none !important; }
+body #mainView input.set-switch:checked { background: linear-gradient(135deg, #8b5cf6, #ec4899) !important; }
+body #mainView#mainView input.set-switch { background: #d1d5db !important; border: none !important; }
+body #mainView#mainView input.set-switch:checked { background: linear-gradient(135deg, #8b5cf6, #ec4899) !important; }
+body #mainView#mainView .attach-btn { background: #fff !important; }

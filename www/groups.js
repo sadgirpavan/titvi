@@ -91,6 +91,15 @@
     window.renderGroupsModule();
   };
 
+  // 📎 फोटो/फाइल/लोकेशन ग्रुपमध्ये
+  window.addGroupAttachment = (payload) => {
+    const g = groups.find((item) => item.id === activeGroupId);
+    if (!g) return;
+    g.messages.push({ sender: 'तुम्ही', time: nowTime(), ...payload });
+    saveGroups();
+    window.renderGroupsModule();
+  };
+
   window.sendGroupMessage = (e) => {
     e.preventDefault();
     const input = document.getElementById('groupMsgInput');
@@ -100,6 +109,7 @@
     g.messages.push({ sender: 'तुम्ही', text, time: nowTime() });
     input.value = '';
     saveGroups();
+    window.titviFeedback && window.titviFeedback();
     window.renderGroupsModule();
   };
 
@@ -118,7 +128,7 @@
   function renderList(view) {
     const rows = groups.map((g) => {
       const last = g.messages[g.messages.length - 1];
-      const preview = last ? `${last.sender}: ${last.text}` : 'अद्याप कोणताही मेसेज नाही';
+      const preview = last ? `${last.sender}: ${window.titviMsgPreview ? window.titviMsgPreview(last) : last.text}` : 'अद्याप कोणताही मेसेज नाही';
       return `
         <div class="chat-row-card" onclick="window.openGroupThread('${esc(g.id)}')">
           <div style="width:44px;height:44px;border-radius:50%;border:2px solid ${esc(g.ring)};display:grid;place-items:center;font-weight:700;flex-shrink:0;">👥</div>
@@ -153,7 +163,8 @@
           <strong>${esc(m.sender)}</strong>
           <span style="color:#94a3b8;">${esc(m.time)}</span>
         </div>
-        <div style="font-size:14px;">${esc(m.text)}</div>
+        ${window.titviMsgMedia ? window.titviMsgMedia(m) : ''}
+        ${m.text && m.type !== 'file' && m.type !== 'contact' ? `<div style="font-size:14px;">${esc(m.text)}</div>` : ''}
       </div>
     `).join('');
 
@@ -170,6 +181,7 @@
       </div>
       <div style="min-height:240px;margin-bottom:12px;">${msgs || '<div class="shell-card">पहिला मेसेज पाठवा.</div>'}</div>
       <form onsubmit="window.sendGroupMessage(event)" style="display:flex;gap:8px;">
+        <button type="button" class="attach-btn" onclick="window.openAttachSheet('group')" aria-label="जोडा"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg></button>
         <input id="groupMsgInput" placeholder="ग्रुपमध्ये मेसेज लिहा..." style="flex:1;padding:11px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:#0f172a;color:#fff;outline:none;" />
         <button type="submit" style="padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#22d3ee,#c084fc);color:#060a13;border:none;">पाठवा</button>
       </form>

@@ -5,6 +5,6 @@
   "backgroundColor": "#f1f5fb",
   "android": {
     "allowMixedContent": false,
-    "adjustMarginsForEdgeToEdge": "force"
+    "adjustMarginsForEdgeToEdge": "auto"
   }
 }

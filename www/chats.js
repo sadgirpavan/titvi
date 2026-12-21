@@ -130,6 +130,18 @@
     window.renderChatsModule();
   };
 
+  // 📎 फोटो/फाइल/लोकेशन चॅटमध्ये
+  window.addChatAttachment = (payload) => {
+    const chat = chats.find((c) => c.id === activeChatId);
+    if (!chat) return;
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    chat.messages.push({ id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 5), from: 'me', time: now, ...payload });
+    chat.time = now;
+    saveChats();
+    window.titviFeedback && window.titviFeedback();
+    window.renderChatsModule();
+  };
+
   window.sendChatMessage = (e) => {
     e.preventDefault();
     const input = document.getElementById('chatMsgInput');
@@ -142,6 +154,7 @@
     chat.time = now;
     input.value = '';
     saveChats();
+    window.titviFeedback && window.titviFeedback();
     window.renderChatsModule();
   };
 
@@ -287,7 +300,7 @@
       .join('');
 
     const rows = list.map((c) => {
-      const lastMsg = c.locked ? '🔒 PIN लॉक केलेला संवाद' : (c.messages[c.messages.length - 1]?.text || 'नवीन संवाद सुरू करा');
+      const lastMsg = c.locked ? '🔒 PIN लॉक केलेला संवाद' : (window.titviMsgPreview ? window.titviMsgPreview(c.messages[c.messages.length - 1]) : '') || 'नवीन संवाद सुरू करा';
       const last = c.messages[c.messages.length - 1];
       const ticks = !c.locked && last?.from === 'me'
         ? '<svg class="row-ticks" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l4 4 8-9M10 16l1 1 9-10"/></svg>'
@@ -362,7 +375,8 @@
       return `
         <div style="display:flex;justify-content:${isMe ? 'flex-end' : 'flex-start'};margin-bottom:8px;">
           <div onclick="window.selectChatMsg(${idx})" style="max-width:82%;padding:10px 12px;border-radius:16px;background:${isMe ? 'rgba(34,211,238,0.18)' : 'rgba(30,41,59,0.92)'};border:1px solid ${isSel ? '#c084fc' : 'rgba(255,255,255,0.12)'};cursor:pointer;">
-            <div style="font-size:14px;">${esc(m.text)}</div>
+            ${window.titviMsgMedia ? window.titviMsgMedia(m) : ''}
+            ${m.text && m.type !== 'file' && m.type !== 'contact' ? `<div style="font-size:14px;">${esc(m.text)}</div>` : ''}
             ${trans ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.2);font-size:12px;color:#34d399;">${esc(trans)}</div>` : ''}
             <div style="font-size:10px;color:#94a3b8;text-align:right;margin-top:4px;">${esc(m.time)}</div>
             ${isSel ? `
@@ -401,6 +415,7 @@
       </div>
       <div style="min-height:240px;margin-bottom:12px;">${msgs || '<div class="shell-card">पहिला मेसेज पाठवा.</div>'}</div>
       <form onsubmit="window.sendChatMessage(event)" style="display:flex;gap:8px;">
+        <button type="button" class="attach-btn" onclick="window.openAttachSheet('chat')" aria-label="जोडा"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg></button>
         <input id="chatMsgInput" placeholder="मेसेज लिहा..." style="flex:1;padding:11px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:#0f172a;color:#fff;outline:none;" />
         <button type="submit" style="padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#22d3ee,#c084fc);color:#060a13;border:none;">पाठवा</button>
       </form>

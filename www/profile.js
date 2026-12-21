@@ -53,7 +53,7 @@ window.renderProfileModule = function renderProfileModule() {
       <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#34d399,#22d3ee,#c084fc);display:grid;place-items:center;color:#070b14;font-weight:800;font-size:18px;">${escapeHtml(nameInitials(name))}</div>
       <div style="flex:1;">
         <div style="font-weight:700;font-size:16px;">${escapeHtml(name)}</div>
-        <div style="font-size:12px;color:#94a3b8;">PWA स्थानिक प्रोफाइल</div>
+        <div style="font-size:12px;color:#94a3b8;">Titvi प्रोफाइल</div>
       </div>
       <button onclick="window.editProfileName()" style="padding:6px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.85);color:#fff;font-size:12px;cursor:pointer;">बदला</button>
     </div>
@@ -66,6 +66,8 @@ window.renderProfileModule = function renderProfileModule() {
       <div style="font-size:11.5px;color:#94a3b8;margin-top:6px;">२२ भारतीय भाषा + १५ आंतरराष्ट्रीय भाषा</div>
     </div>
 
+
+    ${window.titviSettingsHTML ? window.titviSettingsHTML() : ''}
 
     <div class="shell-card" style="margin-bottom:10px;">
       <div style="font-weight:600;margin-bottom:4px;">🔐 सुरक्षा व चॅट PIN लॉक</div>
