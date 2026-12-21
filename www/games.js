@@ -133,7 +133,7 @@ window.renderMiniGameView = function renderMiniGameView() {
 
     container.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <button onclick="window.closeMiniGame()" style="padding:6px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(19,27,46,0.9);color:#fff;cursor:pointer;">← मागे</button>
+        <button class="back-btn" onclick="window.closeMiniGame()" title="मागे" aria-label="मागे"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
         <div style="font-weight:700;font-size:16px;">🎲 लुडो ट्रॅक</div>
         <button onclick="window.resetLudoBoard()" style="padding:6px 10px;border-radius:10px;border:none;background:#fbbf24;color:#070b14;font-weight:700;font-size:11.5px;cursor:pointer;">रीसेट</button>
       </div>
@@ -158,7 +158,7 @@ window.renderMiniGameView = function renderMiniGameView() {
 
   container.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <button onclick="window.closeMiniGame()" style="padding:6px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(19,27,46,0.9);color:#fff;cursor:pointer;">← मागे</button>
+      <button class="back-btn" onclick="window.closeMiniGame()" title="मागे" aria-label="मागे"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
       <div style="font-weight:700;font-size:16px;">♟ बुद्धिबळ</div>
       <button onclick="window.resetChessBoard()" style="padding:6px 10px;border-radius:10px;border:none;background:#c084fc;color:#070b14;font-weight:700;font-size:11.5px;cursor:pointer;">रीसेट</button>
     </div>

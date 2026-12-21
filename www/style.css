@@ -1146,3 +1146,11 @@ body #mainView:has(#chatMsgInput, #groupMsgInput) {
 }
 #mainView .thread-menu-item:active { background: #f3f4f6 !important; }
 #mainView .thread-menu-item select { width: 100%; padding: 7px 8px; border-radius: 8px; font-size: 13px; }
+
+/* मागे बटण: फक्त बाण, शब्द नाही */
+#mainView .back-btn {
+  width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; padding: 0 !important;
+  border: none !important; background: none !important; color: #111827 !important; border-radius: 50% !important;
+  box-shadow: none !important;
+}
+#mainView .back-btn:active { background: #f3f4f6 !important; }

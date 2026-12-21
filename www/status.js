@@ -164,7 +164,7 @@
     const img = safeImg(st.image);
     view.innerHTML = `
       <div class="shell-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <button onclick="window.closeStatusViewer()" style="padding:6px 10px;">← मागे</button>
+        <button class="back-btn" onclick="window.closeStatusViewer()" title="मागे" aria-label="मागे"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
         <strong>${esc(st.author)}</strong>
         <button onclick="window.toggleMuteStatus('${st.id}')" style="padding:6px 10px;">${st.muted ? 'Unmute' : 'Mute'}</button>
       </div>
