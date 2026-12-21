@@ -23,8 +23,10 @@ jobs:
           done
       - name: Check what phones will get
         run: |
-          sleep 15
-          echo "svg icons in live app.html: $(curl -s "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/app.html?t=$(date +%s)" | grep -c '<svg')"
-          curl -s -D - -o /tmp/a.html "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/app.html?t=$(date +%s)" | head -20
-          head -c 400 /tmp/a.html; echo; grep -c "hummingbird\|row-avatar\|TITVI_V" /tmp/a.html || true
-          echo "style.css has photo-buttons block: $(curl -s "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new/www/style.css" | grep -c 'search-mic-btn')"
+          sleep 10
+          SHA=$(curl -s -H "Accept: application/vnd.github.sha" https://api.github.com/repos/sadgirpavan/titvi/commits/titvi-new)
+          echo "latest sha: $SHA"
+          for f in app.html chats.js style.css; do
+            code=$(curl -s -o /tmp/f -w "%{http_code} %{time_total}s" "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@$SHA/www/$f")
+            echo "$f -> $code, back-btn count: $(grep -c back-btn /tmp/f)"
+          done
