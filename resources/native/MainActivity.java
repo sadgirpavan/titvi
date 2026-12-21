@@ -6,25 +6,23 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
-// टिटवी: फोनची वरची पट्टी लपवून ॲपची स्वतःची तारीख/स्पीड ओळ दाखवा (Pavan च्या डिझाइनप्रमाणे).
-// वरून खाली स्वाइप केलं की फोनची पट्टी थोडा वेळ दिसते.
+// टिटवी: फोनची वरची पट्टी (वेळ, बॅटरी, नेटवर्क) दिसू द्या — गडद आयकॉन, ॲपच्या हलक्या रंगावर.
 public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
-    hideStatusBar();
+    setupBars();
   }
 
   @Override
   public void onWindowFocusChanged(boolean hasFocus) {
     super.onWindowFocusChanged(hasFocus);
-    if (hasFocus) hideStatusBar();
+    if (hasFocus) setupBars();
   }
 
-  private void hideStatusBar() {
+  private void setupBars() {
     WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-    c.hide(WindowInsetsCompat.Type.statusBars());
-    c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    c.show(WindowInsetsCompat.Type.statusBars());
     c.setAppearanceLightNavigationBars(true);
     c.setAppearanceLightStatusBars(true);
   }
