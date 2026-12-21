@@ -823,31 +823,31 @@ body {
 
 /* बाकीच्या स्क्रीन (Groups, Status...) अजून गडद रंगात आहेत:
    त्या नीट वाचता याव्यात म्हणून त्यांना गडद पॅनेल. पुढे त्याही लाइट करू. */
-body:not(:has(.chats-header-row)) #mainView {
+body:not(:has(.chats-header-row, .chats-home)) #mainView {
   background: #0b1120;
   color: #f8fafc;
   border-radius: 22px 22px 0 0;
   margin: 0 6px;
 }
-body:not(:has(.chats-header-row)) #mainView .shell-card {
+body:not(:has(.chats-header-row, .chats-home)) #mainView .shell-card {
   background: linear-gradient(180deg, rgba(28, 36, 56, 0.85), rgba(18, 24, 40, 0.9)) !important;
   color: #f8fafc !important;
   border-color: rgba(255, 255, 255, 0.13) !important;
 }
-body:not(:has(.chats-header-row)) .chat-row-card {
+body:not(:has(.chats-header-row, .chats-home)) .chat-row-card {
   background: linear-gradient(180deg, rgba(28, 36, 56, 0.85), rgba(18, 24, 40, 0.9)) !important;
   color: #f8fafc !important;
   border-color: rgba(255, 255, 255, 0.13) !important;
 }
 
 /* लाइट स्क्रीनवरची साधी बटणे व अवतार */
-body:has(.chats-header-row) #mainView button:not([class]):not([style*="gradient"]),
-body:has(.chats-header-row) #mainView label[style*="background:#1e293b"] {
+body:has(.chats-header-row, .chats-home) #mainView button:not([class]):not([style*="gradient"]),
+body:has(.chats-header-row, .chats-home) #mainView label[style*="background:#1e293b"] {
   background: #ffffff !important;
   color: #111827 !important;
   border: 1px solid #d1d5db !important;
 }
-body:has(.chats-header-row) .chat-row-card [style*="background:#0f172a"] {
+body:has(.chats-header-row, .chats-home) .chat-row-card [style*="background:#0f172a"] {
   background: #f5f3ff !important;
   color: #4c1d95 !important;
 }
@@ -951,9 +951,9 @@ body:has(.chats-header-row) .chat-row-card [style*="background:#0f172a"] {
   background: #e11d48; color: #fff; font-size: 11.5px; font-weight: 700; display: grid; place-items: center;
 }
 /* गडद स्क्रीनमध्ये (उदा. Status) नवीन ओळी वाचता याव्यात */
-body:not(:has(.chats-header-row)) .row-name,
-body:not(:has(.chats-header-row)) .row-last,
-body:not(:has(.chats-header-row)) .row-time { color: #f8fafc; }
+body:not(:has(.chats-header-row, .chats-home)) .row-name,
+body:not(:has(.chats-header-row, .chats-home)) .row-last,
+body:not(:has(.chats-header-row, .chats-home)) .row-time { color: #f8fafc; }
 .chat-row-card > .row-avatar { background: var(--ring) !important; }
 #mainView .search-filter-btn2 { border-radius: 0 !important; box-shadow: none !important; border-top: none !important; border-right: none !important; border-bottom: none !important; }
 
@@ -1026,3 +1026,5 @@ body {
 .chats-header-row { gap: 14px !important; }
 .icon-btn { border: 1.2px solid #6b7280 !important; width: 36px !important; height: 36px !important; }
 .fab-compose { bottom: 96px !important; right: 18px !important; }
+/* Chats ओळ काढल्यावर सर्च बार वर */
+.search-pill-box.chats-home { margin-top: 2px; }

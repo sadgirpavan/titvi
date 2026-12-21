@@ -320,14 +320,7 @@
     }).join('');
 
     view.innerHTML = `
-      <div class="chats-header-row">
-        <div class="chats-title-box">
-          <h2 style="font-size:19px;">Chats <small style="color:#34d399;font-size:13px;">(${chats.length})</small></h2>
-          <div class="chats-subtitle">संवाद</div>
-        </div>
-        <div class="filter-pills">${pills}</div>
-      </div>
-      <div class="search-pill-box">
+      <div class="search-pill-box chats-home">
         <span class="search-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
         <input id="chatSearchBox" value="${esc(searchText)}" placeholder="संवाद किंवा व्यक्ती शोधा... (Search chats...)" style="flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:13px;" />
         <button class="search-mic-btn" type="button" onclick="window.voiceChatSearch()" title="बोलून शोधा"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
