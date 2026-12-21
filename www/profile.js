@@ -66,9 +66,6 @@ window.renderProfileModule = function renderProfileModule() {
       <div style="font-size:11.5px;color:#94a3b8;margin-top:6px;">२२ भारतीय भाषा + १५ आंतरराष्ट्रीय भाषा</div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px;">
-      <button class="profile-quick" onclick="openTab('music')"><span>🎵</span>Music</button>
-    </div>
 
     <div class="shell-card" style="margin-bottom:10px;">
       <div style="font-weight:600;margin-bottom:4px;">🔐 सुरक्षा व चॅट PIN लॉक</div>

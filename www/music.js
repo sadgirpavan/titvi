@@ -1,54 +1,272 @@
-const MUSIC_TRACKS = [
-  { id: 'm1', title: 'सकाळची शांत हवा', artist: 'Titvi Studio', duration: '02:45' },
-  { id: 'm2', title: 'अभ्यास फोकस बीट', artist: 'Local Pack', duration: '03:20' },
-  { id: 'm3', title: 'मराठी लोकसंगीत रिमिक्स', artist: 'Community', duration: '04:05' }
-];
+// टिटवी Music — खरं म्युझिक प्लेअर
+// १) 🔥 ऑनलाइन: Audius (मोफत, कायदेशीर, लाखो गाणी) — शोध + ट्रेंडिंग
+// २) 📱 माझी गाणी: फोनमधली MP3 गाणी निवडा, ॲपमध्ये साठवून वाजवा (IndexedDB)
+// गाणं वाजत असताना दुसऱ्या स्क्रीनवर गेलं तरी चालू राहतं (खाली छोटा प्लेअर).
+(function () {
+  const APP = 'Titvi';
+  const audio = new Audio();
+  audio.preload = 'none';
 
-let currentTrackId = MUSIC_TRACKS[0].id;
-let isMusicPlaying = false;
+  let host = '';
+  let tab = 'online';          // 'online' | 'mine'
+  let query = '';
+  let onlineList = [];
+  let myList = [];
+  let queue = [];
+  let current = null;          // {id, title, artist, art, src, dur}
+  let loading = false;
+  let errorMsg = '';
 
-window.selectMusicTrack = function selectMusicTrack(id) {
-  currentTrackId = id;
-  isMusicPlaying = true;
-  window.renderMusicModule();
-};
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (sec) => {
+    sec = Math.max(0, Math.floor(sec || 0));
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  };
+  const NOTE = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="18" cy="16" r="3" fill="#fff"/></svg>`;
+  const artBox = (t, size) => t.art
+    ? `<img class="music-art" src="${esc(t.art)}" alt="" style="width:${size}px;height:${size}px;border-radius:10px;object-fit:cover;flex-shrink:0;" loading="lazy" />`
+    : `<div class="music-art" style="width:${size}px;height:${size}px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;">${NOTE}</div>`;
 
-window.toggleMusicPlay = function toggleMusicPlay() {
-  isMusicPlaying = !isMusicPlaying;
-  window.renderMusicModule();
-};
+  // ---------- Audius (ऑनलाइन) ----------
+  async function getHost() {
+    if (host) return host;
+    const r = await fetch('https://api.audius.co', { cache: 'no-store' });
+    const j = await r.json();
+    const list = (j && j.data) || [];
+    host = list[Math.floor(Math.random() * list.length)] || 'https://discoveryprovider.audius.co';
+    return host;
+  }
+  const mapTrack = (h) => (t) => ({
+    id: 'a_' + t.id,
+    title: t.title,
+    artist: (t.user && t.user.name) || '',
+    art: (t.artwork && (t.artwork['150x150'] || t.artwork['480x480'])) || '',
+    dur: t.duration || 0,
+    src: `${h}/v1/tracks/${encodeURIComponent(t.id)}/stream?app_name=${APP}`
+  });
+  async function loadOnline() {
+    loading = true; errorMsg = ''; render();
+    try {
+      const h = await getHost();
+      const url = query
+        ? `${h}/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=${APP}`
+        : `${h}/v1/tracks/trending?app_name=${APP}&limit=40`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      onlineList = ((j && j.data) || []).filter((t) => t.is_streamable !== false).slice(0, 40).map(mapTrack(h));
+      if (!onlineList.length) errorMsg = query ? `"${query}" साठी गाणी सापडली नाहीत. दुसरा शब्द वापरून पाहा.` : 'गाणी मिळाली नाहीत.';
+    } catch (e) {
+      host = '';
+      errorMsg = 'इंटरनेटवरून गाणी आणता आली नाहीत. नेट चालू आहे का ते पाहा आणि पुन्हा प्रयत्न करा.';
+    }
+    loading = false; render();
+  }
 
-window.renderMusicModule = function renderMusicModule() {
-  const container = document.getElementById('mainView');
-  if (!container) return;
+  // ---------- माझी गाणी (फोनमधली) ----------
+  const DB = 'titvi_music_v1';
+  function db() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('songs', { keyPath: 'id' });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function loadMine() {
+    try {
+      const d = await db();
+      const all = await new Promise((res, rej) => {
+        const q = d.transaction('songs').objectStore('songs').getAll();
+        q.onsuccess = () => res(q.result || []);
+        q.onerror = () => rej(q.error);
+      });
+      myList.forEach((t) => t.src && URL.revokeObjectURL(t.src));
+      myList = all.sort((a, b) => b.added - a.added).map((s) => ({
+        id: s.id, title: s.title, artist: 'माझी गाणी', art: '', dur: s.dur || 0, src: URL.createObjectURL(s.blob)
+      }));
+    } catch (e) { myList = []; }
+    render();
+  }
+  window.musicAddFiles = async (input) => {
+    const files = Array.from(input.files || []).filter((f) => f.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name));
+    if (!files.length) return;
+    try {
+      const d = await db();
+      const tx = d.transaction('songs', 'readwrite');
+      files.forEach((f, i) => tx.objectStore('songs').put({
+        id: 'l_' + Date.now() + '_' + i, title: f.name.replace(/\.[^.]+$/, ''), blob: f, added: Date.now() + i
+      }));
+      await new Promise((res) => { tx.oncomplete = res; tx.onerror = res; });
+    } catch (e) { alert('गाणी साठवता आली नाहीत.'); }
+    input.value = '';
+    tab = 'mine';
+    loadMine();
+  };
+  window.musicDeleteMine = async (id, ev) => {
+    ev && ev.stopPropagation();
+    if (!confirm('हे गाणं टिटवीमधून काढायचं? (फोनमधलं मूळ गाणं तसंच राहील)')) return;
+    try {
+      const d = await db();
+      const tx = d.transaction('songs', 'readwrite');
+      tx.objectStore('songs').delete(id);
+      await new Promise((res) => { tx.oncomplete = res; });
+    } catch (e) {}
+    if (current && current.id === id) { audio.pause(); current = null; }
+    loadMine();
+  };
 
-  const active = MUSIC_TRACKS.find((t) => t.id === currentTrackId) || MUSIC_TRACKS[0];
+  // ---------- वाजवणे ----------
+  function play(track, list) {
+    queue = list || queue;
+    current = track;
+    audio.src = track.src;
+    audio.play().catch(() => { errorMsg = 'हे गाणं वाजवता आलं नाही. दुसरं गाणं निवडा.'; render(); });
+    render();
+  }
+  window.musicPlay = (id) => {
+    const list = tab === 'mine' ? myList : onlineList;
+    const t = list.find((x) => x.id === id);
+    if (t) play(t, list);
+  };
+  window.musicToggle = () => {
+    if (!current) return;
+    if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+  };
+  window.musicNext = (dir = 1) => {
+    if (!current || !queue.length) return;
+    const i = queue.findIndex((x) => x.id === current.id);
+    const n = queue[(i + dir + queue.length) % queue.length];
+    if (n) play(n, queue);
+  };
+  window.musicClose = () => { audio.pause(); current = null; renderMini(); render(); };
+  window.musicSeek = (el) => { if (audio.duration) audio.currentTime = (el.value / 1000) * audio.duration; };
 
-  const rows = MUSIC_TRACKS.map((t) => {
-    const selected = t.id === active.id;
-    return `
-      <div class="shell-card" onclick="window.selectMusicTrack('${t.id}')" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;cursor:pointer;border-color:${selected ? 'rgba(34,211,238,0.65)' : 'rgba(255,255,255,0.12)'};">
-        <div>
-          <div style="font-weight:700;font-size:14px;">${selected && isMusicPlaying ? '▶ ' : ''}${t.title}</div>
-          <div style="font-size:11.5px;color:#94a3b8;">${t.artist}</div>
+  audio.addEventListener('ended', () => window.musicNext(1));
+  ['play', 'pause'].forEach((ev) => audio.addEventListener(ev, () => { renderMini(); render(true); }));
+  audio.addEventListener('timeupdate', () => {
+    const bar = document.getElementById('miniMusicBar');
+    if (bar && audio.duration) bar.style.width = (audio.currentTime / audio.duration * 100) + '%';
+    const seek = document.getElementById('musicSeek');
+    if (seek && audio.duration && document.activeElement !== seek) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
+    const tm = document.getElementById('musicTime');
+    if (tm) tm.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration || current?.dur)}`;
+  });
+
+  // ---------- खाली छोटा प्लेअर (सगळ्या स्क्रीनवर) ----------
+  function renderMini() {
+    let el = document.getElementById('miniMusic');
+    if (!current) { if (el) el.remove(); document.body.classList.remove('has-mini-music'); return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'miniMusic';
+      document.body.appendChild(el);
+    }
+    document.body.classList.add('has-mini-music');
+    el.innerHTML = `
+      <div class="mini-music-progress"><div id="miniMusicBar"></div></div>
+      <div class="mini-music-row">
+        <div class="mini-music-info" onclick="openTab('music')">
+          ${artBox(current, 38)}
+          <div style="min-width:0;">
+            <div class="mini-music-title">${esc(current.title)}</div>
+            <div class="mini-music-artist">${esc(current.artist)}</div>
+          </div>
         </div>
-        <span style="font-size:11.5px;color:#22d3ee;">${t.duration}</span>
-      </div>
-    `;
-  }).join('');
+        <button class="mini-music-btn" onclick="window.musicToggle()" aria-label="Play/Pause">${audio.paused ? '▶' : '❚❚'}</button>
+        <button class="mini-music-btn" onclick="window.musicNext(1)" aria-label="Next">⏭</button>
+        <button class="mini-music-btn" onclick="window.musicClose()" aria-label="Close">✕</button>
+      </div>`;
+  }
 
-  container.innerHTML = `
-    <h2 style="font-size:19px;margin-bottom:10px;">Music (म्युझिक)</h2>
-    <div class="shell-card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-      <div>
-        <div style="font-size:11px;color:#c084fc;font-weight:700;">सध्या निवडलेले</div>
-        <div style="font-weight:700;font-size:15px;">${active.title}</div>
-        <div style="font-size:12px;color:#94a3b8;">${active.artist} • ${active.duration}</div>
-      </div>
-      <button onclick="window.toggleMusicPlay()" style="padding:9px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#22d3ee,#c084fc);color:#070b14;font-weight:700;cursor:pointer;">
-        ${isMusicPlaying ? '⏸ थांबवा' : '▶ सुरू'}
-      </button>
-    </div>
-    ${rows}
-  `;
-};
+  // ---------- Music स्क्रीन ----------
+  function rows(list) {
+    return list.map((t) => {
+      const on = current && current.id === t.id;
+      return `
+        <div class="chat-row-card music-row${on ? ' playing' : ''}" onclick="window.musicPlay('${esc(t.id)}')">
+          ${artBox(t, 46)}
+          <div class="row-main">
+            <div class="row-name" style="${on ? 'color:#a21caf;' : ''}">${on && !audio.paused ? '♪ ' : ''}${esc(t.title)}</div>
+            <div class="row-last" style="font-size:12px;color:#4b5563;">${esc(t.artist)}${t.dur ? ' • ' + fmt(t.dur) : ''}</div>
+          </div>
+          ${tab === 'mine'
+            ? `<button class="music-del" onclick="window.musicDeleteMine('${esc(t.id)}', event)" aria-label="काढा">🗑</button>`
+            : `<span class="music-play-ic">${on && !audio.paused ? '❚❚' : '▶'}</span>`}
+        </div>`;
+    }).join('');
+  }
+
+  function render(soft) {
+    const view = document.getElementById('mainView');
+    if (!view || !view.querySelector('#musicScreen')) { if (!soft) return; else return; }
+    const list = tab === 'mine' ? myList : onlineList;
+    view.querySelector('#musicTabs').innerHTML = `
+      <button class="pill-btn ${tab === 'online' ? 'active' : ''}" onclick="window.musicTab('online')">🔥 ऑनलाइन गाणी</button>
+      <button class="pill-btn ${tab === 'mine' ? 'active' : ''}" onclick="window.musicTab('mine')">📱 माझी गाणी</button>`;
+    view.querySelector('#musicSearchWrap').style.display = tab === 'online' ? '' : 'none';
+    view.querySelector('#musicAddWrap').style.display = tab === 'mine' ? '' : 'none';
+    view.querySelector('#musicNow').innerHTML = current ? `
+      <div class="shell-card music-now">
+        ${artBox(current, 64)}
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:11px;color:#a21caf;font-weight:700;">${audio.paused ? 'थांबवलेलं' : 'आत्ता वाजतंय'}</div>
+          <div class="row-name">${esc(current.title)}</div>
+          <div style="font-size:12px;color:#4b5563;">${esc(current.artist)}</div>
+          <input id="musicSeek" type="range" min="0" max="1000" value="0" oninput="window.musicSeek(this)" style="width:100%;margin-top:6px;accent-color:#c026d3;" />
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span id="musicTime" style="font-size:11px;color:#6b7280;">0:00 / ${fmt(current.dur)}</span>
+            <span style="display:flex;gap:6px;">
+              <button class="mini-music-btn" onclick="window.musicNext(-1)">⏮</button>
+              <button class="mini-music-btn big" onclick="window.musicToggle()">${audio.paused ? '▶' : '❚❚'}</button>
+              <button class="mini-music-btn" onclick="window.musicNext(1)">⏭</button>
+            </span>
+          </div>
+        </div>
+      </div>` : '';
+    let body;
+    if (tab === 'online' && loading) body = `<div class="shell-card" style="text-align:center;color:#6b7280;">गाणी आणत आहे...</div>`;
+    else if (list.length) body = rows(list);
+    else if (tab === 'mine') body = `<div class="shell-card" style="text-align:center;color:#4b5563;line-height:1.6;">अजून गाणी नाहीत.<br>वरचं <b>“+ फोनमधली गाणी जोडा”</b> दाबा आणि तुमची MP3 गाणी निवडा.</div>`;
+    else body = '';
+    view.querySelector('#musicList').innerHTML =
+      (errorMsg ? `<div class="shell-card" style="color:#b91c1c;font-size:13px;margin-bottom:10px;">${esc(errorMsg)}</div>` : '') + body;
+  }
+
+  window.musicTab = (t) => {
+    tab = t; errorMsg = '';
+    if (t === 'online' && !onlineList.length) loadOnline();
+    if (t === 'mine') loadMine();
+    render();
+  };
+  window.musicSearch = (e) => {
+    e.preventDefault();
+    query = (document.getElementById('musicSearchBox')?.value || '').trim();
+    loadOnline();
+  };
+
+  window.renderMusicModule = function renderMusicModule() {
+    const view = document.getElementById('mainView');
+    if (!view) return;
+    view.innerHTML = `
+      <div id="musicScreen">
+        <h2 style="font-size:19px;margin-bottom:10px;">🎵 Music</h2>
+        <div id="musicTabs" style="display:flex;gap:8px;margin-bottom:10px;"></div>
+        <form id="musicSearchWrap" class="search-pill-box" onsubmit="window.musicSearch(event)" style="margin-bottom:12px;">
+          <span class="search-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+          <input id="musicSearchBox" value="${esc(query)}" placeholder="गाणं किंवा कलाकार शोधा..." style="flex:1;min-width:0;background:none;border:none !important;outline:none;font-size:13px;padding:6px 0 !important;" />
+          <button type="submit" class="pill-btn" style="padding:5px 12px !important;">शोधा</button>
+        </form>
+        <div id="musicAddWrap" style="margin-bottom:12px;">
+          <label class="music-add-btn">+ फोनमधली गाणी जोडा
+            <input type="file" accept="audio/*" multiple onchange="window.musicAddFiles(this)" style="display:none;" />
+          </label>
+        </div>
+        <div id="musicNow"></div>
+        <div id="musicList"></div>
+      </div>`;
+    render();
+    if (tab === 'online' && !onlineList.length && !loading) loadOnline();
+    if (tab === 'mine' && !myList.length) loadMine();
+  };
+})();

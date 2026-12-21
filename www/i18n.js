@@ -61,6 +61,7 @@
     vi: ['Tin tức', 'Kênh', 'Reels', 'Đăng', 'Đá quý', 'Trò chuyện', 'Nhóm', 'Trạng thái', 'Cuộc gọi', 'AI', 'Tìm cuộc trò chuyện...', 'Nhập tin nhắn...', 'Gửi', 'Hồ sơ & Cài đặt', 'Ngôn ngữ ứng dụng'],
     sw: ['Habari', 'Chaneli', 'Reels', 'Chapisha', 'Vito', 'Gumzo', 'Vikundi', 'Hali', 'Simu', 'AI', 'Tafuta gumzo au mtu...', 'Andika ujumbe...', 'Tuma', 'Wasifu na Mipangilio', 'Lugha ya programu']
   };
+  const MUSIC = {"mr": "गाणी", "hi": "संगीत", "en": "Music", "as": "সংগীত", "bn": "গান", "brx": "मेथाइ", "doi": "संगीत", "gu": "સંગીત", "kn": "ಸಂಗೀತ", "ks": "موسیقی", "kok": "संगीत", "mai": "संगीत", "ml": "സംഗീതം", "mni": "ঈশৈ", "ne": "सङ्गीत", "or": "ସଙ୍ଗୀତ", "pa": "ਸੰਗੀਤ", "sa": "सङ्गीतम्", "sat": "ᱥᱮᱨᱮᱧ", "sd": "موسيقي", "ta": "இசை", "te": "సంగీతం", "ur": "موسیقی", "es": "Música", "fr": "Musique", "de": "Musik", "pt": "Música", "it": "Musica", "ru": "Музыка", "ar": "الموسيقى", "zh": "音乐", "ja": "音楽", "ko": "음악", "id": "Musik", "tr": "Müzik", "th": "เพลง", "vi": "Âm nhạc", "sw": "Muziki"};
   const K = ['news', 'channel', 'reel', 'post', 'gems', 'chats', 'groups', 'status', 'calls', 'ai', 'search', 'msg', 'send', 'settings', 'applang'];
   const RTL = new Set(['ar', 'ur', 'ks', 'sd']);
 
@@ -77,6 +78,8 @@
       const el = document.querySelector(`.hub-card[data-tab="${k}"] .sub`);
       if (el) el.textContent = t(k);
     });
+    const ms = document.querySelector('.hub-card[data-tab="music"] .sub');
+    if (ms) ms.textContent = MUSIC[lang] || 'Music';
     ['chats', 'groups', 'status', 'calls', 'ai'].forEach((k) => {
       const el = document.querySelector(`.bottom-nav .hex-wrap[data-tab="${k}"] .lbl`);
       if (el) el.textContent = t(k);

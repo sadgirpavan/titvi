@@ -1161,3 +1161,49 @@ body #mainView:has(#chatMsgInput, #groupMsgInput) {
 .bottom-nav .hex-wrap[data-tab="ai"].active .ico svg path:first-child { fill: #c4b5fd; }
 /* वरचा प्रोफाइल फोटो उघडल्यावर कडा जाड */
 body:has(.bottom-nav) .avatar-ring.active { box-shadow: 0 0 0 2px #7c3aed; }
+
+/* =====================================================================
+   Pavan (21 Dec): Music — ६ वा षटकोन, गाण्यांची यादी, खाली छोटा प्लेअर
+   ===================================================================== */
+.top-nav { padding-left: 6px !important; padding-right: 6px !important; }
+.hub-card .ico { width: 42px !important; height: 44px !important; }
+.hub-card .ico img { width: 42px; height: 44px; }
+.hub-card .title { font-size: 10.5px !important; }
+.hub-card .sub { font-size: 8.5px !important; }
+
+.music-row { cursor: pointer; }
+.music-row.playing { border-color: #f0abfc !important; background: #fdf4ff !important; }
+.music-play-ic { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #f472b6, #a855f7); color: #fff; font-size: 12px; }
+#mainView .music-del { flex-shrink: 0; width: 34px; height: 34px; padding: 0 !important; border: none !important; background: none !important; font-size: 16px; }
+.music-now { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; border-color: #f0abfc !important; background: linear-gradient(135deg, #fdf4ff, #ffffff) !important; }
+.music-add-btn {
+  display: flex; align-items: center; justify-content: center; padding: 12px; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(135deg, #f472b6, #a855f7); color: #fff; font-weight: 700; font-size: 14px;
+  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.3);
+}
+.mini-music-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid #e5e7eb; background: #fff; color: #111827;
+  display: grid; place-items: center; font-size: 13px; cursor: pointer; padding: 0; flex-shrink: 0;
+}
+.mini-music-btn.big { width: 42px; height: 42px; font-size: 15px; background: linear-gradient(135deg, #f472b6, #a855f7); color: #fff; border: none; }
+#mainView .mini-music-btn { padding: 0 !important; border-radius: 50% !important; }
+#mainView .mini-music-btn.big { background: linear-gradient(135deg, #f472b6, #a855f7) !important; color: #fff !important; border: none !important; }
+
+#miniMusic {
+  position: fixed; left: 8px; right: 8px; bottom: 78px; z-index: 40;
+  background: rgba(255, 255, 255, 0.97); border: 1px solid #f0abfc; border-radius: 16px;
+  box-shadow: 0 10px 26px rgba(17, 24, 39, 0.16); overflow: hidden;
+}
+.mini-music-progress { height: 3px; background: #f3e8ff; }
+#miniMusicBar { height: 100%; width: 0; background: linear-gradient(90deg, #f472b6, #a855f7); }
+.mini-music-row { display: flex; align-items: center; gap: 6px; padding: 7px 8px; }
+.mini-music-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.mini-music-title { font-weight: 700; font-size: 13px; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-music-artist { font-size: 11px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.has-mini-music #mainView { padding-bottom: 210px !important; }
+body:has(#chatMsgInput, #groupMsgInput) #miniMusic { display: none; }
+body.has-mini-music .fab-compose { bottom: 160px !important; }
+/* ६ षटकोन एकाच ओळीत */
+.top-nav { grid-template-columns: repeat(6, 1fr) !important; }
+/* गाण्याचं चित्र नसेल तर रंगीत डबा */
+body #mainView#mainView div.music-art, #miniMusic div.music-art { background: linear-gradient(135deg, #f472b6, #a855f7) !important; }
