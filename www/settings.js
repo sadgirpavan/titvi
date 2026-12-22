@@ -38,11 +38,11 @@
     // पालक
     parentMode: false,
     // नवीन (Pavan ची २० विभागांची यादी)
-    phoneWho: 'contacts', typingShow: true, recordingShow: true, liveLoc: 'off', bubble: 'sky', autoTranslate: false,
+    phoneWho: 'contacts', typingShow: true, recordingShow: true, liveLoc: 'off', bubble: 'theme', autoTranslate: false,
     statusLife: '24h', statusDrafts: true, postWho: 'all', hdUpload: true, inviteWho: 'admins', adminCtl: 'normal',
     memberEdit: 'no', slowMode: 'off', announceMode: false, ringtone: 'titvi', callVibrate: true,
     newsLang: 'mr', newsCats: 'maharashtra,education,tech', breakingAlerts: true, personalFeed: true,
-    aiOffline: true, voiceAi: false, accent: 'violet', fontStyle: 'system', largeText: false, focusMode: false,
+    aiOffline: true, voiceAi: false, accent: 'violet', accentCustom: '#8b5cf6', tint: 45, fontStyle: 'system', largeText: false, focusMode: false,
     gameSound: true, gameNotif: true, bioUnlock: false, eq: 'flat'
   };
   let S = { ...DEF };
@@ -61,7 +61,50 @@
     ['night', 'रात्र', 'linear-gradient(160deg,#1e1b4b,#312e81)']
   ];
   const NEWS_CATS = [['maharashtra', 'महाराष्ट्र'], ['india', 'भारत'], ['world', 'जग'], ['education', 'शिक्षण'], ['jobs', 'नोकरी'], ['tech', 'तंत्रज्ञान'], ['sports', 'खेळ'], ['farming', 'शेती'], ['business', 'व्यापार'], ['health', 'आरोग्य']];
-  const ACCENTS = [['violet', '#8b5cf6'], ['pink', '#ec4899'], ['teal', '#14b8a6'], ['blue', '#3b82f6'], ['orange', '#f97316'], ['green', '#22c55e']];
+  const ACCENTS = [['violet', '#8b5cf6'], ['pink', '#ec4899'], ['red', '#ef4444'], ['orange', '#f97316'], ['amber', '#f59e0b'], ['green', '#22c55e'],
+    ['teal', '#14b8a6'], ['sky', '#0ea5e9'], ['blue', '#3b82f6'], ['indigo', '#6366f1'], ['brown', '#a16207'], ['slate', '#475569']];
+  // ---------- रंगांचं गणित ----------
+  const hx = (h) => { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map((c) => c + c).join(''); const n = parseInt(h, 16); return isNaN(n) ? [139, 92, 246] : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const toHex = (r) => '#' + r.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  function rgb2hsl([r, g, b]) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s2 = 0; const l = (mx + mn) / 2;
+    if (mx !== mn) { const d = mx - mn; s2 = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+    return [h, s2, l]; }
+  function hsl2rgb(h, s2, l) { h = ((h % 360) + 360) % 360 / 360; const f = (p, q, t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    if (!s2) return [l * 255, l * 255, l * 255]; const q = l < .5 ? l * (1 + s2) : l + s2 - l * s2, p2 = 2 * l - q; return [f(p2, q, h + 1 / 3) * 255, f(p2, q, h) * 255, f(p2, q, h - 1 / 3) * 255]; }
+  const accentHex = () => S.accent === 'custom' ? (S.accentCustom || '#8b5cf6') : (ACCENTS.find((x) => x[0] === S.accent) || ACCENTS[0])[1];
+  function applyAccent(b, dark) {
+    const ac = hx(accentHex()); const [h, sat, l] = rgb2hsl(ac);
+    const a2 = S.accent === 'violet' ? hx('#ec4899') : hsl2rgb(h + 38, Math.min(1, sat * 1.05), Math.min(.62, Math.max(.45, l)));
+    const ad = mix(ac, [0, 0, 0], .14), al = mix(ac, [255, 255, 255], .3);
+    const set = (k, v) => b.style.setProperty(k, v);
+    set('--accent', toHex(ac)); set('--accent-d', toHex(ad)); set('--accent-l', toHex(al)); set('--accent2', toHex(a2));
+    set('--accent-rgb', ac.map(Math.round).join(',')); set('--accent-d-rgb', ad.map(Math.round).join(',')); set('--accent-l-rgb', al.map(Math.round).join(',')); set('--accent2-rgb', a2.map(Math.round).join(','));
+    const k = Math.max(0, Math.min(100, +S.tint || 0)) / 100;
+    const W = [255, 255, 255], A = ac.map(Math.round).join(','), A2 = a2.map(Math.round).join(',');
+    let bg, top, nav;
+    if (dark) {
+      const base = [11, 16, 32];
+      top = toHex(mix(base, ac, .16 * k));
+      bg = `radial-gradient(circle at 100% 0%, rgba(${A},${(.12 + .3 * k).toFixed(2)}), transparent 48%), radial-gradient(circle at 0% 100%, rgba(${A2},${(.08 + .22 * k).toFixed(2)}), transparent 48%), linear-gradient(180deg, ${top} 0%, ${toHex(mix([15, 20, 38], ac, .12 * k))} 55%, ${toHex(mix([20, 15, 36], a2, .14 * k))} 100%)`;
+      nav = toHex(mix([19, 24, 42], ac, .14 * k));
+    } else {
+      top = toHex(mix(W, ac, .05 + .17 * k));
+      bg = `radial-gradient(circle at 100% 0%, rgba(${A},${(.08 + .32 * k).toFixed(2)}), transparent 46%), radial-gradient(circle at 0% 100%, rgba(${A2},${(.06 + .26 * k).toFixed(2)}), transparent 46%), linear-gradient(180deg, ${top} 0%, ${toHex(mix(W, ac, .03 + .1 * k))} 50%, ${toHex(mix(W, a2, .03 + .1 * k))} 100%)`;
+      nav = toHex(mix(W, ac, .02 + .08 * k));
+    }
+    const isDefault = S.accent === 'violet' && +S.tint === 0;
+    if (isDefault) { b.style.removeProperty('background'); b.style.removeProperty('--nav-tint'); }
+    else { b.style.setProperty('background', bg, 'important'); set('--nav-tint', nav); }
+    b.style.setProperty('--top-tint', top);
+    if (!dark && S.wall === 'none') b.style.setProperty('--chat-wall', `linear-gradient(180deg, ${top}, ${toHex(mix(W, a2, .03 + .1 * k))})`);
+    if (dark && (S.wall === 'none' || !S.wall)) b.style.setProperty('--chat-wall', `linear-gradient(180deg, ${top}, ${toHex(mix([20, 15, 36], a2, .14 * k))})`);
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = top;
+  }
+  window.titviAccentLive = (k, v) => { S[k] = v; if (k === 'accentCustom' || k === 'hue') S.accent = 'custom'; applyAccent(document.body, document.body.classList.contains('theme-dark')); const pv = document.getElementById('accentPreview'); if (pv) pv.dataset.v = Date.now(); };
+  window.titviAccentHue = (deg) => { const [, sat, l] = rgb2hsl(hx(accentHex())); window.titviAccentLive('accentCustom', toHex(hsl2rgb(+deg, Math.max(.55, sat), Math.min(.6, Math.max(.42, l))))); const c = document.getElementById('accentPick'); if (c) c.value = S.accentCustom; };
+  window.titviAccentSave = () => { save(); rerender(); };
+  window.titviAccentHueOf = () => Math.round(rgb2hsl(hx(accentHex()))[0]);
   const HEX_NAMES = { news: '📰 News', channel: '📢 Channel', reel: '🎬 Reel', post: '🖼️ Post', library: '📚 Library', music: '🎵 Music' };
 
   // ---------- ॲपवर परिणाम ----------
@@ -84,8 +127,6 @@
     if (nav) S.hexOrder.split(',').forEach((t) => { const el = nav.querySelector(`.hub-card[data-tab="${t}"]`); if (el) nav.appendChild(el); });
     window.TITVI_COMPRESS = S.compress !== false;
     if (S.largeText && S.font !== 'l') b.classList.add('fs-l');
-    const ac = (ACCENTS.find((x) => x[0] === S.accent) || ACCENTS[0])[1];
-    b.style.setProperty('--accent', ac);
     b.classList.remove('font-round', 'font-serif');
     if (S.fontStyle === 'round') b.classList.add('font-round');
     if (S.fontStyle === 'serif') b.classList.add('font-serif');
@@ -93,7 +134,7 @@
     const dark = S.theme === 'aurora' || (S.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     b.classList.toggle('theme-dark', !!dark);
     if (dark && (S.wall === 'none' || !S.wall)) b.style.setProperty('--chat-wall', 'linear-gradient(180deg,#0f1426,#140f24)');
-    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = dark ? '#0b1020' : '#f1f5fb';
+    applyAccent(b, dark);
     applyPhotos();
   }
 
@@ -397,7 +438,7 @@
       H(`<div class="wall-grid">${WALLS.map(([v, t, bg]) => `
         <button type="button" class="wall-opt ${S.wall === v ? 'active' : ''}" onclick="window.titviSetting('wall','${v}')" style="background:${bg};">
           <span style="${v === 'night' ? 'color:#fff;' : ''}">${t}</span></button>`).join('')}</div>`, 'चॅट वॉलपेपर'),
-      C('bubble', 'चॅट थीम (माझ्या मेसेजचा रंग)', [['sky', 'निळा'], ['violet', 'जांभळा'], ['mint', 'हिरवा'], ['rose', 'गुलाबी']]),
+      C('bubble', 'चॅट थीम (माझ्या मेसेजचा रंग)', [['theme', 'थीम रंग'], ['sky', 'निळा'], ['violet', 'जांभळा'], ['mint', 'हिरवा'], ['rose', 'गुलाबी']]),
       C('font', 'अक्षराचा आकार', [['s', 'लहान'], ['m', 'मध्यम'], ['l', 'मोठा']]),
       T('enterSend', 'Enter दाबून पाठवा', ''),
       T('autoTranslate', 'आपोआप भाषांतर', ''),
@@ -488,7 +529,17 @@
     ] },
     { id: 'look', ic: '🎨', t: 'दिसणं', s: 'थीम, रंग, षटकोन, फॉन्ट', items: () => [
       C('theme', 'थीम', [['sun', '☀️ लाइट'], ['aurora', '🌌 डार्क'], ['auto', 'फोनप्रमाणे']]),
-      H(`<div class="accent-row">${ACCENTS.map(([v, c]) => `<button type="button" class="accent-dot ${S.accent === v ? 'active' : ''}" style="background:${c};" onclick="window.titviSetting('accent','${v}')" aria-label="${v}"></button>`).join('')}</div>`, 'मुख्य रंग (Accent)'),
+      H(`<div class="accent-ed">
+        <div class="accent-prev" id="accentPreview"><span class="ap-bar"></span><span class="ap-bubble">नमस्कार! 👋</span><span class="ap-btn">पाठवा</span><span class="ap-chip">निवडलेलं</span></div>
+        <div class="accent-row">${ACCENTS.map(([v, c]) => `<button type="button" class="accent-dot ${S.accent === v ? 'active' : ''}" style="background:${c};" onclick="window.titviSetting('accent','${v}')" aria-label="${v}"></button>`).join('')}
+          <label class="accent-dot accent-custom ${S.accent === 'custom' ? 'active' : ''}" style="background:${S.accent === 'custom' ? esc(S.accentCustom) : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}" aria-label="स्वतःचा रंग">
+            <input id="accentPick" type="color" value="${esc(accentHex())}" oninput="window.titviAccentLive('accentCustom',this.value);this.parentNode.style.background=this.value" onchange="window.titviAccentSave()"></label></div>
+        <div class="accent-lbl">रंगछटा बदला <small>(सरकवा)</small></div>
+        <input type="range" class="accent-hue" min="0" max="359" value="${window.titviAccentHueOf ? window.titviAccentHueOf() : 260}" oninput="window.titviAccentHue(this.value)" onchange="window.titviAccentSave()">
+        <div class="accent-lbl">बॅकग्राउंडमध्ये रंग <small>${+S.tint || 0}%</small></div>
+        <input type="range" class="accent-tint" min="0" max="100" step="5" value="${+S.tint || 0}" oninput="window.titviAccentLive('tint',+this.value);this.previousElementSibling.querySelector('small').textContent=this.value+'%'" onchange="window.titviAccentSave()">
+        <div class="accent-hex">निवडलेला रंग: <b>${esc(accentHex()).toUpperCase()}</b> <button type="button" class="pill-btn" onclick="window.titviSetting('accent','violet');window.titviSetting('tint',45)">मूळ रंग</button></div>
+      </div>`, 'ॲपचा रंग (थीम कलर)'),
       SOON('ॲप आयकॉन बदला', 'पुढच्या APK मध्ये'),
       H(`<div class="hex-order">${S.hexOrder.split(',').map((t, i, arr) => `
         <div class="hex-order-row"><span>${HEX_NAMES[t] || t}</span>
