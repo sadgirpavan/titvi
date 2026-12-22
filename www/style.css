@@ -1110,17 +1110,17 @@ body #mainView#mainView [style*="linear-gradient(135deg,#78350f"] *:not(input):n
 .app-header { padding: 4px 16px 4px !important; }
 
 /* Pavan (21 Dec): चॅट उघडल्यावर वरची बटणे लपवा, टायपिंग बार अगदी खाली */
-body:has(#chatMsgInput, #groupMsgInput) .app-header,
-body:has(#chatMsgInput, #groupMsgInput) .top-nav,
-body:has(#chatMsgInput, #groupMsgInput) .bottom-nav { display: none !important; }
-body #mainView:has(#chatMsgInput, #groupMsgInput) {
+body:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) .app-header,
+body:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) .top-nav,
+body:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) .bottom-nav { display: none !important; }
+body #mainView:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) {
   display: flex; flex-direction: column; padding: 8px 12px 0 !important;
 }
-#mainView:has(#chatMsgInput, #groupMsgInput) > .shell-card:first-child {
+#mainView:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) > .shell-card:first-child {
   position: sticky; top: 0; z-index: 5; margin-bottom: 10px !important; padding: 10px 12px !important;
 }
-#mainView:has(#chatMsgInput, #groupMsgInput) > div:nth-child(2) { flex: 1; min-height: 0 !important; }
-#mainView:has(#chatMsgInput, #groupMsgInput) > form {
+#mainView:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) > div:nth-child(2) { flex: 1; min-height: 0 !important; }
+#mainView:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) > form {
   position: sticky; bottom: 0; z-index: 5;
   padding: 10px 0 12px; margin-top: auto;
   background: linear-gradient(180deg, rgba(250, 247, 242, 0), #faf7f2 30%);
@@ -1155,7 +1155,7 @@ body #mainView:has(#chatMsgInput, #groupMsgInput) {
 }
 #mainView .back-btn:active { background: #f3f4f6 !important; }
 /* टायपिंग बारची पार्श्वभूमी पूर्ण रुंदीत (डावीकडची पट्टी नको) */
-#mainView:has(#chatMsgInput, #groupMsgInput) > form { margin: auto -12px 0 !important; padding: 10px 12px 12px !important; }
+#mainView:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) > form { margin: auto -12px 0 !important; padding: 10px 12px 12px !important; }
 /* खालच्या बारमधील AI: उघडल्यावर रंगीत */
 .bottom-nav .hex-wrap[data-tab="ai"].active .ico { color: #7c3aed !important; }
 .bottom-nav .hex-wrap[data-tab="ai"].active .ico svg path:first-child { fill: #c4b5fd; }
@@ -1201,7 +1201,7 @@ body:has(.bottom-nav) .avatar-ring.active { box-shadow: 0 0 0 2px #7c3aed; }
 .mini-music-title { font-weight: 700; font-size: 13px; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-music-artist { font-size: 11px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.has-mini-music #mainView { padding-bottom: 210px !important; }
-body:has(#chatMsgInput, #groupMsgInput) #miniMusic { display: none; }
+body:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) #miniMusic { display: none; }
 body.has-mini-music .fab-compose { bottom: 160px !important; }
 /* ६ षटकोन एकाच ओळीत */
 .top-nav { grid-template-columns: repeat(6, 1fr) !important; }
@@ -1266,8 +1266,8 @@ body.kb-open .sys-bar { display: none !important; }
 #mainView .wall-opt.active { border-color: #8b5cf6 !important; box-shadow: 0 0 0 2px #ddd6fe; }
 
 /* चॅट पार्श्वभूमी (चॅट उघडल्यावर) */
-body:has(#chatMsgInput, #groupMsgInput) #mainView { background: var(--chat-wall, transparent) !important; }
-body.wall-dark:has(#chatMsgInput, #groupMsgInput) #mainView > div:nth-child(2) > div > div { border-color: rgba(255,255,255,.15) !important; }
+body:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) #mainView { background: var(--chat-wall, transparent) !important; }
+body.wall-dark:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) #mainView > div:nth-child(2) > div > div { border-color: rgba(255,255,255,.15) !important; }
 /* अक्षराचा आकार */
 body.fs-s #mainView { font-size: 13px; }
 body.fs-l #mainView { font-size: 16.5px; }
@@ -1295,7 +1295,7 @@ body #mainView#mainView .attach-btn { background: #fff !important; }
 .fab-ai span { font-size: 9.5px; font-weight: 800; line-height: 1; margin-top: -1px; }
 /* AI स्क्रीनवर, चॅट उघडल्यावर किंवा कीबोर्ड उघडा असताना AI बटण नको */
 body:has(.bottom-nav .hex-wrap.active) .fab-ai { display: flex; }
-body:has(#chatMsgInput, #groupMsgInput) .fab-ai,
+body:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) .fab-ai,
 body.kb-open .fab-ai,
 body:has(#libReader) .fab-ai { display: none !important; }
 body.has-mini-music .fab-ai { bottom: 232px; }
@@ -1444,7 +1444,7 @@ body.theme-dark #mainView .back-btn, body.theme-dark #mainView .thread-more-btn 
 body.theme-dark .thread-menu, body.theme-dark #attachSheet .attach-panel, body.theme-dark #miniMusic, body.theme-dark .lyrics-view { background: #1a1f35 !important; border-color: rgba(255,255,255,.1) !important; color: #e5e7eb; }
 body.theme-dark #mainView .thread-menu-item, body.theme-dark .attach-item { color: #e5e7eb !important; }
 body.theme-dark #mainView#mainView .attach-btn { background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.18) !important; color: #c4b5fd !important; }
-body.theme-dark #mainView:has(#chatMsgInput, #groupMsgInput) > form { background: linear-gradient(180deg, rgba(15,20,38,0), #0f1426 30%) !important; }
+body.theme-dark #mainView:has(#chatMsgInput, #groupMsgInput, #aiPromptInput) > form { background: linear-gradient(180deg, rgba(15,20,38,0), #0f1426 30%) !important; }
 body.theme-dark body[data-bubble] #mainView [style*="background:rgba(34,211,238,0.18)"],
 body.theme-dark #mainView [style*="background:rgba(34,211,238,0.18)"] { background: #1f3b57 !important; }
 body.theme-dark[data-bubble="violet"] #mainView [style*="background:rgba(34,211,238,0.18)"] { background: #3b2a66 !important; }
@@ -1473,3 +1473,12 @@ body.theme-dark #mainView#mainView [style*="border:1px solid rgba(255,255,255,0.
 .update-toast { position: fixed; left: 12px; right: 12px; top: 54px; z-index: 90; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 12px; border-radius: 14px; background: #1e1b4b; color: #fff; font-size: 13px; box-shadow: 0 10px 26px rgba(30,27,75,.35); }
 .update-toast button { border: none; border-radius: 999px; padding: 6px 12px; font-weight: 700; color: #1e1b4b; background: #fff; }
+
+/* AI स्क्रीन: चॅटसारखी पूर्ण स्क्रीन */
+.ai-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px !important; }
+.ai-head-ava { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; color: #fff; background: linear-gradient(135deg, #14b8a6, #6366f1 60%, #a855f7); flex-shrink: 0; }
+#mainView:has(#aiPromptInput) > #aiBubbles { flex: 1; overflow-y: auto; }
+#mainView:has(#aiPromptInput) > .shell-card:first-child { position: sticky; top: 0; z-index: 5; }
+body:has(#aiPromptInput) .fab-ai { display: none !important; }
+/* कीबोर्ड उघडा असताना खालचा बार व वरची बटणं लपवा (सगळ्या स्क्रीनवर) */
+body.kb-open .bottom-nav, body.kb-open .top-nav, body.kb-open .app-header, body.kb-open .fab-compose, body.kb-open .fab-ai, body.kb-open #miniMusic { display: none !important; }

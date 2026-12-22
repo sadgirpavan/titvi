@@ -30,17 +30,35 @@ let aiMessages = loadAiMessages();
 let aiProvider = (localStorage.getItem(AI_KEY_STORAGE) || '').trim() ? 'Custom Endpoint' : 'Basic (Offline)';
 
 function buildOfflineReply(promptText) {
-  const q = promptText.toLowerCase();
-  if (q.includes('लुडो') || q.includes('बुद्धिबळ') || q.includes('gem')) {
-    return 'Gems टॅबमधून लुडो आणि बुद्धिबळ थेट खेळता येतात. तुमचा प्रगती डेटा स्थानिक स्टोरेजमध्ये सेव्ह होतो.';
+  const q = promptText.toLowerCase().trim();
+  const has = (...w) => w.some((x) => q.includes(x));
+  // साधं गणित: 12+5, 7*8, 100/4
+  const m = q.replace(/[×x]/g, '*').replace(/÷/g, '/').match(/^\s*(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)\s*=?\s*$/);
+  if (m) {
+    const a = +m[1], b = +m[3];
+    const r = { '+': a + b, '-': a - b, '*': a * b, '/': b === 0 ? NaN : a / b }[m[2]];
+    return Number.isFinite(r) ? `उत्तर: ${m[1]} ${m[2]} ${m[3]} = ${+r.toFixed(6)}` : 'शून्याने भागता येत नाही 🙂';
   }
-  if (q.includes('pin') || q.includes('लॉक')) {
-    return 'Chats मध्ये PIN लॉक आहे आणि Profile टॅबमधून ४-अंकी PIN बदलता येतो.';
+  if (has('हाय', 'हॅलो', 'नमस्कार', 'hi', 'hello', 'hey', 'राम राम', 'जय महाराष्ट्र')) {
+    const h = new Date().getHours();
+    return `${h < 12 ? 'सुप्रभात' : h < 17 ? 'नमस्कार' : 'शुभ संध्याकाळ'}! 🐦 मी टिटवी AI. काय मदत करू? उदा. "वेळ किती", "25*4", "PIN कसा बदलू", "गाणी कुठे"`;
   }
-  if (q.includes('व्याकरण') || q.includes('अभ्यास') || q.includes('गणित')) {
-    return 'अभ्यासासाठी टॉपिक निवडा, सूत्रे लिहा आणि रोज किमान १ सराव संच सोडवा. कोणता विषय हवा आहे?';
-  }
-  return `ऑफलाइन बेसिक मोडमध्ये नोंद: "${promptText}". लाइव्ह AI साठी वर "API सेट करा" बटणावरून सेटिंग्ज तपासा.`;
+  if (has('कसा आहेस', 'कशी आहेस', 'how are you')) return 'मी मस्त आहे! 😊 तुम्ही कसे आहात? काही मदत हवी असेल तर विचारा.';
+  if (has('तुझं नाव', 'तुझे नाव', 'कोण आहेस', 'your name', 'who are you')) return 'मी टिटवी AI 🐦 — टिटवी ॲपमधला तुमचा मदतनीस.';
+  if (has('धन्यवाद', 'thank', 'थँक')) return 'आपलं स्वागत आहे! 🙏';
+  if (has('वेळ', 'time', 'किती वाजले')) return `आत्ता ${new Date().toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit' })} वाजले आहेत.`;
+  if (has('तारीख', 'date', 'आज कोणता', 'वार')) return `आज ${new Date().toLocaleDateString('mr-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`;
+  if (has('लुडो', 'बुद्धिबळ', 'गेम', 'game', 'gem')) return 'खाली 🎮 Games दाबा — लुडो, बुद्धिबळ, सापशिडी, क्रिकेट खेळता येतात.';
+  if (has('pin', 'लॉक', 'lock')) return 'वरचा प्रोफाइल फोटो → सेटिंग्स → 🛡️ सुरक्षा → "PIN बदला". तिथेच ॲप लॉक व फिंगरप्रिंटही चालू करता येतं.';
+  if (has('गाणी', 'गाणं', 'music', 'song')) return 'वरचा 🎵 Music षटकोन दाबा: ऑनलाइन मोफत गाणी शोधा किंवा "📱 माझी गाणी" मध्ये फोनमधली MP3 जोडा.';
+  if (has('पुस्तक', 'book', 'library', 'pdf')) return 'वरचा 📚 Library षटकोन दाबा: फोनमधली PDF जोडा, अभ्यासाच्या गटांत ठेवा किंवा मोफत पुस्तकं शोधा.';
+  if (has('भाषा', 'language')) return 'प्रोफाइल फोटो → सेटिंग्स → 🌐 भाषा: ३७ भाषांपैकी कोणतीही निवडा.';
+  if (has('डार्क', 'dark', 'थीम', 'theme')) return 'सेटिंग्स → 🎨 दिसणं → थीम → 🌌 डार्क.';
+  if (has('फोटो', 'photo', 'लोकेशन', 'location', 'फाइल', 'file')) return 'चॅट उघडा → "मेसेज लिहा" शेजारचं 📎 बटण → फोटो, कॅमेरा, फाइल, लोकेशन, ऑडिओ, संपर्क.';
+  if (has('शेड्यूल', 'schedule', 'टाइम')) return 'चॅट उघडा → ⋮ → "शेड्यूल मेसेज" → मेसेज व वेळ टाका.';
+  if (has('व्याकरण', 'grammar')) return 'मराठी व्याकरण: नाम, सर्वनाम, विशेषण, क्रियापद, क्रियाविशेषण, शब्दयोगी अव्यय, उभयान्वयी अव्यय, केवलप्रयोगी अव्यय — असे ८ शब्दांच्या जाती आहेत. कोणत्याबद्दल सविस्तर हवं?';
+  if (has('अभ्यास', 'study', 'परीक्षा', 'exam')) return 'अभ्यासाची सोपी पद्धत: रोज ठरलेली वेळ, २५ मिनिटं अभ्यास + ५ मिनिटं विश्रांती, आणि रोज १ सराव संच. 📚 Library मध्ये तुमच्या नोट्स ठेवा.';
+  return `"${promptText}" — हा प्रश्न ऑफलाइन मोडमध्ये मला नीट समजला नाही. 🙏 पूर्ण AI (Gemini) सर्व्हर जोडल्यावर कोणत्याही प्रश्नाचं उत्तर देईन. आत्ता मी वेळ, तारीख, गणित आणि टिटवी ॲपबद्दल मदत करू शकतो.`;
 }
 
 window.configureAiEndpoint = function configureAiEndpoint() {
@@ -115,18 +133,23 @@ window.renderAiModule = function renderAiModule() {
   }).join('');
 
   container.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;">
-      <div>
-        <h2 style="font-size:19px;">Titvi AI</h2>
-        <div style="font-size:11px;color:#22d3ee;">मोड: ${endpointSet ? aiProvider : 'Basic (Offline)'}</div>
+    <div class="shell-card ai-head">
+      <button class="back-btn" onclick="openTab('chats')" aria-label="मागे"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <div class="ai-head-ava">✨</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:800;font-size:16px;">टिटवी AI</div>
+        <div style="font-size:11px;color:#7c3aed;">${endpointSet ? 'ऑनलाइन' : 'ऑफलाइन मोड'}</div>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button onclick="window.configureAiEndpoint()" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(19,27,46,0.9);color:#fff;font-size:11.5px;cursor:pointer;">API सेट करा</button>
-        <button onclick="window.clearAiHistory()" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(244,114,182,0.45);background:rgba(244,114,182,0.14);color:#fbcfe8;font-size:11.5px;cursor:pointer;">साफ करा</button>
+      <div class="thread-menu-wrap">
+        <button type="button" class="thread-more-btn" onclick="window.toggleThreadMenu(event)" aria-label="अधिक"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+        <div class="thread-menu" id="threadMenu">
+          <button type="button" class="thread-menu-item" onclick="window.configureAiEndpoint()">⚙️ AI सर्व्हर सेट करा</button>
+          <button type="button" class="thread-menu-item" onclick="window.clearAiHistory()">🗑 इतिहास साफ करा</button>
+        </div>
       </div>
     </div>
 
-    <div id="aiBubbles" style="min-height:240px;max-height:52dvh;overflow-y:auto;padding-bottom:8px;">${bubbles}</div>
+    <div id="aiBubbles" style="padding-bottom:8px;">${bubbles}</div>
 
     <form onsubmit="window.sendAiMessage(event)" style="display:flex;gap:8px;">
       <input id="aiPromptInput" placeholder="AI ला प्रश्न विचारा..." autocomplete="off" style="flex:1;padding:10px 13px;border-radius:999px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.9);color:#fff;outline:none;" />
