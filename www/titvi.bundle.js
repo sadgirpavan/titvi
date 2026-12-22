@@ -3239,6 +3239,15 @@ window.renderPostsModule = function renderPostsModule() {
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(channels)); } catch (e) {} };
   const saveMiss = () => { try { localStorage.setItem(MISS_KEY, JSON.stringify(mistakes)); } catch (e) {} };
 
+  // छोटा संदेश (टोस्ट)
+  if (!window.titviToast) {
+    window.titviToast = function (msg) {
+      let t = document.getElementById('chnToast');
+      if (!t) { t = document.createElement('div'); t.id = 'chnToast'; t.className = 'chn-toast'; document.body.appendChild(t); }
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800);
+    };
+  }
   const S = { view: 'directory', ch: null, cat: 'सगळे', q: '', tab: 'all', note: null, font: 15, speed: 1 };
   const find = (id) => channels.find((c) => c.id === id);
   const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
@@ -3458,7 +3467,7 @@ window.renderPostsModule = function renderPostsModule() {
     c.shares = (c.shares || 0) + 1; bump(c, 's'); save();
     const txt = p.type === 'quiz' ? `📝 ${p.question}\n${p.options.map((o, i) => `${i + 1}) ${o}`).join('\n')}\n— ${c.name} (टिटवी)` : `${p.text}\n— ${c.name} (टिटवी)`;
     try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { return; }
-    try { await navigator.clipboard.writeText(txt); alert('कॉपी झालं — कुठेही पेस्ट करा.'); } catch (e) { prompt('कॉपी करा:', txt); }
+    try { await navigator.clipboard.writeText(txt); window.titviToast('कॉपी झालं — कुठेही पेस्ट करा'); } catch (e) { prompt('कॉपी करा:', txt); }
   };
   window.chnDelPost = (cid, pid) => { const c = find(cid); if (!c || !confirm('ही पोस्ट काढायची?')) return; c.posts = c.posts.filter((p) => p.id !== pid); save(); render(); };
   window.chnEditPin = (cid) => { const c = find(cid); if (!c) return; const t = prompt('पिन संदेश:', c.pinned || ''); if (t == null) return; c.pinned = t.trim(); save(); render(); };
@@ -3519,14 +3528,14 @@ window.renderPostsModule = function renderPostsModule() {
     const order = clean.map((o, i) => [Math.random(), o, i]).sort((a, b) => a[0] - b[0]);
     const c = find(S.ch);
     c.posts.unshift({ id: 'q' + Date.now(), type: 'quiz', tag: val(d, 'qT') || 'सराव', question: q, options: order.map((x) => x[1]), correct: order.findIndex((x) => x[2] === 0), votes: order.map(() => 0), explanation: val(d, 'qE'), views: 0, react: { '👍': 0, '❤️': 0, '🔥': 0 }, time: Date.now() });
-    save(); S.tab = 'all'; render();
+    save(); S.tab = 'all'; render(); window.titviToast('क्विझ पोस्ट झाली ✓');
   }, 'पोस्ट करा');
 
   window.chnNewPost = () => sheet('नवीन पोस्ट', `<label>संदेश</label><textarea id="pT" rows="4" placeholder="तुमच्या फॉलोअर्ससाठी लिहा..."></textarea>
     <div class="chn-row2"><button class="chn-sm" onclick="chnCloseSheet();chnNewQuiz()">📝 त्याऐवजी क्विझ</button><button class="chn-sm" onclick="chnCloseSheet();chnNewNote()">📄 नोट्स</button></div>`, (d) => {
     const t = val(d, 'pT'); if (!t) { alert('काहीतरी लिहा'); return false; }
     find(S.ch).posts.unshift({ id: 'p' + Date.now(), type: 'text', text: t, views: 0, react: { '👍': 0, '❤️': 0, '🔥': 0 }, time: Date.now() });
-    save(); render();
+    save(); render(); window.titviToast('पोस्ट झाली ✓');
   }, 'पोस्ट करा');
 
   window.chnNewNote = () => sheet('नवीन नोट्स', `<label>शीर्षक</label><input id="nT" placeholder="उदा. प्रकरण १: संधी">
@@ -3652,7 +3661,7 @@ window.renderPostsModule = function renderPostsModule() {
     const at = w ? new Date(w).getTime() : 0;
     if (!draft && (!at || at <= Date.now())) { alert('पुढची वेळ निवडा.'); return; }
     c.sched = c.sched || []; c.sched.unshift({ id: 's' + Date.now(), text: t, at, draft });
-    save(); render();
+    save(); render(); window.titviToast(draft ? 'ड्राफ्ट सेव्ह झाला ✓' : 'शेड्यूल झाली ✓');
   };
   function publish(c, item) {
     c.posts.unshift({ id: 'p' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'text', text: item.text, views: 0, react: { '👍': 0, '❤️': 0, '🔥': 0 }, time: Date.now() });
@@ -3680,7 +3689,7 @@ window.renderPostsModule = function renderPostsModule() {
   function deliver() {
     let changed = false;
     channels.forEach((c) => (c.sched || []).slice().forEach((it) => { if (!it.draft && it.at && it.at <= Date.now()) { publish(c, it); changed = true; } }));
-    if (changed) { save(); const w = document.querySelector('#mainView .chn-wrap'); if (w) render(); }
+    if (changed) { save(); const w = document.querySelector('#mainView .chn-wrap'); const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); if (w && !typing) render(); }
   }
   deliver(); setInterval(deliver, 30000);
 
@@ -3765,7 +3774,7 @@ window.renderPostsModule = function renderPostsModule() {
     c.collabs = c.collabs || []; c.collabs.unshift({ with: o.name, text: t, time: Date.now() });
     save(); render(); window.titviToast && window.titviToast('दोन्ही चॅनेल्समध्ये पोस्ट झाली ✓');
   };
-  window.chnSync = () => { const c = find(S.ch); c.synced = Date.now(); save(); render(); window.titviToast ? window.titviToast('ऑफलाइन पॅक अपडेट झाला ✓') : alert('ऑफलाइन पॅक अपडेट झाला!'); };
+  window.chnSync = () => { const c = find(S.ch); c.synced = Date.now(); save(); render(); window.titviToast('ऑफलाइन पॅक अपडेट झाला ✓'); };
 
   // बॅक बटणासाठी
   window.chnHandleBack = () => {
