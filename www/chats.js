@@ -320,7 +320,7 @@
         ? '<svg class="row-voice" viewBox="0 0 28 16" width="26" height="14" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round"><path d="M2 6v4M6 3v10M10 5v6M14 2v12M18 5v6M22 3v10M26 6v4"/></svg>'
         : '';
       return `
-        <div class="chat-row-card" onclick="window.openChatThread('${c.id}')">
+        <div class="chat-row-card" data-locked="${c.locked ? 1 : 0}" onclick="window.openChatThread('${c.id}')">
           <div class="row-avatar${c.online ? ' online' : ''}" style="--ring:${esc(c.ring)}">
             ${c.avatar && /^\.\/img\/[\w-]+\.png$/.test(c.avatar)
               ? `<img src="${c.avatar}" alt="" />`

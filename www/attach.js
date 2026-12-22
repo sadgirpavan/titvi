@@ -111,7 +111,7 @@
       if (f.size > MAX_FILE) { alert(`"${f.name}" खूप मोठी आहे (२५ MB पेक्षा जास्त).`); continue; }
       try {
         if (kind === 'image' && f.type.startsWith('image/')) {
-          const blob = await shrinkImage(f);
+          const blob = window.TITVI_COMPRESS === false ? f : await shrinkImage(f);
           send({ type: 'image', mediaId: await put(blob), text: '' });
         } else {
           send({ type: 'file', mediaId: await put(f), name: f.name, size: f.size, mime: f.type || '', text: f.name });

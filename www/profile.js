@@ -39,46 +39,29 @@ window.resetTitviLocalData = function resetTitviLocalData() {
   location.reload();
 };
 
+// वरचा प्रोफाइल फोटो दाबला की सेटिंग्सची मुख्य यादी उघडा
+document.addEventListener('click', (e) => {
+  if (e.target.closest && e.target.closest('.avatar-ring') && window.titviSettingsReset) window.titviSettingsReset();
+}, true);
+
 window.renderProfileModule = function renderProfileModule() {
   const container = document.getElementById('mainView');
   if (!container) return;
-
   const name = getProfileName();
-  const pin = localStorage.getItem(CHAT_PIN_KEY_P) || '1234';
+  const handle = localStorage.getItem('titvi_handle_v1');
+  const bio = localStorage.getItem('titvi_bio_v1');
+  const inSection = !!document.querySelector('#mainView .set-sub-head') && false;
 
   container.innerHTML = `
-    <h2 data-i18n="settings" style="font-size:19px;margin-bottom:10px;">${window.titviT ? window.titviT('settings') : 'Profile &amp; Settings'}</h2>
-
-    <div class="shell-card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-      <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#34d399,#22d3ee,#c084fc);display:grid;place-items:center;color:#070b14;font-weight:800;font-size:18px;">${escapeHtml(nameInitials(name))}</div>
-      <div style="flex:1;">
-        <div style="font-weight:700;font-size:16px;">${escapeHtml(name)}</div>
-        <div style="font-size:12px;color:#94a3b8;">Titvi प्रोफाइल</div>
+    <div class="profile-hero shell-card">
+      <div class="profile-hero-ava"><img src="./img/av-me.png" alt="" /></div>
+      <div style="flex:1;min-width:0;">
+        <div class="profile-hero-name">${escapeHtml(name)}</div>
+        <div class="profile-hero-handle">${handle ? '@' + escapeHtml(handle) : '<span onclick="window.titviSetAction(\'editHandle\')">+ @यूजरनेम ठेवा</span>'}</div>
+        <div class="profile-hero-bio">${escapeHtml(bio || 'माझ्याबद्दल काहीतरी लिहा...')}</div>
       </div>
-      <button onclick="window.editProfileName()" style="padding:6px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.85);color:#fff;font-size:12px;cursor:pointer;">बदला</button>
+      <button class="pill-btn" onclick="window.titviOpenSection('account')">बदला</button>
     </div>
-
-    <div class="shell-card" style="margin-bottom:10px;">
-      <div data-i18n="applang" style="font-weight:600;margin-bottom:8px;">🌐 ${window.titviT ? window.titviT('applang') : 'ॲपची भाषा'}</div>
-      <select onchange="window.setAppLang(this.value)" style="width:100%;padding:10px 12px;border-radius:12px;font-size:14px;">
-        ${window.appLangOptions ? window.appLangOptions() : ''}
-      </select>
-      <div style="font-size:11.5px;color:#94a3b8;margin-top:6px;">२२ भारतीय भाषा + १५ आंतरराष्ट्रीय भाषा</div>
-    </div>
-
-
     ${window.titviSettingsHTML ? window.titviSettingsHTML() : ''}
-
-    <div class="shell-card" style="margin-bottom:10px;">
-      <div style="font-weight:600;margin-bottom:4px;">🔐 सुरक्षा व चॅट PIN लॉक</div>
-      <div style="font-size:12.5px;color:#94a3b8;margin-bottom:10px;">PIN सेट आहे: ••••</div>
-      <button onclick="window.changeChatPin()" style="padding:8px 13px;border-radius:10px;border:none;background:linear-gradient(135deg,#34d399,#22d3ee);color:#070b14;font-weight:700;font-size:12.5px;cursor:pointer;">PIN बदला</button>
-    </div>
-
-    <div class="shell-card">
-      <div style="font-weight:600;margin-bottom:4px;">🗄 डेटा व स्टोरेज</div>
-      <div style="font-size:12.5px;color:#94a3b8;margin-bottom:10px;">सर्व मॉड्यूल्स स्थानिक ब्राउझर स्टोरेजमध्ये वेगळे आहेत.</div>
-      <button onclick="window.resetTitviLocalData()" style="padding:8px 13px;border-radius:10px;border:1px solid rgba(244,114,182,0.5);background:rgba(244,114,182,0.15);color:#fbcfe8;font-weight:600;font-size:12.5px;cursor:pointer;">डेटा रीसेट करा</button>
-    </div>
   `;
 };
