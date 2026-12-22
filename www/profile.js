@@ -64,4 +64,5 @@ window.renderProfileModule = function renderProfileModule() {
     </div>
     ${window.titviSettingsHTML ? window.titviSettingsHTML() : ''}
   `;
+  window.titviApplyPhotos && window.titviApplyPhotos();
 };
