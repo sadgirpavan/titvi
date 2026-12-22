@@ -6,6 +6,7 @@
     const rm = q('.media-full') || q('.lyrics-view');
     if (rm) { rm.remove(); return true; }
     if (q('#libReader')) { window.libClose && window.libClose(); return true; }
+    if (window.chnHandleBack && window.chnHandleBack()) return true;
     if (q('#attachSheet.open')) { window.closeAttachSheet(); return true; }
     if (q('#threadMenu.open')) { q('#threadMenu').classList.remove('open'); return true; }
     if (q('#mainView #chatMsgInput')) { window.closeChatThread && window.closeChatThread(); return true; }

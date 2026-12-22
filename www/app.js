@@ -45,7 +45,7 @@ const TAB_RENDERERS = {
   ai: () => callRenderer('renderAiModule'),
   // The top hub's function is named renderTopHubModule in tophub.js.
   news: () => callRenderer('renderTopHubModule', 'news'),
-  channel: () => callRenderer('renderTopHubModule', 'channel'),
+  channel: () => callRenderer('renderChannelsModule'),
   reel: () => callRenderer('renderTopHubModule', 'reel'),
   gems: () => callRenderer('renderTopHubModule', 'gems')
 };
