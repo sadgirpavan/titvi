@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""टिटवी: सगळ्या JS फाइल्स एका titvi.bundle.js मध्ये जोडा (फोनवर वेगाने लोड व्हावं म्हणून).
+प्रत्येक बदलानंतर push करण्याआधी चालवा: python3 tools/build.py"""
+import os, hashlib
+W = os.path.join(os.path.dirname(__file__), '..', 'www')
+FILES = ['utils.js', 'i18n.js', 'settings.js', 'attach.js', 'translate.js', 'chats.js', 'groups.js', 'status.js',
+         'calls.js', 'profile.js', 'posts.js', 'music.js', 'library.js', 'games.js', 'ai.js', 'tophub.js', 'nav.js', 'app.js']
+parts = []
+for f in FILES:
+    src = open(os.path.join(W, f), encoding='utf-8').read()
+    parts.append(f'\n/* ===== {f} ===== */\n{src}\n;')
+out = '/* टिटवी bundle — tools/build.py ने बनवलेली फाइल. थेट बदलू नका. */\n' + ''.join(parts)
+open(os.path.join(W, 'titvi.bundle.js'), 'w', encoding='utf-8').write(out)
+print('titvi.bundle.js', len(out) // 1024, 'KB', hashlib.md5(out.encode()).hexdigest()[:8])

@@ -85,6 +85,6 @@ if ('serviceWorker' in navigator && !window.Capacitor) {
 // Reopen the tab the person used last.
 let lastTab = 'chats';
 try {
-  lastTab = localStorage.getItem('titvi_active_tab_v1') || 'chats';
+  lastTab = 'chats'; // ॲप नेहमी Chats वर उघडेल
 } catch {}
 openTab(lastTab);

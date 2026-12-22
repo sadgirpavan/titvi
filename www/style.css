@@ -1470,3 +1470,6 @@ body.theme-dark .msg-file, body.theme-dark .msg-loc { background: rgba(255,255,2
 .lyrics-body { flex: 1; overflow: auto; padding: 14px 16px; white-space: pre-wrap; line-height: 1.8; font-size: 15px; text-align: center; }
 .app-lock-bio { display: block; margin: 12px auto 0; padding: 10px 16px; border-radius: 999px; border: none; color: #fff; font-weight: 700; background: linear-gradient(135deg, #8b5cf6, #ec4899); }
 body.theme-dark #mainView#mainView [style*="border:1px solid rgba(255,255,255,0.12)"] { border-color: rgba(255,255,255,.12) !important; }
+.update-toast { position: fixed; left: 12px; right: 12px; top: 54px; z-index: 90; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 14px; background: #1e1b4b; color: #fff; font-size: 13px; box-shadow: 0 10px 26px rgba(30,27,75,.35); }
+.update-toast button { border: none; border-radius: 999px; padding: 6px 12px; font-weight: 700; color: #1e1b4b; background: #fff; }

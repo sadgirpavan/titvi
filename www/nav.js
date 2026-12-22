@@ -1,0 +1,32 @@
+// टिटवी — फोनचं ◁ बॅक बटण: आधी ॲपमध्येच मागे, शेवटी (Chats वर) ॲप बंद
+(function () {
+  function closeTop() {
+    const q = (s) => document.querySelector(s);
+    if (q('.app-lock')) return true;                       // लॉक स्क्रीनवर बॅकने काही नाही
+    const rm = q('.media-full') || q('.lyrics-view');
+    if (rm) { rm.remove(); return true; }
+    if (q('#libReader')) { window.libClose && window.libClose(); return true; }
+    if (q('#attachSheet.open')) { window.closeAttachSheet(); return true; }
+    if (q('#threadMenu.open')) { q('#threadMenu').classList.remove('open'); return true; }
+    if (q('#mainView #chatMsgInput')) { window.closeChatThread && window.closeChatThread(); return true; }
+    if (q('#mainView #groupMsgInput')) { window.closeGroupThread && window.closeGroupThread(); return true; }
+    if (q('#mainView [onclick*="closeStatusViewer"]') && window.closeStatusViewer) { window.closeStatusViewer(); return true; }
+    if (q('#mainView .set-sub-head')) { window.titviOpenSection && window.titviOpenSection(null); return true; }
+    if (q('[onclick*="closeMiniGame"]') && window.closeMiniGame) { window.closeMiniGame(); return true; }
+    const active = q('[data-tab].active');
+    if (!active || active.dataset.tab !== 'chats') { window.openTab && window.openTab('chats'); return true; }
+    return false; // Chats यादीवर आहोत → ॲप बंद होऊ द्या
+  }
+  window.titviHandleBack = closeTop;
+
+  const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (AppPlugin && AppPlugin.addListener) {
+    // नवीन APK: थेट बॅक बटण पकडा
+    AppPlugin.addListener('backButton', () => { if (!closeTop()) AppPlugin.exitApp(); });
+  } else {
+    // जुनं APK: ब्राउझरच्या इतिहासाने बॅक पकडा
+    const arm = () => { try { history.pushState({ titvi: Date.now() }, ''); } catch (e) {} };
+    document.addEventListener('DOMContentLoaded', arm);
+    window.addEventListener('popstate', () => { if (closeTop()) arm(); else history.back(); });
+  }
+})();

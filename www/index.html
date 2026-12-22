@@ -6,61 +6,42 @@
   <meta name="theme-color" content="#f1f5fb" />
   <title>Titvi • टिटवी</title>
   <style>
-    html,body{margin:0;height:100%;background:#f1f5fb;color:#4b5563;font-family:system-ui,sans-serif}
-    .boot{height:100%;display:grid;place-items:center;text-align:center}
-    .boot b{display:block;font-size:42px;margin-bottom:10px}
+    html,body{margin:0;height:100%;background:#f1f5fb}
+    .boot{height:100%;display:grid;place-items:center}
+    .boot img{width:120px;height:auto;animation:fly 1.6s ease-in-out infinite}
+    @keyframes fly{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
   </style>
 </head>
 <body>
-  <div class="boot"><div><b>🐦</b>टिटवी उघडत आहे…</div></div>
+  <div class="boot"><img src="./img/logo.png" alt="Titvi" /></div>
   <script>
-    // लाइव्ह अपडेट: ॲप उघडताना GitHub वरून सगळ्यात नवीन टिटवी लोड होतो.
-    // इंटरनेट नसेल तर APK मध्ये असलेलं टिटवी (app.html) उघडतं.
+    // लाइव्ह अपडेट (वेगवान): शेवटची चाललेली आवृत्ती लगेच उघडा; नवीन आवृत्ती ॲप मागे शांतपणे आणतं.
     (async () => {
-      // वेब ब्राउझरमध्ये (APK बाहेर) थेट app.html उघडा.
       if (!window.Capacitor) { location.replace('./app.html'); return; }
-      const REPO = 'sadgirpavan/titvi';
-      const BRANCH = 'titvi-new';
-      const SHA_KEY = 'titvi_live_sha_v1';
+      const REPO = 'sadgirpavan/titvi', BRANCH = 'titvi-new', SHA_KEY = 'titvi_live_sha_v1';
       const isSha = (x) => /^[0-9a-f]{40}$/.test(x || '');
       const timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
-      const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
       const read = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
-
-      async function newestSha() {
-        try {
-          const r = await fetch('https://api.github.com/repos/' + REPO + '/commits/' + BRANCH, {
-            headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store', signal: timeout(4000)
-          });
-          const t = r.ok ? (await r.text()).trim() : '';
-          return isSha(t) ? t : '';
-        } catch (e) { return ''; }
-      }
+      const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
       async function getApp(ref, ms) {
         const base = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + ref + '/www/';
         const r = await fetch(base + 'app.html', { signal: timeout(ms) });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const html = await r.text();
-        if (!html.includes('mainView')) throw new Error('bad page');
+        if (!html.includes('mainView')) throw new Error('bad');
         return html.replace('<head>', '<head><base href="' + base + '">');
       }
-      function show(html) { document.open(); document.write(html); document.close(); }
-
+      const show = (h) => { document.open(); document.write(h); document.close(); };
       const last = read(SHA_KEY);
-      const newest = await newestSha();
-      // १. सगळ्यात नवीन आवृत्ती (उशीर झाला तरी १५ सेकंद थांबा)
-      if (newest) {
-        try { const h = await getApp(newest, 15000); store(SHA_KEY, newest); show(h); return; } catch (e) {}
-      }
-      // २. शेवटची चाललेली आवृत्ती (फोनमध्ये साठवलेली, लगेच उघडते)
-      if (isSha(last) && last !== newest) {
-        try { show(await getApp(last, 8000)); return; } catch (e) {}
-      }
-      // ३. GitHub ला विचारता आलं नाही तर branch ची आवृत्ती
-      if (!newest) {
-        try { show(await getApp(BRANCH, 10000)); return; } catch (e) {}
-      }
-      // ४. इंटरनेट नाही: APK मधलं टिटवी
+      // १. शेवटची आवृत्ती (फोनमध्ये साठवलेली — लगेच)
+      if (isSha(last)) { try { show(await getApp(last, 6000)); return; } catch (e) {} }
+      // २. पहिल्यांदाच: सगळ्यात नवीन आवृत्ती
+      try {
+        const r = await fetch('https://api.github.com/repos/' + REPO + '/commits/' + BRANCH, { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store', signal: timeout(5000) });
+        const sha = r.ok ? (await r.text()).trim() : '';
+        if (isSha(sha)) { const h = await getApp(sha, 12000); store(SHA_KEY, sha); show(h); return; }
+      } catch (e) {}
+      // ३. इंटरनेट नाही: APK मधलं टिटवी
       location.replace('./app.html');
     })();
   </script>
