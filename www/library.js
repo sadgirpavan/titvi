@@ -106,7 +106,25 @@
     const n = parseInt(prompt(`पान नंबर (१ ते ${reader.pdf.numPages}):`, reader.page), 10);
     if (n >= 1 && n <= reader.pdf.numPages) { reader.page = n; reader.book.page = n; save(); renderReader(); }
   };
-  window.libClose = () => { reader = null; document.getElementById('libReader')?.remove(); render(); };
+  window.libClose = () => {
+    const ext = reader && reader.external; reader = null; document.getElementById('libReader')?.remove();
+    if (ext) { if (typeof window.libReturn === 'function') window.libReturn(); } else render();
+  };
+  // दुसऱ्या भागातून (उदा. चॅनल) PDF उघडा — लायब्ररीत जतन न करता
+  window.libOpenMedia = async (mediaId, name, mime) => {
+    const url = await window.TitviMedia.url(mediaId);
+    if (!url) { alert('फाइल फोनमध्ये सापडली नाही.'); return; }
+    if (!(/pdf/i.test(mime || '') || /\.pdf$/i.test(name || ''))) { const a = document.createElement('a'); a.href = url; a.download = name || 'file'; a.click(); return; }
+    const b = { id: 'ext', name: name || 'PDF', mediaId, mime, page: 1 };
+    reader = { book: b, pdf: null, page: 1, loading: true, err: '', external: true };
+    renderReader();
+    try {
+      const lib = await loadPdfJs();
+      const buf = await (await fetch(url)).arrayBuffer();
+      reader.pdf = await lib.getDocument({ data: buf }).promise;
+      reader.loading = false; renderReader();
+    } catch (e) { reader.loading = false; reader.err = 'PDF उघडता आली नाही. पहिल्यांदा वाचताना इंटरनेट चालू ठेवा.'; renderReader(); }
+  };
 
   async function renderReader() {
     let el = document.getElementById('libReader');
