@@ -1397,3 +1397,76 @@ body[data-bubble="rose"] #mainView [style*="background:rgba(34,211,238,0.18)"] {
 .premium-title { font-weight: 800; font-size: 18px; margin-bottom: 6px; }
 .premium-box ul { margin: 0 0 10px 18px; padding: 0; font-size: 13px; line-height: 1.7; }
 .premium-soon { display: inline-block; background: rgba(255,255,255,.22); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: 12px; }
+
+/* =====================================================================
+   🌌 ऑरोरा डार्क थीम (सेटिंग्स → दिसणं → थीम)
+   ===================================================================== */
+body.theme-dark {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.25), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgba(219, 39, 119, 0.18), transparent 45%),
+    linear-gradient(180deg, #0b1020 0%, #0f1426 55%, #140f24 100%) !important;
+  color: #e5e7eb !important;
+}
+body.theme-dark .sys-bar, body.theme-dark .net-speed { color: #e5e7eb !important; }
+body.theme-dark .brand small { color: #c4b5fd !important; }
+body.theme-dark .brand h1 { background: linear-gradient(90deg, #5eead4, #c4b5fd) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+body.theme-dark .icon-btn { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.25) !important; color: #e5e7eb !important; }
+body.theme-dark .top-nav { border-color: rgba(255,255,255,.08) !important; }
+body.theme-dark .hub-card .title, body.theme-dark .top-nav .hub-card.active .title { color: #f3f4f6 !important; }
+body.theme-dark .hub-card .sub { color: #9ca3af !important; }
+body.theme-dark #mainView#mainView, body.theme-dark #mainView#mainView h2, body.theme-dark #mainView#mainView h3 { color: #f3f4f6 !important; -webkit-text-fill-color: #f3f4f6 !important; }
+body.theme-dark #mainView#mainView .shell-card,
+body.theme-dark #mainView#mainView .chat-row-card {
+  background: rgba(30, 34, 56, 0.92) !important; border-color: rgba(255,255,255,.08) !important; color: #e5e7eb !important; box-shadow: 0 4px 14px rgba(0,0,0,.25) !important;
+}
+body.theme-dark .row-name, body.theme-dark .set-row b, body.theme-dark .mini-music-title, body.theme-dark .profile-hero-name { color: #f9fafb !important; }
+body.theme-dark .row-last, body.theme-dark .row-time, body.theme-dark .set-row small, body.theme-dark .profile-hero-bio, body.theme-dark .chats-subtitle { color: #a1a1aa !important; }
+body.theme-dark #mainView#mainView [style*="color:#94a3b8"], body.theme-dark #mainView#mainView [style*="color:#4b5563"], body.theme-dark #mainView#mainView [style*="color:#6b7280"] { color: #a1a1aa !important; }
+body.theme-dark #mainView#mainView [style*="color:#fff"], body.theme-dark #mainView#mainView [style*="color:#f8fafc"] { color: #f3f4f6 !important; }
+body.theme-dark #mainView#mainView [style*="background:#0f172a"], body.theme-dark #mainView#mainView [style*="background:#1e293b"],
+body.theme-dark #mainView#mainView [style*="background:rgba(15,23,42"], body.theme-dark #mainView#mainView [style*="background:rgba(30,41,59"] { background: rgba(255,255,255,.06) !important; color: #e5e7eb !important; }
+body.theme-dark .search-pill-box { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.35) !important; }
+body.theme-dark .search-ico, body.theme-dark #mainView .search-mic-btn, body.theme-dark #mainView .search-filter-btn2 { color: #e5e7eb !important; }
+body.theme-dark #chatSearchBox, body.theme-dark #mainView#mainView input, body.theme-dark #mainView#mainView textarea, body.theme-dark #mainView#mainView select { color: #f3f4f6 !important; }
+body.theme-dark #mainView#mainView input:not(#chatSearchBox):not(.set-switch):not([type=range]), body.theme-dark #mainView#mainView textarea, body.theme-dark #mainView#mainView select { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.18) !important; }
+body.theme-dark .pill-btn { background: rgba(255,255,255,.06) !important; color: #e5e7eb !important; border-color: rgba(255,255,255,.2) !important; }
+body.theme-dark .pill-btn.active { background: linear-gradient(#1e2238, #1e2238) padding-box, linear-gradient(135deg, var(--accent, #8b5cf6), #ec4899) border-box !important; color: #fff !important; }
+body.theme-dark #mainView#mainView button:not([class]):not([style*="gradient"]) { background: rgba(255,255,255,.06) !important; color: #e5e7eb !important; border-color: rgba(255,255,255,.2) !important; }
+body.theme-dark .bottom-nav { background: #0f1426 !important; border-color: rgba(255,255,255,.08) !important; }
+body.theme-dark .bottom-nav .hex-wrap .ico, body.theme-dark .bottom-nav .hex-wrap .lbl { color: #9ca3af !important; }
+body.theme-dark .bottom-nav .hex-wrap.active .ico, body.theme-dark .bottom-nav .hex-wrap.active .lbl { color: #f3f4f6 !important; }
+body.theme-dark .bottom-nav .hex-wrap[data-tab="chats"].active .ico svg path:first-child { fill: #c4b5fd; }
+body.theme-dark .set-row, body.theme-dark #mainView .set-action { border-color: rgba(255,255,255,.07) !important; color: #e5e7eb !important; }
+body.theme-dark .set-ic { background: rgba(255,255,255,.07); }
+body.theme-dark .profile-hero { background: linear-gradient(135deg, #1e2238, #2a1f45) !important; }
+body.theme-dark #mainView .back-btn, body.theme-dark #mainView .thread-more-btn { color: #f3f4f6 !important; }
+body.theme-dark .thread-menu, body.theme-dark #attachSheet .attach-panel, body.theme-dark #miniMusic, body.theme-dark .lyrics-view { background: #1a1f35 !important; border-color: rgba(255,255,255,.1) !important; color: #e5e7eb; }
+body.theme-dark #mainView .thread-menu-item, body.theme-dark .attach-item { color: #e5e7eb !important; }
+body.theme-dark #mainView#mainView .attach-btn { background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.18) !important; color: #c4b5fd !important; }
+body.theme-dark #mainView:has(#chatMsgInput, #groupMsgInput) > form { background: linear-gradient(180deg, rgba(15,20,38,0), #0f1426 30%) !important; }
+body.theme-dark body[data-bubble] #mainView [style*="background:rgba(34,211,238,0.18)"],
+body.theme-dark #mainView [style*="background:rgba(34,211,238,0.18)"] { background: #1f3b57 !important; }
+body.theme-dark[data-bubble="violet"] #mainView [style*="background:rgba(34,211,238,0.18)"] { background: #3b2a66 !important; }
+body.theme-dark[data-bubble="mint"] #mainView [style*="background:rgba(34,211,238,0.18)"] { background: #17423a !important; }
+body.theme-dark[data-bubble="rose"] #mainView [style*="background:rgba(34,211,238,0.18)"] { background: #5a2440 !important; }
+body.theme-dark #libReader { background: #0b1020; }
+body.theme-dark .lib-reader-top, body.theme-dark .lib-reader-bar { background: #141a2e; border-color: rgba(255,255,255,.08); color: #e5e7eb; }
+body.theme-dark .lib-btn { background: rgba(255,255,255,.06); color: #e5e7eb; border-color: rgba(255,255,255,.15); }
+body.theme-dark .app-lock { background: linear-gradient(160deg, #0b1020, #1e1b4b); color: #e5e7eb; }
+body.theme-dark .msg-file, body.theme-dark .msg-loc { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); color: #e5e7eb; }
+
+/* नवीन: फोल्डर्स, शेड्यूल, बोल, इक्वलायझर, फिंगरप्रिंट */
+.folder-chips { display: flex; gap: 8px; overflow-x: auto; margin: -4px 0 12px; padding-bottom: 2px; scrollbar-width: none; }
+.folder-chips::-webkit-scrollbar { display: none; }
+.folder-chips .pill-btn { flex-shrink: 0; padding: 5px 12px !important; font-size: 12.5px !important; }
+.folder-chips small { opacity: .6; margin-left: 2px; }
+.thread-menu-note { font-size: 11.5px; color: #7c3aed; padding: 4px 12px 8px; }
+.music-extra { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+.music-extra .pill-btn { padding: 4px 10px !important; font-size: 12px !important; }
+.lyrics-view { position: fixed; left: 10px; right: 10px; top: 60px; bottom: 90px; z-index: 75; background: #fff; border-radius: 20px; box-shadow: 0 20px 50px rgba(17,24,39,.25); display: flex; flex-direction: column; overflow: hidden; }
+.lyrics-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #f3f4f6; }
+.lyrics-top button { border: none; background: none; font-size: 18px; color: inherit; }
+.lyrics-body { flex: 1; overflow: auto; padding: 14px 16px; white-space: pre-wrap; line-height: 1.8; font-size: 15px; text-align: center; }
+.app-lock-bio { display: block; margin: 12px auto 0; padding: 10px 16px; border-radius: 999px; border: none; color: #fff; font-weight: 700; background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+body.theme-dark #mainView#mainView [style*="border:1px solid rgba(255,255,255,0.12)"] { border-color: rgba(255,255,255,.12) !important; }

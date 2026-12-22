@@ -67,6 +67,10 @@
   let activeChatId = null;
   let unlockedIds = new Set();
   let filterMode = 'all';
+  // 📁 चॅट फोल्डर्स
+  const FOLDERS = [['all', 'सगळे'], ['family', '👨‍👩‍👧 कुटुंब'], ['friends', '🧑‍🤝‍🧑 मित्र'], ['work', '💼 काम'], ['study', '📚 अभ्यास']];
+  let folder = 'all';
+  window.setChatFolder = (f) => { folder = f; window.renderChatsModule(); };
   let searchText = '';
   let selectedMsgIndex = null;
 
@@ -152,6 +156,52 @@
     chat.time = now;
     saveChats();
   };
+
+  window.setChatFolderOf = (id, f) => {
+    const c = chats.find((x) => x.id === id); if (!c) return;
+    c.folder = f || ''; saveChats();
+  };
+
+  // ⏰ शेड्यूल मेसेज: ठरलेल्या वेळी आपोआप जातो (ॲप उघडं असताना / पुढच्या वेळी उघडल्यावर)
+  window.scheduleChatMessage = (id) => {
+    const c = chats.find((x) => x.id === id); if (!c) return;
+    const text = (prompt('कोणता मेसेज पाठवायचा?') || '').trim(); if (!text) return;
+    const def = new Date(Date.now() + 60 * 60000);
+    const pad = (n) => String(n).padStart(2, '0');
+    const when = prompt('कधी पाठवायचा? (दिवस-महिना-वर्ष तास:मिनिट)\nउदा. ' + `${pad(def.getDate())}-${pad(def.getMonth() + 1)}-${def.getFullYear()} ${pad(def.getHours())}:${pad(def.getMinutes())}`,
+      `${pad(def.getDate())}-${pad(def.getMonth() + 1)}-${def.getFullYear()} ${pad(def.getHours())}:${pad(def.getMinutes())}`);
+    const m = (when || '').match(/^(\d{1,2})-(\d{1,2})-(\d{4})\s+(\d{1,2}):(\d{2})$/);
+    if (!m) { if (when) alert('वेळ नीट लिहा, उदा. 25-12-2026 09:30'); return; }
+    const at = new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]).getTime();
+    if (at <= Date.now()) { alert('भविष्यातली वेळ निवडा.'); return; }
+    c.scheduled = c.scheduled || [];
+    c.scheduled.push({ text, at });
+    saveChats();
+    alert(`⏰ मेसेज ${new Date(at).toLocaleString('mr-IN')} ला ${c.name} यांना जाईल.`);
+    window.renderChatsModule();
+  };
+  function deliverScheduled() {
+    let changed = false;
+    chats.forEach((c) => {
+      if (!c.scheduled || !c.scheduled.length) return;
+      const due = c.scheduled.filter((s) => s.at <= Date.now());
+      if (!due.length) return;
+      due.forEach((s) => {
+        const t = new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        c.messages.push({ id: 'm_' + s.at, from: 'me', text: s.text, time: t, scheduled: true });
+        c.time = t;
+      });
+      c.scheduled = c.scheduled.filter((s) => s.at > Date.now());
+      changed = true;
+    });
+    if (changed) {
+      saveChats();
+      const v = document.getElementById('mainView');
+      if (v && v.querySelector('.chats-home, #chatMsgInput')) window.renderChatsModule();
+    }
+  }
+  setInterval(deliverScheduled, 20000);
+  setTimeout(deliverScheduled, 1500);
 
   window.sendChatMessage = (e) => {
     e.preventDefault();
@@ -301,6 +351,7 @@
     const list = chats.filter((c) => {
       if (filterMode === 'unread' && !(c.unread > 0)) return false;
       if (filterMode === 'starred' && !c.starred) return false;
+      if (folder !== 'all' && c.folder !== folder) return false;
       if (!q) return true;
       const last = c.messages[c.messages.length - 1]?.text || '';
       return c.name.toLowerCase().includes(q) || (!c.locked && last.toLowerCase().includes(q));
@@ -350,7 +401,8 @@
         <button class="search-mic-btn" type="button" onclick="window.voiceChatSearch()" title="बोलून शोधा"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
         <button class="search-filter-btn2" type="button" onclick="window.cycleChatFilter()" title="फिल्टर"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
       </div>
-      ${rows || '<div class="shell-card">कोणतेही संवाद सापडले नाहीत.</div>'}
+      <div class="folder-chips">${FOLDERS.map(([f, t]) => `<button class="pill-btn ${folder === f ? 'active' : ''}" onclick="window.setChatFolder('${f}')">${t}${f !== 'all' ? ` <small>${chats.filter((c) => c.folder === f).length}</small>` : ''}</button>`).join('')}</div>
+      ${rows || `<div class="shell-card" style="text-align:center;color:#6b7280;">${folder !== 'all' ? 'या फोल्डरमध्ये अजून चॅट नाही.<br>चॅट उघडा → ⋮ → "फोल्डरमध्ये टाका"' : 'कोणतेही संवाद सापडले नाहीत.'}</div>`}
       <button class="fab-compose" onclick="window.createNewChat()" title="नवीन चॅट"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8l-3.8.9.9-3.8z"/></svg></button>
     `;
 
@@ -420,6 +472,13 @@
                 </select>
               </label>
               <button type="button" class="thread-menu-item" onclick="window.toggleChatStar('${chat.id}')">${chat.starred ? '★ Star काढा' : '☆ Star करा'}</button>
+              <label class="thread-menu-item">📁 फोल्डरमध्ये टाका
+                <select onchange="window.setChatFolderOf('${chat.id}', this.value)">
+                  ${FOLDERS.map(([f, t]) => `<option value="${f === 'all' ? '' : f}" ${(chat.folder || '') === (f === 'all' ? '' : f) ? 'selected' : ''}>${f === 'all' ? 'कोणत्याही फोल्डरमध्ये नाही' : t}</option>`).join('')}
+                </select>
+              </label>
+              <button type="button" class="thread-menu-item" onclick="window.scheduleChatMessage('${chat.id}')">⏰ शेड्यूल मेसेज (टाइम-कॅप्सूल)</button>
+              ${(chat.scheduled || []).length ? `<div class="thread-menu-note">⏳ ${chat.scheduled.length} मेसेज ठरलेल्या वेळी जातील</div>` : ''}
             </div>
           </div>
         </div>

@@ -4,8 +4,33 @@
 // गाणं वाजत असताना दुसऱ्या स्क्रीनवर गेलं तरी चालू राहतं (खाली छोटा प्लेअर).
 (function () {
   const APP = 'Titvi';
-  const audio = new Audio();
-  audio.preload = 'none';
+  // दोन प्लेअर: ऑनलाइन गाण्यांसाठी साधा, फोनमधल्या गाण्यांसाठी इक्वलायझरसह
+  const onlineAudio = new Audio();
+  const localAudio = new Audio();
+  onlineAudio.preload = 'none';
+  let audio = onlineAudio;
+
+  // 🎚️ इक्वलायझर (फोनमधल्या गाण्यांसाठी)
+  let eq = null;
+  const EQ_PRESETS = { flat: [0, 0, 0], bass: [7, 0, -1], vocal: [-2, 5, 1], treble: [-1, 0, 7], loud: [4, 2, 4] };
+  function setupEq() {
+    if (eq) return eq;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaElementSource(localAudio);
+      const low = ctx.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 200;
+      const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 1500; mid.Q.value = 1;
+      const high = ctx.createBiquadFilter(); high.type = 'highshelf'; high.frequency.value = 4000;
+      src.connect(low); low.connect(mid); mid.connect(high); high.connect(ctx.destination);
+      eq = { ctx, low, mid, high };
+    } catch (e) { eq = null; }
+    return eq;
+  }
+  window.titviApplyEq = () => {
+    if (!eq) return;
+    const p = EQ_PRESETS[(window.titviSettings && window.titviSettings().eq) || 'flat'] || EQ_PRESETS.flat;
+    eq.low.gain.value = p[0]; eq.mid.gain.value = p[1]; eq.high.gain.value = p[2];
+  };
 
   let host = '';
   let tab = 'online';          // 'online' | 'mine'
@@ -120,6 +145,11 @@
   function play(track, list) {
     queue = list || queue;
     current = track;
+    const isLocal = String(track.id).startsWith('l_');
+    const next = isLocal ? localAudio : onlineAudio;
+    if (next !== audio) audio.pause();
+    audio = next;
+    if (isLocal) { setupEq(); window.titviApplyEq(); if (eq && eq.ctx.state === 'suspended') eq.ctx.resume(); }
     audio.src = track.src;
     audio.play().catch(() => { errorMsg = 'हे गाणं वाजवता आलं नाही. दुसरं गाणं निवडा.'; render(); });
     render();
@@ -142,9 +172,11 @@
   window.musicClose = () => { audio.pause(); current = null; renderMini(); render(); };
   window.musicSeek = (el) => { if (audio.duration) audio.currentTime = (el.value / 1000) * audio.duration; };
 
-  audio.addEventListener('ended', () => window.musicNext(1));
-  ['play', 'pause'].forEach((ev) => audio.addEventListener(ev, () => { renderMini(); render(true); }));
-  audio.addEventListener('timeupdate', () => {
+  [onlineAudio, localAudio].forEach((el) => {
+  el.addEventListener('ended', () => { if (el === audio) window.musicNext(1); });
+  ['play', 'pause'].forEach((ev) => el.addEventListener(ev, () => { if (el === audio) { renderMini(); render(true); } }));
+  el.addEventListener('timeupdate', () => {
+    if (el !== audio) return;
     const bar = document.getElementById('miniMusicBar');
     if (bar && audio.duration) bar.style.width = (audio.currentTime / audio.duration * 100) + '%';
     const seek = document.getElementById('musicSeek');
@@ -152,6 +184,26 @@
     const tm = document.getElementById('musicTime');
     if (tm) tm.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration || current?.dur)}`;
   });
+  });
+
+  // 📝 गाण्याचे बोल (LRCLIB — मोफत)
+  window.musicLyrics = async () => {
+    if (!current) return;
+    const el = document.createElement('div');
+    el.className = 'lyrics-view';
+    el.innerHTML = `<div class="lyrics-top"><b>📝 ${esc(current.title)}</b><button onclick="this.closest('.lyrics-view').remove()">✕</button></div><div class="lyrics-body">बोल शोधत आहे...</div>`;
+    document.body.appendChild(el);
+    const body = el.querySelector('.lyrics-body');
+    try {
+      const q = new URLSearchParams({ track_name: current.title });
+      if (current.artist && current.artist !== 'माझी गाणी') q.set('artist_name', current.artist);
+      const r = await fetch('https://lrclib.net/api/search?' + q.toString());
+      const j = await r.json();
+      const hit = (j || []).find((x) => x.plainLyrics) || null;
+      body.textContent = hit ? hit.plainLyrics : 'या गाण्याचे बोल सापडले नाहीत.';
+    } catch (e) { body.textContent = 'बोल आणता आले नाहीत. इंटरनेट चालू आहे का ते पाहा.'; }
+  };
+  window.musicEq = (p) => { window.titviSetting && window.titviSetting('eq', p); window.titviApplyEq(); render(true); };
 
   // ---------- खाली छोटा प्लेअर (सगळ्या स्क्रीनवर) ----------
   function renderMini() {
@@ -221,6 +273,10 @@
               <button class="mini-music-btn big" onclick="window.musicToggle()">${audio.paused ? '▶' : '❚❚'}</button>
               <button class="mini-music-btn" onclick="window.musicNext(1)">⏭</button>
             </span>
+          </div>
+          <div class="music-extra">
+            <button class="pill-btn" onclick="window.musicLyrics()">📝 बोल</button>
+            ${String(current.id).startsWith('l_') ? ['flat', 'bass', 'vocal', 'treble', 'loud'].map((p) => `<button class="pill-btn ${((window.titviSettings && window.titviSettings().eq) || 'flat') === p ? 'active' : ''}" onclick="window.musicEq('${p}')">${{ flat: 'साधा', bass: 'बास', vocal: 'आवाज', treble: 'ट्रेबल', loud: 'जोरात' }[p]}</button>`).join('') : '<small style="color:#6b7280;">🎚️ इक्वलायझर फोनमधल्या गाण्यांसाठी</small>'}
           </div>
         </div>
       </div>` : '';

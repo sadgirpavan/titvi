@@ -43,7 +43,7 @@
     memberEdit: 'no', slowMode: 'off', announceMode: false, ringtone: 'titvi', callVibrate: true,
     newsLang: 'mr', newsCats: 'maharashtra,education,tech', breakingAlerts: true, personalFeed: true,
     aiOffline: true, voiceAi: false, accent: 'violet', fontStyle: 'system', largeText: false, focusMode: false,
-    gameSound: true, gameNotif: true
+    gameSound: true, gameNotif: true, bioUnlock: false, eq: 'flat'
   };
   let S = { ...DEF };
   try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
@@ -90,6 +90,10 @@
     if (S.fontStyle === 'round') b.classList.add('font-round');
     if (S.fontStyle === 'serif') b.classList.add('font-serif');
     b.dataset.bubble = S.bubble;
+    const dark = S.theme === 'aurora' || (S.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    b.classList.toggle('theme-dark', !!dark);
+    if (dark && (S.wall === 'none' || !S.wall)) b.style.setProperty('--chat-wall', 'linear-gradient(180deg,#0f1426,#140f24)');
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = dark ? '#0b1020' : '#f1f5fb';
     applyPhotos();
   }
 
@@ -158,6 +162,21 @@
     document.body.appendChild(el);
     const inp = el.querySelector('input');
     setTimeout(() => inp.focus(), 100);
+    const bio = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
+    if (S.bioUnlock && bio) {
+      const bb = document.createElement('button'); bb.className = 'app-lock-bio'; bb.textContent = '👆 फिंगरप्रिंटने उघडा';
+      const tryBio = async () => {
+        try {
+          const ok = await bio.isAvailable();
+          if (!ok || !ok.isAvailable) { bb.textContent = 'या फोनमध्ये फिंगरप्रिंट सेट नाही — PIN वापरा'; return; }
+          await bio.verifyIdentity({ reason: 'टिटवी उघडा', title: 'टिटवी', subtitle: 'बोट लावा किंवा चेहरा दाखवा', negativeButtonText: 'PIN वापरा' });
+          el.remove(); onOk && onOk();
+        } catch (e) { /* रद्द केलं — PIN वापरा */ }
+      };
+      bb.onclick = tryBio;
+      el.querySelector('.app-lock-box').appendChild(bb);
+      setTimeout(tryBio, 300);
+    }
     inp.addEventListener('input', () => {
       if (inp.value.length < 4) return;
       if (inp.value === pinOf()) { el.remove(); onOk && onOk(); }
@@ -265,6 +284,8 @@
     openLibrary: () => window.openTab && window.openTab('library'),
     openGames: () => window.openTab && window.openTab('gems'),
     soon: () => alert('हे लवकरच येतंय 🙂'),
+    schedInfo: () => alert('⏰ कोणतीही चॅट उघडा → वर ⋮ दाबा → “शेड्यूल मेसेज” → मेसेज व वेळ टाका. ठरलेल्या वेळी मेसेज आपोआप जाईल.'),
+    folderInfo: () => { alert('📁 चॅट यादीत वर कुटुंब/मित्र/काम/अभ्यास फोल्डर्स आहेत. चॅट उघडा → ⋮ → “फोल्डरमध्ये टाका”.'); window.openTab && window.openTab('chats'); },
     profilePhoto: () => pickImage('titvi_avatar_media_v1'),
     coverPhoto: () => pickImage('titvi_cover_media_v1'),
     editPhone: () => { const v = prompt('मोबाइल नंबर:', localStorage.getItem('titvi_phone_v1') || ''); if (v !== null) { localStorage.setItem('titvi_phone_v1', v.trim()); rerender(); } },
@@ -362,7 +383,7 @@
       T('appLock', 'ॲप लॉक', 'टिटवी उघडताना PIN विचारा'),
       T('hideLocked', 'चॅट लॉक: लॉक चॅट्स आपोआप लपवा', ''),
       X('openVault', '🔐 लपवलेल्या चॅट्स (व्हॉल्ट)', 'PIN टाकून उघडा'),
-      SOON('फिंगरप्रिंट / फेस अनलॉक', 'पुढच्या APK मध्ये'),
+      T('bioUnlock', 'फिंगरप्रिंट / फेस अनलॉक', 'ॲप लॉक उघडताना बोट लावा (PIN ऐवजी)'),
       X('changePin', 'PIN / पासवर्ड बदला', 'सध्या ••••'),
       T('twoStep', 'दोन टप्प्यांची पडताळणी', '', true),
       X('sessions', 'विश्वासू डिव्हाइस', ''),
@@ -382,12 +403,12 @@
       T('autoTranslate', 'आपोआप भाषांतर', ''),
       C('translateLang', 'भाषांतराची भाषा', [['mr', 'मराठी'], ['hi', 'हिंदी'], ['en', 'English']]),
       T('voiceText', 'व्हॉइस → मजकूर', '', true),
-      SOON('शेड्यूल मेसेज (टाइम-कॅप्सूल)', 'ठरलेल्या वेळी मेसेज जाईल'),
+      X('schedInfo', '⏰ शेड्यूल मेसेज (टाइम-कॅप्सूल)', 'चॅट उघडा → ⋮ → शेड्यूल मेसेज'),
       T('drafts', 'ड्राफ्ट मेसेज जपा', ''),
       X('backupChats', 'चॅट बॅकअप', 'फोनमध्ये प्रत'),
       X('backupChats', 'चॅट एक्सपोर्ट', 'फाइल डाउनलोड'),
       T('keepArchived', 'आर्काइव्ह चॅट्स आर्काइव्हमध्येच ठेवा', ''),
-      SOON('चॅट फोल्डर्स', 'कुटुंब, मित्र, काम...'),
+      X('folderInfo', '📁 चॅट फोल्डर्स', 'कुटुंब, मित्र, काम, अभ्यास'),
       X('starred', '⭐ Star केलेल्या चॅट्स', ''),
       X('expenseInfo', '💰 ग्रुप खर्च विभागणी', 'ग्रुपमध्ये "+ खर्च" वापरा'),
       X('clearChats', 'सगळ्या चॅट्स साफ करा', '', true)
@@ -438,8 +459,8 @@
     { id: 'music', ic: '🎵', t: 'म्युझिक व लायब्ररी', s: 'क्वालिटी, ऑफलाइन, वाचन', items: () => [
       C('musicQuality', 'ऑडिओ क्वालिटी', [['high', 'उच्च'], ['normal', 'साधारण'], ['low', 'कमी डेटा']]),
       X('openMusic', 'ऑफलाइन डाउनलोड्स', 'Music → 📱 माझी गाणी'),
-      SOON('गाण्याचे बोल (Lyrics)', ''),
-      SOON('इक्वलायझर', 'बास, ट्रेबल'),
+      X('openMusic', '📝 गाण्याचे बोल (Lyrics)', 'गाणं वाजताना “📝 बोल” दाबा'),
+      C('eq', '🎚️ इक्वलायझर', [['flat', 'साधा'], ['bass', 'बास'], ['vocal', 'आवाज'], ['treble', 'ट्रेबल'], ['loud', 'जोरात']], false, 'फोनमधल्या गाण्यांसाठी'),
       X('openMusic', 'सेव्ह केलेली गाणी', ''),
       X('openLibrary', 'सेव्ह केलेली पुस्तकं', ''),
       T('rememberPage', 'वाचनाची प्रगती (शेवटचं पान) लक्षात ठेवा', '')
@@ -466,7 +487,7 @@
       C('timeFmt', 'वेळ', [['12', '१२ तास'], ['24', '२४ तास']])
     ] },
     { id: 'look', ic: '🎨', t: 'दिसणं', s: 'थीम, रंग, षटकोन, फॉन्ट', items: () => [
-      C('theme', 'थीम', [['sun', '☀️ लाइट'], ['aurora', '🌌 डार्क (लवकरच)'], ['auto', 'आपोआप']]),
+      C('theme', 'थीम', [['sun', '☀️ लाइट'], ['aurora', '🌌 डार्क'], ['auto', 'फोनप्रमाणे']]),
       H(`<div class="accent-row">${ACCENTS.map(([v, c]) => `<button type="button" class="accent-dot ${S.accent === v ? 'active' : ''}" style="background:${c};" onclick="window.titviSetting('accent','${v}')" aria-label="${v}"></button>`).join('')}</div>`, 'मुख्य रंग (Accent)'),
       SOON('ॲप आयकॉन बदला', 'पुढच्या APK मध्ये'),
       H(`<div class="hex-order">${S.hexOrder.split(',').map((t, i, arr) => `
