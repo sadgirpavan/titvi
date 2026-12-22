@@ -113,6 +113,7 @@
     if (!T[code]) return;
     try { localStorage.setItem(KEY, code); } catch (e) {}
     apply();
+    if (window.titviTranslateScreen) window.titviTranslateScreen();
     if (typeof window.renderProfileModule === 'function' && document.querySelector('[data-i18n="applang"]')) window.renderProfileModule();
   };
   window.appLangOptions = () => {

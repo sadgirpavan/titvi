@@ -3,7 +3,7 @@
 प्रत्येक बदलानंतर push करण्याआधी चालवा: python3 tools/build.py"""
 import os, hashlib
 W = os.path.join(os.path.dirname(__file__), '..', 'www')
-FILES = ['utils.js', 'i18n.js', 'settings.js', 'attach.js', 'translate.js', 'chats.js', 'groups.js', 'status.js',
+FILES = ['utils.js', 'i18n.js', 'i18n-dict.js', 'settings.js', 'attach.js', 'translate.js', 'chats.js', 'groups.js', 'status.js',
          'calls.js', 'profile.js', 'posts.js', 'music.js', 'library.js', 'games.js', 'ai.js', 'tophub.js', 'nav.js', 'app.js']
 parts = []
 for f in FILES:

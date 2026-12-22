@@ -1482,3 +1482,11 @@ body.theme-dark #mainView#mainView [style*="border:1px solid rgba(255,255,255,0.
 body:has(#aiPromptInput) .fab-ai { display: none !important; }
 /* कीबोर्ड उघडा असताना खालचा बार व वरची बटणं लपवा (सगळ्या स्क्रीनवर) */
 body.kb-open .bottom-nav, body.kb-open .top-nav, body.kb-open .app-header, body.kb-open .fab-compose, body.kb-open .fab-ai, body.kb-open #miniMusic { display: none !important; }
+/* डार्क थीम: उरलेले हलके डबे */
+body.theme-dark #mainView#mainView [style*="background:rgba(19,27,46"],
+body.theme-dark #mainView#mainView [style*="background:#0d1424"],
+body.theme-dark #mainView#mainView [style*="background:rgba(255,255,255,0.08)"],
+body.theme-dark #mainView#mainView [style*="background:rgba(255,255,255,0.14)"],
+body.theme-dark #mainView#mainView [style*="background:rgba(0,0,0,0.28)"] { background: rgba(255,255,255,.07) !important; color: #e5e7eb !important; border-color: rgba(255,255,255,.12) !important; }
+body.theme-dark #mainView#mainView [style*="background:rgba(192,132,252,0.22)"] { background: #3b2a66 !important; color: #f3f4f6 !important; }
+body.light-fix {}
