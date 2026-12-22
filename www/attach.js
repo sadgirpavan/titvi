@@ -45,7 +45,8 @@
     return m.text || '';
   };
   window.onTitviAttach = (t, payload) => {
-    if (t === 'group') window.addGroupAttachment && window.addGroupAttachment(payload);
+    if (t === 'ai') window.addAiAttachment && window.addAiAttachment(payload);
+    else if (t === 'group') window.addGroupAttachment && window.addGroupAttachment(payload);
     else window.addChatAttachment && window.addChatAttachment(payload);
   };
 
@@ -71,30 +72,44 @@
 
   // ---------- 📎 मेन्यू ----------
   let target = null; // 'chat' | 'group'
+  const IC = {
+    photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    location: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    audio: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    contact: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6"/>'
+  };
+  const svg = (k) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+  function tile(k, label, hint, inner) {
+    return `<label class="att-tile att-${k}"><span class="att-ic">${svg(k)}</span><b>${label}</b><small>${hint}</small>${inner}</label>`;
+  }
+  function sheetBody() {
+    const ai = target === 'ai';
+    return `
+      <div class="att-handle"></div>
+      <div class="att-head"><b>${ai ? 'AI ला पाठवा' : 'शेअर करा'}</b><button type="button" class="att-x" onclick="window.closeAttachSheet()" aria-label="बंद">✕</button></div>
+      <div class="att-grid">
+        ${tile('photo', 'फोटो', 'गॅलरीतून', `<input type="file" accept="image/*" ${ai ? '' : 'multiple'} onchange="window.attachPicked(this,'image')" hidden />`)}
+        ${tile('camera', 'कॅमेरा', 'आत्ता फोटो काढा', `<input type="file" accept="image/*" capture="environment" onchange="window.attachPicked(this,'image')" hidden />`)}
+        ${tile('file', 'फाइल', 'PDF, डॉक्स, इतर', `<input type="file" ${ai ? '' : 'multiple'} onchange="window.attachPicked(this,'file')" hidden />`)}
+        ${ai ? '' : `
+        ${tile('location', 'लोकेशन', 'आत्ताची जागा', `<button type="button" hidden></button>`).replace('<label class="att-tile att-location"', '<label class="att-tile att-location" onclick="event.preventDefault();window.attachLocation()"')}
+        ${tile('audio', 'ऑडिओ', 'गाणी, रेकॉर्डिंग', `<input type="file" accept="audio/*" onchange="window.attachPicked(this,'file')" hidden />`)}
+        ${tile('contact', 'संपर्क', 'नाव व नंबर', '').replace('<label class="att-tile att-contact"', '<label class="att-tile att-contact" onclick="event.preventDefault();window.attachContact()"')}`}
+      </div>
+      ${ai ? '<div class="att-note">AI फोटो आणि फाइल पाहून उत्तर देईल</div>' : ''}`;
+  }
   window.openAttachSheet = (t) => {
     target = t;
     let s = document.getElementById('attachSheet');
     if (!s) {
       s = document.createElement('div');
       s.id = 'attachSheet';
-      s.innerHTML = `
-        <div class="attach-backdrop" onclick="window.closeAttachSheet()"></div>
-        <div class="attach-panel">
-          <div class="attach-grid">
-            <label class="attach-item"><span class="attach-ic" style="background:linear-gradient(135deg,#a855f7,#ec4899)">🖼️</span>फोटो
-              <input type="file" accept="image/*" multiple onchange="window.attachPicked(this,'image')" hidden /></label>
-            <label class="attach-item"><span class="attach-ic" style="background:linear-gradient(135deg,#f43f5e,#fb923c)">📷</span>कॅमेरा
-              <input type="file" accept="image/*" capture="environment" onchange="window.attachPicked(this,'image')" hidden /></label>
-            <label class="attach-item"><span class="attach-ic" style="background:linear-gradient(135deg,#3b82f6,#06b6d4)">📄</span>फाइल
-              <input type="file" multiple onchange="window.attachPicked(this,'file')" hidden /></label>
-            <button type="button" class="attach-item" onclick="window.attachLocation()"><span class="attach-ic" style="background:linear-gradient(135deg,#10b981,#84cc16)">📍</span>लोकेशन</button>
-            <label class="attach-item"><span class="attach-ic" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">🎵</span>ऑडिओ
-              <input type="file" accept="audio/*" onchange="window.attachPicked(this,'file')" hidden /></label>
-            <button type="button" class="attach-item" onclick="window.attachContact()"><span class="attach-ic" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">👤</span>संपर्क</button>
-          </div>
-        </div>`;
+      s.innerHTML = `<div class="attach-backdrop" onclick="window.closeAttachSheet()"></div><div class="attach-panel att-panel"></div>`;
       document.body.appendChild(s);
     }
+    s.querySelector('.attach-panel').innerHTML = sheetBody();
     requestAnimationFrame(() => s.classList.add('open'));
   };
   window.closeAttachSheet = () => document.getElementById('attachSheet')?.classList.remove('open');
@@ -133,9 +148,23 @@
   };
 
   window.attachContact = () => {
-    const name = (prompt('संपर्काचं नाव:') || '').trim();
-    if (!name) return;
-    const phone = (prompt('मोबाइल नंबर:') || '').trim();
+    const panel = document.querySelector('#attachSheet .attach-panel');
+    if (!panel) return;
+    panel.innerHTML = `
+      <div class="att-handle"></div>
+      <div class="att-head"><button type="button" class="att-x" onclick="window.openAttachSheet(target_)" aria-label="मागे">←</button><b>संपर्क पाठवा</b><span style="width:34px"></span></div>
+      <div class="att-form">
+        <label>नाव</label><input id="attCName" placeholder="उदा. राहुल देशमुख" maxlength="40" />
+        <label>मोबाइल नंबर</label><input id="attCPhone" type="tel" inputmode="tel" placeholder="उदा. 98xxxxxxxx" maxlength="15" />
+        <button type="button" class="att-send" onclick="window.attachContactSend()">पाठवा</button>
+      </div>`.replace('target_', "'" + target + "'");
+    setTimeout(() => document.getElementById('attCName')?.focus(), 60);
+  };
+  window.attachContactSend = () => {
+    const name = (document.getElementById('attCName')?.value || '').trim();
+    const phone = (document.getElementById('attCPhone')?.value || '').replace(/[^0-9+]/g, '');
+    if (!name) { alert('नाव लिहा'); return; }
+    if (phone.replace('+', '').length < 6) { alert('बरोबर मोबाइल नंबर लिहा'); return; }
     send({ type: 'contact', name, phone, text: '👤 ' + name });
   };
 

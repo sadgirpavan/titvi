@@ -125,7 +125,8 @@ window.renderAiModule = function renderAiModule() {
     return `
       <div style="display:flex;justify-content:${isMe ? 'flex-end' : 'flex-start'};margin-bottom:8px;">
         <div style="max-width:82%;padding:9px 12px;border-radius:14px;background:${isMe ? 'rgba(192,132,252,0.22)' : 'rgba(19,27,46,0.92)'};border:1px solid rgba(255,255,255,0.12);font-size:13px;line-height:1.45;">
-          <div style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(m.text)}</div>
+          ${m.type && window.titviMsgMedia ? `<div class="ai-media">${window.titviMsgMedia(m)}</div>` : ''}
+          ${m.text ? `<div style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(m.text)}</div>` : ''}
           <div style="font-size:10px;color:#94a3b8;text-align:right;margin-top:3px;">${isMe ? 'तुम्ही' : 'Titvi AI'} • ${escapeHtml(m.time)}</div>
         </div>
       </div>
@@ -152,6 +153,7 @@ window.renderAiModule = function renderAiModule() {
     <div id="aiBubbles" style="padding-bottom:8px;">${bubbles}</div>
 
     <form onsubmit="window.sendAiMessage(event)" style="display:flex;gap:8px;">
+      <button type="button" class="attach-btn" onclick="window.openAttachSheet('ai')" aria-label="फोटो / फाइल"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg></button>
       <input id="aiPromptInput" placeholder="AI ला प्रश्न विचारा..." autocomplete="off" style="flex:1;padding:10px 13px;border-radius:999px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.9);color:#fff;outline:none;" />
       <button type="submit" style="padding:0 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#c084fc,#22d3ee);color:#070b14;font-weight:700;cursor:pointer;">विचारा</button>
     </form>
@@ -159,4 +161,91 @@ window.renderAiModule = function renderAiModule() {
 
   const box = document.getElementById('aiBubbles');
   if (box) box.scrollTop = box.scrollHeight;
+};
+
+
+// ---------- AI ला फोटो / फाइल ----------
+async function aiGetBlob(id) {
+  const u = window.TitviMedia ? await window.TitviMedia.url(id) : '';
+  if (!u) return null;
+  try { return await (await fetch(u)).blob(); } catch { return null; }
+}
+function aiColorName(r, g, b) {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max - min < 24) return l > 200 ? 'पांढरा' : l < 55 ? 'काळा' : 'राखाडी';
+  let h; const d = max - min;
+  if (max === r) h = ((g - b) / d) % 6; else if (max === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  if (h < 15 || h >= 345) return 'लाल'; if (h < 40) return 'केशरी'; if (h < 65) return 'पिवळा';
+  if (h < 160) return 'हिरवा'; if (h < 200) return 'आकाशी'; if (h < 255) return 'निळा'; if (h < 290) return 'जांभळा'; return 'गुलाबी';
+}
+async function aiLookAtImage(blob) {
+  return new Promise((res) => {
+    const img = new Image(); const u = URL.createObjectURL(blob);
+    img.onload = () => {
+      const c = document.createElement('canvas'); const k = 48 / Math.max(img.width, img.height);
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height).data; const counts = {}; let lum = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) { const nm = aiColorName(d[i], d[i + 1], d[i + 2]); counts[nm] = (counts[nm] || 0) + 1; lum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 2).map((e) => e[0]);
+      URL.revokeObjectURL(u);
+      res({ w: img.width, h: img.height, colors: top, light: lum / n });
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); res(null); };
+    img.src = u;
+  });
+}
+function aiSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+async function aiOfflineFileReply(m, blob, question) {
+  const tail = '\n\nफोटो/फाइलमधला मजकूर नीट समजून उत्तर देण्यासाठी लाइव्ह AI लागेल (⋮ → AI सर्व्हर सेट करा).';
+  if (m.type === 'image') {
+    const info = blob ? await aiLookAtImage(blob) : null;
+    if (!info) return '📷 फोटो मिळाला.' + tail;
+    const shape = info.w > info.h * 1.15 ? 'आडवा' : info.h > info.w * 1.15 ? 'उभा' : 'चौकोनी';
+    const light = info.light > 170 ? 'खूप उजळ' : info.light > 95 ? 'उजेड चांगला' : 'थोडा अंधारात';
+    return `📷 फोटो मिळाला!\n• आकार: ${info.w}×${info.h} (${shape})\n• मुख्य रंग: ${info.colors.join(', ')}\n• प्रकाश: ${light}` + (info.light < 95 ? '\nटीप: उजेडात पुन्हा फोटो काढला तर जास्त स्पष्ट येईल.' : '') + (question ? `\n\nतुमचा प्रश्न: "${question}"` : '') + tail;
+  }
+  const name = m.name || 'फाइल'; const ext = (name.split('.').pop() || '').toLowerCase();
+  let out = `📄 "${name}" मिळाली (${aiSize(m.size || 0)}).`;
+  if (blob && /^(txt|md|csv|json|html?|xml|js|css|py|log)$/.test(ext) && blob.size < 400000) {
+    const t = await blob.text(); const lines = t.split(/\r?\n/).filter((l) => l.trim());
+    const words = t.split(/\s+/).filter(Boolean).length;
+    out += `\n• ओळी: ${lines.length}, शब्द: ${words}`;
+    if (ext === 'csv' && lines.length) out += `\n• स्तंभ: ${lines[0].split(',').length} (${lines[0].slice(0, 80)})`;
+    out += `\n• सुरुवात:\n${lines.slice(0, 3).map((l) => '  ' + l.slice(0, 90)).join('\n')}`;
+    return out;
+  }
+  if (blob && ext === 'pdf') {
+    const raw = new TextDecoder('latin1').decode(await blob.slice(0, Math.min(blob.size, 8000000)).arrayBuffer());
+    const pages = (raw.match(/\/Type\s*\/Page[^s]/g) || []).length;
+    if (pages) out += `\n• पानं: ${pages}`;
+    out += '\nही PDF 📚 लायब्ररीमध्ये उघडून वाचता येईल.';
+    return out + tail;
+  }
+  return out + tail;
+}
+function aiToBase64(blob) {
+  return new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => res(''); r.readAsDataURL(blob); });
+}
+window.addAiAttachment = async function addAiAttachment(payload) {
+  const input = document.getElementById('aiPromptInput');
+  const question = (input?.value || '').trim();
+  if (input) input.value = '';
+  const m = { from: 'me', type: payload.type, mediaId: payload.mediaId, name: payload.name, size: payload.size, mime: payload.mime, text: question, time: formatNow() };
+  aiMessages.push(m); saveAiMessages(aiMessages); window.renderAiModule();
+  aiMessages.push({ from: 'ai', text: '⏳ पाहत आहे…', time: formatNow(), pending: true }); window.renderAiModule();
+  const blob = payload.mediaId ? await aiGetBlob(payload.mediaId) : null;
+  let reply = await aiOfflineFileReply(m, blob, question);
+  const endpoint = (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+  if (endpoint && isSafeUrl(endpoint) && navigator.onLine && blob && blob.size < 8 * 1048576) {
+    try {
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: question || (m.type === 'image' ? 'हा फोटो मराठीत समजावून सांगा.' : 'ही फाइल मराठीत थोडक्यात समजावून सांगा.'), file: { name: m.name || 'photo.jpg', mime: blob.type || m.mime || '', data: await aiToBase64(blob) } }) });
+      if (res.ok) { const data = await res.json(); reply = data.reply || data.text || reply; }
+    } catch {}
+  }
+  aiMessages = aiMessages.filter((x) => !x.pending);
+  aiMessages.push({ from: 'ai', text: reply, time: formatNow() });
+  saveAiMessages(aiMessages); window.renderAiModule();
 };
