@@ -60,7 +60,7 @@ window.openTab = function openTab(tabName) {
     el.classList.toggle('active', el.dataset.tab === safeTab);
   });
 
-  document.body.classList.remove('chn-full');
+  document.body.classList.remove('chn-full', 'st-full');
   const view = document.getElementById('mainView');
   if (!view) return;
 
