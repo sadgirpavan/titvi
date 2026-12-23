@@ -9,6 +9,9 @@ on:
       - 'www/**'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   purge:
     runs-on: ubuntu-latest
@@ -25,9 +28,6 @@ jobs:
         run: |
           sleep 20
           SHA=$(curl -s -H "Accept: application/vnd.github.sha" https://api.github.com/repos/sadgirpavan/titvi/commits/titvi-new)
-          curl -s "https://purge.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new" > /dev/null || true
-          sleep 3
-          echo "jsdelivr resolved: $(curl -s 'https://data.jsdelivr.com/v1/packages/gh/sadgirpavan/titvi/resolved?specifier=titvi-new')  (github: $SHA)"
           echo "latest sha: $SHA"
           for f in app.html style.css chats.js settings.js img/logo.png; do
             r=$(curl -s -o /tmp/f -w "%{http_code} %{time_total}s %{size_download}B" "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@$SHA/www/$f")
@@ -35,3 +35,11 @@ jobs:
           done
           head -c 300 /tmp/f | tr -d '\0' | head -3 || true
           curl -s "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@$SHA/www/app.html" | head -c 200
+      - name: Publish latest version pointer (titvi-live/live.txt)
+        run: |
+          echo "$GITHUB_SHA" > /tmp/live.txt
+          cd /tmp && rm -rf lp && mkdir lp && cd lp && git init -q -b titvi-live
+          cp /tmp/live.txt live.txt
+          git -c user.name=titvi-bot -c user.email=bot@titvi.local commit -qm "live $GITHUB_SHA" -- live.txt 2>/dev/null || { git add live.txt; git -c user.name=titvi-bot -c user.email=bot@titvi.local commit -qm "live $GITHUB_SHA"; }
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" titvi-live
+          sleep 5; echo "raw: $(curl -s https://raw.githubusercontent.com/${{ github.repository }}/titvi-live/live.txt)"
