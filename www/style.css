@@ -2400,3 +2400,8 @@ body.theme-dark .st-srow, body.theme-dark #mainView .st-audrow { border-color: r
 #mainView#mainView .st-reply input { color: #fff !important; }
 #mainView#mainView .st-reply input::placeholder { color: rgba(255,255,255,.75); }
 #mainView#mainView .st-capin textarea, #mainView#mainView .st-vcap textarea { background: transparent !important; border: none !important; box-shadow: none !important; }
+/* स्टेटस होम: AI बटण लहान आणि बाजूला, म्हणजे कार्डवरचा मजकूर झाकत नाही */
+body.st-home .fab-ai { transform: scale(.78); transform-origin: 100% 100%; opacity: .92; }
+body.st-home .st-wrap[data-view="home"] { padding-bottom: 70px; }
+body.st-home .st-card .st-cprev.rate div, body.st-home .st-card .st-cprev.text { padding-right: 4px; }
+body.st-home .st-card { margin-right: 22px; }
