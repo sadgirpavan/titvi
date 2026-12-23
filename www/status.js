@@ -47,9 +47,10 @@
   ];
   const person = (n) => PEOPLE.find((p) => p.n === n) || { n, a: '', g: 'fr' };
   const ME = { n: 'तुम्ही', a: 'av_nikhil.jpg' };
+  const myPic = () => { const i = document.querySelector('.avatar-ring img'); return (i && i.src) || IMG + ME.a; };
   const avatar = (n, size, ring) => {
     const p = n === ME.n ? ME : person(n); const z = size || 48;
-    const inner = p.a ? `<img src="${IMG + p.a}" alt="">` : p.icon ? `<span class="st-avi">${I('trend', z * 0.45)}</span>` : `<span class="st-avl">${esc(n.charAt(0))}</span>`;
+    const inner = n === ME.n ? `<img src="${myPic()}" alt="">` : p.a ? `<img src="${IMG + p.a}" alt="">` : p.icon ? `<span class="st-avi">${I('trend', z * 0.45)}</span>` : `<span class="st-avl">${esc(n.charAt(0))}</span>`;
     return `<span class="st-av" style="width:${z}px;height:${z}px;${ring ? 'background:' + ring : ''}">${inner}</span>`;
   };
 
@@ -185,7 +186,7 @@
     const chips = [['all', 'सगळे', ''], ['fam', 'कुटुंब', I('home', 15, 'style="color:#e11d48"')], ['fr', 'मित्र', I('users', 15, 'style="color:#2563eb"')], ['work', 'काम', I('bag', 15, 'style="color:#b45309"')], ['fav', 'फेव्हरेट्स', I('star', 15, 'style="color:#f59e0b;fill:#f59e0b"')], ['mute', 'म्यूट/स्नूझ', '']];
     const ring = (n, total) => { if (!total) return 'linear-gradient(135deg,#8b3dff,#ec4899)'; if (total === 1) return n ? 'linear-gradient(135deg,#8b3dff,#ec4899)' : '#d0d5dd'; const seg = 360 / total; let g = []; for (let k = 0; k < total; k++) { const c = k < total - n ? '#d0d5dd' : ['#8b3dff', '#a855f7', '#ec4899', '#f59e0b'][k % 4]; g.push(`${c} ${k * seg + 4}deg ${(k + 1) * seg - 4}deg, transparent ${(k + 1) * seg - 4}deg ${(k + 1) * seg + 4}deg`); } return `conic-gradient(${g.join(',')})`; };
     return `<div class="st-top">
-        <div class="st-tt"><b>स्टेटस</b><small>२४ तासांनी आपोआप जातो</small></div>
+        <div class="st-tt"><b>स्टेटस</b><small>२४ तास</small></div>
         <button class="st-ib" onclick="stSearch()" aria-label="शोधा">${I('search', 21)}</button>
         <button class="st-ib" onclick="stGo('settings')" aria-label="स्टेटस सेटिंग्ज">${I('gear', 21)}</button>
         <button class="st-newbtn" onclick="stNew()">${I('plus', 16)} नवीन स्टेटस</button>
@@ -193,7 +194,7 @@
       ${S.searching ? `<div class="st-searchw">${I('search', 17)}<input id="stQ" placeholder="नाव किंवा मजकूर शोधा…" value="${esc(S.q)}" oninput="stQ(this.value)"><button onclick="stSearch(0)" aria-label="बंद">${I('x', 16)}</button></div>` : ''}
       <div class="st-chips">${chips.map(([k, l, ic]) => `<button class="${S.chip === k ? 'on' : ''}" onclick="stChip('${k}')">${ic}${l}</button>`).join('')}</div>
       <div class="st-mycard" onclick="${mine.length ? "stOpenAuthor('" + ME.n + "')" : 'stNew()'}">
-        <span class="st-myav" style="background:${mine.length ? ring(0, mine.length) : 'linear-gradient(135deg,#8b3dff,#ec4899,#f59e0b)'}"><img src="${IMG + ME.a}" alt=""><i>${I('plus', 11)}</i></span>
+        <span class="st-myav" style="background:${mine.length ? ring(0, mine.length) : 'linear-gradient(135deg,#8b3dff,#ec4899,#f59e0b)'}"><img src="${myPic()}" alt=""><i>${I('plus', 11)}</i></span>
         <div class="st-myt"><b>माझे स्टेटस</b><small>${mine.length ? MR(mine.length) + ' स्टेटस • ' + ago(mine[mine.length - 1].time) + ' • ' + MR(mine.reduce((a, s) => a + (s.views || 0), 0)) + ' व्ह्यूज' : 'नवीन विचार, व्हॉईस किंवा फोटो जोडा'}</small></div>
         <span class="st-mybtns"><button onclick="event.stopPropagation();stPick('image')" aria-label="फोटो">${I('cam', 19)}</button><button onclick="event.stopPropagation();stGo('voice')" aria-label="व्हॉईस">${I('mic', 19)}</button></span>
       </div>
@@ -319,7 +320,7 @@
     return `<div class="st-editor">${tools}${queue}
       <div class="st-canvaswrap ${isText ? 'card' : ''}">${stageHtml(st, true)}<svg class="st-drawlive" id="stDrawSvg" viewBox="0 0 100 100" preserveAspectRatio="none" style="pointer-events:${E.mode === 'draw' ? 'auto' : 'none'}"></svg><span class="st-badge24">टिटवी स्टेटस • २४ तास</span></div>
       <div class="st-ebottom">${bottom}
-        <div class="st-row end"><button class="st-aud" onclick="stShareGo()">${I('lock', 15)} ${AUD[SET.aud][0]} ▾</button><button class="st-post" onclick="stShareGo()"><img src="${IMG + ME.a}" alt="">${E.queue.length > 1 ? 'सर्व ' + MR(E.queue.length) + ' पुढे' : 'स्टेटस पोस्ट करा'} ${I('arrow', 17)}</button></div></div></div>`;
+        <div class="st-row end"><button class="st-aud" onclick="stShareGo()">${I('lock', 15)} ${AUD[SET.aud][0]} ▾</button><button class="st-post" onclick="stShareGo()"><img src="${myPic()}" alt="">${E.queue.length > 1 ? 'सर्व ' + MR(E.queue.length) + ' पुढे' : 'स्टेटस पोस्ट करा'} ${I('arrow', 17)}</button></div></div></div>`;
   }
   function videoTools(st) {
     const d = st.dur || 30; const s = st.trim[0], e = st.trim[1];
@@ -858,7 +859,7 @@
     const dark = ['editor', 'viewer', 'voice'].includes(S.view);
     v.innerHTML = `<div class="st-wrap ${dark ? 'dark' : ''}" data-view="${S.view}">${(VIEWS[S.view] || homeView)()}</div>`;
     v.querySelectorAll('button:not([class])').forEach((b) => { b.className = 'cb'; });
-    document.body.classList.toggle('st-full', full);
+    document.body.classList.toggle('st-full', full); document.body.classList.toggle('st-home', !full);
     const ov = document.getElementById('stOverlay'); if (ov) ov.remove();
     if (S.sheet) { const d = document.createElement('div'); d.id = 'stOverlay'; d.innerHTML = S.sheet === 'tpl' ? templatesSheet() : newSheet(); document.body.appendChild(d); d.querySelectorAll('button:not([class])').forEach((b) => { b.className = 'cb'; }); }
     if (S.view === 'editor') { bindStage(); const st = S.ed.st; if (st.kind === 'video') { const vid = document.getElementById('stVid'); if (vid) { const set = (u) => { vid.src = u; vid.currentTime = st.trim[0]; vid.loop = false; vid.playbackRate = st.speed || 1; vid.muted = true; vid.play().catch(() => {}); vid.ontimeupdate = () => { if (vid.currentTime >= st.trim[1]) vid.currentTime = st.trim[0]; }; }; if (st.localUrl) set(st.localUrl); else window.TitviMedia.url(st.mediaId).then((u) => u && set(u)); } } }
@@ -890,5 +891,5 @@
   };
   // शेड्यूल्ड स्टेटस वेळेवर, व मुदत संपलेले काढा
   setInterval(() => { const before = live().length; expire(); if (document.querySelector('#mainView .st-wrap[data-view="home"]') && live().length !== before) render(); }, 30000);
-  document.addEventListener('click', (e) => { if (e.target.closest('[data-tab]')) { stopMedia(); stopRec(); document.body.classList.remove('st-full'); const o = document.getElementById('stOverlay'); if (o) o.remove(); S.sheet = null; } }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-tab]')) { stopMedia(); stopRec(); document.body.classList.remove('st-full', 'st-home'); const o = document.getElementById('stOverlay'); if (o) o.remove(); S.sheet = null; } }, true);
 })();
