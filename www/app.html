@@ -110,37 +110,42 @@
     document.write('<script src="./titvi.bundle.js?v=' + window.TITVI_V + '"><\/script>');
   </script>
   <script>
-    // मागे शांतपणे नवीन आवृत्ती आहे का ते पाहा → पुढच्या वेळी लगेच तीच उघडेल
+    // नवीन आवृत्ती तपासणी: ॲप उघडल्यावर, परत ॲपमध्ये आल्यावर, आणि दर २ मिनिटांनी
     (function () {
       if (!window.Capacitor) return;
       var cur = ((document.baseURI || '').match(/@([0-9a-f]{40})\//) || [])[1] || '';
-      setTimeout(function () {
-        // १) GitHub API, २) तो नाकारला (मोबाइल डेटावर अनेकदा) तर titvi-live/live.txt
-        fetch('https://api.github.com/repos/sadgirpavan/titvi/commits/titvi-new', { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.text() : ''; })
-          .catch(function () { return ''; })
+      var busy = false, shown = '';
+      function isSha(x) { return /^[0-9a-f]{40}$/.test((x || '').trim()); }
+      function getSha() {
+        return fetch('https://api.github.com/repos/sadgirpavan/titvi/commits/titvi-new', { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
           .then(function (sha) {
-            if (/^[0-9a-f]{40}$/.test((sha || '').trim())) return sha;
+            if (isSha(sha)) return sha.trim();
             return fetch('https://raw.githubusercontent.com/sadgirpavan/titvi/titvi-live/live.txt?t=' + Date.now(), { cache: 'no-store' })
               .then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { return (t || '').trim(); }).catch(function () { return ''; });
-          })
-          .then(function (sha) {
-            sha = (sha || '').trim();
-            if (!/^[0-9a-f]{40}$/.test(sha) || sha === cur) return;
-            // नवीन आवृत्तीच्या फाइल्स आधीच आणून ठेवा (पुढच्या वेळी झटपट)
-            var base = 'https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@' + sha + '/www/';
-            Promise.all(['app.html', 'style.css', 'titvi.bundle.js'].map(function (f) { return fetch(base + f + (f === 'app.html' ? '' : '?v=' + sha.slice(0, 10))); }))
-              .then(function () {
-                try { localStorage.setItem('titvi_live_sha_v1', sha); localStorage.setItem('titvi_live_ready_v1', sha); } catch (e) {}
-                var t = document.createElement('div');
-                t.className = 'update-toast';
-                t.innerHTML = '✨ टिटवीचं नवीन अपडेट तयार आहे <button>आत्ता पाहा</button>';
-                t.querySelector('button').onclick = function () { location.reload(); };
-                document.body.appendChild(t);
-                setTimeout(function () { t.remove(); }, 12000);
-              }).catch(function () {});
-          }).catch(function () {});
-      }, 4000);
+          });
+      }
+      function check() {
+        if (busy) return; busy = true;
+        getSha().then(function (sha) {
+          if (!isSha(sha) || sha === cur || sha === shown) { busy = false; return; }
+          var base = 'https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@' + sha + '/www/';
+          return Promise.all(['app.html', 'style.css', 'titvi.bundle.js'].map(function (f) { return fetch(base + f + (f === 'app.html' ? '' : '?v=' + sha.slice(0, 10))).then(function (r) { if (!r.ok) throw 0; }); }))
+            .then(function () {
+              try { localStorage.setItem('titvi_live_sha_v1', sha); localStorage.setItem('titvi_live_ready_v1', sha); } catch (e) {}
+              shown = sha;
+              var old = document.querySelector('.update-toast'); if (old) old.remove();
+              var t = document.createElement('div');
+              t.className = 'update-toast';
+              t.innerHTML = '✨ टिटवीचं नवीन अपडेट तयार आहे <button>आत्ता पाहा</button>';
+              t.querySelector('button').onclick = function () { location.reload(); };
+              document.body.appendChild(t);
+            });
+        }).catch(function () {}).then(function () { busy = false; });
+      }
+      setTimeout(check, 2500);
+      setInterval(check, 120000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
     })();
   </script>
 </body>
