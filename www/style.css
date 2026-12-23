@@ -2405,3 +2405,40 @@ body.st-home .fab-ai { transform: scale(.78); transform-origin: 100% 100%; opaci
 body.st-home .st-wrap[data-view="home"] { padding-bottom: 70px; }
 body.st-home .st-card .st-cprev.rate div, body.st-home .st-card .st-cprev.text { padding-right: 4px; }
 body.st-home .st-card { margin-right: 22px; }
+/* स्टेटस होम — यादी क्रम (नवीन) */
+.st-top2 { border: none; padding: 16px 16px 6px; gap: 10px; }
+.st-ttl { position: relative; }
+.st-ttl b { font-family: Mukta, sans-serif; font-size: 34px; font-weight: 800; line-height: 1; color: #1b1440; }
+.st-ttl i { display: block; width: 46px; height: 4px; border-radius: 9px; margin-top: 6px; background: linear-gradient(90deg, var(--accent, #8b3dff), transparent); }
+#mainView .st-fpill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px; border-radius: 999px; border: none; background: rgba(var(--accent-rgb, 139,61,255), .12); color: var(--accent-d, #6d28d9); font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+#mainView .st-wrap .st-ib.round { width: 44px; height: 44px; background: #fff; box-shadow: 0 4px 12px rgba(15,23,42,.08); }
+.st-mycard2 { margin: 12px 14px 0; display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 22px; background: #fff; box-shadow: 0 6px 18px rgba(15,23,42,.06); cursor: pointer; }
+.st-myav2 { position: relative; width: 66px; height: 66px; border-radius: 50%; padding: 3px; box-sizing: border-box; flex-shrink: 0; border: 2.5px dashed var(--accent, #8b3dff); }
+.st-myav2.has { border: none; }
+.st-myav2 img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2.5px solid #fff; box-sizing: border-box; display: block; }
+.st-myav2 i { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent, #8b3dff); border: 2.5px solid #fff; display: grid; place-items: center; color: #fff; }
+.st-mycard2 .st-myt b { font-family: Mukta, sans-serif; font-size: 21px; font-weight: 800; }
+#mainView .st-plus { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(var(--accent-rgb, 139,61,255), .35); background: #fff; color: var(--accent, #8b3dff); display: grid; place-items: center; padding: 0; flex-shrink: 0; cursor: pointer; }
+.st-sec2 { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 8px; }
+.st-sec2 b { display: flex; align-items: center; gap: 10px; font-size: 16.5px; font-weight: 800; }
+.st-sec2 b i { width: 30px; height: 3px; border-radius: 9px; background: linear-gradient(90deg, var(--accent, #8b3dff), transparent); }
+#mainView .st-sec2 button { display: inline-flex; align-items: center; gap: 2px; border: none; background: none; color: var(--accent-d, #6d28d9); font-weight: 700; font-size: 14px; padding: 4px 0; cursor: pointer; }
+.st-rlist { margin: 0 14px; border-radius: 22px; background: #fff; box-shadow: 0 6px 18px rgba(15,23,42,.06); padding: 4px 6px; }
+.st-row2 { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid #eef0f4; cursor: pointer; }
+.st-row2:last-child { border-bottom: none; }
+.st-row2 .st-av { padding: 3px; }
+.st-rt { flex: 1; min-width: 0; }
+.st-rt b { display: block; font-family: Mukta, sans-serif; font-size: 18.5px; font-weight: 800; color: #1b1440; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.st-rt small { display: block; font-size: 13.5px; color: #5b6475; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-rthumb { width: 40px; height: 52px; border-radius: 9px; overflow: hidden; flex-shrink: 0; }
+.st-rthumb img { width: 100%; height: 100%; object-fit: cover; display: block; } .st-rthumb.blur img { filter: blur(5px); }
+.st-rm { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.st-rm small { font-size: 12.5px; color: #667085; }
+.st-rm i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #8b3dff); }
+.st-row2.seen .st-rt b { color: #475467; }
+#mainView .st-morebtn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px auto 0; height: 48px; padding: 0 24px; border-radius: 999px; border: none; background: rgba(var(--accent-rgb, 139,61,255), .12); color: var(--accent-d, #6d28d9); font-size: 15px; font-weight: 800; cursor: pointer; }
+body.st-home .st-rlist { margin-right: 14px; }
+body.theme-dark .st-mycard2, body.theme-dark .st-rlist, body.theme-dark #mainView .st-plus, body.theme-dark #mainView .st-wrap .st-ib.round { background: rgba(19,27,46,.96); color: #e5e7eb; }
+body.theme-dark .st-ttl b, body.theme-dark .st-rt b { color: #e5e7eb; }
+body.theme-dark .st-row2 { border-color: rgba(255,255,255,.06); }
+body.theme-dark .st-rt small { color: #94a3b8; }

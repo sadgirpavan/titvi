@@ -2210,30 +2210,34 @@ window.translateText = async function translateText(text, lang) {
     const drafts = getJ(DRAFT_KEY, []);
     const chips = [['all', 'सगळे', ''], ['fam', 'कुटुंब', I('home', 15, 'style="color:#e11d48"')], ['fr', 'मित्र', I('users', 15, 'style="color:#2563eb"')], ['work', 'काम', I('bag', 15, 'style="color:#b45309"')], ['fav', 'फेव्हरेट्स', I('star', 15, 'style="color:#f59e0b;fill:#f59e0b"')], ['mute', 'म्यूट/स्नूझ', '']];
     const ring = (n, total) => { if (!total) return 'linear-gradient(135deg,#8b3dff,#ec4899)'; if (total === 1) return n ? 'linear-gradient(135deg,#8b3dff,#ec4899)' : '#d0d5dd'; const seg = 360 / total; let g = []; for (let k = 0; k < total; k++) { const c = k < total - n ? '#d0d5dd' : ['#8b3dff', '#a855f7', '#ec4899', '#f59e0b'][k % 4]; g.push(`${c} ${k * seg + 4}deg ${(k + 1) * seg - 4}deg, transparent ${(k + 1) * seg - 4}deg ${(k + 1) * seg + 4}deg`); } return `conic-gradient(${g.join(',')})`; };
-    return `<div class="st-top">
-        <div class="st-tt"><b>स्टेटस</b><small>२४ तास</small></div>
-        <button class="st-ib" onclick="stSearch()" aria-label="शोधा">${I('search', 21)}</button>
-        <button class="st-ib" onclick="stGo('settings')" aria-label="स्टेटस सेटिंग्ज">${I('gear', 21)}</button>
-        <button class="st-newbtn" onclick="stNew()">${I('plus', 16)} नवीन स्टेटस</button>
+    const CHIP_L = { all: 'सगळे मित्र', fam: 'कुटुंब', fr: 'मित्र', work: 'काम', fav: 'फेव्हरेट्स', mute: 'म्यूट / स्नूझ' };
+    const snip = (st) => { const t = (st.layers || []).find((l) => l.t === 'text'); if (t) return t.text; if (st.caption) return st.caption; if (st.kind === 'voice') return '🎙️ ' + (st.voice.caption || 'व्हॉईस स्टेटस'); if (st.kind === 'rate') return '📈 ' + st.rate.title; if (st.kind === 'video') return '🎬 व्हिडिओ'; const c = (st.layers || []).find((l) => l.t === 'count'); if (c) return '⏳ ' + c.label; const pl = (st.layers || []).find((l) => l.t === 'poll'); if (pl) return '📊 ' + pl.q; return '📷 फोटो'; };
+    const thumb = (st) => st.kind === 'photo' ? `<span class="st-rthumb ${st.blur || SET.dataLimit ? 'blur' : ''}">${st.mediaId ? `<img data-media="${esc(st.mediaId)}" alt="">` : `<img src="${esc(st.img)}" alt="" loading="lazy">`}</span>` : '';
+    const shown = S.showAll ? authors : authors.slice(0, 6);
+    return `<div class="st-top st-top2">
+        <div class="st-ttl"><b>स्टेटस</b><i></i></div>
+        <button class="st-fpill" onclick="stFilterSheet()">${I('users', 16)} ${CHIP_L[S.chip]} ▾</button>
+        <span style="flex:1"></span>
+        <button class="st-ib round" onclick="stSearch()" aria-label="शोधा">${I('search', 20)}</button>
+        <button class="st-ib round" onclick="stGo('settings')" aria-label="स्टेटस सेटिंग्ज">${I('more', 20)}</button>
       </div>
       ${S.searching ? `<div class="st-searchw">${I('search', 17)}<input id="stQ" placeholder="नाव किंवा मजकूर शोधा…" value="${esc(S.q)}" oninput="stQ(this.value)"><button onclick="stSearch(0)" aria-label="बंद">${I('x', 16)}</button></div>` : ''}
-      <div class="st-chips">${chips.map(([k, l, ic]) => `<button class="${S.chip === k ? 'on' : ''}" onclick="stChip('${k}')">${ic}${l}</button>`).join('')}</div>
-      <div class="st-mycard" onclick="${mine.length ? "stOpenAuthor('" + ME.n + "')" : 'stNew()'}">
-        <span class="st-myav" style="background:${mine.length ? ring(0, mine.length) : 'linear-gradient(135deg,#8b3dff,#ec4899,#f59e0b)'}"><img src="${myPic()}" alt=""><i>${I('plus', 11)}</i></span>
-        <div class="st-myt"><b>माझे स्टेटस</b><small>${mine.length ? MR(mine.length) + ' स्टेटस • ' + ago(mine[mine.length - 1].time) + ' • ' + MR(mine.reduce((a, s) => a + (s.views || 0), 0)) + ' व्ह्यूज' : 'नवीन विचार, व्हॉईस किंवा फोटो जोडा'}</small></div>
-        <span class="st-mybtns"><button onclick="event.stopPropagation();stPick('image')" aria-label="फोटो">${I('cam', 19)}</button><button onclick="event.stopPropagation();stGo('voice')" aria-label="व्हॉईस">${I('mic', 19)}</button></span>
+      <div class="st-mycard2" onclick="${mine.length ? "stOpenAuthor('" + ME.n + "')" : 'stNew()'}">
+        <span class="st-myav2 ${mine.length ? 'has' : ''}" ${mine.length ? `style="background:${ring(0, mine.length)}"` : ''}><img src="${myPic()}" alt=""><i>${I('plus', 11)}</i></span>
+        <div class="st-myt"><b>माझा स्टेटस</b><small>${mine.length ? MR(mine.length) + ' स्टेटस • ' + ago(mine[mine.length - 1].time) + ' • ' + MR(mine.reduce((a, s) => a + (s.views || 0), 0)) + ' व्ह्यूज' : 'टॅप करून फोटो / व्हिडिओ टाका'}</small></div>
+        <button class="st-plus" onclick="event.stopPropagation();stNew()" aria-label="नवीन स्टेटस">${I('plus', 24)}</button>
       </div>
       ${sched.length || drafts.length ? `<div class="st-minirow">${sched.length ? `<button onclick="stGo('sched')">${I('cal', 15)} ${MR(sched.length)} शेड्यूल्ड</button>` : ''}${drafts.length ? `<button onclick="stGo('drafts')">${I('bookmark', 15)} ${MR(drafts.length)} ड्राफ्ट्स</button>` : ''}<button onclick="stGo('memories')">${I('heart', 15)} आठवणी</button></div>` : ''}
       ${yr ? `<div class="st-memcard" onclick="stViewMemory('${yr.id}')"><span>🕰️</span><div><b>मागच्या वर्षी आज</b><small>तुमचा स्टेटस पुन्हा पाहा आणि शेअर करा</small></div>${I('chev', 18)}</div>` : ''}
-      <div class="st-sec">${S.chip === 'mute' ? 'म्यूट / स्नूझ केलेले' : 'नुकतेच अपडेट झालेले ✨'}</div>
-      ${authors.length ? authors.map(({ a, arr, last, unseen }) => `<div class="st-card" onclick="stOpenAuthor('${esc(a)}')">
-          <div class="st-ch">${avatar(a, 48, ring(unseen, arr.length))}
-            <div class="st-cn"><b>${esc(a)}</b> <small>• ${ago(last.time)}</small>${a === 'रोहित पाटील' ? '<svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="सत्यापित"><circle cx="12" cy="12" r="10" fill="#2563eb"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>' : ''}${SET.fav.includes(a) ? I('star', 15, 'style="color:#f59e0b;fill:#f59e0b"') : ''}</div>
-            <button class="st-ib sm" onclick="event.stopPropagation();stAuthorMenu('${esc(a)}')" aria-label="पर्याय">${I('more', 18)}</button></div>
-          ${cardPreview(last)}
-          <div class="st-cf"><span class="tag">${esc(last.tag || { photo: 'फोटो', video: 'व्हिडिओ', voice: 'व्हॉईस स्टेटस', rate: 'बाजारभाव', text: 'मजकूर' }[last.kind])}${arr.length > 1 ? ' • ' + MR(arr.length) + ' स्टेटस' : ''}</span><span class="vw">${I('eye', 15)} ${MR(last.views || 0)}</span><span class="rx">${Object.keys(last.reacts || {}).slice(0, 3).join('')}</span></div>
-        </div>`).join('') : `<div class="st-empty">${S.chip === 'mute' ? 'कोणालाही म्यूट केलेलं नाही.' : S.q ? 'काही सापडलं नाही.' : 'अजून कोणाचा स्टेटस नाही.'}</div>`}
-      <div style="height:20px"></div>`;
+      <div class="st-sec2"><b>${S.chip === 'mute' ? 'म्यूट / स्नूझ केलेले' : 'अलीकडील अपडेट्स'}<i></i></b>${authors.length > 6 ? `<button onclick="stShowAll()">${S.showAll ? 'कमी पहा' : 'सर्व पहा'} ${I('chev', 16)}</button>` : ''}</div>
+      ${authors.length ? `<div class="st-rlist">${shown.map(({ a, arr, last, unseen }) => `<div class="st-row2 ${unseen ? 'new' : 'seen'}" onclick="stOpenAuthor('${esc(a)}')">
+          ${avatar(a, 62, ring(unseen, arr.length))}
+          <div class="st-rt"><b>${esc(a)}${SET.fav.includes(a) ? ' ' + I('star', 14, 'style="color:#f59e0b;fill:#f59e0b;display:inline;vertical-align:-1px"') : ''}</b><small>${esc(snip(last).slice(0, 48))}</small></div>
+          <div class="st-rm"><small>${ago(last.time)}</small>${unseen ? '<i></i>' : ''}</div>
+          <button class="st-ib sm" onclick="event.stopPropagation();stAuthorMenu('${esc(a)}')" aria-label="पर्याय">${I('more', 18)}</button>
+        </div>`).join('')}</div>` : `<div class="st-empty">${S.chip === 'mute' ? 'कोणालाही म्यूट केलेलं नाही.' : S.q ? 'काही सापडलं नाही.' : 'अजून कोणाचा स्टेटस नाही.'}</div>`}
+      <button class="st-morebtn" onclick="${authors.length > 6 && !S.showAll ? 'stShowAll()' : "openTab('chats')"}">${I('users', 18)} ${authors.length > 6 && !S.showAll ? 'आणखी मित्र पहा' : 'मित्रांना टिटवीवर बोलवा'} ${I('arrow', 17)}</button>
+      <div style="height:24px"></div>`;
   }
 
   // ---------- २. नवीन स्टेटस (शीट) ----------
@@ -2896,8 +2900,10 @@ window.translateText = async function translateText(text, lang) {
   window.stBack = () => { if (S.view === 'editor') { stEdClose(); return true; } if (S.view === 'upload') { S.upload.cancel = true; return true; } stopMedia(); S.view = S.stack.pop() || 'home'; render(); return true; };
   window.stNew = () => { S.sheet = 'new'; render(); };
   window.stChip = (k) => { S.chip = k; render(); };
+  window.stShowAll = () => { S.showAll = !S.showAll; render(); };
+  window.stFilterSheet = () => { const L = [['all', 'सगळे मित्र'], ['fam', 'कुटुंब'], ['fr', 'मित्र'], ['work', 'काम'], ['fav', 'फेव्हरेट्स'], ['mute', 'म्यूट / स्नूझ']]; sheet('कोणाचे स्टेटस?', `<div class="st-menu">${L.map(([k, l]) => `<button onclick="stCloseSheet();stChip('${k}')">${S.chip === k ? '✓ ' : ''}${l}</button>`).join('')}</div>`); };
   window.stSearch = (on) => { S.searching = on === 0 ? false : !S.searching; if (!S.searching) S.q = ''; render(); if (S.searching) setTimeout(() => document.getElementById('stQ')?.focus(), 50); };
-  window.stQ = (q) => { S.q = q.trim(); const v = document.getElementById('mainView'); const tmp = document.createElement('div'); tmp.innerHTML = homeView(); v.querySelectorAll('.st-card,.st-empty').forEach((n) => n.remove()); let anchor = v.querySelector('.st-sec'); tmp.querySelectorAll('.st-card,.st-empty').forEach((n) => { n.querySelectorAll('button:not([class])').forEach((bb) => { bb.className = 'cb'; }); anchor.after(n); anchor = n; }); };
+  window.stQ = (q) => { S.q = q.trim(); const v = document.getElementById('mainView'); const tmp = document.createElement('div'); tmp.innerHTML = homeView(); v.querySelectorAll('.st-rlist,.st-empty').forEach((n) => n.remove()); let anchor = v.querySelector('.st-sec2'); tmp.querySelectorAll('.st-rlist,.st-empty').forEach((n) => { n.querySelectorAll('button:not([class])').forEach((bb) => { bb.className = 'cb'; }); anchor.after(n); anchor = n; }); };
   window.stAuthorMenu = (a) => { sheet(esc(a), `<div class="st-menu"><button onclick="stCloseSheet();stOpenAuthor('${esc(a)}')">स्टेटस पाहा</button><button onclick="stCloseSheet();stFavA('${esc(a)}')">${SET.fav.includes(a) ? 'फेव्हरेटमधून काढा' : '⭐ फेव्हरेट करा'}</button><button onclick="stCloseSheet();stSnoozeA('${esc(a)}')">२४ तास स्नूझ</button><button onclick="stCloseSheet();stMuteA('${esc(a)}')">${SET.muted.includes(a) ? 'अनम्यूट' : 'म्यूट'} करा</button></div>`); };
   window.stFavA = (a) => { const k = SET.fav.indexOf(a); k >= 0 ? SET.fav.splice(k, 1) : SET.fav.push(a); saveSet(); render(); };
   window.stSnoozeA = (a) => { SET.snooze[a] = Date.now() + DAY; saveSet(); toast('स्नूझ केलं'); render(); };
