@@ -25,6 +25,9 @@ jobs:
         run: |
           sleep 20
           SHA=$(curl -s -H "Accept: application/vnd.github.sha" https://api.github.com/repos/sadgirpavan/titvi/commits/titvi-new)
+          curl -s "https://purge.jsdelivr.net/gh/sadgirpavan/titvi@titvi-new" > /dev/null || true
+          sleep 3
+          echo "jsdelivr resolved: $(curl -s 'https://data.jsdelivr.com/v1/packages/gh/sadgirpavan/titvi/resolved?specifier=titvi-new')  (github: $SHA)"
           echo "latest sha: $SHA"
           for f in app.html style.css chats.js settings.js img/logo.png; do
             r=$(curl -s -o /tmp/f -w "%{http_code} %{time_total}s %{size_download}B" "https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@$SHA/www/$f")

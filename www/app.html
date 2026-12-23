@@ -115,8 +115,15 @@
       if (!window.Capacitor) return;
       var cur = ((document.baseURI || '').match(/@([0-9a-f]{40})\//) || [])[1] || '';
       setTimeout(function () {
+        // १) GitHub, २) तो नाकारला (मोबाइल डेटावर अनेकदा) तर jsDelivr कडून नवीन आवृत्ती
         fetch('https://api.github.com/repos/sadgirpavan/titvi/commits/titvi-new', { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store' })
           .then(function (r) { return r.ok ? r.text() : ''; })
+          .catch(function () { return ''; })
+          .then(function (sha) {
+            if (/^[0-9a-f]{40}$/.test((sha || '').trim())) return sha;
+            return fetch('https://data.jsdelivr.com/v1/packages/gh/sadgirpavan/titvi/resolved?specifier=titvi-new', { cache: 'no-store' })
+              .then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return (j && j.version) || ''; }).catch(function () { return ''; });
+          })
           .then(function (sha) {
             sha = (sha || '').trim();
             if (!/^[0-9a-f]{40}$/.test(sha) || sha === cur) return;
