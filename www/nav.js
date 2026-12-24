@@ -9,6 +9,7 @@
     if (window.chnHandleBack && window.chnHandleBack()) return true;
     if (window.stHandleBack && window.stHandleBack()) return true;
     if (window.libHandleBack && window.libHandleBack()) return true;
+    if (window.muHandleBack && window.muHandleBack()) return true;
     if (q('#attachSheet.open')) { window.closeAttachSheet(); return true; }
     if (q('#threadMenu.open')) { q('#threadMenu').classList.remove('open'); return true; }
     if (q('#mainView #chatMsgInput')) { window.closeChatThread && window.closeChatThread(); return true; }

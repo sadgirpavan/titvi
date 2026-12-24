@@ -291,6 +291,11 @@
     startEditor({ kind: 'text', bg: bg || TBG[0], dark, font: 'bold', layers: [{ t: 'text', text: text || 'तुमचा विचार इथे लिहा…', x: 50, y: 38, size: 30, color: dark ? '#24124a' : '#ffffff', font: 'bold', placeholder: !text }].concat(extra || []), strokes: [] });
     if (!text) setTimeout(() => stEditText(0), 120);
   };
+  // टिटवी म्युझिकमधून गाण्यासह नवीन स्टेटस (गाण्याची क्लिप)
+  window.stNewWithSong = (m, title, art) => {
+    const bg = 'linear-gradient(160deg,#4a1d6e,#be185d 70%,#f97316)';
+    startEditor({ kind: 'text', bg, dark: false, font: 'bold', layers: [{ t: 'text', text: title || m.name || 'आवडतं गाणं', x: 50, y: 40, size: 30, color: '#ffffff', font: 'bold' }], strokes: [], music: m });
+  };
   function editorView() {
     const E = S.ed, st = E.st; const isText = st.kind === 'text' || st.kind === 'rate' || st.kind === 'voice';
     const L = E.sel != null ? st.layers[E.sel] : null;

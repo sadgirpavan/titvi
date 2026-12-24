@@ -2917,3 +2917,614 @@ body.theme-dark #libReader.lb-reader.m-day { background: #fff; }
 .lb-now.dark > div { flex: none; flex-direction: row; }
 .lb-now.dark > .lb-nowh > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .lb-now.dark .lb-wave i { flex: 1; min-width: 1px; }
+
+/* =====================================================================
+   टिटवी म्युझिक v2 — डिझाईननुसार (प्रत्येक बटणावर चित्र)
+   ===================================================================== */
+body.mu-full .app-header, body.mu-full .top-nav, body.mu-full .bottom-nav, body.mu-full .fab-ai, body.mu-full .sys-bar, body.mu-full #miniMusic, body.mu-full .fab-compose { display: none !important; }
+body.mu-full #mainView { padding: 0 !important; background: #100a20 !important; }
+.mu-sheet button, #mainView#mainView .mu-wrap button, #miniMusic.mu-gmini button, .mu-voice button { border-radius: var(--r, 12px); --r: var(--r, 12px); }
+.mu-wrap, .mu-sheet, .mu-voice, #miniMusic.mu-gmini { font-family: 'Noto Sans Devanagari', 'Mukta', sans-serif; color: #fff; -webkit-tap-highlight-color: transparent; }
+.mu-wrap, .mu-wrap *, .mu-chatcard, .mu-chatcard * { -webkit-text-fill-color: currentcolor; }
+.mu-wrap { min-height: 100vh; background: #100a20; }
+.mu-wrap *, .mu-sheet * { box-sizing: border-box; }
+.mu-wrap button, .mu-sheet button, .mu-voice button, #miniMusic.mu-gmini button { font-family: inherit; color: inherit; cursor: pointer; border: none; background: none; padding: 0; }
+.mu-i { display: inline-block; object-fit: contain; flex-shrink: 0; vertical-align: middle; pointer-events: none; }
+.mu-wrap img { max-width: none; }
+.mu-wrap small, .mu-sheet small { color: #c9c1e8; }
+#mainView#mainView#mainView .mu-wrap h1, #mainView#mainView#mainView .mu-wrap h2 { color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; margin: 0; }
+#mainView#mainView#mainView .mu-wrap .mu-grad { background: linear-gradient(90deg, #f472b6, #c084fc 55%, #fb923c) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
+.mu-wrap mark, .mu-sheet mark { background: rgba(236, 72, 153, .35); color: #fff; border-radius: 4px; --r: 4px; padding: 0 2px; }
+.mu-wrap .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* पानं */
+.mu-pg { position: relative; min-height: 100vh; padding: 0 0 130px; overflow-x: hidden; background: radial-gradient(100% 40% at 100% 0%, rgba(236, 72, 153, .36) 0%, rgba(236, 72, 153, 0) 70%), radial-gradient(80% 35% at 0% 25%, rgba(124, 58, 237, .42) 0%, rgba(124, 58, 237, 0) 70%), linear-gradient(180deg, #1d0b35 0%, #150a28 50%, #100a20 100%); max-width: 640px; margin: 0 auto; }
+.mu-pg.sunset { background: radial-gradient(90% 45% at 100% 30%, rgba(249, 115, 22, .55) 0%, rgba(249, 115, 22, 0) 70%), radial-gradient(90% 40% at 0% 55%, rgba(124, 58, 237, .6) 0%, rgba(124, 58, 237, 0) 70%), radial-gradient(70% 30% at 70% 95%, rgba(236, 72, 153, .5) 0%, rgba(236, 72, 153, 0) 70%), linear-gradient(180deg, #2a0f52 0%, #3b0f5c 45%, #521048 100%); }
+.mu-pg.teal { background: radial-gradient(100% 40% at 100% 0%, rgba(20, 184, 166, .35) 0%, rgba(20, 184, 166, 0) 70%), radial-gradient(80% 35% at 0% 30%, rgba(124, 58, 237, .4) 0%, rgba(124, 58, 237, 0) 70%), linear-gradient(180deg, #0f1b33 0%, #120f2a 55%, #100a20 100%); }
+.mu-pg.gold { background: radial-gradient(100% 40% at 100% 0%, rgba(251, 191, 36, .35) 0%, rgba(251, 191, 36, 0) 70%), radial-gradient(80% 35% at 0% 30%, rgba(236, 72, 153, .38) 0%, rgba(236, 72, 153, 0) 70%), linear-gradient(180deg, #2a1236 0%, #1a0d2c 55%, #100a20 100%); }
+.mu-pg.mu-player { padding-bottom: 30px; }
+
+/* वरची पट्टी */
+.mu-top { display: flex; align-items: center; gap: 9px; padding: calc(14px + env(safe-area-inset-top)) 14px 8px; position: relative; z-index: 3; }
+.mu-top.over { position: absolute; left: 0; right: 0; top: 0; }
+.mu-back { width: 42px; height: 42px; border-radius: 50%; --r: 50%; background: rgba(255, 255, 255, .94) !important; box-shadow: 0 6px 16px rgba(0, 0, 0, .3); display: grid !important; place-items: center; flex-shrink: 0; }
+.mu-logo { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; }
+.mu-tt { flex: 1; min-width: 0; }
+.mu-tt h1 { font-family: Mukta, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-tt small { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-wb { width: 44px; height: 44px; border-radius: 50%; --r: 50%; background: rgba(255, 255, 255, .94) !important; box-shadow: 0 6px 16px rgba(0, 0, 0, .28); display: grid !important; place-items: center; flex-shrink: 0; }
+.mu-gb { width: 42px; height: 42px; border-radius: 50%; --r: 50%; background: rgba(255, 255, 255, .09) !important; border: 1px solid rgba(255, 255, 255, .16) !important; display: grid !important; place-items: center; flex-shrink: 0; }
+.mu-newb { display: inline-flex !important; align-items: center; gap: 2px; height: 42px; padding: 0 14px 0 6px !important; border-radius: 999px; --r: 999px; background: linear-gradient(135deg, #9333ea, #db2777) !important; font-weight: 800; font-size: 14px; box-shadow: 0 8px 18px rgba(219, 39, 119, .35); flex-shrink: 0; }
+.mu-ib { display: inline-grid !important; place-items: center; position: relative; flex-shrink: 0; border-radius: 50%; --r: 50%; min-width: 32px; min-height: 32px; }
+.mu-ib.xs { min-width: 28px; min-height: 28px; }
+.mu-ib.act::after { content: ''; position: absolute; bottom: -5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; --r: 50%; background: #f472b6; }
+.mu-ib em { position: absolute; top: 4px; right: 2px; font-style: normal; font-size: 11px; font-weight: 800; background: #db2777; border-radius: 999px; --r: 999px; padding: 0 5px; }
+.mu-ib.rot img { transform: rotate(90deg); }
+.mu-pillbtns { display: inline-flex; gap: 4px; padding: 4px 6px; border-radius: 999px; --r: 999px; background: rgba(20, 8, 40, .45); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(8px); }
+.mu-pillbtns .mu-ib { width: 36px; height: 36px; }
+
+/* होम */
+.mu-hello { padding: 8px 16px 4px; }
+.mu-hello > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px 4px 6px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); font-size: 12.5px; font-weight: 700; color: #fde68a; }
+.mu-hello h2 { font-family: Mukta, sans-serif; font-size: 27px; font-weight: 800; line-height: 1.2; margin: 9px 0 2px !important; }
+.mu-hello p { margin: 0; font-size: 13.5px; color: #c9c1e8; }
+.mu-srow { display: flex; gap: 9px; padding: 14px 16px 2px; }
+.mu-sbar { flex: 1; min-width: 0; display: flex !important; align-items: center; gap: 8px; height: 54px; padding: 0 6px 0 14px !important; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .95) !important; color: #6b6585 !important; font-size: 14px; font-weight: 600; text-align: left; box-shadow: 0 10px 24px rgba(0, 0, 0, .25); }
+.mu-sbar > span:not(.mu-smic) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-smic { width: 42px; height: 42px; border-radius: 14px; --r: 14px; background: linear-gradient(135deg, #f3e8ff, #fce7f3); display: grid; place-items: center; flex-shrink: 0; }
+.mu-filt { width: 54px; height: 54px; border-radius: 18px; --r: 18px; background: linear-gradient(135deg, #9333ea, #db2777) !important; display: grid !important; place-items: center; flex-shrink: 0; box-shadow: 0 10px 22px rgba(219, 39, 119, .38); }
+.mu-auto { display: flex; align-items: center; gap: 11px; margin: 16px 16px 0; padding: 12px 12px 12px 10px; border-radius: 22px; --r: 22px; background: linear-gradient(120deg, #4c1d95, #7e22ce 55%, #be185d); box-shadow: 0 14px 30px rgba(76, 29, 149, .4); border: 1px solid rgba(255, 255, 255, .16); }
+.mu-auto > span { width: 66px; height: 66px; display: grid; place-items: center; flex-shrink: 0; }
+.mu-auto > div { flex: 1; min-width: 0; }
+.mu-auto em { display: inline-block; padding: 2px 9px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .16); font-size: 11.5px; font-weight: 600; font-style: normal; }
+.mu-auto b { display: block; font-family: Mukta, sans-serif; font-size: 18.5px; line-height: 1.25; margin-top: 3px; }
+.mu-auto small { display: block; font-size: 12px; color: #ddd6fe; }
+.mu-sec { display: flex; align-items: center; gap: 8px; padding: 22px 16px 10px; }
+.mu-sec > b { flex: 1; min-width: 0; font-family: Mukta, sans-serif; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+.mu-all { display: inline-flex !important; align-items: center; gap: 2px; padding: 5px 7px 5px 11px !important; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .16) !important; font-size: 12.5px; font-weight: 700; color: #fbcfe8 !important; flex-shrink: 0; }
+.mu-new { display: inline-block; padding: 2px 8px; border-radius: 7px; --r: 7px; background: #db2777; color: #fff; font-family: 'Noto Sans Devanagari', sans-serif; font-size: 11px; font-weight: 800; line-height: 1.5; }
+.mu-ggrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 16px; }
+.mu-g { position: relative; display: block !important; height: 140px; border-radius: 22px; --r: 22px; overflow: hidden; color: #fff !important; text-align: left; box-shadow: 0 10px 24px rgba(0, 0, 0, .28); }
+.mu-g img { position: absolute; right: -8px; bottom: -6px; width: 122px; height: 140px; object-fit: cover; }
+.mu-gt { position: absolute; left: 13px; top: 12px; }
+.mu-gt b { display: block; font-family: Mukta, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.1; text-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.mu-gt small { display: block; font-size: 11.5px; font-weight: 600; color: rgba(255, 255, 255, .9) !important; }
+.mu-gs { position: absolute; left: 13px; bottom: 12px; font-size: 12px; font-weight: 700; max-width: 60%; text-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.mu-garr { position: absolute; right: 9px; bottom: 9px; width: 30px; height: 30px; border-radius: 50%; --r: 50%; background: rgba(255, 255, 255, .94); display: grid; place-items: center; }
+.mu-g.dk { color: #3d1a00 !important; }
+.mu-g.dk .mu-gt b, .mu-g.dk .mu-gs { text-shadow: none; }
+.mu-g.dk .mu-gt small { color: #5a2a00 !important; }
+.g-abhang { background: linear-gradient(160deg, #fcc22a, #e8890a) !important; }
+.g-lavani { background: linear-gradient(160deg, #f43f86, #d81b60) !important; }
+.g-powada { background: linear-gradient(160deg, #fb8a12, #e65a00) !important; }
+.g-powada.dk { color: #3b1100 !important; }
+.g-dance { background: linear-gradient(160deg, #8b3ae0, #5b21b6) !important; }
+.g-lofi { background: linear-gradient(160deg, #2272e6, #2a35b8) !important; }
+.g-kirtan { background: linear-gradient(160deg, #0b9488, #00695f) !important; }
+.mu-trend { display: flex; gap: 10px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.mu-trend::-webkit-scrollbar, .mu-hscroll::-webkit-scrollbar, .mu-chips::-webkit-scrollbar { display: none; }
+.mu-tc { position: relative; flex-shrink: 0; width: 150px; height: 196px; border-radius: 22px; --r: 22px; overflow: hidden; display: block !important; color: #fff; text-align: left; border: 1px solid rgba(255, 255, 255, .16) !important; scroll-snap-align: start; }
+.mu-tc.big { width: 226px; }
+.mu-tc > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mu-tshade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 8, 40, 0) 35%, rgba(20, 8, 40, .88) 100%); }
+.mu-tbadge { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; gap: 4px; padding: 4px 10px 4px 6px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .92); color: #9a3412; font-size: 12px; font-weight: 700; }
+.mu-tt2 { position: absolute; left: 12px; bottom: 12px; right: 12px; }
+.mu-tc.big .mu-tt2 { right: 66px; }
+.mu-tt2 b { display: block; font-family: Mukta, sans-serif; font-size: 17px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-tc.big .mu-tt2 b { font-size: 19px; }
+.mu-tt2 small { display: block; font-size: 12px; color: #f3e8ff !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-tplay { position: absolute; right: 9px; bottom: 9px; display: grid; }
+.mu-dots { display: flex; justify-content: center; gap: 5px; padding: 10px 0 0; }
+.mu-dots i { width: 6px; height: 6px; border-radius: 3px; --r: 3px; background: rgba(255, 255, 255, .25); }
+.mu-dots i.on { width: 18px; background: #f472b6; }
+.mu-fest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 0 16px; }
+.mu-fc { display: flex !important; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px 12px !important; border-radius: 20px; --r: 20px; text-align: center; background: linear-gradient(170deg, rgba(251, 191, 36, .22), rgba(255, 255, 255, .05)) !important; border: 1px solid rgba(251, 191, 36, .3) !important; }
+.mu-fc.f-diwali { background: linear-gradient(170deg, rgba(236, 72, 153, .24), rgba(255, 255, 255, .05)) !important; border-color: rgba(236, 72, 153, .32) !important; }
+.mu-fc.f-wari { background: linear-gradient(170deg, rgba(251, 146, 60, .24), rgba(255, 255, 255, .05)) !important; border-color: rgba(251, 146, 60, .32) !important; }
+.mu-fc b { font-size: 13.5px; }
+.mu-fc small { font-size: 11.5px; color: #d6cdf2; }
+.mu-hint { margin: 10px 16px 0; font-size: 12.5px; color: #b9b0dc; text-align: center; }
+.mu-hint.sm { font-size: 12px; line-height: 1.5; }
+.mu-lang { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 16px; }
+.mu-lang button { display: flex !important; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px !important; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .1) !important; }
+.mu-lang b { font-size: 12.5px; }
+
+/* गाण्यांच्या ओळी */
+.mu-list { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
+.mu-cards { display: flex; flex-direction: column; gap: 8px; padding: 0 14px; }
+.mu-row { display: flex !important; align-items: center; gap: 10px; padding: 8px 6px !important; border-radius: 16px; --r: 16px; cursor: pointer; text-align: left; width: 100%; color: #fff; }
+.mu-row.card { padding: 8px 8px 8px 8px !important; background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .1) !important; }
+.mu-row.on { background: linear-gradient(90deg, rgba(219, 39, 119, .28), rgba(147, 51, 234, .18)) !important; border: 1px solid rgba(244, 114, 182, .4) !important; }
+.mu-row.green { border-color: rgba(52, 211, 153, .35) !important; background: rgba(16, 185, 129, .1) !important; }
+.mu-cv { width: 54px; height: 54px; border-radius: 14px; --r: 14px; object-fit: cover; flex-shrink: 0; background: #2a1a4a; }
+.mu-cv.sm { width: 46px; height: 46px; border-radius: 12px; --r: 12px; }
+.mu-cv.round { border-radius: 50%; --r: 50%; width: 48px; height: 48px; }
+.mu-rt { flex: 1; min-width: 0; }
+.mu-rt b { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-rt small { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-dur { font-size: 12.5px; color: #c9c1e8; flex-shrink: 0; }
+.mu-offb { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px 2px 3px; border-radius: 999px; --r: 999px; background: rgba(16, 185, 129, .2); color: #a7f3d0; font-size: 10.5px; font-weight: 700; flex-shrink: 0; }
+.mu-okb { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px 3px 4px; border-radius: 999px; --r: 999px; background: #dcfce7; color: #166534; font-size: 11.5px; font-weight: 800; flex-shrink: 0; }
+.mu-plic { width: 46px; height: 46px; border-radius: 14px; --r: 14px; display: grid; place-items: center; flex-shrink: 0; }
+.mu-plic.big { width: 54px; height: 54px; border-radius: 16px; --r: 16px; }
+.c-pink { background: linear-gradient(150deg, #fbcfe8, #db2777); }
+.c-violet { background: linear-gradient(150deg, #ddd6fe, #7c3aed); }
+.c-teal { background: linear-gradient(150deg, #99f6e4, #0d9488); }
+.c-gold { background: linear-gradient(150deg, #fde68a, #f59e0b); }
+.c-sky { background: linear-gradient(150deg, #bae6fd, #0284c7); }
+.c-indigo { background: linear-gradient(150deg, #c7d2fe, #4f46e5); }
+.c-green { background: linear-gradient(150deg, #bbf7d0, #16a34a); }
+.mu-av { width: 40px; height: 40px; border-radius: 50%; --r: 50%; background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+.mu-av.sm { width: 28px; height: 28px; font-size: 11px; }
+.mu-medal { width: 30px; height: 30px; border-radius: 50%; --r: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #3b1d00; flex-shrink: 0; }
+
+/* मिनी प्लेअर (म्युझिकमध्ये) */
+.mu-mini { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40; max-width: 620px; margin: 0 auto; padding: 9px 9px 0; border-radius: 22px; --r: 22px; overflow: hidden; background: linear-gradient(120deg, #6d28d9, #db2777 70%, #f97316); box-shadow: 0 14px 34px rgba(0, 0, 0, .45); cursor: pointer; }
+.mu-minirow { display: flex; align-items: center; gap: 8px; }
+.mu-minirow > img { width: 50px; height: 50px; border-radius: 14px; --r: 14px; object-fit: cover; border: 2px solid rgba(255, 255, 255, .5); flex-shrink: 0; }
+.mu-minit { flex: 1; min-width: 0; }
+.mu-minit b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-minit small { display: block; font-size: 12px; color: #fce7f3 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-brand { display: inline-flex !important; align-items: center; gap: 3px; font-size: 11px !important; font-weight: 700; color: #fde68a !important; }
+.mu-minibar { display: block; height: 4px; margin: 8px -9px 0; background: rgba(255, 255, 255, .25); }
+.mu-minibar > i { display: block; height: 100%; width: 0; background: #fff; border-radius: 0 3px 3px 0; --r: 0 3px 3px 0; }
+.mu-card .mu-minibar, .mu-roomnow .mu-minibar, .datac .mu-minibar { margin: 6px 0 4px; border-radius: 3px; --r: 3px; overflow: hidden; height: 6px; }
+.mu-minibar.big { height: 9px; border-radius: 5px; --r: 5px; margin-top: 10px; }
+.mu-minibar.big > i, .datac .mu-minibar > i { background: linear-gradient(90deg, #22d3ee, #a855f7, #ec4899); border-radius: 5px; --r: 5px; }
+#miniMusic.mu-gmini { position: fixed; left: 8px; right: 8px; bottom: 78px; z-index: 40; max-width: 620px; margin: 0 auto; padding: 8px 8px 0; border-radius: 20px; --r: 20px; overflow: hidden; border: none; background: linear-gradient(120deg, #6d28d9, #db2777 70%, #f97316); box-shadow: 0 12px 28px rgba(109, 40, 217, .38); }
+html body #miniMusic.mu-gmini { background: linear-gradient(120deg, #6d28d9, #db2777 70%, #f97316) !important; color: #fff !important; border: none !important; }
+#miniMusic.mu-gmini .mu-minirow > img { width: 44px; height: 44px; border-radius: 12px; --r: 12px; cursor: pointer; }
+#miniMusic.mu-gmini .mu-minit { cursor: pointer; }
+#miniMusic.mu-gmini .mu-minit b { font-size: 14.5px; color: #fff; }
+#miniMusic.mu-gmini .mu-ib { width: 38px; height: 38px; }
+#miniMusic.mu-gmini .mu-minibar { margin: 7px -8px 0; }
+
+/* मूड व शैली */
+.mu-lab { display: flex; align-items: center; gap: 8px; padding: 18px 16px 9px; font-family: Mukta, sans-serif; font-size: 17px; font-weight: 800; }
+.mu-lab.row b { flex: 1; min-width: 0; }
+.mu-lab.row small { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 12px; font-weight: 500; }
+.mu-moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 0 16px; }
+.mu-mood { position: relative; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 112px; padding: 8px 4px 10px !important; border-radius: 20px; --r: 20px; overflow: hidden; border: 2px solid transparent !important; font-size: 13.5px; text-align: center; }
+.mu-mood b { position: relative; z-index: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.mu-mood img.crop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; }
+.mu-mood.on { border-color: #fff !important; box-shadow: 0 0 0 3px rgba(244, 114, 182, .55), 0 10px 22px rgba(0, 0, 0, .3); }
+.md-bhakti { background: linear-gradient(160deg, #f59e0b, #b45309) !important; }
+.md-romantic { background: linear-gradient(160deg, #ec4899, #9d174d) !important; }
+.md-dance { background: linear-gradient(160deg, #8b5cf6, #4c1d95) !important; }
+.md-calm { background: linear-gradient(160deg, #14b8a6, #115e59) !important; }
+.md-utsav { background: linear-gradient(160deg, #f97316, #9a3412) !important; }
+.md-sad { background: linear-gradient(160deg, #6366f1, #312e81) !important; }
+.mu-ck { position: absolute; top: 6px; right: 6px; z-index: 2; width: 28px; height: 28px; border-radius: 50%; --r: 50%; background: #fff; display: grid; place-items: center; }
+.mu-inst { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 0 12px; }
+.mu-inst button { display: flex !important; flex-direction: column; align-items: center; gap: 4px; padding: 7px 2px !important; border-radius: 16px; --r: 16px; background: rgba(255, 255, 255, .06) !important; border: 1.5px solid rgba(255, 255, 255, .1) !important; }
+.mu-inst button.on { background: rgba(219, 39, 119, .25) !important; border-color: #f472b6 !important; }
+.mu-inst button > span { width: 44px; height: 44px; display: grid; place-items: center; }
+.mu-inst button > span.crop { border-radius: 12px; --r: 12px; overflow: hidden; }
+.mu-inst button > span.crop img { width: 100%; height: 100%; object-fit: cover; }
+.mu-inst small { font-size: 11px; color: #fff !important; font-weight: 600; }
+.mu-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 0 16px; }
+.mu-times button { position: relative; display: flex !important; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px !important; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .06) !important; border: 1.5px solid rgba(255, 255, 255, .1) !important; }
+.mu-times button.on { background: linear-gradient(160deg, rgba(147, 51, 234, .4), rgba(219, 39, 119, .3)) !important; border-color: #f472b6 !important; }
+.mu-times b { font-size: 14px; }
+.mu-times small { font-size: 11px; }
+.mu-times em { position: absolute; top: 6px; right: 6px; font-style: normal; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 6px; --r: 6px; background: #db2777; }
+.mu-chips { display: flex; gap: 8px; padding: 4px 16px 6px; overflow-x: auto; scrollbar-width: none; }
+.mu-chips.wrap { flex-wrap: wrap; overflow: visible; }
+.mu-chip { display: inline-flex !important; align-items: center; gap: 5px; height: 38px; padding: 0 14px !important; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .07) !important; border: 1px solid rgba(255, 255, 255, .14) !important; font-size: 13.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.mu-chip.img { padding-left: 6px !important; }
+.mu-chip.on { background: linear-gradient(135deg, #9333ea, #db2777) !important; border-color: transparent !important; box-shadow: 0 6px 14px rgba(219, 39, 119, .35); }
+.mu-src { display: inline-flex !important; align-items: center; gap: 4px; height: 32px; padding: 0 12px 0 7px !important; border-radius: 999px; --r: 999px; background: transparent !important; border: 1px solid rgba(255, 255, 255, .16) !important; font-size: 12.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0; color: #d8d0f5 !important; }
+.mu-src.on { background: #fff !important; color: #5b21b6 !important; }
+
+/* खालची स्थिर बटणं */
+.mu-fixbot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 9px; max-width: 640px; margin: 0 auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(16, 10, 32, 0), rgba(16, 10, 32, .92) 32%, #100a20); }
+.mu-fixbot > button { flex: 1; min-width: 0; display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; height: 54px; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .1) !important; border: 1px solid rgba(255, 255, 255, .18) !important; font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; }
+.mu-fixbot.three > button { font-size: 13px; gap: 3px; padding: 0 4px !important; }
+.mu-fixbot > button.hl, .mu-fixbot > button.mu-cta { background: linear-gradient(135deg, #9333ea, #db2777 70%, #ea580c) !important; border: none !important; box-shadow: 0 10px 24px rgba(219, 39, 119, .38); }
+.mu-fixbot > button.hl.teal { background: linear-gradient(135deg, #0d9488, #2563eb) !important; box-shadow: 0 10px 24px rgba(13, 148, 136, .38); }
+.mu-fixbot > button.hl.gold { background: linear-gradient(135deg, #d97706, #db2777) !important; }
+.mu-fixbot > button.red { background: linear-gradient(135deg, #dc2626, #db2777) !important; border: none !important; flex: 1.5; }
+.mu-fixbot.two > button.hl { flex: 1.5; }
+.mu-fixbot .mic { width: 38px; height: 38px; border-radius: 50%; --r: 50%; background: rgba(255, 255, 255, .2); display: grid; place-items: center; }
+.mu-fixbot.clean { padding-top: 22px; }
+.mu-fixbot.clean > .t { flex: 1; min-width: 0; }
+.mu-fixbot.clean > .t b { display: block; font-size: 14.5px; }
+.mu-fixbot.clean > .t small { display: block; font-size: 12px; }
+.mu-fixbot.clean > button.red { flex: 0 0 auto; padding: 0 16px !important; height: 48px; }
+.mu-btn { display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; height: 46px; padding: 0 18px !important; border-radius: 999px; --r: 999px; background: linear-gradient(135deg, #9333ea, #db2777) !important; color: #fff !important; font-size: 14.5px; font-weight: 800; box-shadow: 0 8px 18px rgba(219, 39, 119, .32); }
+.mu-btn.ghost { background: rgba(255, 255, 255, .1) !important; border: 1px solid rgba(255, 255, 255, .2) !important; box-shadow: none; }
+.mu-btn.red { background: linear-gradient(135deg, #dc2626, #db2777) !important; }
+.mu-row2 { display: flex; gap: 9px; margin-top: 12px; }
+.mu-row2 > .mu-btn { flex: 1; min-width: 0; padding: 0 8px !important; }
+.mu-pillb { display: inline-flex !important; align-items: center; gap: 3px; height: 32px; padding: 0 12px 0 7px !important; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .12) !important; border: 1px solid rgba(255, 255, 255, .2) !important; font-size: 12.5px; font-weight: 700; flex-shrink: 0; }
+.mu-whiteb { display: inline-flex !important; align-items: center; gap: 4px; height: 38px; padding: 0 13px 0 8px !important; border-radius: 999px; --r: 999px; background: #fff !important; color: #6b21a8 !important; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+.mu-whiteb.red { color: #be123c !important; }
+.mu-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 14px 16px; padding: 26px 18px; border-radius: 22px; --r: 22px; background: rgba(255, 255, 255, .05); border: 1px dashed rgba(255, 255, 255, .2); text-align: center; }
+.mu-empty b { font-size: 16px; }
+.mu-empty small { font-size: 13px; line-height: 1.5; margin-bottom: 6px; }
+.mu-empty.sm { padding: 18px 14px; }
+.mu-load { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 26px; font-size: 13.5px; color: #c9c1e8; }
+.mu-spin { width: 22px; height: 22px; border-radius: 50%; --r: 50%; border: 3px solid rgba(255, 255, 255, .18); border-top-color: #f472b6; animation: muSpin .8s linear infinite; }
+@keyframes muSpin { to { transform: rotate(360deg); } }
+
+/* प्लेलिस्ट */
+.mu-plpg { padding-top: 0; }
+.mu-hero { position: relative; height: 300px; overflow: hidden; }
+.mu-heroimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mu-heroimg.crop { object-position: center 30%; }
+.mu-heroill { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 40px; }
+.mu-heroshade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16, 10, 32, .15) 0%, rgba(16, 10, 32, 0) 30%, rgba(29, 11, 53, .85) 80%, #1d0b35 100%); }
+.mu-plhead { position: relative; margin-top: -110px; padding: 0 16px; z-index: 2; }
+.mu-plbadge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 4px 6px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .92); color: #9a3412; font-size: 12px; font-weight: 800; }
+.mu-plhead h1 { font-family: Mukta, sans-serif; font-size: 34px; font-weight: 800; line-height: 1.12; margin-top: 8px !important; text-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+.mu-plh2 { font-family: Mukta, sans-serif; font-size: 30px; font-weight: 800; line-height: 1.1; background: linear-gradient(90deg, #f472b6, #fb923c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.mu-plhead p { margin: 4px 0 0; font-size: 13.5px; color: #e9d5ff; }
+.mu-plmeta { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 13px; font-weight: 600; color: #ddd6fe; }
+.mu-plbtns { display: flex; align-items: center; gap: 9px; padding: 16px 16px 0; }
+.mu-playall { flex: 1; min-width: 0; display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; height: 54px; border-radius: 18px; --r: 18px; background: linear-gradient(135deg, #9333ea, #db2777 70%, #ea580c) !important; font-size: 15.5px; font-weight: 800; box-shadow: 0 12px 26px rgba(219, 39, 119, .4); }
+.mu-cb { width: 54px; height: 54px; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .94) !important; display: grid !important; place-items: center; flex-shrink: 0; box-shadow: 0 8px 18px rgba(0, 0, 0, .25); }
+.mu-sortb { display: inline-flex !important; align-items: center; gap: 4px; height: 32px; padding: 0 12px 0 7px !important; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .16) !important; font-size: 12.5px; font-weight: 700; color: #fde68a !important; flex-shrink: 0; }
+
+/* शीट / मेनू */
+.mu-sheet { position: fixed; inset: 0; z-index: 240; background: rgba(8, 4, 20, .6); display: flex; align-items: flex-end; justify-content: center; animation: muFade .18s ease; }
+.mu-sbox { width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto; padding: 8px 14px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; --r: 26px 26px 0 0; background: linear-gradient(180deg, #2a1450, #1a0d30); border: 1px solid rgba(255, 255, 255, .12); border-bottom: none; box-shadow: 0 -14px 40px rgba(0, 0, 0, .4); animation: muUp .22s ease; }
+@keyframes muUp { from { transform: translateY(40px); opacity: .4; } }
+@keyframes muFade { from { opacity: 0; } }
+.mu-handle { width: 42px; height: 5px; border-radius: 3px; --r: 3px; background: rgba(255, 255, 255, .25); margin: 2px auto 8px; }
+.mu-sh { display: flex; align-items: center; gap: 8px; padding: 2px 2px 4px; }
+.mu-sh b { flex: 1; min-width: 0; font-family: Mukta, sans-serif; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-x { width: 38px; height: 38px; border-radius: 50%; --r: 50%; display: grid !important; place-items: center; background: rgba(255, 255, 255, .08) !important; flex-shrink: 0; }
+.mu-ssub { display: block; padding: 0 2px 8px; font-size: 13px; }
+.mu-menu { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+.mu-mi { display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 10px !important; border-radius: 16px; --r: 16px; background: rgba(255, 255, 255, .05) !important; text-align: left; font-size: 15px; font-weight: 700; }
+.mu-mi > span:last-child { flex: 1; min-width: 0; }
+.mu-mi small { display: block; font-size: 12px; font-weight: 500; }
+.mu-mi.red { color: #fda4af !important; }
+.mu-in { width: 100%; height: 50px; padding: 0 14px; border-radius: 16px; --r: 16px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); color: #fff; font-size: 15px; font-family: inherit; outline: none; }
+textarea.mu-in { height: auto; min-height: 220px; padding: 12px 14px; line-height: 1.7; resize: vertical; }
+.mu-sheet .mu-in:focus { border-color: #f472b6; }
+
+/* शोध */
+.mu-sfield { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; height: 50px; padding: 0 6px 0 12px; border-radius: 18px; --r: 18px; background: #fff; box-shadow: 0 10px 24px rgba(0, 0, 0, .25); }
+body #mainView#mainView#mainView#mainView .mu-wrap input.mu-in0 { flex: 1; min-width: 0; height: 100%; border: none !important; background: transparent !important; box-shadow: none !important; outline: none; padding: 0 !important; color: #1d1530 !important; -webkit-text-fill-color: #1d1530 !important; font-size: 15px; font-family: inherit; }
+body #mainView#mainView#mainView#mainView .mu-wrap .mu-roomin input.mu-in0 { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+.mu-wrap input.mu-in0::placeholder { color: #8a83a3; }
+.mu-roomin input.mu-in0::placeholder { color: #a7a0c4; }
+.mu-rchip { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 4px 0 13px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); }
+.mu-rq { font-size: 13.5px; font-weight: 700; }
+.mu-linehit { display: flex !important; align-items: center; gap: 10px; width: calc(100% - 28px); margin: 0 14px 8px; padding: 10px 12px !important; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .12) !important; text-align: left; }
+.mu-linehit > span { flex: 1; min-width: 0; }
+.mu-linehit .q { display: block; font-size: 14px; line-height: 1.5; font-style: italic; }
+.mu-linehit small { display: block; font-size: 12px; margin-top: 2px; }
+.mu-hscroll { display: flex; gap: 10px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.mu-hcard { flex-shrink: 0; width: 128px; display: flex !important; flex-direction: column; gap: 3px; text-align: left; }
+.mu-hcard img, .mu-hill { width: 128px; height: 128px; border-radius: 20px; --r: 20px; object-fit: cover; display: grid; place-items: center; }
+.mu-hcard img.round, .mu-hill.round { border-radius: 50%; --r: 50%; }
+.mu-hcard b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+.mu-hcard small { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-voicetip { display: flex; align-items: center; gap: 10px; margin: 18px 16px 0; padding: 12px 14px; border-radius: 20px; --r: 20px; background: linear-gradient(120deg, rgba(147, 51, 234, .3), rgba(219, 39, 119, .22)); border: 1px solid rgba(244, 114, 182, .3); }
+.mu-voicetip > span:nth-child(2) { flex: 1; min-width: 0; }
+.mu-voicetip b { display: block; font-size: 15px; }
+.mu-voicetip small { display: block; font-size: 12.5px; }
+.mu-voice { position: fixed; inset: 0; z-index: 260; background: rgba(8, 4, 20, .82); backdrop-filter: blur(6px); display: grid; place-items: center; animation: muFade .2s ease; }
+.mu-voice > div { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px; text-align: center; }
+.mu-voice > div > .mu-i:first-child { animation: muPulse 1.3s ease-in-out infinite; }
+.mu-voice b { font-family: Mukta, sans-serif; font-size: 24px; }
+.mu-voice small { font-size: 13.5px; color: #d8d0f5; max-width: 260px; margin-bottom: 10px; }
+@keyframes muPulse { 50% { transform: scale(1.1); filter: drop-shadow(0 0 18px rgba(244, 114, 182, .7)); } }
+.mu-recdot { width: 14px; height: 14px; border-radius: 50%; --r: 50%; background: #ef4444; box-shadow: 0 0 0 6px rgba(239, 68, 68, .25); animation: muBlink 1s infinite; }
+@keyframes muBlink { 50% { opacity: .3; } }
+
+/* चॅटमधील गाण्याचं कार्ड */
+.mu-chatcard { position: relative; display: block; width: 240px; max-width: 100%; height: 96px; border-radius: 14px; --r: 14px; overflow: hidden; cursor: pointer; color: #fff; font-family: 'Noto Sans Devanagari', sans-serif; text-align: left; }
+.mu-chatcard > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mu-ccshade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 8, 40, .8), rgba(20, 8, 40, .15)); }
+.mu-cct { position: absolute; left: 10px; top: 9px; right: 50px; }
+.mu-cct b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+.mu-cct small { display: block; font-size: 11.5px; color: #fde68a !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-ccchip { position: absolute; left: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 3px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .92); color: #6b21a8; font-size: 11px; font-weight: 800; }
+.mu-chatcard.tg .mu-ccchip { color: #0f766e; }
+.mu-ccplay { position: absolute; right: 8px; bottom: 8px; display: grid; }
+
+/* प्लेअर */
+.mu-ptitle { flex: 1; min-width: 0; text-align: center; }
+.mu-ptitle small { display: block; font-size: 11.5px; color: #fbcfe8 !important; }
+.mu-ptitle b { display: block; font-family: Mukta, sans-serif; font-size: 17px; }
+.mu-art { position: relative; width: min(78vw, 300px); aspect-ratio: 1; margin: 10px auto 0; }
+.mu-art > img { position: relative; width: 100%; height: 100%; border-radius: 30px; --r: 30px; object-fit: cover; box-shadow: 0 24px 50px rgba(0, 0, 0, .45); border: 2px solid rgba(255, 255, 255, .18); }
+.mu-artglow { position: absolute; inset: 18px -10px -14px; border-radius: 40px; --r: 40px; background: radial-gradient(closest-side, rgba(249, 115, 22, .55), rgba(219, 39, 119, 0)); filter: blur(18px); }
+.mu-artbadge { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 3px; padding: 4px 10px 4px 5px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .94); color: #166534; font-size: 12px; font-weight: 800; }
+.mu-ptrow { display: flex; align-items: center; gap: 10px; padding: 18px 20px 4px; }
+.mu-ptrow > div { flex: 1; min-width: 0; }
+.mu-ptrow h1 { font-family: Mukta, sans-serif; font-size: 26px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-ptrow small { display: block; font-size: 14px; color: #fbcfe8 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-round { width: 50px; height: 50px; border-radius: 50%; --r: 50%; background: rgba(255, 255, 255, .12) !important; border: 1px solid rgba(255, 255, 255, .2) !important; display: grid !important; place-items: center; flex-shrink: 0; }
+.mu-prog { position: relative; height: 22px; margin: 6px 20px 0; cursor: pointer; touch-action: none; }
+.mu-prog::before { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 5px; border-radius: 3px; --r: 3px; background: rgba(255, 255, 255, .22); }
+.mu-prog .fill { position: absolute; left: 0; top: 9px; height: 5px; border-radius: 3px; --r: 3px; background: linear-gradient(90deg, #fbbf24, #f472b6); }
+.mu-prog .knob { position: absolute; top: 4px; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; --r: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+.mu-times2 { display: flex; justify-content: space-between; padding: 0 20px; font-size: 12px; color: #fbcfe8; font-variant-numeric: tabular-nums; }
+.mu-wave { display: flex; align-items: center; justify-content: space-between; gap: 2px; height: 44px; margin: 6px 20px 0; cursor: pointer; }
+.mu-wave i { flex: 1; min-width: 2px; border-radius: 2px; --r: 2px; background: rgba(255, 255, 255, .25); }
+.mu-wave i.on { background: linear-gradient(180deg, #fde68a, #f472b6); }
+.mu-ctl { display: flex; align-items: center; justify-content: space-between; padding: 10px 22px 0; }
+.mu-ctl.sm { justify-content: center; gap: 26px; padding-top: 14px; }
+.mu-ctl .mu-ib { width: 48px; height: 48px; }
+.mu-ctl .mu-ib.big { width: 92px; height: 92px; filter: drop-shadow(0 12px 22px rgba(219, 39, 119, .45)); }
+.mu-ctl.sm .mu-ib.big { width: 74px; height: 74px; }
+.mu-pills { display: flex; gap: 7px; padding: 14px 16px 0; overflow-x: auto; scrollbar-width: none; }
+.mu-pills::-webkit-scrollbar { display: none; }
+.mu-pills button { flex: 1 0 auto; display: inline-flex !important; align-items: center; justify-content: center; gap: 4px; height: 42px; padding: 0 11px 0 6px !important; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .1) !important; border: 1px solid rgba(255, 255, 255, .18) !important; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.mu-pills button.act { background: rgba(251, 191, 36, .25) !important; border-color: #fbbf24 !important; }
+.mu-lycard { display: flex !important; flex-direction: column; gap: 4px; width: calc(100% - 32px); margin: 14px 16px 0; padding: 12px 14px !important; border-radius: 22px; --r: 22px; background: rgba(20, 8, 40, .45) !important; border: 1px solid rgba(255, 255, 255, .14) !important; text-align: left; backdrop-filter: blur(6px); }
+.mu-lycard .h { display: flex; align-items: center; justify-content: space-between; }
+.mu-lycard .h em { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-size: 12px; font-weight: 800; color: #fde68a; }
+.mu-lycard .h em.live { color: #fca5a5; }
+.mu-lycard .h em.live i { width: 7px; height: 7px; border-radius: 50%; --r: 50%; background: #ef4444; animation: muBlink 1.2s infinite; }
+.mu-lycard .p, .mu-lycard .n { display: block; font-size: 13.5px; color: rgba(255, 255, 255, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-lycard .c { display: block; font-family: Mukta, sans-serif; font-size: 19px; font-weight: 800; line-height: 1.3; background: linear-gradient(90deg, #fde68a, #f9a8d4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.mu-pbar { display: flex; justify-content: space-between; margin: 16px 12px 0; padding: 10px 6px; border-radius: 22px; --r: 22px; background: rgba(20, 8, 40, .45); border: 1px solid rgba(255, 255, 255, .12); }
+.mu-pbar button { flex: 1; display: flex !important; flex-direction: column; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 700; }
+
+/* लिरिक्स */
+.mu-seg { display: flex; gap: 4px; margin: 8px 16px 0; padding: 4px; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); }
+.mu-seg button { flex: 1; min-width: 0; display: inline-flex !important; align-items: center; justify-content: center; gap: 4px; height: 42px; border-radius: 14px; --r: 14px; font-size: 13.5px; font-weight: 700; white-space: nowrap; color: #d8d0f5 !important; }
+.mu-seg button.on { background: #fff !important; color: #5b21b6 !important; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); }
+.mu-seg.big button { height: 60px; font-size: 15px; }
+.mu-seg button.on.or { background: linear-gradient(135deg, #f59e0b, #ea580c) !important; color: #fff !important; }
+.mu-seg button.on.gr { background: linear-gradient(135deg, #22c55e, #15803d) !important; color: #fff !important; }
+.mu-lyr { position: relative; margin: 12px 16px 0; padding: 14px 12px; border-radius: 24px; --r: 24px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); overflow: hidden; line-height: 1.6; }
+.mu-lyart { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .12; filter: blur(14px); pointer-events: none; }
+.mu-lynote { position: relative; display: block; font-size: 12px; margin-bottom: 6px; }
+.mu-ly { position: relative; display: flex !important; align-items: baseline; gap: 8px; width: 100%; padding: 6px 8px !important; border-radius: 12px; --r: 12px; text-align: left; font-size: inherit; font-weight: 600; color: rgba(255, 255, 255, .6) !important; }
+.mu-ly em { font-style: normal; font-size: 11px; color: #a7a0c4; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.mu-ly.on { color: #fff !important; background: linear-gradient(90deg, rgba(219, 39, 119, .3), rgba(147, 51, 234, .15)); font-weight: 800; }
+.mu-ly.on span { background: linear-gradient(90deg, #fde68a, #f9a8d4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.mu-mean { margin: 12px 16px 0; padding: 14px; border-radius: 22px; --r: 22px; background: linear-gradient(160deg, rgba(251, 191, 36, .16), rgba(255, 255, 255, .05)); border: 1px solid rgba(251, 191, 36, .3); display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.mu-mean > b { flex: 1; font-family: Mukta, sans-serif; font-size: 18px; }
+.mu-mean p { flex-basis: 100%; margin: 4px 0 0; font-size: 14.5px; line-height: 1.75; color: #f3e8ff; }
+.mu-aib { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px 3px 4px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .14); font-size: 11.5px; font-weight: 800; }
+.mu-acts3 { display: flex; gap: 8px; padding: 14px 16px 0; }
+.mu-acts3 button { flex: 1; min-width: 0; display: flex !important; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px !important; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .14) !important; font-size: 12.5px; font-weight: 700; }
+.mu-acts3 button.hl { background: linear-gradient(135deg, #9333ea, #db2777) !important; border: none !important; }
+.mu-card { display: block; width: calc(100% - 32px); margin: 12px 16px 0; padding: 14px !important; border-radius: 22px; --r: 22px; background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .12) !important; text-align: left; }
+.mu-card.row { display: flex !important; align-items: center; gap: 11px; }
+.mu-card .t { flex: 1; min-width: 0; }
+.mu-card .t b { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.mu-card .t small { display: block; font-size: 12.5px; line-height: 1.45; margin-top: 1px; }
+.mu-card .t b.big { font-family: Mukta, sans-serif; font-size: 30px; line-height: 1.1; }
+.mu-card.lock { border-color: rgba(251, 191, 36, .3) !important; }
+.mu-card.grad { background: linear-gradient(120deg, #6d28d9, #db2777) !important; border: none !important; }
+.mu-card.grad small { color: #fce7f3 !important; }
+.mu-card.warn { background: linear-gradient(120deg, rgba(244, 63, 94, .22), rgba(255, 255, 255, .05)) !important; border-color: rgba(244, 63, 94, .35) !important; }
+.mu-card.offc { border-color: rgba(52, 211, 153, .35) !important; background: rgba(16, 185, 129, .1) !important; }
+.mu-card.artist { background: linear-gradient(140deg, rgba(147, 51, 234, .3), rgba(219, 39, 119, .2)) !important; }
+.mu-src2 { margin: 14px 16px 0; font-size: 11.5px; color: #a7a0c4; text-align: center; }
+
+/* रांग / EQ */
+.mu-nowcard { display: flex; align-items: center; gap: 11px; margin: 8px 16px 0; padding: 10px; border-radius: 22px; --r: 22px; background: linear-gradient(120deg, #6d28d9, #db2777 70%, #f97316); box-shadow: 0 12px 26px rgba(109, 40, 217, .35); cursor: pointer; }
+.mu-nowcard.flat { background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); box-shadow: none; }
+.mu-nowcard > img { width: 58px; height: 58px; border-radius: 16px; --r: 16px; object-fit: cover; flex-shrink: 0; }
+.mu-nowcard > span { flex: 1; min-width: 0; }
+.mu-nowcard em { display: block; font-style: normal; font-size: 11.5px; font-weight: 700; color: #fde68a; }
+.mu-nowcard b { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-nowcard small { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-nowcard .mu-selb { display: inline-block; font-style: normal; flex-shrink: 0; padding: 5px 10px; border-radius: 999px; --r: 999px; background: #fde68a; color: #713f12; font-size: 12px; font-weight: 800; }
+.mu-ch { display: flex; align-items: center; gap: 8px; }
+.mu-ch > b { flex: 1; font-size: 15px; }
+.mu-ch .v, .mu-ch em.v { flex: 0 0 auto; font-style: normal; font-size: 15px; font-weight: 800; color: #fde68a; }
+.mu-ch em.v { font-size: 12px; color: #fbcfe8; }
+body #mainView#mainView#mainView#mainView .mu-wrap input.mu-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 30px; margin: 10px 0 0; padding: 0 !important; background: transparent !important; border: none !important; box-shadow: none !important; outline: none; }
+.mu-range::-webkit-slider-runnable-track { height: 7px; border-radius: 4px; --r: 4px; background: linear-gradient(90deg, #9333ea, #db2777); }
+.mu-range.green::-webkit-slider-runnable-track { background: linear-gradient(90deg, #10b981, #22d3ee); }
+.mu-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8.5px; border-radius: 50%; --r: 50%; background: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); border: 3px solid #db2777; }
+.mu-range.green::-webkit-slider-thumb { border-color: #10b981; }
+.mu-range::-moz-range-track { height: 7px; border-radius: 4px; --r: 4px; background: linear-gradient(90deg, #9333ea, #db2777); }
+.mu-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; --r: 50%; background: #fff; border: 3px solid #db2777; }
+.mu-segs { display: flex; gap: 6px; margin-top: 10px; }
+.mu-segs.pad { padding: 0 16px; }
+.mu-segs button { flex: 1; min-width: 0; height: 38px; border-radius: 12px; --r: 12px; background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .14) !important; font-size: 13px; font-weight: 700; }
+.mu-segs button.on { background: linear-gradient(135deg, #9333ea, #db2777) !important; border-color: transparent !important; }
+.mu-note { display: flex; align-items: center; gap: 10px; margin: 12px 16px 0; padding: 11px 13px; border-radius: 18px; --r: 18px; background: rgba(251, 191, 36, .12); border: 1px solid rgba(251, 191, 36, .3); font-size: 13px; line-height: 1.5; color: #fef3c7; }
+.mu-note.cyan { background: rgba(34, 211, 238, .1); border-color: rgba(34, 211, 238, .3); color: #cffafe; }
+.mu-note.gold { font-size: 14px; font-weight: 700; }
+.mu-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 0 16px; }
+.mu-presets button { position: relative; display: flex !important; flex-direction: column; align-items: center; gap: 4px; padding: 11px 4px !important; border-radius: 20px; --r: 20px; border: 2px solid transparent !important; font-size: 13px; font-weight: 700; }
+.mu-presets button.on { border-color: #fff !important; box-shadow: 0 0 0 3px rgba(244, 114, 182, .45); }
+.mu-presets button > i { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 50%; --r: 50%; background: #fff; display: grid; place-items: center; }
+.pr-pk { background: linear-gradient(160deg, rgba(236, 72, 153, .4), rgba(236, 72, 153, .12)) !important; }
+.pr-cy { background: linear-gradient(160deg, rgba(34, 211, 238, .38), rgba(34, 211, 238, .1)) !important; }
+.pr-in { background: linear-gradient(160deg, rgba(99, 102, 241, .42), rgba(99, 102, 241, .12)) !important; }
+.pr-or { background: linear-gradient(160deg, rgba(249, 115, 22, .42), rgba(249, 115, 22, .12)) !important; }
+.pr-sl { background: linear-gradient(160deg, rgba(148, 163, 184, .4), rgba(148, 163, 184, .12)) !important; }
+.pr-vi { background: linear-gradient(160deg, rgba(139, 92, 246, .45), rgba(139, 92, 246, .12)) !important; }
+.mu-bands { display: flex; justify-content: space-between; gap: 6px; margin-top: 14px; }
+.mu-bands label { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.mu-vr { position: relative; width: 36px; height: 150px; border-radius: 14px; --r: 14px; background: rgba(255, 255, 255, .06); display: block; }
+body #mainView#mainView#mainView#mainView .mu-wrap .mu-vr input { -webkit-appearance: none; appearance: none; position: absolute; left: 50%; top: 50%; width: 136px; height: 30px; margin: 0 !important; padding: 0 !important; transform: translate(-50%, -50%) rotate(-90deg); background: transparent !important; border: none !important; box-shadow: none !important; }
+.mu-vr input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; --r: 3px; background: linear-gradient(90deg, #6366f1, #db2777, #fbbf24); }
+.mu-vr input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; --r: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+.mu-bands small { font-size: 11.5px; font-weight: 700; color: #ddd6fe !important; }
+.mu-srow2 { display: flex; align-items: center; gap: 11px; padding: 12px 8px; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.mu-srow2:last-child { border-bottom: none; }
+.mu-srow2 .t { flex: 1; min-width: 0; }
+.mu-srow2 .t b { display: block; font-size: 14.5px; }
+.mu-srow2 .t small { display: block; font-size: 12px; line-height: 1.4; }
+.mu-list > .mu-srow2 { margin: 0 6px; }
+.mu-sw { position: relative; width: 52px; height: 30px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .2) !important; flex-shrink: 0; transition: background .2s; --r: 999px; }
+.mu-sw i { position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; --r: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); transition: transform .2s; }
+.mu-sw.on { background: linear-gradient(135deg, #22c55e, #10b981) !important; }
+.mu-sw.on i { transform: translateX(22px); }
+
+/* स्लीप टायमर */
+.mu-ring { --k: 200deg; position: relative; width: 220px; height: 220px; margin: 12px auto 0; border-radius: 50%; --r: 50%; background: conic-gradient(#fbbf24 0deg, #f472b6 calc(var(--k) * .6), #a855f7 var(--k), rgba(255, 255, 255, .1) var(--k)); display: grid; place-items: center; box-shadow: 0 0 50px rgba(168, 85, 247, .35); }
+.mu-ring .in { width: 184px; height: 184px; border-radius: 50%; --r: 50%; background: radial-gradient(circle at 50% 30%, #2b1856, #150a2a); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }
+.mu-ring .in b { font-family: Mukta, sans-serif; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; max-width: 150px; }
+.mu-ring .in small { font-size: 12.5px; }
+.mu-opts { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 0; }
+.mu-opts button { display: flex !important; align-items: center; gap: 11px; min-height: 56px; padding: 8px 12px !important; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .06) !important; border: 1.5px solid rgba(255, 255, 255, .12) !important; text-align: left; font-size: 15px; font-weight: 700; }
+.mu-opts button > span { flex: 1; min-width: 0; }
+.mu-opts button b { display: block; font-size: 15px; }
+.mu-opts button small { display: block; font-size: 12px; font-weight: 500; }
+.mu-opts button > i { width: 24px; height: 24px; border-radius: 50%; --r: 50%; border: 2px solid rgba(255, 255, 255, .3); flex-shrink: 0; }
+.mu-opts button.on { background: linear-gradient(120deg, rgba(147, 51, 234, .35), rgba(219, 39, 119, .25)) !important; border-color: #f472b6 !important; }
+.mu-mini3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 14px 16px 0; }
+.mu-mini3 button { display: flex !important; flex-direction: column; gap: 4px; text-align: left; font-size: 12.5px; font-weight: 700; }
+.mu-mini3 img { width: 100%; aspect-ratio: 1; border-radius: 16px; --r: 16px; object-fit: cover; }
+.mu-mini3 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* क्लिप */
+.mu-tw { position: relative; height: 110px; margin: 16px 16px 0; padding: 0 4px; border-radius: 20px; --r: 20px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); touch-action: none; overflow: hidden; }
+.mu-tw .bars { position: absolute; inset: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+.mu-tw .bars i { flex: 1; min-width: 2px; border-radius: 2px; --r: 2px; background: rgba(255, 255, 255, .22); }
+.mu-tw .bars i.in { background: linear-gradient(180deg, #fde68a, #f472b6); }
+.mu-tsel { position: absolute; top: 0; bottom: 0; z-index: 2; border-radius: 14px; --r: 14px; border: 3px solid #fbbf24; background: rgba(251, 191, 36, .12); cursor: grab; }
+.mu-tsel em { position: absolute; top: 4px; font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 6px; --r: 6px; background: #fde68a; color: #713f12; }
+.mu-tsel em.a { left: 4px; }
+.mu-tsel em.b { right: 4px; }
+.mu-tsel i { position: absolute; top: 50%; width: 8px; height: 34px; margin-top: -17px; border-radius: 4px; --r: 4px; background: #fbbf24; }
+.mu-tsel i.h1 { left: -6px; }
+.mu-tsel i.h2 { right: -6px; }
+#muTrimR { margin: 10px 16px 0 !important; width: calc(100% - 32px) !important; }
+.mu-outs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 14px 16px 0; }
+.mu-outs button { display: flex !important; align-items: center; gap: 8px; height: 58px; padding: 0 12px !important; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .14) !important; font-size: 13.5px; font-weight: 800; text-align: left; }
+.mu-outs button.hl { background: linear-gradient(135deg, #9333ea, #db2777) !important; border: none !important; }
+.mu-outs button.gold { background: linear-gradient(135deg, #f59e0b, #ea580c) !important; border: none !important; }
+.mu-sx { font-size: 12px; flex-shrink: 0; }
+.mu-stprev { position: relative; height: 210px; margin: 0 16px; border-radius: 22px; --r: 22px; overflow: hidden; }
+.mu-stprev > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mu-stprev .sh { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 8, 40, .3), rgba(20, 8, 40, .75)); }
+.mu-stprev .bars2 { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; gap: 4px; }
+.mu-stprev .bars2 i { flex: 1; height: 3px; border-radius: 2px; --r: 2px; background: rgba(255, 255, 255, .5); }
+.mu-stprev .bars2 i:first-child { background: #fff; }
+.mu-stprev .chip { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; max-width: 86%; padding: 7px 12px 7px 7px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .94); color: #4c1d95; }
+.mu-stprev .chip b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ड्युएट */
+.mu-duethero { position: relative; height: 170px; display: grid; place-items: center; margin-top: 4px; }
+.mu-duethero > span { position: absolute; animation: muFloatY 3s ease-in-out infinite; }
+.mu-duethero .n1 { left: 18%; top: 22%; }
+.mu-duethero .n2 { right: 20%; top: 14%; animation-delay: .8s; }
+.mu-duethero .w1 { left: 12%; bottom: 18%; animation-delay: 1.2s; }
+.mu-duethero .w2 { right: 14%; bottom: 24%; animation-delay: .4s; }
+@keyframes muFloatY { 50% { transform: translateY(-8px); } }
+.mu-two { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 0 16px; }
+.mu-two button { display: flex !important; align-items: center; gap: 8px; padding: 12px 10px !important; border-radius: 20px; --r: 20px; background: rgba(255, 255, 255, .06) !important; border: 2px solid rgba(255, 255, 255, .12) !important; text-align: left; }
+.mu-two button.on { background: linear-gradient(140deg, rgba(147, 51, 234, .4), rgba(219, 39, 119, .3)) !important; border-color: #f472b6 !important; }
+.mu-two b { display: block; font-size: 15px; }
+.mu-two small { display: block; font-size: 11.5px; }
+.mu-sl { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.mu-sl > span { font-size: 13px; font-weight: 700; flex-shrink: 0; width: 88px; }
+.mu-sl > b { font-size: 13px; color: #fde68a; width: 42px; text-align: right; flex-shrink: 0; }
+body #mainView#mainView#mainView#mainView .mu-wrap .mu-sl input.mu-range { margin: 0 !important; flex: 1; min-width: 0; }
+
+/* एकत्र ऐका */
+.mu-live { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; --r: 999px; background: rgba(239, 68, 68, .2); border: 1px solid rgba(239, 68, 68, .5); color: #fecaca; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+.mu-live i { width: 8px; height: 8px; border-radius: 50%; --r: 50%; background: #ef4444; animation: muBlink 1.2s infinite; }
+.mu-room { margin: 8px 16px 0; padding: 12px; border-radius: 24px; --r: 24px; background: linear-gradient(150deg, rgba(20, 184, 166, .22), rgba(37, 99, 235, .14)); border: 1px solid rgba(45, 212, 191, .35); }
+.mu-room .h { display: flex; align-items: center; gap: 10px; }
+.mu-room .h > span { flex: 1; min-width: 0; }
+.mu-room .h b { display: block; font-size: 15.5px; }
+.mu-room .h small { display: block; font-size: 12px; }
+.mu-roomnow { display: flex !important; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 9px !important; border-radius: 18px; --r: 18px; background: rgba(8, 4, 20, .35) !important; text-align: left; }
+.mu-roomnow > img { width: 54px; height: 54px; border-radius: 14px; --r: 14px; object-fit: cover; flex-shrink: 0; }
+.mu-roomnow > span { flex: 1; min-width: 0; }
+.mu-roomnow b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-roomnow small { display: flex; align-items: center; gap: 3px; font-size: 11.5px; color: #99f6e4 !important; }
+.mu-reacts { display: flex; gap: 8px; padding: 14px 16px 0; }
+.mu-reacts button { position: relative; flex: 1; display: inline-flex !important; align-items: center; justify-content: center; gap: 5px; height: 48px; border-radius: 16px; --r: 16px; background: rgba(255, 255, 255, .07) !important; border: 1px solid rgba(255, 255, 255, .14) !important; font-size: 14px; font-weight: 800; overflow: visible; }
+.mu-float { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); animation: muRise 1.2s ease-out forwards; pointer-events: none; }
+@keyframes muRise { to { transform: translate(-50%, -90px) scale(1.4); opacity: 0; } }
+.mu-vote { display: inline-flex !important; align-items: center; gap: 3px; height: 36px; padding: 0 11px 0 6px !important; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .1) !important; border: 1px solid rgba(255, 255, 255, .2) !important; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+.mu-vote.on { background: rgba(251, 191, 36, .25) !important; border-color: #fbbf24 !important; color: #fde68a !important; }
+.mu-roomchat { margin: 14px 16px 0; padding: 10px; border-radius: 20px; --r: 20px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); display: flex; flex-direction: column; gap: 7px; }
+.mu-roomchat > div { display: flex; align-items: center; gap: 7px; font-size: 13px; line-height: 1.45; }
+.mu-roomchat > div b { color: #99f6e4; }
+.mu-roomin { display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 4px 0 12px; border-radius: 999px; --r: 999px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); margin: 2px 0 0; }
+#mainView#mainView .mu-wrap .mu-send { width: 38px; height: 38px; display: grid !important; place-items: center; border-radius: 50%; --r: 50%; background: linear-gradient(135deg, #0d9488, #2563eb) !important; flex-shrink: 0; }
+
+/* माझं संगीत */
+.mu-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 6px 16px 0; }
+.mu-tile { position: relative; display: block !important; height: 112px; padding: 12px !important; border-radius: 22px; --r: 22px; overflow: hidden; text-align: left; box-shadow: 0 10px 22px rgba(0, 0, 0, .25); }
+.mu-tile b { position: relative; z-index: 1; display: block; font-family: Mukta, sans-serif; font-size: 17px; line-height: 1.2; max-width: 70%; }
+.mu-tile small { position: relative; z-index: 1; display: block; font-size: 12px; color: rgba(255, 255, 255, .88) !important; margin-top: 2px; }
+.mu-tile > span { position: absolute; right: 4px; bottom: 2px; }
+.t-pink { background: linear-gradient(150deg, #ec4899, #9d174d) !important; }
+.t-violet { background: linear-gradient(150deg, #8b5cf6, #4c1d95) !important; }
+.t-blue { background: linear-gradient(150deg, #3b82f6, #1e3a8a) !important; }
+.t-mag { background: linear-gradient(150deg, #d946ef, #86198f) !important; }
+.mu-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 16px 16px 0; }
+.mu-quick button { display: flex !important; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px !important; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .1) !important; font-size: 11.5px; font-weight: 700; text-align: center; line-height: 1.3; }
+
+/* फोनमधील */
+.mu-folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 6px 16px 0; }
+.mu-folders button { display: flex !important; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px !important; border-radius: 18px; --r: 18px; background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .1) !important; text-align: left; }
+.mu-folders b { font-size: 13px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-folders small { font-size: 11px; }
+
+/* संगीत वर्ष */
+.mu-wbig { position: relative; display: flex; flex-direction: column; align-items: center; margin: 8px 16px 0; padding: 18px 16px 18px; border-radius: 28px; --r: 28px; background: linear-gradient(150deg, #f59e0b, #db2777 60%, #7c3aed); box-shadow: 0 18px 38px rgba(219, 39, 119, .4); text-align: center; overflow: hidden; }
+.mu-wbig .tro { filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .3)); }
+.mu-wbig .st { position: absolute; right: 22px; top: 20px; animation: muFloatY 3s ease-in-out infinite; }
+.mu-wbig small { font-size: 13px; color: #fff7ed !important; font-weight: 600; }
+.mu-wbig b { font-family: Mukta, sans-serif; font-size: 52px; font-weight: 800; line-height: 1; margin-top: 2px; text-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.mu-wbig em { font-style: normal; font-size: 16px; font-weight: 800; }
+.mu-wbig p { margin: 6px 0 0; font-size: 13px; color: #ffedd5; }
+.mu-wgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 16px 0; }
+.mu-wgrid > div { position: relative; display: flex; flex-direction: column; gap: 2px; min-height: 132px; padding: 12px; border-radius: 22px; --r: 22px; overflow: hidden; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); }
+.mu-wgrid > div small { font-size: 12px; margin-top: auto; position: relative; }
+.mu-wgrid > div b { font-family: Mukta, sans-serif; font-size: 18px; line-height: 1.2; position: relative; }
+.mu-wgrid > div em { font-style: normal; font-size: 12px; color: #fde68a; position: relative; }
+.mu-wgrid > div img.crop { position: absolute; right: -6px; top: -4px; width: 90px; height: 90px; object-fit: cover; border-radius: 0 0 0 24px; --r: 0 0 0 24px; opacity: .95; }
+.mu-wgrid > div img.cv { width: 50px; height: 50px; border-radius: 12px; --r: 12px; object-fit: cover; }
+.mu-wgrid .gold { background: linear-gradient(150deg, rgba(251, 191, 36, .4), rgba(234, 88, 12, .2)) !important; }
+.mu-wgrid .indigo { background: linear-gradient(150deg, rgba(99, 102, 241, .45), rgba(49, 46, 129, .25)) !important; }
+.mu-wgrid .fire { background: linear-gradient(150deg, rgba(239, 68, 68, .4), rgba(219, 39, 119, .2)) !important; }
+.mu-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; height: 96px; margin-top: 12px; }
+.mu-bars span { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
+.mu-bars i { width: 100%; max-width: 18px; border-radius: 6px 6px 2px 2px; --r: 6px 6px 2px 2px; background: rgba(255, 255, 255, .25); }
+.mu-bars i.top { background: linear-gradient(180deg, #fde68a, #f472b6); }
+.mu-bars small { font-size: 10px; }
+
+/* ड्रायव्हिंग */
+.mu-pg.mu-drive { background: radial-gradient(90% 40% at 50% 20%, rgba(249, 115, 22, .3), rgba(249, 115, 22, 0) 70%), linear-gradient(180deg, #1a1030, #0c0818); }
+.mu-dnow { display: flex !important; align-items: center; gap: 14px; width: calc(100% - 32px); margin: 16px 16px 0; padding: 12px !important; border-radius: 26px; --r: 26px; background: rgba(255, 255, 255, .07) !important; border: 1px solid rgba(255, 255, 255, .14) !important; text-align: left; cursor: pointer; }
+.mu-dnow > img { width: 96px; height: 96px; border-radius: 22px; --r: 22px; object-fit: cover; flex-shrink: 0; }
+.mu-dnow > span { flex: 1; min-width: 0; }
+.mu-dnow em { display: block; font-style: normal; font-size: 13px; font-weight: 700; color: #fdba74; }
+.mu-dnow b { display: block; font-family: Mukta, sans-serif; font-size: 25px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-dnow small { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-dctl { display: flex; align-items: center; justify-content: space-around; padding: 20px 14px 0; }
+.mu-dctl button { width: 92px; height: 92px; border-radius: 50%; --r: 50%; display: grid !important; place-items: center; background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .16) !important; }
+.mu-dctl button.big { width: 132px; height: 132px; background: none !important; border: none !important; filter: drop-shadow(0 14px 26px rgba(249, 115, 22, .45)); }
+.mu-dvoice { display: flex !important; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 20px 16px 0; padding: 12px 16px 12px 12px !important; border-radius: 26px; --r: 26px; background: linear-gradient(120deg, #ea580c, #db2777) !important; text-align: left; box-shadow: 0 14px 30px rgba(234, 88, 12, .38); }
+.mu-dvoice > span:first-child { width: 64px; height: 64px; border-radius: 50%; --r: 50%; background: rgba(255, 255, 255, .2); display: grid; place-items: center; flex-shrink: 0; }
+.mu-dvoice b { display: block; font-family: Mukta, sans-serif; font-size: 22px; }
+.mu-dvoice small { display: block; font-size: 13px; color: #ffedd5 !important; }
+.mu-d3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 14px 16px 0; }
+.mu-d3 button { display: flex !important; flex-direction: column; align-items: center; gap: 4px; height: 92px; justify-content: center; border-radius: 22px; --r: 22px; background: rgba(255, 255, 255, .07) !important; border: 1px solid rgba(255, 255, 255, .14) !important; font-size: 14px; font-weight: 800; }
+.mu-d3 button.pk { background: rgba(236, 72, 153, .18) !important; border-color: rgba(236, 72, 153, .4) !important; }
+.mu-drive .mu-nowcard { margin-top: 14px; }
+
+/* डेटा व हक्क */
+.mu-opts button[aria-pressed="true"] { background: linear-gradient(120deg, rgba(147, 51, 234, .35), rgba(219, 39, 119, .25)) !important; border-color: #f472b6 !important; }
+.mu-card.datac { background: linear-gradient(140deg, rgba(34, 211, 238, .16), rgba(147, 51, 234, .18)) !important; }
+.mu-rhero { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px 16px 4px; padding: 18px 16px; border-radius: 26px; --r: 26px; background: linear-gradient(150deg, rgba(34, 197, 94, .22), rgba(13, 148, 136, .16)); border: 1px solid rgba(52, 211, 153, .35); text-align: center; }
+.mu-rhero b { font-family: Mukta, sans-serif; font-size: 20px; line-height: 1.25; }
+.mu-rhero small { font-size: 13px; }
+.mu-safe { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 18px 16px 0; font-size: 13px; font-weight: 700; color: #a7f3d0; }
+
+@media (min-width: 600px) {
+  .mu-ggrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mu-moods, .mu-presets { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 350px) {
+  .mu-inst { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mu-ctl .mu-ib.big { width: 78px; height: 78px; }
+  .mu-dctl button { width: 74px; height: 74px; }
+  .mu-dctl button.big { width: 110px; height: 110px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mu-wrap *, .mu-sheet *, .mu-voice * { animation: none !important; transition: none !important; }
+}
+/* ===== /टिटवी म्युझिक v2 ===== */
