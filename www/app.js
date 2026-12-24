@@ -45,13 +45,14 @@ const TAB_RENDERERS = {
   ai: () => callRenderer('renderAiModule'),
   // The top hub's function is named renderTopHubModule in tophub.js.
   news: () => callRenderer('renderTopHubModule', 'news'),
-  channel: () => callRenderer('renderChannelsModule'),
+  channel: () => callRenderer('renderVideoModule') || callRenderer('renderChannelsModule'),
   reel: () => callRenderer('renderTopHubModule', 'reel'),
   gems: () => callRenderer('renderTopHubModule', 'gems')
 };
 
 window.openTab = function openTab(tabName) {
   const safeTab = TAB_RENDERERS[tabName] ? tabName : 'chats';
+  try { window.vdOnTab && window.vdOnTab(safeTab); } catch {}
   try {
     localStorage.setItem('titvi_active_tab_v1', safeTab);
   } catch {}
@@ -60,7 +61,7 @@ window.openTab = function openTab(tabName) {
     el.classList.toggle('active', el.dataset.tab === safeTab);
   });
 
-  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full');
+  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full');
   const view = document.getElementById('mainView');
   if (!view) return;
 
