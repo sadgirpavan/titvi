@@ -265,8 +265,8 @@ function nameInitials(name, len = 2) {
   function tr(root) {
     const lang = window.getAppLang ? window.getAppLang() : 'mr';
     const i = IDX[lang];
-    // चॅनल (व्हिडिओ) व म्युझिक पूर्ण मराठीत आहेत — तिथे एखादाच शब्द बदलू नका (मिश्र भाषा होते)
-    const SKIP = '.vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet';
+    // चॅनल (व्हिडिओ), म्युझिक व लायब्ररी पूर्ण मराठीत आहेत — तिथे एखादाच शब्द बदलू नका (मिश्र भाषा होते)
+    const SKIP = '.vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet, .lb-wrap, #lbSheet';
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -5768,7 +5768,7 @@ window.renderPostsModule = function renderPostsModule() {
     const due = D.cards.filter((c) => (c.due || 0) <= Date.now()).length;
     const card = (cls, ill, w, title, sub, fn, label) => `<button class="lb-fold ${cls}" onclick="${fn}" aria-label="${label || title}"><img class="lb-ill" src="${IMG}${ill}.webp" alt="" style="height:64px;width:${w}px">${''}<b>${title}</b><small>${sub}</small><span class="lb-upr">${ic('upr', 14)}</span></button>`;
     return `<div class="lb-home">
-      <div class="lb-htop"><img src="./img/logo.png" alt="टिटवी" class="lb-logo"><div class="lb-tt"><h1>लायब्ररी</h1><small>पुस्तके, फाइल्स आणि ऑडिओ</small></div>
+      <div class="lb-htop"><button class="lb-circ" onclick="openTab('chats')" aria-label="मागे">${ic('back', 21)}</button><img src="./img/logo.png" alt="टिटवी" class="lb-logo"><div class="lb-tt"><h1>लायब्ररी</h1><small>पुस्तके, फाइल्स आणि ऑडिओ</small></div>
         <button class="lb-circ" onclick="TL.offlineInfo()" aria-label="ऑफलाइन उपलब्ध">${I('cloud', 28)}<i class="lb-okdot ${navigator.onLine ? '' : 'off'}">${ic('check', 8)}</i></button>
         <button class="lb-grad lb-add" onclick="TL.addSheet()">${ic('plus', 16)}जोडा</button></div>
       <div class="lb-search" onclick="TL.go('search')"><span class="lb-sico">${ic('search', 18)}</span><span class="lb-sph">नाव, टॅग, तारीख किंवा आतला मजकूर…</span><button class="lb-micb" onclick="event.stopPropagation();TL.voiceSearch()" aria-label="बोलून शोधा">${I('mic', 26)}</button></div>
@@ -6275,7 +6275,7 @@ window.renderPostsModule = function renderPostsModule() {
     const dark = S.view === 'audio' || S.view === 'player';
     v.innerHTML = `<div class="lb-wrap ${dark ? 'dark' : ''}" data-view="${S.view}">${fn()}</div>`;
     v.querySelectorAll('button:not([class])').forEach((b) => { b.className = 'cb'; });
-    document.body.classList.toggle('lib-full', S.view !== 'home');
+    document.body.classList.add('lib-full'); // होमवरही ॲपचा वरचा भाग लपवा — लायब्ररीचा स्वतःचा हेडर आहे
     hydrate();
     if (S.view === 'search') { const q = document.getElementById('lbQ'); if (q && !S.q) setTimeout(() => q.focus(), 60); if (S.q) runSearch(); }
     if (TL.after && TL.after[S.view]) TL.after[S.view]();
@@ -8402,7 +8402,7 @@ window.VD_DATA = {"channels":[{"id":"sai","name":"साई अकॅडमी �
   };
   V.home = () => {
     const unread = VD.list((v) => D.bell[v.ch] && v.ago < 48 && !D.hist[v.id]).length;
-    const head = `<div class="vd-hhead">${I('v_play', 40)}<div class="vd-ht"><h1>टिटवी <span class="vd-gt">चॅनल</span></h1><small>पाहा • शिका • आपल्या भाषेत</small></div>${VD.wbtn('b_search', 'शोधा', "VD.go('search')", 42)}<span class="vd-bellw">${VD.wbtn('b_bell', 'सूचना', 'VD.notifs()', 42)}${unread ? `<i>${MR(unread)}</i>` : ''}</span></div>`;
+    const head = `<div class="vd-hhead">${VD.wbtn('b_back', 'मागे', "openTab('chats')", 42)}${I('v_play', 36)}<div class="vd-ht"><h1>टिटवी <span class="vd-gt">चॅनल</span></h1><small>पाहा • शिका • आपल्या भाषेत</small></div>${VD.wbtn('b_search', 'शोधा', "VD.go('search')", 42)}<span class="vd-bellw">${VD.wbtn('b_bell', 'सूचना', 'VD.notifs()', 42)}${unread ? `<i>${MR(unread)}</i>` : ''}</span></div>`;
     const cats = `<div class="vd-chips">${CATS.map(([k, ic, l]) => VD.chip(ic, l, S.cat === k, `VD.cat('${k}')`)).join('')}</div>`;
     const flt = (v) => !v.ent && (S.cat === 'all' || v.cat === S.cat);
     const cont = VD.list((v) => D.hist[v.id] && !D.hist[v.id].done && D.hist[v.id].pos > 3).sort((a, b) => D.hist[b.id].at - D.hist[a.id].at).slice(0, 8);

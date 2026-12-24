@@ -555,7 +555,7 @@
   };
   V.home = () => {
     const unread = VD.list((v) => D.bell[v.ch] && v.ago < 48 && !D.hist[v.id]).length;
-    const head = `<div class="vd-hhead">${I('v_play', 40)}<div class="vd-ht"><h1>टिटवी <span class="vd-gt">चॅनल</span></h1><small>पाहा • शिका • आपल्या भाषेत</small></div>${VD.wbtn('b_search', 'शोधा', "VD.go('search')", 42)}<span class="vd-bellw">${VD.wbtn('b_bell', 'सूचना', 'VD.notifs()', 42)}${unread ? `<i>${MR(unread)}</i>` : ''}</span></div>`;
+    const head = `<div class="vd-hhead">${VD.wbtn('b_back', 'मागे', "openTab('chats')", 42)}${I('v_play', 36)}<div class="vd-ht"><h1>टिटवी <span class="vd-gt">चॅनल</span></h1><small>पाहा • शिका • आपल्या भाषेत</small></div>${VD.wbtn('b_search', 'शोधा', "VD.go('search')", 42)}<span class="vd-bellw">${VD.wbtn('b_bell', 'सूचना', 'VD.notifs()', 42)}${unread ? `<i>${MR(unread)}</i>` : ''}</span></div>`;
     const cats = `<div class="vd-chips">${CATS.map(([k, ic, l]) => VD.chip(ic, l, S.cat === k, `VD.cat('${k}')`)).join('')}</div>`;
     const flt = (v) => !v.ent && (S.cat === 'all' || v.cat === S.cat);
     const cont = VD.list((v) => D.hist[v.id] && !D.hist[v.id].done && D.hist[v.id].pos > 3).sort((a, b) => D.hist[b.id].at - D.hist[a.id].at).slice(0, 8);
