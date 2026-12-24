@@ -721,8 +721,19 @@
   window.stViewMenu = () => {
     stPause(true); const st = curSt();
     const opts = st.mine ? [['stInsights()', 'इनसाइट्स पाहा'], ['stReshare()', 'चॅट / गटात शेअर'], ['stDownload()', 'फोनमध्ये सेव्ह करा'], ['stToMemory()', 'आठवणीत ठेवा'], ['stDeleteSt()', 'स्टेटस काढा']]
-      : [['stFav()', SET.fav.includes(st.author) ? 'फेव्हरेटमधून काढा' : 'फेव्हरेट करा'], ['stSnooze()', '२४ तास स्नूझ करा'], ['stMute()', SET.muted.includes(st.author) ? 'अनम्यूट करा' : 'म्यूट करा'], ['stReshare()', 'चॅटमध्ये शेअर'], ['stReport()', 'तक्रार करा']];
+      : [['stSaveLib()', 'लायब्ररीत सेव्ह करा'], ['stFav()', SET.fav.includes(st.author) ? 'फेव्हरेटमधून काढा' : 'फेव्हरेट करा'], ['stSnooze()', '२४ तास स्नूझ करा'], ['stMute()', SET.muted.includes(st.author) ? 'अनम्यूट करा' : 'म्यूट करा'], ['stReshare()', 'चॅटमध्ये शेअर'], ['stReport()', 'तक्रार करा']];
     sheet('पर्याय', `<div class="st-menu">${opts.map(([f, l]) => `<button onclick="stCloseSheet();${f}">${l}</button>`).join('')}</div>`, null, null, () => stPause(false));
+  };
+  window.stSaveLib = () => {
+    const st = curSt(); if (!st || !window.titviSaveToLibrary) return;
+    const txt = ((st.layers || []).find((l) => l.t === 'text') || {}).text || st.caption || (st.voice && st.voice.caption) || (st.rate && st.rate.title) || '';
+    const poll = (st.layers || []).find((l) => l.t === 'quiz' || l.t === 'poll');
+    const o = { src: 'status', who: st.author, text: txt, title: txt || st.author + ' यांचा स्टेटस' };
+    if (st.kind === 'photo') Object.assign(o, { type: 'image', mediaId: st.mediaId || '', img: st.mediaId ? '' : st.img });
+    else if (st.kind === 'video') Object.assign(o, { type: 'video', mediaId: st.mediaId || '' });
+    else if (poll) Object.assign(o, { type: 'quiz', text: poll.q, opts: poll.opts, correct: poll.t === 'quiz' ? poll.correct : undefined });
+    else if (st.kind === 'rate' && st.rate) Object.assign(o, { type: 'rate', text: st.rate.title + '\n' + st.rate.rows.map((r) => r[0] + ' ₹' + r[1]).join('\n') });
+    window.titviSaveToLibrary(o); stPause(false);
   };
   window.stFav = () => { const a = curSt().author; const k = SET.fav.indexOf(a); if (k >= 0) SET.fav.splice(k, 1); else SET.fav.push(a); saveSet(); toast(k >= 0 ? 'फेव्हरेटमधून काढलं' : '⭐ फेव्हरेट केलं'); stPause(false); };
   window.stSnooze = () => { SET.snooze[curSt().author] = Date.now() + DAY; saveSet(); toast('२४ तास स्नूझ केलं'); closeStatusViewer(); };

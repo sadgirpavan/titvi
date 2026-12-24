@@ -35,7 +35,16 @@
     urlCache.set(id, u);
     return u;
   }
-  window.TitviMedia = { put, url };
+  async function get(id) {
+    const d = await db();
+    return new Promise((res) => { const q = d.transaction('files').objectStore('files').get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); });
+  }
+  async function del(id) {
+    const d = await db();
+    if (urlCache.has(id)) { try { URL.revokeObjectURL(urlCache.get(id)); } catch (e) {} urlCache.delete(id); }
+    return new Promise((res) => { const tx = d.transaction('files', 'readwrite'); tx.objectStore('files').delete(id); tx.oncomplete = () => res(true); tx.onerror = () => res(false); });
+  }
+  window.TitviMedia = { put, url, get, del };
   window.titviMsgPreview = (m) => {
     if (!m) return '';
     if (m.type === 'image') return '📷 फोटो';

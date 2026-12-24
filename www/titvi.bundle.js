@@ -1021,7 +1021,16 @@ function nameInitials(name, len = 2) {
     urlCache.set(id, u);
     return u;
   }
-  window.TitviMedia = { put, url };
+  async function get(id) {
+    const d = await db();
+    return new Promise((res) => { const q = d.transaction('files').objectStore('files').get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); });
+  }
+  async function del(id) {
+    const d = await db();
+    if (urlCache.has(id)) { try { URL.revokeObjectURL(urlCache.get(id)); } catch (e) {} urlCache.delete(id); }
+    return new Promise((res) => { const tx = d.transaction('files', 'readwrite'); tx.objectStore('files').delete(id); tx.oncomplete = () => res(true); tx.onerror = () => res(false); });
+  }
+  window.TitviMedia = { put, url, get, del };
   window.titviMsgPreview = (m) => {
     if (!m) return '';
     if (m.type === 'image') return '📷 फोटो';
@@ -2746,8 +2755,19 @@ window.translateText = async function translateText(text, lang) {
   window.stViewMenu = () => {
     stPause(true); const st = curSt();
     const opts = st.mine ? [['stInsights()', 'इनसाइट्स पाहा'], ['stReshare()', 'चॅट / गटात शेअर'], ['stDownload()', 'फोनमध्ये सेव्ह करा'], ['stToMemory()', 'आठवणीत ठेवा'], ['stDeleteSt()', 'स्टेटस काढा']]
-      : [['stFav()', SET.fav.includes(st.author) ? 'फेव्हरेटमधून काढा' : 'फेव्हरेट करा'], ['stSnooze()', '२४ तास स्नूझ करा'], ['stMute()', SET.muted.includes(st.author) ? 'अनम्यूट करा' : 'म्यूट करा'], ['stReshare()', 'चॅटमध्ये शेअर'], ['stReport()', 'तक्रार करा']];
+      : [['stSaveLib()', 'लायब्ररीत सेव्ह करा'], ['stFav()', SET.fav.includes(st.author) ? 'फेव्हरेटमधून काढा' : 'फेव्हरेट करा'], ['stSnooze()', '२४ तास स्नूझ करा'], ['stMute()', SET.muted.includes(st.author) ? 'अनम्यूट करा' : 'म्यूट करा'], ['stReshare()', 'चॅटमध्ये शेअर'], ['stReport()', 'तक्रार करा']];
     sheet('पर्याय', `<div class="st-menu">${opts.map(([f, l]) => `<button onclick="stCloseSheet();${f}">${l}</button>`).join('')}</div>`, null, null, () => stPause(false));
+  };
+  window.stSaveLib = () => {
+    const st = curSt(); if (!st || !window.titviSaveToLibrary) return;
+    const txt = ((st.layers || []).find((l) => l.t === 'text') || {}).text || st.caption || (st.voice && st.voice.caption) || (st.rate && st.rate.title) || '';
+    const poll = (st.layers || []).find((l) => l.t === 'quiz' || l.t === 'poll');
+    const o = { src: 'status', who: st.author, text: txt, title: txt || st.author + ' यांचा स्टेटस' };
+    if (st.kind === 'photo') Object.assign(o, { type: 'image', mediaId: st.mediaId || '', img: st.mediaId ? '' : st.img });
+    else if (st.kind === 'video') Object.assign(o, { type: 'video', mediaId: st.mediaId || '' });
+    else if (poll) Object.assign(o, { type: 'quiz', text: poll.q, opts: poll.opts, correct: poll.t === 'quiz' ? poll.correct : undefined });
+    else if (st.kind === 'rate' && st.rate) Object.assign(o, { type: 'rate', text: st.rate.title + '\n' + st.rate.rows.map((r) => r[0] + ' ₹' + r[1]).join('\n') });
+    window.titviSaveToLibrary(o); stPause(false);
   };
   window.stFav = () => { const a = curSt().author; const k = SET.fav.indexOf(a); if (k >= 0) SET.fav.splice(k, 1); else SET.fav.push(a); saveSet(); toast(k >= 0 ? 'फेव्हरेटमधून काढलं' : '⭐ फेव्हरेट केलं'); stPause(false); };
   window.stSnooze = () => { SET.snooze[curSt().author] = Date.now() + DAY; saveSet(); toast('२४ तास स्नूझ केलं'); closeStatusViewer(); };
@@ -3673,269 +3693,1371 @@ window.renderPostsModule = function renderPostsModule() {
 
 ;
 /* ===== library.js ===== */
-// टिटवी Library — पुस्तकं
-// 📱 माझी पुस्तकं: फोनमधली PDF जोडा, ॲपमध्येच वाचा (शेवटचं पान लक्षात राहतं)
-// 📚 अभ्यास: इयत्ता / विषय / स्पर्धा परीक्षा प्रमाणे गट
-// 🌐 मोफत पुस्तकं: Project Gutenberg (Gutendex) — कायदेशीर मोफत पुस्तकं
-// 💬 मित्रांना पाठवा: कोणतंही पुस्तक चॅटमध्ये पाठवा
+// टिटवी लायब्ररी v2 — मुख्य भाग
+// होम • + जोडा (PDF, स्कॅन→PDF, फोटो/व्हिडिओ, ऑडिओ, व्हॉईस नोट, नोट, लिंक, खाजगी) • शोध (आतल्या मजकुरातही)
+// पुस्तक कपाट (+ मोफत पुस्तकं) • सेव्ह केलेले • फाइल्स व मीडिया • आठवणी • स्टोरेज व सुरक्षा • PIN लॉक • शेअर
+// वाचक: lib-reader.js • नोट्स/फ्लॅशकार्ड्स/फोकस: lib-study.js • ऑडिओ: lib-audio.js
 (function () {
-  const KEY = 'titvi_library_v1';
-  const CATS = ['सामान्य', 'इयत्ता १-१०', 'इयत्ता ११-१२', 'कॉलेज', 'स्पर्धा परीक्षा', 'कथा / कादंबरी', 'नोट्स'];
-  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  const KEY = 'titvi_lib_v2', OLD_KEY = 'titvi_library_v1', MEM_KEY = 'titvi_status_mem_v1';
+  const IMG = './img/lib/';
+  const DAY = 864e5;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MR = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d]);
+  const toast = (m) => (window.titviToast ? window.titviToast(m) : alert(m));
+  const fmtSize = (n) => !n ? '०' : n >= 1073741824 ? MR((n / 1073741824).toFixed(1)) + ' GB' : n >= 1048576 ? MR((n / 1048576).toFixed(1)) + ' MB' : MR(Math.max(1, Math.round(n / 1024))) + ' KB';
+  const dayKey = (t) => { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'आत्ताच'; if (m < 60) return MR(m) + ' मि.पूर्वी'; const h = Math.round(m / 60); if (h < 24) return MR(h) + ' तासांपूर्वी'; const d = Math.round(h / 24); return d === 1 ? 'काल' : d < 30 ? MR(d) + ' दिवसांपूर्वी' : new Date(t).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' }); };
+  const uid = (p) => (p || 'i') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-  let books = [];
-  try { books = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
-  let tab = 'mine';      // mine | study | free
-  let studyCat = CATS[1];
-  let freeQuery = '';
-  let freeList = [];
-  let freeLoading = false;
-  let freeErr = '';
-  let reader = null;     // {book, pdf, page}
+  // ---------- चित्रं व आयकॉन ----------
+  const I = (k, s, extra) => `<img class="lb-ill" src="${IMG}${k}.webp" alt="" style="width:${s}px;height:${s}px;${extra || ''}">`;
+  const P = {
+    back: '<path d="M19 12H5M11 18l-6-6 6-6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    more: '<circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>', chev: '<path d="M9 6l6 6-6 6"/>',
+    upr: '<path d="M7 17L17 7M9 7h8v8"/>', check: '<path d="M5 12l5 5L20 7"/>', play: '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>', pause: '<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor" stroke="none"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>', send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>', down: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>', bksp: '<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM12 9l6 6M18 9l-6 6"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    pin: '<path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/>', star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'
+  };
+  const ic = (k, s, extra) => `<svg viewBox="0 0 24 24" width="${s || 20}" height="${s || 20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra || ''}>${P[k] || ''}</svg>`;
 
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(books)); } catch (e) {} };
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const sizeText = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-
-  // ---------- पुस्तक जोडा ----------
-  window.libAdd = async (input) => {
-    const files = Array.from(input.files || []);
-    input.value = '';
-    if (!files.length) return;
-    const cat = tab === 'study' ? studyCat : 'सामान्य';
-    for (const f of files) {
-      if (f.size > 60 * 1024 * 1024) { alert(`"${f.name}" खूप मोठं आहे (६० MB पेक्षा जास्त).`); continue; }
+  // ---------- डेटा ----------
+  const CATS = [['साहित्य', 'मराठी साहित्य', 'ebook'], ['स्पर्धा', 'स्पर्धा परीक्षा', 'target'], ['शेती', 'शेतीविषयक', 'sprout'], ['आत्मचरित्र', 'आत्मचरित्र', 'note'], ['इतर', 'इतर', 'folder']];
+  const catName = (c) => (CATS.find((x) => x[0] === c) || CATS[4])[1];
+  function guessCat(t) {
+    t = String(t || '').toLowerCase();
+    if (/शेती|कृषी|पीक|खत|बियाणे|कापूस|सोयाबीन|बाजारभाव|agri|farm|crop/.test(t)) return 'शेती';
+    if (/पोलीस|भरती|mpsc|upsc|तलाठी|सामान्य ज्ञान|व्याकरण|परीक्षा|सराव|प्रश्नपत्रिका|चालू घडामोडी|gk|exam|quiz|गणित|बुद्धिमत्ता/.test(t)) return 'स्पर्धा';
+    if (/आत्मचरित्र|चरित्र|जीवन|biography|autobiography|शिवचरित्र/.test(t)) return 'आत्मचरित्र';
+    if (/कादंबरी|कथा|कविता|साहित्य|novel|story|poem|श्यामची|पुराण|गोष्ट/.test(t)) return 'साहित्य';
+    return 'इतर';
+  }
+  const isPdf = (it) => /pdf/i.test(it.mime || '') || /\.pdf$/i.test(it.name || '');
+  const isTxt = (it) => /^text\//i.test(it.mime || '') || /\.txt$/i.test(it.name || '');
+  const isImg = (it) => /^image\//i.test(it.mime || '');
+  const isVid = (it) => /^video\//i.test(it.mime || '');
+  const isAud = (it) => /^audio\//i.test(it.mime || '') || it.kind === 'audio';
+  const DEF_SET = { goalMin: 30, goalCards: 15, lowRam: false, heatGuard: true, autoClean: 30, ttsRate: 1, mode: 'sepia', fontPx: 18, view: 'page', pinHash: '', pinQ: '', pinA: '', memLock: false, recent: [] };
+  function load() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (!d || typeof d !== 'object') d = {};
+    d.items = d.items || []; d.notes = d.notes || []; d.cards = d.cards || []; d.log = d.log || {}; d.folders = d.folders || [];
+    d.set = Object.assign({}, DEF_SET, d.set || {});
+    if (!d.migrated) {
       try {
-        const mediaId = await window.TitviMedia.put(f);
-        books.unshift({ id: 'b_' + Date.now() + Math.random().toString(36).slice(2, 5), title: f.name.replace(/\.[^.]+$/, ''), name: f.name, mime: f.type || '', size: f.size, mediaId, cat, page: 1, pages: 0, added: Date.now() });
-      } catch (e) { alert('पुस्तक साठवता आलं नाही.'); }
+        const old = JSON.parse(localStorage.getItem(OLD_KEY) || '[]');
+        old.forEach((b) => { if (b && b.mediaId && !d.items.some((x) => x.mediaId === b.mediaId)) d.items.push({ id: b.id || uid('b'), kind: 'book', title: b.title || b.name, name: b.name, mime: b.mime, size: b.size, mediaId: b.mediaId, cat: /स्पर्धा/.test(b.cat) ? 'स्पर्धा' : /कथा|कादंबरी/.test(b.cat) ? 'साहित्य' : guessCat(b.title), page: b.page || 1, pages: b.pages || 0, added: b.added || Date.now() }); });
+      } catch (e) {}
+      d.migrated = 1;
     }
-    save();
-    render();
-  };
-  window.libDelete = (id, ev) => {
-    ev && ev.stopPropagation();
-    if (!confirm('हे पुस्तक Library मधून काढायचं?')) return;
-    books = books.filter((b) => b.id !== id);
-    save(); render();
-  };
-  window.libShare = (id, ev) => {
-    ev && ev.stopPropagation();
-    const b = books.find((x) => x.id === id);
-    if (!b) return;
-    const list = (window.titviChatList && window.titviChatList()) || [];
-    if (!list.length) { alert('अजून कोणतीही चॅट नाही.'); return; }
-    const pick = prompt('कोणाला पाठवायचं? नंबर लिहा:\n' + list.map((c, i) => `${i + 1}. ${c.name}`).join('\n'));
-    const c = list[(parseInt(pick, 10) || 0) - 1];
-    if (!c) return;
-    window.addChatAttachmentTo && window.addChatAttachmentTo(c.id, { type: 'file', mediaId: b.mediaId, name: b.name, size: b.size, mime: b.mime, text: b.name });
-    alert(`📚 "${b.title}" ${c.name} यांना पाठवलं.`);
-  };
+    return d;
+  }
+  const D = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { toast('फोनमध्ये जागा कमी आहे — काही जतन झालं नाही'); return false; } };
+  const byId = (id) => D.items.find((x) => x.id === id);
+  function logAdd(f) { const k = dayKey(); const L = D.log[k] = D.log[k] || { min: 0, pages: 0, notes: 0, cards: 0 }; Object.keys(f).forEach((x) => { L[x] = (L[x] || 0) + f[x]; }); save(); }
+  function streak() { let n = 0; for (let i = 0; i < 400; i++) { const L = D.log[dayKey(Date.now() - i * DAY)]; if (L && (L.min || L.cards || L.pages)) n++; else if (i > 0) break; } return n; }
 
-  // ---------- PDF वाचक ----------
-  function loadPdfJs() {
-    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-    return new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = PDFJS + 'pdf.min.js';
-      s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); };
-      s.onerror = () => rej(new Error('pdfjs'));
-      document.head.appendChild(s);
+  // ---------- स्थिती ----------
+  const S = { view: 'home', stack: [], q: '', qType: 'all', qTag: '', qDate: 'any', bookCat: 'all', bookSort: 'recent', fileType: 'all', fileSort: 'date', fileGrid: false, folder: '', savedSrc: 'all', memChip: 'all', unlocked: false, lockNext: '', free: { q: '', list: [], loading: false, err: '' }, est: null, pinBuf: '', pinStage: '', pinTmp: '', lockUntil: 0, wrong: 0 };
+
+  // ---------- मीडिया ----------
+  const media = () => window.TitviMedia || { put: async () => '', url: async () => '', get: async () => null, del: async () => false };
+  async function hashBlob(b) {
+    try { if (!crypto.subtle || b.size > 40 * 1048576) return 'n:' + (b.name || '') + ':' + b.size; const h = await crypto.subtle.digest('SHA-256', await b.arrayBuffer()); return Array.from(new Uint8Array(h)).slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return 'n:' + b.size; }
+  }
+  function pickFiles(accept, opts) {
+    return new Promise((res) => {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept || ''; if (opts && opts.multiple) inp.multiple = true; if (opts && opts.capture) inp.capture = opts.capture;
+      inp.onchange = () => res([...(inp.files || [])]); inp.click();
     });
   }
-  window.libOpen = async (id) => {
-    const b = books.find((x) => x.id === id);
-    if (!b) return;
-    const url = await window.TitviMedia.url(b.mediaId);
-    if (!url) { alert('हे पुस्तक फोनमध्ये सापडलं नाही.'); return; }
-    const isPdf = /pdf/i.test(b.mime) || /\.pdf$/i.test(b.name);
-    if (!isPdf) { // PDF नसेल तर (txt/epub...) फोनच्या ॲपमध्ये उघडा
-      const a = document.createElement('a'); a.href = url; a.download = b.name; a.click();
+  // नवीन फाइल्स लायब्ररीत
+  async function addFiles(files, kindHint, extra) {
+    let added = 0;
+    for (const f of files) {
+      if (f.size > 80 * 1048576) { alert(`"${f.name}" खूप मोठी आहे (८० MB पेक्षा जास्त).`); continue; }
+      if (/\.titvi\.json$/i.test(f.name)) { await importPack(f); continue; }
+      const hash = await hashBlob(f);
+      const dup = D.items.find((x) => x.hash === hash);
+      if (dup && !confirm(`"${f.name}" आधीच लायब्ररीत आहे (${dup.title}). तरी पुन्हा जोडायची?`)) continue;
+      let mediaId = '';
+      try { mediaId = await media().put(f); } catch (e) { alert('फाइल जतन करता आली नाही — फोनमध्ये जागा तपासा.'); continue; }
+      const title = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
+      const m = { name: f.name, mime: f.type || '' };
+      let kind = kindHint || 'file';
+      if (kind === 'auto') kind = (isPdf(m) || isTxt(m) || /\.epub$/i.test(f.name)) ? 'book' : isAud(m) ? 'audio' : 'file';
+      if (kind === 'book' && !(isPdf(m) || isTxt(m) || /\.epub$/i.test(f.name))) kind = isAud(m) ? 'audio' : 'file';
+      const it = Object.assign({ id: uid('i'), kind, title, name: f.name, mime: f.type || '', size: f.size, mediaId, hash, cat: guessCat(title), added: Date.now(), page: 1, pages: 0 }, extra || {});
+      if (kind === 'audio') it.audio = { sub: /ऑडिओबुक|audiobook|भाग|प्रकरण/i.test(title) ? 'audiobook' : /सराव|practice/i.test(title) ? 'practice' : 'lecture', pos: 0, dur: 0, marks: [], chapters: [] };
+      D.items.unshift(it); added++;
+    }
+    save();
+    if (added) { toast(`${MR(added)} जोडलं ✓ — योग्य फोल्डरमध्ये ठेवलं`); bgWork(); }
+    return added;
+  }
+
+  // ---------- PDF (pdf.js) ----------
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js'; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); }; s.onerror = () => rej(new Error('pdfjs')); document.head.appendChild(s); });
+  }
+  async function openPdf(mediaId) { const lib = await loadPdfJs(); const b = await media().get(mediaId); if (!b) throw new Error('missing'); return lib.getDocument({ data: await b.arrayBuffer() }).promise; }
+  async function makeCover(it, pdf) {
+    if (it.cover || !isPdf(it)) return;
+    try { const doc = pdf || await openPdf(it.mediaId); const pg = await doc.getPage(1); const vp0 = pg.getViewport({ scale: 1 }); const vp = pg.getViewport({ scale: 150 / vp0.width }); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; it.cover = c.toDataURL('image/jpeg', 0.7); if (!it.pages) it.pages = doc.numPages; save(); } catch (e) {}
+  }
+  async function extractText(it, pdf) {
+    if (it.textId || !isPdf(it)) return;
+    try {
+      const doc = pdf || await openPdf(it.mediaId); const n = Math.min(doc.numPages, 400); const pages = [];
+      for (let i = 1; i <= n; i++) {
+        const tc = await (await doc.getPage(i)).getTextContent(); let lastY = null, out = '';
+        tc.items.forEach((x) => { const y = x.transform ? Math.round(x.transform[5]) : 0; if (lastY !== null && Math.abs(y - lastY) > 4) out += '\n'; else if (out && !/\s$/.test(out)) out += ' '; out += x.str; lastY = y; });
+        pages.push(out.replace(/[ \t]+/g, ' ').trim());
+      }
+      it.textId = await media().put(new Blob([JSON.stringify(pages)], { type: 'application/json' })); it.pages = it.pages || doc.numPages; TEXTS.set(it.id, pages); save();
+    } catch (e) {}
+  }
+  const TEXTS = new Map();
+  async function textOf(it) {
+    if (TEXTS.has(it.id)) return TEXTS.get(it.id);
+    if (it.kind === 'note' || it.kind === 'saved') { const a = [it.text || '']; TEXTS.set(it.id, a); return a; }
+    if (isTxt(it) && it.mediaId) { const b = await media().get(it.mediaId); const t = b ? await b.text() : ''; const a = []; for (let i = 0; i < t.length; i += 1800) a.push(t.slice(i, i + 1800)); TEXTS.set(it.id, a); return a; }
+    if (!it.textId) return null;
+    try { const b = await media().get(it.textId); const a = b ? JSON.parse(await b.text()) : null; if (a) TEXTS.set(it.id, a); return a; } catch (e) { return null; }
+  }
+  // पार्श्वभूमीत कव्हर व मजकूर (हीट गार्ड चालू असेल तर बॅटरी पुरेशी असतानाच)
+  let bgBusy = false;
+  async function bgWork() {
+    if (bgBusy || D.set.lowRam) return; bgBusy = true;
+    try {
+      if (D.set.heatGuard && navigator.getBattery) { const b = await navigator.getBattery(); if (!b.charging && b.level < 0.3) { bgBusy = false; return; } }
+      for (const it of D.items.filter((x) => isPdf(x) && x.mediaId && (!x.cover || !x.textId) && x.size < 30 * 1048576).slice(0, 4)) {
+        const doc = await openPdf(it.mediaId).catch(() => null); if (!doc) continue;
+        await makeCover(it, doc); await extractText(it, doc); try { doc.destroy(); } catch (e) {}
+      }
+    } catch (e) {}
+    bgBusy = false; if (S.view === 'home' || S.view === 'books') render();
+  }
+
+  // ---------- स्कॅन → PDF ----------
+  function makePdf(pages) {
+    const enc = new TextEncoder(); const chunks = []; let len = 0; const offs = [];
+    const push = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; chunks.push(b); len += b.length; };
+    const obj = (num, body) => { offs[num] = len; push(num + ' 0 obj\n' + body + '\nendobj\n'); };
+    push('%PDF-1.4\n');
+    const n = pages.length;
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, `<< /Type /Pages /Kids [${pages.map((_, i) => (3 + 3 * i) + ' 0 R').join(' ')}] /Count ${n} >>`);
+    pages.forEach((p, i) => {
+      const W = 595, H = Math.round(595 * p.h / p.w), pn = 3 + 3 * i, im = 4 + 3 * i, cn = 5 + 3 * i;
+      obj(pn, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im${i} ${im} 0 R >> >> /Contents ${cn} 0 R >>`);
+      offs[im] = len; push(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`); push(p.bytes); push('\nendstream\nendobj\n');
+      const cs = `q ${W} 0 0 ${H} 0 0 cm /Im${i} Do Q`; obj(cn, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    });
+    const xref = len, total = 3 + 3 * n;
+    let x = `xref\n0 ${total}\n0000000000 65535 f \n`; for (let k = 1; k < total; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+    push(x); push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+  function scanImage(file, doc) {
+    return new Promise((res) => { const img = new Image(); const u = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); const x = c.getContext('2d'); if (doc) x.filter = 'grayscale(1) contrast(1.45) brightness(1.08)'; x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(async (b) => res({ bytes: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height, url: URL.createObjectURL(b) }), 'image/jpeg', 0.82); }; img.onerror = () => res(null); img.src = u; });
+  }
+  const SCAN = { pages: [], files: [], doc: true };
+  async function scanAdd() { const fs = await pickFiles('image/*', { capture: 'environment' }); if (!fs.length) return; SCAN.files.push(fs[0]); const p = await scanImage(fs[0], SCAN.doc); if (p) SCAN.pages.push(p); scanSheet(); }
+  function scanSheet() {
+    sheet('स्कॅन → PDF', `<div class="lb-scan">${SCAN.pages.map((p, i) => `<div class="lb-scanpg"><img src="${p.url}" alt="पान ${MR(i + 1)}"><span>${MR(i + 1)}</span><button class="lb-x" onclick="TL.scanDel(${i})" aria-label="पान काढा">${ic('x', 12)}</button></div>`).join('')}<button class="lb-scanadd" onclick="TL.scanAdd()">${I('scan', 46)}<span>${SCAN.pages.length ? 'पुढचं पान' : 'पहिलं पान काढा'}</span></button></div>
+      <label class="lb-check"><input type="checkbox" ${SCAN.doc ? 'checked' : ''} onchange="TL.scanDoc(this.checked)"> दस्तऐवज रंग (काळा-पांढरा, स्पष्ट अक्षरं)</label>
+      <input id="lbScanName" class="lb-in" placeholder="PDF चं नाव (उदा. इतिहास नोट्स)" value="स्कॅन ${new Date().toLocaleDateString('mr-IN')}">`, async () => {
+      if (!SCAN.pages.length) { alert('आधी किमान एक पान काढा'); return false; }
+      const name = (document.getElementById('lbScanName').value || 'स्कॅन').trim();
+      const blob = makePdf(SCAN.pages); const f = new File([blob], name + '.pdf', { type: 'application/pdf' });
+      SCAN.pages.forEach((p) => URL.revokeObjectURL(p.url)); SCAN.pages = []; SCAN.files = [];
+      await addFiles([f], 'file', { scanned: true }); render();
+    }, 'PDF बनवा');
+  }
+
+  // ---------- चॅट/गटात आलेल्या फाइल्स ----------
+  function chatFiles() {
+    const out = []; const have = new Set(D.items.map((x) => x.mediaId));
+    const scan = (arr, src) => (arr || []).forEach((c) => (c.messages || []).forEach((m) => { if (m.type === 'file' && m.mediaId && !have.has(m.mediaId) && !(D.dismissed || []).includes(m.mediaId)) out.push({ mediaId: m.mediaId, name: m.name || 'फाइल', size: m.size || 0, mime: m.mime || '', who: c.name || '', src }); }));
+    try { scan(JSON.parse(localStorage.getItem('titvi_chats_v4') || '[]'), 'chat'); } catch (e) {}
+    try { const g = JSON.parse(localStorage.getItem('titvi_groups_v1') || '[]'); scan(Array.isArray(g) ? g : g.groups, 'group'); } catch (e) {}
+    return out.reverse();
+  }
+  function importChatFile(mediaId) {
+    const f = chatFiles().find((x) => x.mediaId === mediaId); if (!f) return;
+    const title = f.name.replace(/\.[^.]+$/, ''); const m = { name: f.name, mime: f.mime };
+    const kind = isPdf(m) || isTxt(m) ? 'book' : isAud(m) ? 'audio' : 'file';
+    const it = { id: uid('i'), kind, title, name: f.name, mime: f.mime, size: f.size, mediaId: f.mediaId, hash: 'm:' + f.mediaId, cat: guessCat(title), added: Date.now(), page: 1, pages: 0, src: { from: f.src, who: f.who } };
+    if (kind === 'audio') it.audio = { sub: 'lecture', pos: 0, dur: 0, marks: [], chapters: [] };
+    D.items.unshift(it); save(); toast('लायब्ररीत जतन केलं ✓'); bgWork();
+  }
+
+  // ---------- इतर भागांतून सेव्ह ----------
+  window.titviSaveToLibrary = (o) => {
+    if (!o) return;
+    const it = { id: uid('s'), kind: 'saved', title: (o.title || o.text || 'सेव्ह').slice(0, 80), text: o.text || '', mediaId: o.mediaId || '', img: o.img || '', mime: o.mime || (o.mediaId || o.img ? 'image/jpeg' : ''), stype: o.type || (o.mediaId || o.img ? 'image' : 'text'), opts: o.opts, correct: o.correct, rows: o.rows, src: { from: o.src || 'chat', who: o.who || '' }, added: Date.now(), cat: guessCat(o.text || o.title) };
+    D.items.unshift(it); save(); toast('लायब्ररीत सेव्ह केलं ✓');
+  };
+
+  // ---------- शीट ----------
+  let sheetClose = null;
+  function sheet(title, html, onOk, okText, onClose) {
+    closeSheet(true); sheetClose = onClose || null;
+    const d = document.createElement('div'); d.id = 'lbSheet'; d.className = 'lb-sheet';
+    d.innerHTML = `<div class="lb-sbox" onclick="event.stopPropagation()"><div class="lb-handle"></div><div class="lb-sh"><b>${title}</b><button class="lb-x2" onclick="TL.closeSheet()" aria-label="बंद">${ic('x', 18)}</button></div><div class="lb-sbody">${html}</div>${onOk ? `<button class="lb-grad lb-big" id="lbOk">${okText || 'झालं'}</button>` : ''}</div>`;
+    d.addEventListener('click', () => closeSheet()); document.body.appendChild(d);
+    if (onOk) d.querySelector('#lbOk').onclick = async () => { const r = await onOk(d); if (r !== false) closeSheet(true); };
+    return d;
+  }
+  function closeSheet(silent) { const s = document.getElementById('lbSheet'); if (s) s.remove(); if (sheetClose) { const f = sheetClose; sheetClose = null; if (!silent) f(); } }
+  function menu(title, opts) { sheet(title, `<div class="lb-menu">${opts.map((o, i) => `<button class="lb-mi ${o.red ? 'red' : ''}" data-i="${i}">${o.ill ? I(o.ill, 26) : ''}<span>${o.label}</span></button>`).join('')}</div>`); document.querySelectorAll('#lbSheet .lb-mi').forEach((b) => { b.onclick = () => { closeSheet(true); opts[+b.dataset.i].fn(); }; }); }
+
+  // ---------- सामायिक भाग ----------
+  const head = (title, sub, ill, right) => `<div class="lb-top"><button class="lb-circ" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button>${ill ? I(ill, 38) : ''}<div class="lb-tt"><h1>${title}</h1>${sub ? `<small>${sub}</small>` : ''}</div>${right || ''}</div>`;
+  const chip = (on, label, fn, ill) => `<button class="lb-chip ${on ? 'on' : ''} ${ill ? 'wi' : ''}" onclick="${fn}">${ill ? I(ill, 22) : ''}${label}</button>`;
+  const cover = (it, w, h) => it.cover ? `<img class="lb-cover" src="${it.cover}" alt="" style="width:${w}px;height:${h}px">` : `<span class="lb-cover gen c${(it.title || '').length % 5}" style="width:${w}px;height:${h}px"><b>${esc((it.title || '').slice(0, 28))}</b></span>`;
+  const empty = (ill, t, s, btn) => `<div class="lb-empty">${I(ill, 84)}<b>${t}</b><small>${s}</small>${btn || ''}</div>`;
+  const visible = (it) => !it.private || S.unlocked;
+
+  // ---------- १. होम ----------
+  function homeView() {
+    const items = D.items.filter((x) => !x.private);
+    const books = items.filter((x) => x.kind === 'book');
+    const cnt = (c) => books.filter((b) => b.cat === c).length;
+    const farm = items.filter((x) => x.cat === 'शेती' && (x.kind === 'book' || x.kind === 'file')).length;
+    const docs = items.filter((x) => (x.kind === 'file' && !isImg(x) && !isVid(x)) || x.kind === 'note' || x.kind === 'link').length;
+    const auds = items.filter((x) => x.kind === 'audio').length;
+    const priv = D.items.filter((x) => x.private).length;
+    const pinned = items.filter((x) => x.pinned || x.later || (x.kind === 'book' && x.opened && x.page > 1 && x.page < (x.pages || 9e9)) || (x.kind === 'audio' && x.audio && x.audio.pos > 5)).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.opened || b.added) - (a.opened || a.added)).slice(0, 10);
+    const used = D.items.reduce((a, x) => a + (x.size || 0), 0);
+    const due = D.cards.filter((c) => (c.due || 0) <= Date.now()).length;
+    const card = (cls, ill, w, title, sub, fn, label) => `<button class="lb-fold ${cls}" onclick="${fn}" aria-label="${label || title}"><img class="lb-ill" src="${IMG}${ill}.webp" alt="" style="height:64px;width:${w}px">${''}<b>${title}</b><small>${sub}</small><span class="lb-upr">${ic('upr', 14)}</span></button>`;
+    return `<div class="lb-home">
+      <div class="lb-htop"><img src="./img/logo.png" alt="टिटवी" class="lb-logo"><div class="lb-tt"><h1>लायब्ररी</h1><small>पुस्तके, फाइल्स आणि ऑडिओ</small></div>
+        <button class="lb-circ" onclick="TL.offlineInfo()" aria-label="ऑफलाइन उपलब्ध">${I('cloud', 28)}<i class="lb-okdot ${navigator.onLine ? '' : 'off'}">${ic('check', 8)}</i></button>
+        <button class="lb-grad lb-add" onclick="TL.addSheet()">${ic('plus', 16)}जोडा</button></div>
+      <div class="lb-search" onclick="TL.go('search')"><span class="lb-sico">${ic('search', 18)}</span><span class="lb-sph">नाव, टॅग, तारीख किंवा आतला मजकूर…</span><button class="lb-micb" onclick="event.stopPropagation();TL.voiceSearch()" aria-label="बोलून शोधा">${I('mic', 26)}</button></div>
+      <div class="lb-chips">${chip(true, 'पुस्तके', "TL.go('books')", 'ebook')}${chip(false, 'सेव्ह केलेले', "TL.go('saved')", 'bmk')}${chip(false, 'फाइल्स', "TL.go('files')", 'folder')}${chip(false, 'ऑडिओ', "TL.go('audio')", 'music')}${chip(false, 'आठवणी', "TL.openMemories()", 'photo')}</div>
+      <div class="lb-sec">${ic('pin', 17, 'style="color:#7c3aed"')}<b>पिन केलेले व नंतर वाचा</b><button class="lb-link" onclick="TL.go('books')">सर्व पहा ›</button></div>
+      ${pinned.length ? `<div class="lb-pinrow">${pinned.map((x) => `<button class="lb-pin" onclick="TL.open('${x.id}')">${x.kind === 'audio' ? `<span class="lb-pinaud">${I('music', 40)}</span>` : cover(x, 46, 66)}<span class="lb-pint"><b>${esc(x.title)}</b>${x.kind === 'audio' ? `<small>${x.audio.dur ? MR(Math.max(0, Math.round((x.audio.dur - x.audio.pos) / 60))) + ' मि. उरले' : 'ऐकायचं बाकी'}</small>` : x.pages ? `<small>${MR(Math.round((x.page / x.pages) * 100))}% वाचले</small><i class="lb-bar"><i style="width:${Math.round((x.page / x.pages) * 100)}%"></i></i>` : `<small>${x.later ? 'नंतर वाचा' : 'नवीन'}</small>`}${x.later ? '<em>नंतर</em>' : x.pinned ? '<em class="p">पिन</em>' : ''}</span></button>`).join('')}</div>`
+        : `<button class="lb-pinempty" onclick="TL.addSheet()">${I('ebook', 44)}<span><b>पहिलं पुस्तक जोडा</b><small>फोनमधली PDF, नोट्स किंवा ऑडिओ — इंटरनेटशिवाय वाचा</small></span></button>`}
+      <div class="lb-sec">${I('folder', 20)}<b>स्मार्ट ऑटो-फोल्डर्स</b><small>आपोआप वर्गीकरण</small></div>
+      <div class="lb-folds">
+        ${card('f1', 'x_books', 88, 'मराठी साहित्य', MR(cnt('साहित्य')) + ' पुस्तके • कादंबरी, कथा', "TL.books('साहित्य')")}
+        ${card('f2', 'target', 64, 'स्पर्धा परीक्षा', MR(cnt('स्पर्धा')) + ' पुस्तके • चालू घडामोडी', "TL.books('स्पर्धा')")}
+        ${card('f3', 'sprout', 64, 'शेतीविषयक', MR(farm) + ' मार्गदर्शिका • बाजारभाव', "TL.books('शेती')")}
+        ${card('f4', 'pdf', 64, 'PDF व नोट्स', MR(docs) + ' फाइल्स • स्वतःच्या नोट्स', "TL.files('docs')")}
+        ${card('f5', 'x_phones', 110, 'ऑडिओ व लेक्चर्स', MR(auds) + ' फाइल्स • व्हॉईस नोट्स', "TL.go('audio')")}
+        ${card('f6', 'lock', 64, 'खाजगी फोल्डर', (priv ? MR(priv) + ' • ' : '') + 'PIN लॉक • आठवणी, कागदपत्रे', "TL.openPrivate()")}
+      </div>
+      <div class="lb-sec">${I('ai', 20)}<b>अभ्यास साधने</b></div>
+      <div class="lb-tools">
+        <button class="lb-tool" onclick="TL.go('cards')">${I('target', 40)}<b>आजचं रिविजन</b><small>${due ? MR(due) + ' कार्ड्स देय' : MR(D.cards.length) + ' फ्लॅशकार्ड्स'}</small></button>
+        <button class="lb-tool" onclick="TL.go('focus')">${I('hour', 40)}<b>वाचन फोकस</b><small>${I('flame', 14, 'vertical-align:-2px')} ${MR(streak())} दिवस स्ट्रीक</small></button>
+        <button class="lb-tool" onclick="TL.notes('')">${I('note', 40)}<b>माझ्या नोट्स</b><small>${MR(D.notes.filter((n) => n.type !== 'bookmark').length)} हायलाइट्स व नोट्स</small></button>
+      </div>
+      <div class="lb-store"><div><b>${fmtSize(used)} वापरले${S.est ? ' • ' + fmtSize(Math.max(0, S.est.quota - S.est.usage)) + ' मोकळे' : ''}</b><i class="lb-sbar">${storeBar()}</i><small>${MR(D.items.filter((x) => x.mediaId).length)} फाइल्स ऑफलाइन उपलब्ध</small></div><button class="lb-clean" onclick="TL.go('storage')">${I('clean', 34)}कॅशे साफ करा</button></div>
+    </div>`;
+  }
+  function storeBar() {
+    const s = sizes(); const tot = Math.max(1, s.books + s.audio + s.files + s.mem);
+    const w = (v) => Math.max(v ? 3 : 0, Math.round(v / tot * 100));
+    return `<i style="width:${w(s.books)}%;background:#7c3aed"></i><i style="width:${w(s.audio)}%;background:#0d9488"></i><i style="width:${w(s.files)}%;background:#d97706"></i><i style="width:${w(s.mem)}%;background:#e11d48"></i>`;
+  }
+  function sizes() {
+    const s = { books: 0, audio: 0, files: 0, mem: 0 };
+    D.items.forEach((x) => { const z = x.size || 0; if (x.kind === 'book') s.books += z; else if (x.kind === 'audio') s.audio += z; else s.files += z; });
+    try { s.mem = JSON.parse(localStorage.getItem(MEM_KEY) || '[]').length * 180 * 1024; } catch (e) {}
+    return s;
+  }
+
+  // ---------- २. + जोडा ----------
+  function addSheet() {
+    const cf = chatFiles();
+    const tile = (ill, label, fn, isNew) => `<button class="lb-tile" onclick="TL.closeSheet(true);${fn}">${isNew ? '<em>नवीन</em>' : ''}${I(ill, 52)}<span>${label}</span></button>`;
+    sheet('लायब्ररीत जोडा', `<small class="lb-ssub">पुस्तक, फाइल, ऑडिओ किंवा नोट</small>
+      <div class="lb-tiles">${tile('ebook', 'PDF / ई-बुक', "TL.addKind('book')")}${tile('scan', 'स्कॅन → PDF', 'TL.scanAdd()', 1)}${tile('photo', 'फोटो / व्हिडिओ', "TL.addKind('media')")}${tile('music', 'ऑडिओ फाइल', "TL.addKind('audio')")}
+        ${tile('mic', 'व्हॉईस नोट', 'TL.recordVoice()')}${tile('note', 'नोट लिहा', 'TL.noteEditor()')}${tile('link', 'लिंक सेव्ह', 'TL.linkSave()', 1)}${tile('lock', 'खाजगीत ठेवा', 'TL.addPrivate()')}</div>
+      ${cf.length ? `<div class="lb-cf"><div class="h">${I('ai', 22)}<b>चॅटमधून आलेल्या फाइल्स</b><span>${MR(cf.length)} नवीन</span></div><small>गट व चॅटमध्ये आलेल्या फाइल्स सापडल्या. एक टॅप करा आणि लायब्ररीत जतन करा.</small>
+        ${cf.slice(0, 3).map((f) => `<div class="lb-cfrow">${isPdf(f) ? I('pdf', 36) : isAud(f) ? I('music', 36) : I('folder', 36)}<div><b>${esc(f.name)}</b><small>${esc(f.who)} • ${fmtSize(f.size)}</small></div><button class="lb-pill on" onclick="TL.importChat('${f.mediaId}')">जतन</button></div>`).join('')}</div>` : ''}
+      <div class="lb-foot">${I('folder', 22)}जोडल्यावर टिटवी स्वतः योग्य फोल्डरमध्ये ठेवेल</div>`);
+  }
+  async function addKind(k) {
+    const acc = { book: 'application/pdf,.pdf,.epub,.txt,text/plain', media: 'image/*,video/*', audio: 'audio/*' }[k];
+    const fs = await pickFiles(acc, { multiple: true }); if (!fs.length) return;
+    await addFiles(fs, k === 'book' ? 'book' : k === 'audio' ? 'audio' : 'file'); render();
+  }
+  function noteEditor(id) {
+    const it = id ? byId(id) : null;
+    sheet(it ? 'नोट' : 'नवीन नोट', `<input id="lbNT" class="lb-in" placeholder="शीर्षक" value="${esc(it ? it.title : '')}"><textarea id="lbNB" class="lb-in" rows="8" placeholder="इथे लिहा…">${esc(it ? it.text : '')}</textarea><div class="lb-row"><button class="lb-pill" onclick="TL.dictate('lbNB')">${I('mic', 20)} बोलून लिहा</button></div>`, () => {
+      const t = document.getElementById('lbNT').value.trim(), b = document.getElementById('lbNB').value.trim(); if (!t && !b) return false;
+      if (it) { it.title = t || b.slice(0, 40); it.text = b; it.size = b.length * 2; TEXTS.delete(it.id); } else D.items.unshift({ id: uid('n'), kind: 'note', title: t || b.slice(0, 40), text: b, size: b.length * 2, cat: guessCat(t + ' ' + b), added: Date.now() });
+      save(); toast('नोट जतन ✓'); render();
+    }, 'जतन करा');
+  }
+  function linkSave() {
+    sheet('लिंक सेव्ह करा', `<input id="lbLU" class="lb-in" placeholder="https://…" inputmode="url"><input id="lbLT" class="lb-in" placeholder="नाव (उदा. भरती जाहिरात)">`, () => {
+      let u = document.getElementById('lbLU').value.trim(); if (!u) return false; if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      const t = document.getElementById('lbLT').value.trim() || u.replace(/^https?:\/\//, '').slice(0, 50);
+      D.items.unshift({ id: uid('l'), kind: 'link', title: t, url: u, cat: guessCat(t + u), added: Date.now(), later: true }); save(); toast('लिंक सेव्ह ✓ — "नंतर वाचा" मध्ये'); render();
+    }, 'सेव्ह करा');
+  }
+  async function addPrivate() {
+    if (!D.set.pinHash) { toast('आधी PIN ठरवा'); S.lockNext = 'addPrivate'; S.pinStage = 'new1'; go('lock'); return; }
+    if (!S.unlocked) { S.lockNext = 'addPrivate'; S.pinStage = 'unlock'; go('lock'); return; }
+    const fs = await pickFiles('', { multiple: true }); if (!fs.length) return; await addFiles(fs, 'auto', { private: true }); if (S.view !== 'private') go('private'); else render();
+  }
+  // व्हॉईस नोट (नंतर नोट्स/पुस्तकाशी जोडता येते)
+  let rec = null;
+  async function recordVoice(cb) {
+    if (!navigator.mediaDevices || !window.MediaRecorder) { alert('या फोनमध्ये रेकॉर्डिंग चालत नाही.'); return; }
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { alert('मायक्रोफोनची परवानगी मिळाली नाही. फोन सेटिंग्जमध्ये टिटवीला मायक्रोफोन परवानगी द्या.'); return; }
+    const chunks = []; const r = new MediaRecorder(stream); r.ondataavailable = (e) => e.data.size && chunks.push(e.data); const t0 = Date.now(); rec = { r, stream };
+    let tm = setInterval(() => { const el = document.getElementById('lbRecT'); if (el) { const s = Math.round((Date.now() - t0) / 1000); el.textContent = MR(Math.floor(s / 60)) + ':' + MR(String(s % 60).padStart(2, '0')); } if (Date.now() - t0 > 600000) stop(); }, 300);
+    const stop = () => { clearInterval(tm); try { r.state !== 'inactive' && r.stop(); } catch (e) {} };
+    r.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop()); rec = null;
+      const blob = new Blob(chunks, { type: r.mimeType || 'audio/webm' }); const dur = (Date.now() - t0) / 1000;
+      if (dur < 1) { closeSheet(true); return; }
+      const mediaId = await media().put(blob);
+      if (cb) { closeSheet(true); cb({ mediaId, dur, size: blob.size, mime: blob.type }); return; }
+      const title = (document.getElementById('lbRecN') || {}).value || ('व्हॉईस नोट ' + new Date().toLocaleString('mr-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+      D.items.unshift({ id: uid('v'), kind: 'audio', title, name: title + '.webm', mime: blob.type, size: blob.size, mediaId, cat: guessCat(title), added: Date.now(), audio: { sub: 'voice', pos: 0, dur, marks: [], chapters: [] } }); save(); closeSheet(true); toast('व्हॉईस नोट जतन ✓'); render();
+    };
+    r.start();
+    sheet('रेकॉर्डिंग सुरू…', `<div class="lb-rec"><span class="lb-recdot"></span><b id="lbRecT">०:००</b></div>${cb ? '' : '<input id="lbRecN" class="lb-in" placeholder="नाव (ऐच्छिक)">'}<button class="lb-grad lb-big" onclick="TL.stopRec()">थांबवा व जतन करा</button>`, null, null, () => { stop(); });
+    TL.stopRec = stop;
+  }
+  function dictate(id) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('बोलून लिहिण्याची सोय नाही — कीबोर्डवरील 🎤 वापरा'); document.getElementById(id)?.focus(); return; }
+    const r = new SR(); r.lang = 'mr-IN'; r.onresult = (e) => { const el = document.getElementById(id); if (el) { el.value = (el.value + ' ' + e.results[0][0].transcript).trim(); el.dispatchEvent(new Event('input')); } }; r.onerror = () => toast('आवाज ओळखता आला नाही'); r.start(); toast('बोला…');
+  }
+
+  // ---------- ३. शोध ----------
+  let sTimer = null;
+  function searchView() {
+    const types = [['all', 'सगळे'], ['book', 'पुस्तकांत'], ['note', 'नोट्स'], ['audio', 'ऑडिओ'], ['file', 'फाइल्स']];
+    const dates = { any: 'कधीही', today: 'आज', week: 'या आठवड्यात', month: 'या महिन्यात' };
+    return `<div class="lb-pg">
+      <div class="lb-top"><button class="lb-circ" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button>
+        <label class="lb-sfield"><span class="lb-sico">${ic('search', 18)}</span><span class="sr">शोधा</span><input id="lbQ" value="${esc(S.q)}" placeholder="नाव, टॅग, तारीख किंवा मजकूर…" oninput="TL.qIn(this.value)" autocomplete="off">${S.q ? `<button class="lb-x" onclick="TL.qIn('');document.getElementById('lbQ').value=''" aria-label="पुसा">${ic('x', 14)}</button>` : ''}</label>
+        <button class="lb-grad lb-micc" onclick="TL.voiceSearch()" aria-label="बोलून शोधा">${ic('mic', 20)}</button></div>
+      <div class="lb-chips">${types.map(([k, l]) => chip(S.qType === k, l + (S.qCounts ? ' ' + MR(S.qCounts[k] || 0) : ''), `TL.qType('${k}')`)).join('')}</div>
+      <div class="lb-row pad"><button class="lb-dash" onclick="TL.qTagPick()">${I('tag', 20)}टॅग: ${S.qTag ? catName(S.qTag) : 'सगळे'} ▾</button><button class="lb-dash" onclick="TL.qDatePick()">${I('cal', 20)}तारीख: ${dates[S.qDate]} ▾</button></div>
+      <div id="lbSRes">${S.q ? '<div class="lb-load">शोधत आहे…</div>' : recentHtml()}</div></div>`;
+  }
+  const recentHtml = () => `<div class="lb-recent">${(D.set.recent || []).length ? 'अलीकडचे शोध:' + D.set.recent.map((r) => `<button class="lb-pill" onclick="TL.qSet('${esc(r).replace(/'/g, '')}')">${esc(r)}</button>`).join('') : '<div class="lb-hint">पुस्तकाचं नाव, लेखक, टॅग (उदा. शेती), तारीख किंवा पुस्तकाच्या आतला कोणताही शब्द शोधा. एकदा उघडलेल्या PDF च्या आतलाही मजकूर सापडतो.</div>'}</div>`;
+  async function runSearch() {
+    const box = document.getElementById('lbSRes'); if (!box) return;
+    const q = S.q.trim().toLowerCase(); if (!q) { S.qCounts = null; box.innerHTML = recentHtml(); return; }
+    const now = Date.now(); const inDate = (t) => S.qDate === 'any' || (S.qDate === 'today' && dayKey(t) === dayKey()) || (S.qDate === 'week' && now - t < 7 * DAY) || (S.qDate === 'month' && now - t < 31 * DAY);
+    const pool = D.items.filter((x) => visible(x) && (!S.qTag || x.cat === S.qTag) && inDate(x.added));
+    const mark = (s) => esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (m) => `<mark>${m}</mark>`);
+    const snip = (t, i) => { const a = Math.max(0, i - 40); return (a ? '…' : '') + t.slice(a, i + q.length + 70).replace(/\s+/g, ' ') + '…'; };
+    const inText = [];
+    for (const it of pool.filter((x) => x.kind === 'book' || x.kind === 'note' || isPdf(x))) {
+      const pages = await textOf(it); if (!pages) continue;
+      for (let p = 0; p < pages.length && inText.length < 30; p++) { const t = pages[p] || ''; const i = t.toLowerCase().indexOf(q); if (i >= 0) inText.push({ it, p: p + 1, s: snip(t, i) }); }
+    }
+    const titleHit = pool.filter((x) => (x.title + ' ' + (x.name || '') + ' ' + catName(x.cat) + ' ' + (x.text || '') + ' ' + new Date(x.added).toLocaleDateString('mr-IN')).toLowerCase().includes(q));
+    const notes = D.notes.filter((n) => ((n.text || '') + ' ' + (n.note || '') + ' ' + (n.q || '')).toLowerCase().includes(q) && (!byId(n.itemId) || visible(byId(n.itemId))));
+    const aud = pool.filter((x) => x.kind === 'audio' && (x.title.toLowerCase().includes(q) || (x.audio.marks || []).some((m) => (m.label || '').toLowerCase().includes(q)) || (x.audio.chapters || []).some((c) => (c.title || '').toLowerCase().includes(q)) || D.notes.some((n) => n.itemId === x.id && (n.text || '').toLowerCase().includes(q))));
+    const files = titleHit.filter((x) => x.kind === 'file' || x.kind === 'link' || x.kind === 'saved');
+    S.qCounts = { all: inText.length + titleHit.length + notes.length + aud.length, book: inText.length + titleHit.filter((x) => x.kind === 'book').length, note: notes.length + titleHit.filter((x) => x.kind === 'note').length, audio: aud.length, file: files.length };
+    document.querySelectorAll('.lb-pg .lb-chips .lb-chip').forEach((b, i) => { const k = ['all', 'book', 'note', 'audio', 'file'][i]; b.textContent = ['सगळे', 'पुस्तकांत', 'नोट्स', 'ऑडिओ', 'फाइल्स'][i] + ' ' + MR(S.qCounts[k] || 0); });
+    const T = S.qType; let h = '';
+    const books = titleHit.filter((x) => x.kind === 'book' || x.kind === 'note');
+    if ((T === 'all' || T === 'book') && (inText.length || books.length)) h += `<div class="lb-sec">${I('ebook', 24)}<b>पुस्तकांत व नावांत</b></div><div class="lb-list">${books.map((x) => `<button class="lb-li" onclick="TL.open('${x.id}')">${cover(x, 36, 52)}<div><b>${mark(x.title)}</b><small>${catName(x.cat)} • ${ago(x.added)}</small></div></button>`).join('')}${inText.map((r) => `<button class="lb-li" onclick="TL.open('${r.it.id}',${r.p})">${cover(r.it, 36, 52)}<div><b>${esc(r.it.title)} • पान ${MR(r.p)}</b><small class="snip">${mark(r.s)}</small></div></button>`).join('')}</div>`;
+    if ((T === 'all' || T === 'note') && notes.length) h += `<div class="lb-sec">${I('note', 24)}<b>तुमचे हायलाइट्स व नोट्स</b></div>${notes.slice(0, 20).map((n) => `<button class="lb-hl" onclick="TL.open('${n.itemId}',${n.page || 1})"><span>“${mark(n.text || n.q || '')}”</span>${n.note ? `<small>नोट: ${mark(n.note)}</small>` : ''}<small>${esc((byId(n.itemId) || {}).title || '')}${n.page ? ' • पान ' + MR(n.page) : ''}</small></button>`).join('')}`;
+    if ((T === 'all' || T === 'audio') && aud.length) h += `<div class="lb-sec">${I('music', 24)}<b>ऑडिओ (नाव, बुकमार्क, नोट्स)</b></div><div class="lb-list">${aud.map((x) => `<button class="lb-li" onclick="TL.open('${x.id}')">${I(x.audio.sub === 'voice' ? 'mic' : 'music', 40)}<div><b>${mark(x.title)}</b><small>${MR(Math.round((x.audio.dur || 0) / 60))} मि.</small></div></button>`).join('')}</div>`;
+    if ((T === 'all' || T === 'file') && files.length) h += `<div class="lb-sec">${I('folder', 24)}<b>फाइल्स, लिंक्स व सेव्ह</b></div><div class="lb-list">${files.map((x) => `<button class="lb-li" onclick="TL.open('${x.id}')">${fileIcon(x, 40)}<div><b>${mark(x.title)}</b><small>${fmtSize(x.size)} • ${ago(x.added)}</small></div></button>`).join('')}</div>`;
+    box.innerHTML = h || `<div class="lb-load">“${esc(S.q)}” सापडलं नाही. PDF च्या आतला मजकूर शोधायला ते पुस्तक एकदा उघडा.</div>`;
+  }
+  function qIn(v) { S.q = v; clearTimeout(sTimer); sTimer = setTimeout(() => { runSearch(); if (v.trim().length > 2) { D.set.recent = [v.trim()].concat((D.set.recent || []).filter((r) => r !== v.trim())).slice(0, 6); save(); } }, 350); }
+  function voiceSearch() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (S.view !== 'search') go('search');
+    if (!SR) { toast('बोलून शोधण्याची सोय नाही — कीबोर्डवरील 🎤 वापरा'); setTimeout(() => document.getElementById('lbQ')?.focus(), 100); return; }
+    const r = new SR(); r.lang = 'mr-IN'; r.onresult = (e) => { const v = e.results[0][0].transcript; S.q = v; const el = document.getElementById('lbQ'); if (el) el.value = v; runSearch(); }; r.onerror = () => toast('आवाज ओळखता आला नाही'); r.start(); toast('बोला…');
+  }
+
+  // ---------- ४. पुस्तक कपाट ----------
+  function booksView() {
+    let list = D.items.filter((x) => x.kind === 'book' && visible(x) && !x.private);
+    if (S.bookCat !== 'all' && S.bookCat !== 'free') list = list.filter((x) => x.cat === S.bookCat);
+    const sorts = { recent: (a, b) => (b.opened || b.added) - (a.opened || a.added), name: (a, b) => a.title.localeCompare(b.title, 'mr'), progress: (a, b) => (b.pages ? b.page / b.pages : 0) - (a.pages ? a.page / a.pages : 0) };
+    list.sort(sorts[S.bookSort]);
+    const all = D.items.filter((x) => x.kind === 'book' && !x.private);
+    const now = all.filter((x) => x.opened).sort((a, b) => b.opened - a.opened)[0];
+    const chips = chip(S.bookCat === 'all', 'सगळी', "TL.bookCat('all')") + CATS.map(([k, l, ill]) => chip(S.bookCat === k, l, `TL.bookCat('${k}')`, ill)).join('') + chip(S.bookCat === 'free', 'मोफत (इंटरनेट)', "TL.bookCat('free')", 'cloud');
+    const tints = ['t1', 't2', 't3', 't4'];
+    let body = '';
+    if (S.bookCat === 'free') body = freeHtml();
+    else {
+      if (now && S.bookCat === 'all') {
+        const pct = now.pages ? Math.round(now.page / now.pages * 100) : 0;
+        body += `<div class="lb-sec">${I('flame', 22)}<b>आता वाचत आहात</b></div><div class="lb-now">${cover(now, 98, 150)}<div><b class="t">${esc(now.title)}</b><small>${catName(now.cat)}${now.pages ? ' • ' + MR(now.pages) + ' पानं' : ''}</small><i class="lb-bar big"><i style="width:${pct}%"></i></i><small>${MR(pct)}% • पान ${MR(now.page || 1)}${now.pages ? ' / ' + MR(now.pages) : ''}</small><span class="lb-off">${ic('check', 12)} ऑफलाइन</span><button class="lb-pbtn" onclick="TL.open('${now.id}')">पुढे वाचा ${ic('back', 15, 'style="transform:rotate(180deg)"')}</button></div></div>`;
+      }
+      body += `<div class="lb-sec">${I('ebook', 22)}<b>तुमचं पुस्तक कपाट</b><small>${MR(list.length)}</small></div>`;
+      body += list.length ? `<div class="lb-shelf">${list.map((x, i) => { const pct = x.pages ? Math.round(x.page / x.pages * 100) : 0; return `<div class="lb-bk ${tints[i % 4]}"><button class="lb-bkm" onclick="TL.open('${x.id}')">${cover(x, 62, 94)}<span><b>${esc(x.title)}</b><small>${catName(x.cat)}${x.pinned ? ' • पिन' : ''}</small><small class="pc">${x.pages ? MR(pct) + '% वाचले' : 'नवीन'}</small><i class="lb-bar"><i style="width:${pct}%"></i></i></span></button><button class="lb-dots" onclick="TL.itemMenu('${x.id}')" aria-label="पर्याय">${ic('more', 18)}</button></div>`; }).join('')}</div>`
+        : empty('ebook', S.bookCat === 'all' ? 'अजून पुस्तकं नाहीत' : catName(S.bookCat) + ' मध्ये अजून काही नाही', 'फोनमधली PDF / ई-बुक जोडा — ॲपमध्येच वाचा, हायलाइट करा, ऐका.', `<button class="lb-grad lb-pbtn" onclick="TL.addKind('book')">${ic('plus', 16)} PDF जोडा</button>`);
+      body += `<button class="lb-lowram ${D.set.lowRam ? 'on' : ''}" onclick="TL.toggleSet('lowRam')">${I('heat', 40)}<span><b>लो-रॅम मोड ${D.set.lowRam ? 'चालू' : 'बंद'}</b><small>मोठी PDF पानानुसार उघडते, फोन अडकत नाही</small></span><i class="lb-sw ${D.set.lowRam ? 'on' : ''}"><i></i></i></button>`;
+    }
+    return `<div class="lb-pg">${head('पुस्तके', MR(all.length) + ' पुस्तके • सगळी ऑफलाइन', 'ebook', `<button class="lb-circ" onclick="TL.bookSortPick()" aria-label="क्रम">${ic('filter', 20)}</button><button class="lb-grad lb-add" onclick="TL.addKind('book')">${ic('plus', 15)}PDF</button>`)}<div class="lb-chips">${chips}</div>${body}</div>`;
+  }
+  function freeHtml() {
+    const F = S.free;
+    return `<form class="lb-sfield wide" onsubmit="event.preventDefault();TL.freeSearch(document.getElementById('lbFQ').value)"><span class="lb-sico">${ic('search', 18)}</span><span class="sr">मोफत पुस्तक शोधा</span><input id="lbFQ" value="${esc(F.q)}" placeholder="पुस्तक किंवा लेखक (इंग्रजीत)…"><button class="lb-pill on" type="submit">शोधा</button></form>
+      <div class="lb-hint">Project Gutenberg ची ७०,००० पेक्षा जास्त मोफत व कायदेशीर पुस्तकं (बहुतेक इंग्रजी अभिजात). इंटरनेट लागते.</div>
+      ${F.err ? `<div class="lb-load">${esc(F.err)}</div>` : ''}${F.loading ? '<div class="lb-load">पुस्तकं आणत आहे…</div>' : `<div class="lb-list">${F.list.map((b) => `<a class="lb-li" href="${esc(b.read)}" target="_blank" rel="noopener">${b.cover ? `<img class="lb-cover" src="${esc(b.cover)}" alt="" style="width:40px;height:58px" loading="lazy">` : I('ebook', 40)}<div><b>${esc(b.title)}</b><small>${esc(b.author)}${b.lang ? ' • ' + esc(b.lang) : ''}</small></div>${ic('upr', 16)}</a>`).join('')}</div>`}`;
+  }
+  async function freeSearch(q) {
+    const F = S.free; F.q = (q || '').trim(); F.loading = true; F.err = ''; render();
+    try { const j = await (await fetch('https://gutendex.com/books/?' + (F.q ? 'search=' + encodeURIComponent(F.q) : 'sort=popular'))).json(); F.list = (j.results || []).slice(0, 30).map((b) => ({ title: b.title, author: (b.authors && b.authors[0] && b.authors[0].name) || '', cover: b.formats && b.formats['image/jpeg'], read: `https://www.gutenberg.org/ebooks/${b.id}.html.images`, lang: (b.languages || []).join(', ') })); if (!F.list.length) F.err = 'सापडलं नाही. इंग्रजीत शोधा (उदा. Tagore, Gandhi).'; } catch (e) { F.err = 'इंटरनेटवरून आणता आलं नाही.'; }
+    F.loading = false; render();
+  }
+
+  // ---------- आयटम मेनू ----------
+  function itemMenu(id) {
+    const it = byId(id); if (!it) return;
+    const opts = [];
+    if (it.kind !== 'saved') opts.push({ label: it.pinned ? 'पिन काढा' : 'वर पिन करा', ill: 'bmk', fn: () => { it.pinned = !it.pinned; save(); render(); } });
+    opts.push({ label: it.later ? '"नंतर वाचा" मधून काढा' : 'नंतर वाचा / ऐका', ill: 'hour', fn: () => { it.later = !it.later; save(); render(); toast(it.later ? 'नंतर वाचा रांगेत ✓' : 'रांगेतून काढलं'); } });
+    if (it.kind === 'book' || it.kind === 'file') opts.push({ label: 'श्रेणी बदला (' + catName(it.cat) + ')', ill: 'tag', fn: () => menu('श्रेणी', CATS.map(([k, l, ill]) => ({ label: l, ill, fn: () => { it.cat = k; save(); render(); } }))) });
+    if (it.kind === 'book' && isPdf(it)) opts.push({ label: 'नोट्स व हायलाइट्स', ill: 'note', fn: () => notesOf(it.id) });
+    opts.push({ label: 'नाव बदला', ill: 'note', fn: () => { const n = prompt('नवीन नाव:', it.title); if (n && n.trim()) { it.title = n.trim(); save(); render(); } } });
+    if (it.kind === 'file' || it.kind === 'book') opts.push({ label: 'फोल्डरमध्ये हलवा', ill: 'folder', fn: () => folderPick(it) });
+    opts.push({ label: it.private ? 'खाजगीतून बाहेर काढा' : 'खाजगी फोल्डरमध्ये हलवा', ill: 'lock', fn: () => { if (!it.private && !D.set.pinHash) { toast('आधी PIN ठरवा'); S.pinStage = 'new1'; go('lock'); return; } it.private = !it.private; save(); render(); toast(it.private ? 'खाजगीत हलवलं 🔒' : 'बाहेर काढलं'); } });
+    if (it.mediaId || it.text || it.url) opts.push({ label: 'चॅटमध्ये शेअर करा', ill: 'chat', fn: () => share({ item: it }) });
+    if (it.mediaId) opts.push({ label: 'फोनमध्ये सेव्ह करा', ill: 'cloud', fn: () => download(it) });
+    opts.push({ label: 'लायब्ररीतून काढा', ill: 'dup', red: true, fn: () => removeItem(it) });
+    menu(esc(it.title), opts);
+  }
+  async function removeItem(it, silent) {
+    if (!silent && !confirm(`"${it.title}" काढायचं? फोनमधूनही ही प्रत जाईल.`)) return;
+    D.items = D.items.filter((x) => x !== it); D.notes = D.notes.filter((n) => n.itemId !== it.id); D.cards = D.cards.filter((c) => c.itemId !== it.id);
+    const sharedUse = it.mediaId && (it.src || D.items.some((x) => x.mediaId === it.mediaId));
+    if (it.mediaId && !sharedUse) media().del(it.mediaId); if (it.textId) media().del(it.textId);
+    TEXTS.delete(it.id); save(); if (!silent) { toast('काढलं'); render(); }
+  }
+  async function download(it) { const u = await media().url(it.mediaId); if (!u) { toast('फाइल सापडली नाही'); return; } const a = document.createElement('a'); a.href = u; a.download = it.name || (it.title + (isPdf(it) ? '.pdf' : '')); a.click(); toast('फोनमध्ये सेव्ह करत आहे…'); }
+  function folderPick(it) {
+    const opts = D.folders.map((f) => ({ label: f.name, ill: 'folder', fn: () => { it.folder = f.id; save(); render(); toast('हलवलं ✓'); } }));
+    opts.push({ label: '+ नवीन फोल्डर', ill: 'folderg', fn: () => { const n = prompt('फोल्डरचं नाव:'); if (n && n.trim()) { const f = { id: uid('d'), name: n.trim() }; D.folders.push(f); it.folder = f.id; save(); render(); } } });
+    if (it.folder) opts.push({ label: 'फोल्डरमधून काढा', ill: 'dup', fn: () => { it.folder = ''; save(); render(); } });
+    menu('फोल्डर निवडा', opts);
+  }
+
+  // ---------- उघडा ----------
+  async function open(id, page) {
+    const it = byId(id); if (!it) return;
+    if (it.private && !S.unlocked) { S.lockNext = 'open:' + id; S.pinStage = 'unlock'; go('lock'); return; }
+    it.opened = Date.now(); save();
+    if (it.kind === 'book' || (it.kind === 'file' && (isPdf(it) || isTxt(it)))) { if (/\.epub$/i.test(it.name || '')) { download(it); toast('EPUB फोनच्या ई-बुक ॲपमध्ये उघडा'); return; } if (TL.openReader) TL.openReader(it, page); return; }
+    if (it.kind === 'audio') { S.audioId = it.id; if (TL.playAudio) TL.playAudio(it); go('audio'); return; }
+    if (it.kind === 'note') { noteEditor(it.id); return; }
+    if (it.kind === 'link') { window.open(it.url, '_blank', 'noopener'); it.later = false; save(); return; }
+    if (it.kind === 'saved') { savedOpen(it); return; }
+    if (isImg(it)) { if (window.openMediaFull) window.openMediaFull(it.mediaId); return; }
+    if (isVid(it)) { const u = await media().url(it.mediaId); sheet(esc(it.title), `<video class="lb-video" src="${u}" controls playsinline autoplay></video>`); return; }
+    download(it);
+  }
+
+  // ---------- १२. सेव्ह केलेले ----------
+  function chBookmarks() {
+    try {
+      const bm = JSON.parse(localStorage.getItem('titvi_ch_bookmarks') || '[]'); const chs = JSON.parse(localStorage.getItem('titvi_channels_v2') || '[]');
+      return bm.map((b) => { const c = (Array.isArray(chs) ? chs : []).find((x) => x.id === b.ch); if (!c) return null; const p = b.pid ? (c.posts || []).find((x) => x.id === b.pid) : null; const n = b.note ? (c.notes || []).find((x) => x.id === b.note) : null; const o = p || n; if (!o) return null; return { id: 'cb_' + (b.pid || b.note), kind: 'saved', virtual: true, title: o.title || o.text || o.q || 'पोस्ट', text: o.text || o.body || o.q || o.title || '', stype: o.type === 'quiz' || o.type === 'poll' ? 'quiz' : o.mediaId ? 'pdf' : 'text', opts: o.options, correct: o.answer != null ? o.answer : o.correct, mediaId: o.mediaId || '', mime: o.mime || '', src: { from: 'channel', who: c.name }, added: b.time || Date.now(), cat: guessCat(o.text || o.title) }; }).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  function savedView() {
+    const all = D.items.filter((x) => x.kind === 'saved').concat(chBookmarks());
+    const srcs = [['all', 'सगळे', ''], ['chat', 'चॅट', 'chat'], ['group', 'गट', 'group'], ['channel', 'चॅनल', 'mega'], ['reel', 'रील्स', 'clap'], ['status', 'स्टेटस', 'ring']];
+    const list = all.filter((x) => S.savedSrc === 'all' || (x.src && x.src.from === S.savedSrc)).sort((a, b) => b.added - a.added);
+    const tags = {}; all.forEach((x) => { const t = catName(x.cat); tags[t] = (tags[t] || 0) + 1; });
+    const cols = [[], []]; list.forEach((x, i) => cols[i % 2].push(x));
+    const card = (x) => {
+      const src = `<span class="lb-src">${{ chat: 'चॅट', group: 'गट', channel: 'चॅनल', reel: 'रील', status: 'स्टेटस' }[x.src && x.src.from] || 'सेव्ह'}${x.src && x.src.who ? ' • ' + esc(x.src.who) : ''}</span>`;
+      const tap = x.virtual ? `TL.savedOpenV('${x.id}')` : `TL.open('${x.id}')`;
+      if ((x.stype === 'image' || x.stype === 'video') && (x.mediaId || x.img)) return `<button class="lb-sv img" onclick="${tap}">${x.mediaId ? `<img data-media="${esc(x.mediaId)}" alt="">` : `<img src="${esc(x.img)}" alt="">`}${x.stype === 'video' ? `<i class="lb-play">${ic('play', 14)}</i>` : ''}<span class="lb-svcap">${src}</span></button>`;
+      if (x.stype === 'quiz' && x.opts) return `<button class="lb-sv" onclick="${tap}">${src}<b>${esc(x.text || x.title)}</b>${x.opts.map((o, k) => `<span class="lb-opt ${k === x.correct ? 'ok' : ''}">${esc(o)}${k === x.correct ? ' ✓' : ''}</span>`).join('')}</button>`;
+      return `<button class="lb-sv ${x.stype === 'rate' ? 'rate' : ''}" onclick="${tap}">${src}<span class="lb-svt">${esc((x.text || x.title).slice(0, 220))}</span>${x.later ? '<em>नंतर वाचा</em>' : ''}</button>`;
+    };
+    return `<div class="lb-pg">${head('सेव्ह केलेले', 'चॅट, गट, चॅनल, रील्स व स्टेटसमधून • ' + MR(all.length), 'bmk', `<button class="lb-circ" onclick="TL.go('search')" aria-label="शोधा">${ic('search', 20)}</button>`)}
+      <div class="lb-chips">${srcs.map(([k, l, ill]) => chip(S.savedSrc === k, l, `TL.savedSrc('${k}')`, ill)).join('')}</div>
+      ${all.length ? `<div class="lb-tagbar">${I('ai', 22)}<span>आपोआप टॅग: <b>${Object.entries(tags).slice(0, 4).map(([t, n]) => esc(t) + ' ' + MR(n)).join(' • ')}</b></span></div>` : ''}
+      ${list.length ? `<div class="lb-mason"><div>${cols[0].map(card).join('')}</div><div>${cols[1].map(card).join('')}</div></div>` : empty('bmk', 'अजून काही सेव्ह केलं नाही', 'स्टेटस पाहताना ⋮ → "लायब्ररीत सेव्ह" किंवा चॅनलमध्ये 🔖 दाबा — इथे जमा होईल.')}</div>`;
+  }
+  function savedOpen(x) {
+    const body = (x.stype === 'image' || x.stype === 'video') && (x.mediaId || x.img) ? (x.mediaId ? `<img class="lb-video" data-media="${esc(x.mediaId)}" alt="">` : `<img class="lb-video" src="${esc(x.img)}" alt="">`) : `<p class="lb-ptext">${esc(x.text || x.title)}</p>`;
+    sheet('सेव्ह', body + `<div class="lb-row">${x.virtual ? '' : `<button class="lb-pill" onclick="TL.closeSheet(true);TL.itemMenu('${x.id}')">पर्याय</button>`}<button class="lb-pill" onclick="TL.copy(${JSON.stringify(x.text || x.title).replace(/"/g, '&quot;')})">मजकूर कॉपी</button>${x.mediaId && x.stype === 'pdf' && window.libOpenMedia ? `<button class="lb-pill on" onclick="TL.closeSheet(true);window.libOpenMedia('${x.mediaId}','${esc(x.title).replace(/'/g, '')}.pdf','application/pdf')">PDF उघडा</button>` : ''}</div>`);
+    hydrate();
+  }
+
+  // ---------- १३. फाइल्स व मीडिया ----------
+  function filesView() {
+    const all = D.items.filter((x) => (x.kind === 'file' || x.kind === 'note' || x.kind === 'link') && !x.private);
+    const types = [['all', 'सगळे', ''], ['pdf', 'PDF', 'pdf'], ['img', 'फोटो', 'photo'], ['vid', 'व्हिडिओ', 'clap'], ['docs', 'कागदपत्रे', 'folderr'], ['note', 'नोट्स', 'note'], ['link', 'लिंक्स', 'link']];
+    const f = { all: () => true, pdf: isPdf, img: isImg, vid: isVid, docs: (x) => x.kind === 'file' && !isImg(x) && !isVid(x), note: (x) => x.kind === 'note', link: (x) => x.kind === 'link' };
+    let list = all.filter(f[S.fileType] || f.all);
+    if (S.folder) list = list.filter((x) => (S.folder === '_exam' ? x.cat === 'स्पर्धा' : S.folder === '_farm' ? x.cat === 'शेती' : x.folder === S.folder));
+    const sorts = { date: (a, b) => b.added - a.added, size: (a, b) => (b.size || 0) - (a.size || 0), name: (a, b) => a.title.localeCompare(b.title, 'mr') };
+    list.sort(sorts[S.fileSort]);
+    const dups = dupGroups(); const dupN = dups.reduce((a, g) => a + g.length - 1, 0); const dupSz = dups.reduce((a, g) => a + g.slice(1).reduce((s, x) => s + (x.size || 0), 0), 0);
+    const big = D.items.filter((x) => (x.size || 0) > 50 * 1048576).length;
+    const folders = [{ id: '_exam', name: 'परीक्षा पेपर्स', ill: 'folder', n: all.filter((x) => x.cat === 'स्पर्धा').length }, { id: '_farm', name: 'शेती माहिती', ill: 'folderg', n: all.filter((x) => x.cat === 'शेती').length }].concat(D.folders.map((d) => ({ id: d.id, name: d.name, ill: 'folder', n: all.filter((x) => x.folder === d.id).length })));
+    const tot = all.reduce((a, x) => a + (x.size || 0), 0);
+    return `<div class="lb-pg">${head('फाइल्स व मीडिया', MR(all.length) + ' फाइल्स • ' + fmtSize(tot), 'folder', `<button class="lb-circ" onclick="TL.toggleGrid()" aria-label="${S.fileGrid ? 'यादी दृश्य' : 'ग्रिड दृश्य'}">${ic(S.fileGrid ? 'list' : 'grid', 19)}</button>`)}
+      <div class="lb-chips">${types.map(([k, l, ill]) => chip(S.fileType === k, l + ' ' + MR(all.filter(f[k]).length), `TL.fileType('${k}')`, ill)).join('')}</div>
+      ${dupN ? `<button class="lb-warn" onclick="TL.dupSheet()"><span class="lb-badge">${I('dup', 42)}<i>${MR(dupN)}</i></span><span><b>सारख्या फाइल्स सापडल्या</b><small>एक ठेवा, दुसरी काढा • ${fmtSize(dupSz)} मोकळे</small></span><i class="lb-pill org">पहा</i></button>` : ''}
+      <div class="lb-sec">${I('folder', 22)}<b>फोल्डर्स</b><button class="lb-link" onclick="TL.newFolder()">+ नवीन</button></div>
+      <div class="lb-frow">${S.folder ? `<button class="lb-fc on" onclick="TL.setFolder('')">${I('dup', 40)}<b>सगळ्या फाइल्स</b><small>फिल्टर काढा</small></button>` : ''}${folders.map((d) => `<button class="lb-fc ${S.folder === d.id ? 'on' : ''}" onclick="TL.setFolder('${d.id}')">${I(d.ill, 46)}<b>${esc(d.name)}</b><small>${MR(d.n)} फाइल्स</small></button>`).join('')}<button class="lb-fc" onclick="TL.openPrivate()">${I('folderr', 46)}<b>कागदपत्रे</b><small>लॉक • ${MR(D.items.filter((x) => x.private).length)}</small></button></div>
+      <div class="lb-sec">${I('hour', 22)}<b>${S.folder ? 'या फोल्डरमधील' : 'अलीकडच्या'} फाइल्स</b><button class="lb-link" onclick="TL.fileSortPick()">क्रम: ${{ date: 'तारीख', size: 'आकार', name: 'नाव' }[S.fileSort]} ▾</button></div>
+      ${list.length ? (S.fileGrid ? `<div class="lb-fgrid">${list.map((x) => `<button class="lb-fg" onclick="TL.open('${x.id}')" oncontextmenu="event.preventDefault();TL.itemMenu('${x.id}')">${isImg(x) ? `<img data-media="${esc(x.mediaId)}" alt="">` : fileIcon(x, 54)}<small>${esc(x.title)}</small></button>`).join('')}</div>`
+        : `<div class="lb-list">${list.map((x) => `<div class="lb-li"><button class="lb-lim" onclick="TL.open('${x.id}')">${fileIcon(x, 40)}<div><b>${esc(x.title)}</b><small>${x.src ? (x.src.from === 'group' ? 'गट: ' : 'चॅट: ') + esc(x.src.who) + ' • ' : ''}${ago(x.added)}</small></div><span class="lb-size ${(x.size || 0) > 50 * 1048576 ? 'big' : ''}">${x.kind === 'link' ? 'लिंक' : fmtSize(x.size)}</span></button><button class="lb-dots" onclick="TL.itemMenu('${x.id}')" aria-label="पर्याय">${ic('more', 18)}</button></div>`).join('')}</div>`)
+        : empty('folder', 'इथे अजून फाइल्स नाहीत', 'फोटो, व्हिडिओ, PDF, नोट्स किंवा लिंक्स जोडा.', `<button class="lb-grad lb-pbtn" onclick="TL.addSheet()">${ic('plus', 16)} जोडा</button>`)}
+      ${big ? `<button class="lb-bottom" onclick="TL.go('storage')">${I('heat', 30)}<span>${MR(big)} मोठ्या फाइल्स (५० MB+) फोन भरवत आहेत</span><b>तपासा ›</b></button>` : ''}</div>`;
+  }
+  function fileIcon(x, s) {
+    if (isImg(x) && x.mediaId) return `<img class="lb-thumb" data-media="${esc(x.mediaId)}" alt="" style="width:${s}px;height:${s}px">`;
+    if (x.cover) return `<img class="lb-thumb" src="${x.cover}" alt="" style="width:${s}px;height:${s}px">`;
+    return I(isPdf(x) ? 'pdf' : isVid(x) ? 'clap' : isAud(x) ? 'music' : x.kind === 'note' ? 'note' : x.kind === 'link' ? 'link' : x.kind === 'saved' ? 'bmk' : 'folder', s);
+  }
+  function dupGroups() { const m = {}; D.items.forEach((x) => { if (!x.hash || x.hash.startsWith('m:')) return; (m[x.hash] = m[x.hash] || []).push(x); }); return Object.values(m).filter((g) => g.length > 1); }
+  function dupSheet() {
+    const g = dupGroups(); if (!g.length) { toast('सारख्या फाइल्स नाहीत ✓'); return; }
+    sheet('सारख्या फाइल्स', g.map((grp) => `<div class="lb-dupg">${grp.map((x, i) => `<div class="lb-li">${fileIcon(x, 36)}<div><b>${esc(x.title)}</b><small>${fmtSize(x.size)} • ${ago(x.added)}${i === 0 ? ' • ठेवणार' : ''}</small></div></div>`).join('')}</div>`).join(''), async () => { for (const grp of g) for (const x of grp.slice(1)) await removeItem(x, true); save(); toast('सारख्या फाइल्स काढल्या ✓'); render(); }, 'पहिली ठेवा, बाकी काढा');
+  }
+
+  // ---------- १४. आठवणी ----------
+  function mems() { try { return JSON.parse(localStorage.getItem(MEM_KEY) || '[]'); } catch (e) { return []; } }
+  const memKind = (m) => m.kind === 'photo' ? 'photo' : m.kind === 'voice' ? 'voice' : m.kind === 'rate' ? 'rate' : m.kind === 'video' ? 'video' : 'text';
+  const memText = (m) => ((m.layers || []).find((l) => l.t === 'text') || {}).text || m.caption || '';
+  function memoriesView() {
+    const all = mems().sort((a, b) => b.time - a.time);
+    const chips = [['all', 'सर्व ' + MR(all.length), ''], ['text', 'सुविचार', 'note'], ['photo', 'फोटो', 'photo'], ['voice', 'व्हॉईस', 'mic'], ['rate', 'बाजारभाव', 'sprout'], ['video', 'व्हिडिओ', 'clap']];
+    const list = all.filter((m) => S.memChip === 'all' || memKind(m) === S.memChip);
+    const t = new Date(); const yr = all.find((m) => { const d = new Date(m.time); return d.getDate() === t.getDate() && d.getMonth() === t.getMonth() && d.getFullYear() < t.getFullYear(); });
+    const groups = {}; list.forEach((m) => { const k = new Date(m.time).toLocaleDateString('mr-IN', { month: 'long', year: 'numeric' }); (groups[k] = groups[k] || []).push(m); });
+    const tile = (m) => { const d = new Date(m.time).toLocaleDateString('mr-IN', { day: '2-digit', month: 'short' }); const k = memKind(m);
+      const inner = k === 'photo' ? (m.mediaId ? `<img data-media="${esc(m.mediaId)}" alt="">` : m.img ? `<img src="${esc(m.img)}" alt="">` : '') : k === 'voice' ? `<span class="lb-mwave">${[14, 26, 40, 22, 34, 18, 30, 12].map((h) => `<i style="height:${h}px"></i>`).join('')}</span>` : k === 'rate' && m.rate ? `<span class="lb-mrate"><b>बाजारभाव</b>${m.rate.rows.slice(0, 3).map((r) => `${esc(r[0])} ₹${esc(r[1])}`).join('<br>')}</span>` : k === 'video' ? `<i class="lb-play">${ic('play', 14)}</i>` : `<b class="lb-mtext">${esc(memText(m).slice(0, 60))}</b>`;
+      const bg = k === 'text' || k === 'voice' ? (String(m.bg || '').startsWith('url') ? '' : m.bg || '') : '';
+      return `<button class="lb-mt k-${k}" style="${bg ? 'background:' + esc(bg) : ''}" onclick="TL.memOpen('${esc(m.id)}')">${inner}<span class="lb-mdate">${d}</span>${k === 'voice' ? `<span class="lb-mdur">व्हॉईस ${MR(Math.round((m.voice && m.voice.dur) || 0))} से.</span>` : ''}</button>`; };
+    return `<div class="lb-pg warm">${head('माझ्या आठवणी', 'जुने स्टेटस • फक्त तुम्हाला दिसतात', 'photo', `<span class="lb-privb">${I('lock', 18)}खाजगी</span>`)}
+      <div class="lb-chips">${chips.map(([k, l, ill]) => chip(S.memChip === k, l, `TL.memChip('${k}')`, ill)).join('')}</div>
+      ${yr ? `<div class="lb-yr">${yr.mediaId ? `<img data-media="${esc(yr.mediaId)}" alt="">` : I('cal', 56)}<div><b>मागच्या वर्षी आज</b><small>${new Date(yr.time).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short', year: 'numeric' })} • ${esc(memText(yr).slice(0, 30) || 'स्टेटस')}</small></div><button class="lb-pill" onclick="TL.memRepost('${esc(yr.id)}')">पुन्हा टाका</button></div>` : ''}
+      ${Object.keys(groups).length ? Object.entries(groups).map(([k, arr]) => `<div class="lb-mhead">${I('cal', 24)}<b>${k}</b><i></i><small>${MR(arr.length)} स्टेटस</small></div><div class="lb-mgrid">${arr.map(tile).join('')}</div>`).join('')
+        : empty('photo', 'अजून आठवणी नाहीत', 'तुमचे स्टेटस २४ तासांनंतर इथे खाजगीरीत्या जमा होतात (स्टेटस सेटिंग्जमध्ये "ऑटो-आर्काइव्ह" चालू ठेवा).')}
+      <div class="lb-mbar"><button class="lb-pill gold" onclick="TL.memLock()">${I('lock', 24)}${D.set.memLock ? 'लॉक चालू' : 'PIN लॉक'}</button><button class="lb-grad lb-big" onclick="TL.collage()"><span class="lb-wc">${I('photo', 22)}</span>महिन्याचा कोलाज बनवा</button></div></div>`;
+  }
+  function memOpen(id) {
+    const m = mems().find((x) => x.id === id); if (!m) return;
+    const k = memKind(m);
+    const body = k === 'photo' && (m.mediaId || m.img) ? (m.mediaId ? `<img class="lb-video" data-media="${esc(m.mediaId)}" alt="">` : `<img class="lb-video" src="${esc(m.img)}" alt="">`) : `<div class="lb-mview" style="background:${esc(String(m.bg || '#4c1d95').startsWith('url') ? '#4c1d95' : m.bg || '#4c1d95')}">${esc(memText(m) || (k === 'voice' ? '🎙️ व्हॉईस स्टेटस' : k === 'rate' ? (m.rate ? m.rate.title : '') : 'स्टेटस'))}</div>`;
+    sheet(new Date(m.time).toLocaleDateString('mr-IN', { day: 'numeric', month: 'long', year: 'numeric' }), body + `<div class="lb-row"><button class="lb-pill on" onclick="TL.memRepost('${esc(m.id)}')">पुन्हा स्टेटस टाका</button><button class="lb-pill red" onclick="TL.memDel('${esc(m.id)}')">काढा</button></div>`);
+    hydrate();
+  }
+  function memRepost(id) { closeSheet(true); if (window.openTab) window.openTab('status'); setTimeout(() => { if (window.stRepostMemory) window.stRepostMemory(id); }, 250); }
+  function memDel(id) { if (!confirm('ही आठवण कायमची काढायची?')) return; const a = mems().filter((x) => x.id !== id); try { localStorage.setItem(MEM_KEY, JSON.stringify(a)); } catch (e) {} closeSheet(true); render(); }
+  async function collage() {
+    const now = new Date(); const arr = mems().filter((m) => { const d = new Date(m.time); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+    const pool = (arr.length ? arr : mems()).slice(0, 9); if (!pool.length) { toast('कोलाजसाठी आठवणी नाहीत'); return; }
+    toast('कोलाज बनत आहे…');
+    const N = pool.length <= 4 ? 2 : 3, S2 = 1080, cell = S2 / N, c = document.createElement('canvas'); c.width = S2; c.height = S2 + 120; const x = c.getContext('2d');
+    x.fillStyle = '#1e1b4b'; x.fillRect(0, 0, c.width, c.height);
+    const load = (src) => new Promise((r) => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+    for (let i = 0; i < N * N; i++) {
+      const m = pool[i % pool.length]; const cx = (i % N) * cell, cy = Math.floor(i / N) * cell; let src = m.img || '';
+      if (m.mediaId && memKind(m) === 'photo') src = await media().url(m.mediaId);
+      const im = src ? await load(src) : null;
+      x.save(); x.beginPath(); x.rect(cx + 6, cy + 6, cell - 12, cell - 12); x.clip();
+      if (im) { const k = Math.max(cell / im.width, cell / im.height); x.drawImage(im, cx + (cell - im.width * k) / 2, cy + (cell - im.height * k) / 2, im.width * k, im.height * k); }
+      else { const g = x.createLinearGradient(cx, cy, cx + cell, cy + cell); g.addColorStop(0, '#8b3dff'); g.addColorStop(1, '#ec4899'); x.fillStyle = g; x.fillRect(cx, cy, cell, cell); x.fillStyle = '#fff'; x.font = '700 34px Mukta, sans-serif'; x.textAlign = 'center'; const t = memText(m).slice(0, 40) || 'आठवण'; x.fillText(t.slice(0, 20), cx + cell / 2, cy + cell / 2 - 10); x.fillText(t.slice(20, 40), cx + cell / 2, cy + cell / 2 + 34); }
+      x.restore();
+    }
+    x.fillStyle = '#fff'; x.font = '800 46px Mukta, sans-serif'; x.textAlign = 'center'; x.fillText(now.toLocaleDateString('mr-IN', { month: 'long', year: 'numeric' }) + ' — माझ्या आठवणी', S2 / 2, S2 + 75);
+    c.toBlob(async (b) => { if (!b) return; const f = new File([b], 'कोलाज ' + now.toLocaleDateString('mr-IN', { month: 'long', year: 'numeric' }) + '.jpg', { type: 'image/jpeg' }); await addFiles([f], 'file', { cat: 'इतर' }); const u = URL.createObjectURL(b); sheet('तुमचा कोलाज', `<img class="lb-video" src="${u}" alt="कोलाज"><div class="lb-row"><a class="lb-pill on" href="${u}" download="titvi-collage.jpg">फोनमध्ये सेव्ह</a></div><div class="lb-hint">"फाइल्स व मीडिया" मध्येही जतन केला.</div>`); }, 'image/jpeg', 0.88);
+  }
+  function openMemories() { if (D.set.memLock && !S.unlocked && D.set.pinHash) { S.lockNext = 'memories'; S.pinStage = 'unlock'; go('lock'); return; } go('memories'); }
+  function memLock() { if (!D.set.pinHash) { S.lockNext = 'memlock'; S.pinStage = 'new1'; go('lock'); return; } D.set.memLock = !D.set.memLock; save(); render(); toast(D.set.memLock ? 'आठवणी PIN ने लॉक ✓' : 'आठवणींचा लॉक काढला'); }
+
+  // ---------- १६. स्टोरेज व सुरक्षा ----------
+  function storageView() {
+    const s = sizes(); const tot = s.books + s.audio + s.files + s.mem; const fl = (v) => Math.max(v ? 8 : 0, v);
+    const dupN = dupGroups().reduce((a, g) => a + g.length - 1, 0);
+    const cache = D.items.filter((x) => x.textId || x.cover).length;
+    const sw = (k) => `<button class="lb-sw ${D.set[k] ? 'on' : ''}" onclick="TL.toggleSet('${k}')" role="switch" aria-checked="${!!D.set[k]}" aria-label="बदला"><i></i></button>`;
+    const row = (ill, t, s2, right, fn) => `<div class="lb-srow" ${fn ? `onclick="${fn}"` : ''}><span class="lb-sq">${I(ill, 40)}</span><div><b>${t}</b><small>${s2}</small></div>${right}</div>`;
+    return `<div class="lb-pg">${head('स्टोरेज व सुरक्षा', 'ऑफलाइन व्यवस्थापन', 'clean')}
+      <div class="lb-usage"><div class="h">${I('cloud', 30)}<b>${fmtSize(tot)} वापरले</b><small>${S.est ? 'फोनमध्ये ' + fmtSize(Math.max(0, S.est.quota - S.est.usage)) + ' मोकळे' : 'मोजत आहे…'}</small></div>
+        <div class="lb-ubar"><span style="flex:${fl(s.books)};background:#7c3aed">${s.books > tot * 0.12 ? fmtSize(s.books) : ''}</span><span style="flex:${fl(s.audio)};background:#0d9488">${s.audio > tot * 0.12 ? fmtSize(s.audio) : ''}</span><span style="flex:${fl(s.files)};background:#d97706">${s.files > tot * 0.12 ? fmtSize(s.files) : ''}</span><span style="flex:${fl(s.mem)};background:#e11d48">${s.mem > tot * 0.12 ? fmtSize(s.mem) : ''}</span></div>
+        <div class="lb-uleg"><span>पुस्तके</span><span>ऑडिओ</span><span>फाइल्स</span><span>आठवणी</span></div></div>
+      <div class="lb-sec2">${I('clean', 22)}क्लिनर</div>
+      <div class="lb-card">${row('dup', `सारख्या फाइल्स (${MR(dupN)})`, 'नाव किंवा आकार सारखा', dupN ? '<button class="lb-pill red" onclick="event.stopPropagation();TL.dupSheet()">साफ करा</button>' : '<span class="lb-ok">✓ नाहीत</span>')}
+        ${row('clean', 'इमर्जन्सी कॅशे क्लीनअप', 'शोधासाठी जतन केलेला मजकूर, कव्हर्स, वेव्हफॉर्म', `<button class="lb-pill" onclick="event.stopPropagation();TL.cleanCache()">${MR(cache)} आयटम</button>`)}
+        ${row('heat', 'हीट गार्ड', 'बॅटरी कमी असताना पार्श्वभूमीतलं काम थांबवा', sw('heatGuard'))}
+        ${row('hour', 'जुने कॅशे आपोआप साफ', 'न उघडलेल्या पुस्तकांचा मजकूर-कॅशे', `<button class="lb-pill" onclick="event.stopPropagation();TL.autoCleanPick()">${D.set.autoClean ? MR(D.set.autoClean) + ' दिवस' : 'कधीच नाही'} ▾</button>`)}</div>
+      <div class="lb-sec2">${I('lock', 22)}सुरक्षा व बॅकअप</div>
+      <div class="lb-card">${row('lock', 'PIN लॉक व लपवलेला फोल्डर', D.set.pinHash ? 'PIN ठरलेला आहे • बदलण्यासाठी टॅप' : 'खाजगी कागदपत्रे व आठवणी सुरक्षित ठेवा', ic('chev', 16, 'style="color:#98a2b3"'), "TL.pinSetup()")}
+        ${row('cloud', 'बॅकअप', 'हायलाइट्स, बुकमार्क, नोट्स, फ्लॅशकार्ड्स • JSON / TXT', '<button class="lb-pill blue" onclick="event.stopPropagation();TL.backup()">बॅकअप घ्या</button>')}
+        ${row('folder', 'रिस्टोअर', 'आधी घेतलेला बॅकअप (JSON) परत आणा', '<button class="lb-pill" onclick="event.stopPropagation();TL.restore()">निवडा</button>')}</div>
+      <button class="lb-grad lb-big lb-fixbtn" onclick="TL.refreshStore()"><span class="lb-wc">${I('clean', 24)}</span>स्टोरेज रीफ्रेश करा</button>
+      <div class="lb-hint c">तुमचा डेटा फोनमध्येच राहतो • फोन वेगवान राहतो</div></div>`;
+  }
+  async function refreshStore() { try { if (navigator.storage && navigator.storage.estimate) S.est = await navigator.storage.estimate(); } catch (e) {} render(); toast('स्टोरेज मोजलं ✓'); }
+  async function cleanCache(silentDays) {
+    let n = 0;
+    for (const it of D.items) {
+      if (silentDays && (Date.now() - (it.opened || it.added)) < silentDays * DAY) continue;
+      if (it.textId) { await media().del(it.textId); delete it.textId; n++; }
+      if (!silentDays && it.cover) { delete it.cover; n++; }
+      if (!silentDays && it.audio && it.audio.peaks) { delete it.audio.peaks; n++; }
+    }
+    TEXTS.clear(); save(); if (!silentDays) { toast(MR(n) + ' कॅशे आयटम साफ ✓'); render(); }
+  }
+  function backup() {
+    const data = { app: 'titvi-library', v: 2, at: Date.now(), items: D.items.map((x) => { const y = Object.assign({}, x); delete y.cover; return y; }), notes: D.notes, cards: D.cards, log: D.log, folders: D.folders };
+    const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
+    dl(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'titvi-library-backup.json');
+    const txt = D.notes.filter((n) => n.type !== 'bookmark').map((n) => `[${(byId(n.itemId) || {}).title || ''}${n.page ? ' • पान ' + n.page : ''}] ${n.text || n.q || ''}${n.note ? '\n  नोट: ' + n.note : ''}`).join('\n\n');
+    setTimeout(() => dl(new Blob([txt || 'नोट्स नाहीत'], { type: 'text/plain' }), 'titvi-notes.txt'), 600);
+    toast('बॅकअप फाइल्स फोनमध्ये सेव्ह होत आहेत ✓');
+  }
+  async function restore() {
+    const fs = await pickFiles('application/json,.json'); if (!fs.length) return;
+    try { const d = JSON.parse(await fs[0].text()); if (d.app !== 'titvi-library') throw 0;
+      let n = 0; (d.items || []).forEach((x) => { if (!byId(x.id)) { D.items.push(x); n++; } }); (d.notes || []).forEach((x) => { if (!D.notes.some((y) => y.id === x.id)) D.notes.push(x); }); (d.cards || []).forEach((x) => { if (!D.cards.some((y) => y.id === x.id)) D.cards.push(x); }); Object.assign(D.log, d.log || {}); (d.folders || []).forEach((f) => { if (!D.folders.some((y) => y.id === f.id)) D.folders.push(f); });
+      save(); render(); toast('रिस्टोअर झालं ✓ (' + MR(n) + ' नवीन)');
+    } catch (e) { alert('ही टिटवी लायब्ररीची बॅकअप फाइल वाटत नाही.'); }
+  }
+  async function importPack(f) {
+    try { const d = JSON.parse(await f.text()); if (d.app !== 'titvi-pack') throw 0;
+      const it = { id: uid('p'), kind: 'note', title: 'स्टडी पॅक: ' + (d.title || ''), text: (d.notes || []).map((n) => '• ' + (n.text || '') + (n.note ? ' — ' + n.note : '')).join('\n'), cat: guessCat(d.title), added: Date.now(), size: f.size };
+      D.items.unshift(it); (d.notes || []).forEach((n) => D.notes.push(Object.assign({}, n, { id: uid('n'), itemId: it.id }))); (d.cards || []).forEach((c) => D.cards.push(Object.assign({}, c, { id: uid('c'), itemId: it.id, due: Date.now(), ivl: 0 })));
+      save(); toast('स्टडी पॅक आयात ✓ — ' + MR((d.cards || []).length) + ' फ्लॅशकार्ड्स');
+    } catch (e) { alert('स्टडी पॅक उघडता आला नाही.'); }
+  }
+
+  // ---------- १७. PIN लॉक ----------
+  async function pinHash(p) { try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('titvi-lib:' + p)); return Array.from(new Uint8Array(h)).map((x) => x.toString(16).padStart(2, '0')).join(''); } catch (e) { let h = 0; for (const c of 'titvi' + p) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h; } }
+  function lockView() {
+    const stage = S.pinStage || (D.set.pinHash ? 'unlock' : 'new1');
+    const titles = { unlock: ['खाजगी फोल्डर', 'उघडण्यासाठी तुमचा ४ अंकी PIN टाका'], new1: ['नवीन PIN ठरवा', '४ अंक निवडा — लक्षात ठेवा'], new2: ['PIN पुन्हा टाका', 'खात्रीसाठी तोच PIN'], old: ['जुना PIN टाका', 'PIN बदलण्यासाठी'] };
+    const [t, s] = titles[stage]; const locked = S.lockUntil > Date.now();
+    const key = (d) => `<button class="lb-key" onclick="TL.pinKey('${d}')" ${locked ? 'disabled' : ''}>${MR(d)}</button>`;
+    return `<div class="lb-pg lock"><div class="lb-top"><button class="lb-circ" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button></div>
+      <div class="lb-lockc"><div class="lb-lockic">${I('lock', 74)}</div><h1>${t}</h1><small>${locked ? 'खूप चुकीचे प्रयत्न — ' + MR(Math.ceil((S.lockUntil - Date.now()) / 1000)) + ' सेकंद थांबा' : s}</small>
+      <div class="lb-dots4" role="img" aria-label="${MR(S.pinBuf.length)} अंक टाकले">${[0, 1, 2, 3].map((i) => `<i class="${i < S.pinBuf.length ? 'on' : ''}"></i>`).join('')}</div></div>
+      <div class="lb-keys">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key).join('')}<span></span>${key('0')}<button class="lb-key bk" onclick="TL.pinDel()" aria-label="मागचा अंक पुसा">${ic('bksp', 26)}</button></div>
+      <div class="lb-lockf">${stage === 'unlock' && D.set.pinQ ? '<button class="lb-link" onclick="TL.pinForgot()">PIN विसरलात? बॅकअप प्रश्नाने उघडा</button>' : ''}<small>३ चुकीच्या प्रयत्नांनंतर ३० सेकंद थांबावं लागेल</small></div></div>`;
+  }
+  async function pinKey(d) {
+    if (S.lockUntil > Date.now() || S.pinBuf.length >= 4) return;
+    S.pinBuf += d; if (navigator.vibrate) navigator.vibrate(12); render();
+    if (S.pinBuf.length < 4) return;
+    const p = S.pinBuf; S.pinBuf = ''; const stage = S.pinStage || (D.set.pinHash ? 'unlock' : 'new1');
+    await new Promise((r) => setTimeout(r, 120));
+    if (stage === 'new1') { S.pinTmp = p; S.pinStage = 'new2'; render(); return; }
+    if (stage === 'new2') {
+      if (p !== S.pinTmp) { toast('PIN जुळला नाही — पुन्हा ठरवा'); S.pinStage = 'new1'; render(); return; }
+      D.set.pinHash = await pinHash(p); save(); S.unlocked = true;
+      sheet('बॅकअप प्रश्न (PIN विसरल्यास)', `<input id="lbPQ" class="lb-in" placeholder="प्रश्न (उदा. माझ्या शाळेचं नाव?)"><input id="lbPA" class="lb-in" placeholder="उत्तर">`, async () => { const q = document.getElementById('lbPQ').value.trim(), a = document.getElementById('lbPA').value.trim().toLowerCase(); if (q && a) { D.set.pinQ = q; D.set.pinA = await pinHash('a:' + a); save(); } afterUnlock(); }, 'जतन करा', () => afterUnlock());
+      toast('PIN ठरला ✓'); return;
+    }
+    if (stage === 'old') { if (await pinHash(p) === D.set.pinHash) { S.pinStage = 'new1'; render(); } else wrong(); return; }
+    if (await pinHash(p) === D.set.pinHash) { S.unlocked = true; S.wrong = 0; afterUnlock(); } else wrong();
+  }
+  function wrong() { S.wrong++; if (navigator.vibrate) navigator.vibrate([60, 40, 60]); if (S.wrong >= 3) { S.lockUntil = Date.now() + 30000; S.wrong = 0; const t = setInterval(() => { if (S.view !== 'lock') { clearInterval(t); return; } render(); if (S.lockUntil <= Date.now()) clearInterval(t); }, 1000); } toast('चुकीचा PIN'); render(); }
+  function afterUnlock() {
+    const n = S.lockNext; S.lockNext = ''; S.pinStage = '';
+    S.view = S.stack.pop() || 'home';
+    if (n === 'addPrivate') { addPrivate(); return; }
+    if (n === 'memories') { go('memories'); return; }
+    if (n === 'memlock') { D.set.memLock = true; save(); go('memories'); toast('आठवणी PIN ने लॉक ✓'); return; }
+    if (n && n.startsWith('open:')) { render(); open(n.slice(5)); return; }
+    if (n === 'private' || !n) { go('private'); return; }
+    render();
+  }
+  function pinForgot() {
+    sheet(esc(D.set.pinQ), `<input id="lbFA" class="lb-in" placeholder="उत्तर">`, async () => { const a = document.getElementById('lbFA').value.trim().toLowerCase(); if (await pinHash('a:' + a) === D.set.pinA) { S.pinStage = 'new1'; S.unlocked = true; render(); toast('बरोबर — नवीन PIN ठरवा'); } else { toast('उत्तर चुकीचं'); return false; } }, 'तपासा');
+  }
+  function pinSetup() { S.lockNext = 'none'; S.pinStage = D.set.pinHash ? 'old' : 'new1'; go('lock'); }
+  function openPrivate() { if (!D.set.pinHash) { S.lockNext = 'private'; S.pinStage = 'new1'; go('lock'); return; } if (!S.unlocked) { S.lockNext = 'private'; S.pinStage = 'unlock'; go('lock'); return; } go('private'); }
+  function privateView() {
+    const list = D.items.filter((x) => x.private);
+    return `<div class="lb-pg">${head('खाजगी फोल्डर', 'PIN लॉक • फक्त तुम्हाला', 'lock', `<button class="lb-grad lb-add" onclick="TL.addPrivate()">${ic('plus', 15)}जोडा</button>`)}
+      ${list.length ? `<div class="lb-list">${list.map((x) => `<div class="lb-li"><button class="lb-lim" onclick="TL.open('${x.id}')">${fileIcon(x, 40)}<div><b>${esc(x.title)}</b><small>${fmtSize(x.size)} • ${ago(x.added)}</small></div></button><button class="lb-dots" onclick="TL.itemMenu('${x.id}')" aria-label="पर्याय">${ic('more', 18)}</button></div>`).join('')}</div>`
+        : empty('folderr', 'खाजगी फोल्डर रिकामा आहे', 'आधार, जमीन कागद, गुणपत्रिका… इथे ठेवा — PIN शिवाय कोणालाही दिसणार नाहीत.')}
+      <button class="lb-pill" style="margin:14px" onclick="TL.lockNow()">${I('lock', 22)} आत्ता लॉक करा</button></div>`;
+  }
+
+  // ---------- १५. शेअर ----------
+  function maskSafe(t) { return String(t || '').replace(/(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/g, '••••• •••••').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '•••@•••'); }
+  function share(o) {
+    const it = o.item || null; const chats = (window.titviChatList && window.titviChatList()) || [];
+    const hasText = !!(o.text || (it && (it.text || it.url)));
+    S.shareO = o; S.shareTo = (chats[0] || {}).id || ''; S.shareSafe = { notes: true, nums: true, page: false };
+    const tgt = (id, label, inner, on) => `<button class="lb-tgt ${on ? 'on' : ''}" data-id="${id}" onclick="TL.shareTo('${id}')"><span>${inner}</span><small>${esc(label)}</small></button>`;
+    const html = `<small class="lb-ssub">${esc(o.title || (it && it.title) || '')}</small>
+      <div class="lb-tgts">${chats.slice(0, 8).map((c, i) => tgt(c.id, c.name, `<b>${esc(c.name.slice(0, 2))}</b>`, i === 0)).join('')}${hasText ? tgt('_status', 'माझा स्टेटस', I('ring', 52)) : ''}${tgt('_copy', 'लिंक कॉपी', I('link', 40))}</div>
+      ${hasText ? `<div class="lb-safe"><div class="h">${I('lock', 40)}<div><b>शेअर-सेफ कॉपी</b><small>पाठवण्याआधी वैयक्तिक माहिती काढा</small></div><em>नवीन</em></div>
+        <label class="lb-check"><input type="checkbox" checked onchange="TL.shareOpt('notes',this.checked)"> माझ्या खाजगी नोट्स लपवा</label>
+        <label class="lb-check"><input type="checkbox" checked onchange="TL.shareOpt('nums',this.checked)"> फोन नंबर व ई-मेल लपवा</label>
+        ${o.page && it && isPdf(it) ? '<label class="lb-check"><input type="checkbox" onchange="TL.shareOpt(\'page\',this.checked)"> पुस्तकातलं मूळ पान फोटो म्हणून जोडा</label>' : ''}</div>` : ''}
+      ${it && (D.notes.some((n) => n.itemId === it.id) || D.cards.some((c) => c.itemId === it.id)) ? `<div class="lb-pack"><div class="h">${I('ebook', 40)}<div><b>स्टडी पॅक — एका क्लिकमध्ये</b><small>नोट्स, हायलाइट्स व फ्लॅशकार्ड्स एका छोट्या फाइलमध्ये</small></div></div><div class="lb-packg"><span>${MR(D.notes.filter((n) => n.itemId === it.id && n.type === 'highlight').length)} हायलाइट्स</span><span>${MR(D.notes.filter((n) => n.itemId === it.id && n.type === 'note').length)} नोट्स</span><span>${MR(D.cards.filter((c) => c.itemId === it.id).length)} फ्लॅशकार्ड्स</span><span>${MR(D.notes.filter((n) => n.itemId === it.id && n.type === 'mistake').length)} चुकलेले प्रश्न</span></div><label class="lb-check"><input type="checkbox" id="lbPackOn"> स्टडी पॅक सोबत पाठवा</label></div>` : ''}`;
+    sheet('शेअर करा', html, () => doShare(), 'पाठवा');
+  }
+  async function doShare() {
+    const o = S.shareO, it = o.item, to = S.shareTo, safe = S.shareSafe;
+    let text = o.text || (it ? (it.kind === 'link' ? it.title + '\n' + it.url : it.text || '') : '');
+    if (o.note && !safe.notes) text += '\nनोट: ' + o.note;
+    if (safe.nums) text = maskSafe(text);
+    if (o.text) text = `📖 ${o.title || (it && it.title) || ''}${o.page ? ' — पान ' + MR(o.page) : ''}\n“${text}”\n— टिटवी लायब्ररी`;
+    if (to === '_copy') { copy(text || (it && it.title) || ''); return; }
+    if (to === '_status') { if (window.openTab) window.openTab('status'); setTimeout(() => window.stTextNew && window.stTextNew(text.slice(0, 280)), 250); return; }
+    const chat = ((window.titviChatList && window.titviChatList()) || []).find((c) => c.id === to);
+    if (!chat || !window.addChatAttachmentTo) { toast('चॅट निवडा'); return false; }
+    if (text) window.addChatAttachmentTo(chat.id, { text });
+    if (it && it.mediaId && !o.text) window.addChatAttachmentTo(chat.id, isImg(it) ? { type: 'image', mediaId: it.mediaId, text: '' } : { type: 'file', mediaId: it.mediaId, name: it.name || it.title, size: it.size, mime: it.mime, text: it.name || it.title });
+    if (safe.page && it && o.page && TL.pageImage) { const b = await TL.pageImage(it, o.page); if (b) window.addChatAttachmentTo(chat.id, { type: 'image', mediaId: await media().put(b), text: '' }); }
+    if (document.getElementById('lbPackOn') && document.getElementById('lbPackOn').checked && it) {
+      const pack = { app: 'titvi-pack', v: 1, title: it.title, notes: D.notes.filter((n) => n.itemId === it.id && n.type !== 'voice').map((n) => ({ type: n.type, page: n.page, text: safe.nums ? maskSafe(n.text) : n.text, note: safe.notes ? '' : n.note, q: n.q, opts: n.opts, correct: n.correct })), cards: D.cards.filter((c) => c.itemId === it.id).map((c) => ({ q: c.q, a: c.a, page: c.page })) };
+      const blob = new Blob([JSON.stringify(pack)], { type: 'application/json' }); const name = it.title.slice(0, 40) + ' स्टडी पॅक.titvi.json';
+      window.addChatAttachmentTo(chat.id, { type: 'file', mediaId: await media().put(blob), name, size: blob.size, mime: 'application/json', text: name });
+    }
+    toast(chat.name + ' यांना पाठवलं ✓');
+  }
+  function copy(t) { const done = () => toast('कॉपी केलं ✓ — चॅटमध्ये पेस्ट करा'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => { prompt('कॉपी करा:', t); }); else prompt('कॉपी करा:', t); }
+
+  // ---------- रेंडर व नेव्हिगेशन ----------
+  const V = { home: homeView, search: searchView, books: booksView, saved: savedView, files: filesView, memories: memoriesView, storage: storageView, lock: lockView, private: privateView };
+  function hydrate() { document.querySelectorAll('img[data-media]:not([src])').forEach(async (im) => { const u = await media().url(im.dataset.media); if (u) im.src = u; }); }
+  function render(force) {
+    const v = document.getElementById('mainView'); if (!v) return;
+    if (!force && !v.querySelector('.lb-wrap')) return;
+    const fn = V[S.view] || (TL.V && TL.V[S.view]) || homeView;
+    const dark = S.view === 'audio' || S.view === 'player';
+    v.innerHTML = `<div class="lb-wrap ${dark ? 'dark' : ''}" data-view="${S.view}">${fn()}</div>`;
+    v.querySelectorAll('button:not([class])').forEach((b) => { b.className = 'cb'; });
+    document.body.classList.toggle('lib-full', S.view !== 'home');
+    hydrate();
+    if (S.view === 'search') { const q = document.getElementById('lbQ'); if (q && !S.q) setTimeout(() => q.focus(), 60); if (S.q) runSearch(); }
+    if (TL.after && TL.after[S.view]) TL.after[S.view]();
+    if (!force) v.scrollTop = S.keepScroll ? v.scrollTop : 0;
+  }
+  function go(view) { if (S.view !== view) S.stack.push(S.view); S.view = view; render(true); document.getElementById('mainView') && (document.getElementById('mainView').scrollTop = 0); }
+  function back() { if (TL.beforeBack && TL.beforeBack[S.view] && TL.beforeBack[S.view]() === false) return true; S.view = S.stack.pop() || 'home'; if (S.view === 'lock') S.view = S.stack.pop() || 'home'; render(true); return true; }
+  window.libHandleBack = () => {
+    if (document.getElementById('lbSheet')) { closeSheet(); return true; }
+    const w = document.querySelector('#mainView .lb-wrap'); if (!w) return false;
+    if (S.view !== 'home') return back();
+    return false;
+  };
+  window.renderLibraryModule = function () {
+    S.view = 'home'; S.stack = []; S.unlocked = false; render(true);
+    if (!S.est && navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => { S.est = e; if (S.view === 'home' || S.view === 'storage') render(); }).catch(() => {});
+    setTimeout(bgWork, 2500);
+    return true;
+  };
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-tab]')) { document.body.classList.remove('lib-full'); closeSheet(true); } }, true);
+  // जुने कॅशे आपोआप साफ (दिवसातून एकदा)
+  setTimeout(() => { if (D.set.autoClean && D.lastClean !== dayKey()) { D.lastClean = dayKey(); cleanCache(D.set.autoClean); } }, 8000);
+
+  // ---------- सार्वजनिक ----------
+  const TL = window.TL = Object.assign(window.TL || {}, {
+    D, S, save, render, go, back, esc, MR, toast, I, ic, fmtSize, ago, dayKey, uid, sheet, closeSheet, menu, head, chip, cover, empty, hydrate, byId, logAdd, streak, isPdf, isTxt, isImg, isVid, isAud, catName, guessCat, CATS,
+    media, openPdf, makeCover, extractText, textOf, TEXTS, addFiles, pickFiles, share, copy, dictate, recordVoice, itemMenu, open, download, removeItem, fileIcon,
+    addSheet, addKind, noteEditor, linkSave, addPrivate, scanAdd, scanDel: (i) => { const p = SCAN.pages.splice(i, 1)[0]; if (p) URL.revokeObjectURL(p.url); scanSheet(); }, scanDoc: (v) => { SCAN.doc = v; },
+    importChat: (id) => { importChatFile(id); addSheet(); }, offlineInfo: () => toast(`${MR(D.items.filter((x) => x.mediaId).length)} फाइल्स फोनमध्येच आहेत — इंटरनेटशिवाय उघडतात ${navigator.onLine ? '' : '(सध्या ऑफलाइन)'}`),
+    voiceSearch, qIn, qSet: (v) => { S.q = v; render(); }, qType: (k) => { S.qType = k; render(); }, qTagPick: () => menu('टॅग', [{ label: 'सगळे', fn: () => { S.qTag = ''; render(); } }].concat(CATS.map(([k, l, ill]) => ({ label: l, ill, fn: () => { S.qTag = k; render(); } })))),
+    qDatePick: () => menu('तारीख', [['any', 'कधीही'], ['today', 'आज'], ['week', 'या आठवड्यात'], ['month', 'या महिन्यात']].map(([k, l]) => ({ label: l, ill: 'cal', fn: () => { S.qDate = k; render(); } }))),
+    books: (c) => { S.bookCat = c || 'all'; go('books'); }, bookCat: (c) => { S.bookCat = c; if (c === 'free' && !S.free.list.length && !S.free.loading) freeSearch(''); render(); }, freeSearch,
+    bookSortPick: () => menu('क्रम', [['recent', 'अलीकडे उघडलेले'], ['name', 'नावानुसार'], ['progress', 'प्रगतीनुसार']].map(([k, l]) => ({ label: l, ill: 'tag', fn: () => { S.bookSort = k; render(); } }))),
+    toggleSet: (k) => { D.set[k] = !D.set[k]; save(); render(); }, savedSrc: (k) => { S.savedSrc = k; render(); }, savedOpenV: (id) => { const x = chBookmarks().find((y) => y.id === id); if (x) savedOpen(x); },
+    files: (t) => { S.fileType = t || 'all'; S.folder = ''; go('files'); }, fileType: (t) => { S.fileType = t; render(); }, toggleGrid: () => { S.fileGrid = !S.fileGrid; render(); }, setFolder: (f) => { S.folder = S.folder === f ? '' : f; render(); },
+    fileSortPick: () => menu('क्रम', [['date', 'तारीख'], ['size', 'आकार'], ['name', 'नाव']].map(([k, l]) => ({ label: l, ill: 'tag', fn: () => { S.fileSort = k; render(); } }))), newFolder: () => { const n = prompt('फोल्डरचं नाव:'); if (n && n.trim()) { D.folders.push({ id: uid('d'), name: n.trim() }); save(); render(); } }, dupSheet,
+    openMemories, memChip: (k) => { S.memChip = k; render(); }, memOpen, memRepost, memDel, collage, memLock,
+    refreshStore, cleanCache: () => cleanCache(0), autoCleanPick: () => menu('जुने कॅशे साफ करा', [[7, '७ दिवसांनी'], [30, '३० दिवसांनी'], [90, '९० दिवसांनी'], [0, 'कधीच नाही']].map(([k, l]) => ({ label: l, ill: 'hour', fn: () => { D.set.autoClean = k; save(); render(); } }))), backup, restore,
+    pinKey, pinDel: () => { S.pinBuf = S.pinBuf.slice(0, -1); render(); }, pinForgot, pinSetup, openPrivate, lockNow: () => { S.unlocked = false; toast('लॉक केलं 🔒'); back(); },
+    shareTo: (id) => { S.shareTo = id; document.querySelectorAll('#lbSheet .lb-tgt').forEach((b) => b.classList.toggle('on', b.dataset.id === id)); }, shareOpt: (k, v) => { S.shareSafe[k] = v; },
+    notes: (id) => { S.notesItem = id || ''; go('notes'); }, maskSafe, V: TL_V()
+  });
+  function notesOf(id) { TL.notes(id); }
+  function TL_V() { return (window.TL && window.TL.V) || {}; }
+})();
+
+;
+/* ===== lib-reader.js ===== */
+// टिटवी लायब्ररी — वाचक: पान/मजकूर मोड, दिवस/सेपिया/रात्र/सूर्यप्रकाश/लो-रॅम, निवड टूलबार
+// (अर्थ • AI सारांश • व्हॉईस नोट • हायलाइट • फ्लॅशकार्ड • संदर्भ), ऐकत वाचा, क्विक इंडेक्स, बुकमार्क, वाचन टायमर, सराव प्रश्न
+(function () {
+  const TL = window.TL; if (!TL) return;
+  const { D, esc, MR, toast, I, ic, save, uid } = TL;
+  let R = null;
+  const STOP = new Set('आणि आहे आहेत होते होता होती त्या या ते हा ही हे की व किंवा म्हणजे असे असते असतो नाही पण तर मध्ये साठी एक आपण करून केले त्यांचे त्याचे त्याला यांनी त्यांनी जे जो जी काही सर्व अशी असा आता तसेच म्हणून यांच्या त्यांच्या त्याच्या याचा याची याचे the and of to is in a for on with as are was by an be this that from'.split(' '));
+  const GLOSS = {
+    'नाम': 'व्यक्ती, वस्तू, स्थळ किंवा भावना यांना दिलेले नाव. उदा. मुलगा, पुणे, आनंद.', 'सामान्यनाम': 'एकाच जातीतील सर्व वस्तूंना लागू पडणारे नाव. उदा. नदी, शहर, मुलगा.', 'विशेषनाम': 'एखाद्या विशिष्ट व्यक्ती, स्थळ किंवा वस्तूचे स्वतःचे नाव; नेहमी एकवचनी. उदा. गोदावरी, नाशिक.',
+    'भाववाचक': 'गुण, भावना किंवा स्थिती दाखवणारे नाम. उदा. दया, सौंदर्य, गोडी.', 'सर्वनाम': 'नामाऐवजी वापरला जाणारा शब्द. उदा. मी, तू, तो, ते, हा.', 'विशेषण': 'नामाबद्दल अधिक माहिती देणारा शब्द. उदा. हुशार मुलगा.',
+    'क्रियापद': 'वाक्यातील क्रिया दाखवणारा व वाक्य पूर्ण करणारा शब्द. उदा. खेळतो, वाचते.', 'क्रियाविशेषण': 'क्रिया कशी, कधी, कोठे घडते ते सांगणारा शब्द. उदा. हळू, उद्या, इथे.',
+    'अव्यय': 'लिंग, वचन, विभक्तीनुसार रूप न बदलणारा शब्द.', 'संधी': 'दोन शब्द जवळ आल्यावर पहिल्याचा शेवटचा व दुसऱ्याचा पहिला वर्ण मिळून होणारा बदल. उदा. सूर्य + उदय = सूर्योदय.',
+    'समास': 'दोन किंवा अधिक शब्द एकत्र येऊन बनलेला एक जोडशब्द. उदा. राजपुत्र = राजाचा पुत्र.', 'अलंकार': 'भाषेचे सौंदर्य वाढवणारी शब्दरचना. उदा. उपमा, रूपक.', 'विभक्ती': 'नाम/सर्वनामाचा वाक्यातील इतर शब्दांशी संबंध दाखवणारा प्रत्यय (प्रथमा ते संबोधन).',
+    'प्रयोग': 'कर्ता, कर्म व क्रियापद यांच्यातील संबंधाचा प्रकार: कर्तरी, कर्मणी, भावे.', 'वाक्प्रचार': 'शब्दशः अर्थापेक्षा वेगळा अर्थ देणारा शब्दसमूह. उदा. कान उघडणी करणे = कडक शब्दांत समज देणे.',
+    'राज्यघटना': 'देशाचा सर्वोच्च कायदा; भारताची राज्यघटना २६ जानेवारी १९५० पासून लागू.', 'संसद': 'भारताचे कायदेमंडळ: लोकसभा, राज्यसभा व राष्ट्रपती.', 'ग्रामपंचायत': 'गावपातळीवरील स्थानिक स्वराज्य संस्था; प्रमुख सरपंच.',
+    'खरीप': 'पावसाळ्यात (जून-ऑक्टोबर) घेतले जाणारे पीक. उदा. सोयाबीन, कापूस, भात.', 'रब्बी': 'हिवाळ्यात घेतले जाणारे पीक. उदा. गहू, हरभरा, ज्वारी.', 'हमीभाव': 'सरकारने पिकासाठी जाहीर केलेली किमान आधारभूत किंमत (MSP).'
+  };
+  const sentences = (t) => String(t || '').replace(/\s+/g, ' ').split(/(?<=[।.!?॥])\s+/).map((s) => s.trim()).filter((s) => s.length > 2);
+  const words = (t) => (String(t || '').match(/[\u0900-\u097F]+|[A-Za-z]+/g) || []);
+
+  // ---------- AI ----------
+  async function ai(prompt) {
+    const ep = (localStorage.getItem('titvi_ai_endpoint_key_v1') || '').trim();
+    if (!ep || !/^https:\/\//i.test(ep) || !navigator.onLine) return null;
+    try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) }); if (!r.ok) return null; const j = await r.json(); return j.reply || j.text || null; } catch (e) { return null; }
+  }
+  function summarize(text, n) {
+    const ss = sentences(text).filter((s) => s.length > 18); n = n || 3; if (ss.length <= n) return ss;
+    const f = {}; words(text).forEach((w) => { const k = w.toLowerCase(); if (k.length > 2 && !STOP.has(k)) f[k] = (f[k] || 0) + 1; });
+    const sc = ss.map((s, i) => { const ws = words(s); const v = ws.reduce((a, w) => a + (f[w.toLowerCase()] || 0), 0) / Math.sqrt(ws.length + 1); return { s, i, v: v + (i === 0 ? 1.5 : 0) }; });
+    return sc.sort((a, b) => b.v - a.v).slice(0, n).sort((a, b) => a.i - b.i).map((x) => x.s);
+  }
+  function makeQuiz(text, n) {
+    const ss = sentences(text).filter((s) => { const w = words(s).length; return w >= 5 && w <= 40; });
+    const pool = [...new Set(words(text).filter((w) => w.length >= 4 && !STOP.has(w.toLowerCase())))];
+    const out = [];
+    for (const s of ss) {
+      if (out.length >= (n || 10)) break;
+      const cand = words(s).filter((w) => w.length >= 4 && !STOP.has(w.toLowerCase())).sort((a, b) => b.length - a.length)[0];
+      if (!cand) continue;
+      const others = pool.filter((w) => w !== cand).sort(() => Math.random() - 0.5).slice(0, 3);
+      if (others.length < 2) continue;
+      const opts = [cand].concat(others).sort(() => Math.random() - 0.5);
+      out.push({ q: s.replace(cand, '_____'), opts, correct: opts.indexOf(cand) });
+    }
+    return out;
+  }
+
+  // ---------- उघडा ----------
+  async function openReader(it, page) {
+    closeReader(true);
+    const txt = TL.isTxt(it);
+    R = { it, pdf: null, page: Math.max(1, page || it.page || 1), pages: it.pages || 0, view: txt ? 'text' : (D.set.view || 'page'), zoom: 1, ptext: {}, sec: 0, last: Date.now(), visited: new Set(), tts: false, external: !!it.external };
+    const el = document.createElement('div'); el.id = 'libReader'; el.className = 'lb-reader m-' + (D.set.mode || 'sepia'); document.body.appendChild(el);
+    shell();
+    try {
+      if (txt) { const a = await TL.textOf(it); R.txt = a || ['']; R.pages = R.txt.length; }
+      else { R.pdf = await TL.openPdf(it.mediaId); R.pages = R.pdf.numPages; if (!it.external) { it.pages = R.pages; save(); setTimeout(() => { TL.makeCover(it, R && R.pdf); TL.extractText(it, R && R.pdf); }, 1500); } }
+      R.page = Math.min(R.page, R.pages || 1); shell(); draw();
+    } catch (e) {
+      const b = document.getElementById('lbRB'); if (b) b.innerHTML = `<div class="lb-rmsg">${I('pdf', 70)}<b>पुस्तक उघडता आलं नाही</b><small>${navigator.onLine ? 'फाइल खराब आहे किंवा फोनमधून काढली गेली.' : 'PDF वाचक पहिल्यांदा उघडताना इंटरनेट लागते. नंतर ऑफलाइन चालेल.'}</small></div>`;
+    }
+    R.timer = setInterval(tick, 15000);
+    document.addEventListener('selectionchange', onSel);
+  }
+  function tick() { if (!R) return; if (document.visibilityState === 'visible' && Date.now() - R.last < 180000) R.sec += 15; const el = document.getElementById('lbRTime'); if (el) el.innerHTML = I('hour', 18) + MR(Math.floor(R.sec / 60)) + ' मि. वाचन'; }
+  function closeReader(silent) {
+    if (!R) { document.getElementById('libReader')?.remove(); return; }
+    clearInterval(R.timer); stopTts(); document.removeEventListener('selectionchange', onSel);
+    if (!R.external && (R.sec >= 30 || R.visited.size)) TL.logAdd({ min: Math.round(R.sec / 60), pages: R.visited.size });
+    try { R.pdf && R.pdf.destroy(); } catch (e) {}
+    const ext = R.external; R = null; document.getElementById('libReader')?.remove(); hideSel(); TL.closeSheet(true);
+    if (silent) return;
+    if (ext) { if (typeof window.libReturn === 'function') window.libReturn(); } else TL.render();
+  }
+  window.libClose = () => closeReader();
+  window.libOpenMedia = (mediaId, name, mime) => {
+    const it = { id: 'ext', external: true, title: (name || 'PDF').replace(/\.pdf$/i, ''), name: name || 'file.pdf', mime: mime || 'application/pdf', mediaId, page: 1 };
+    if (!TL.isPdf(it)) { TL.media().url(mediaId).then((u) => { if (!u) return toast('फाइल सापडली नाही'); const a = document.createElement('a'); a.href = u; a.download = it.name; a.click(); }); return; }
+    openReader(it, 1);
+  };
+
+  // ---------- रचना ----------
+  const curChapter = () => { if (!R || !R.outline) return 'पान ' + MR(R ? R.page : 1); let t = ''; R.outline.forEach((o) => { if (o.page <= R.page) t = o.title; }); return t || 'पान ' + MR(R.page); };
+  function shell() {
+    const el = document.getElementById('libReader'); if (!el || !R) return;
+    const it = R.it; const bm = isBm(); const modes = [['day', 'दिवस'], ['sepia', 'सेपिया'], ['night', 'रात्र'], ['sun', 'सूर्यप्रकाश']];
+    el.className = 'lb-reader m-' + (D.set.mode || 'sepia') + (D.set.lowRam ? ' low' : '');
+    el.innerHTML = `<div class="lb-rhead"><button class="lb-rb" onclick="libClose()" aria-label="मागे">${ic('back', 22)}</button><div class="lb-rt"><b>${esc(it.title)}</b><small id="lbRCh">${esc(curChapter())}</small></div>
+        <button class="lb-rb" onclick="TL.rView()" aria-label="${R.view === 'page' ? 'मजकूर मोड' : 'पान मोड'}"><b class="lb-aa">${R.view === 'page' ? 'Aa' : '▤'}</b></button>
+        <button class="lb-rb" onclick="TL.rIndex()" aria-label="क्विक इंडेक्स">${ic('list', 21)}</button>
+        ${it.external ? '' : `<button class="lb-rb ${bm ? 'on' : ''}" id="lbRBm" onclick="TL.rBm()" aria-label="${bm ? 'बुकमार्क काढा' : 'बुकमार्क करा'}"><svg width="19" height="19" viewBox="0 0 24 24" fill="${bm ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>`}
+        <button class="lb-rb" onclick="TL.rMore()" aria-label="अधिक पर्याय">${ic('more', 20)}</button></div>
+      <div class="lb-rbody" id="lbRB" onscroll="TL.rAct()" ontouchstart="TL.rAct()"><div class="lb-rmsg">${I('ebook', 70)}<b>पुस्तक उघडत आहे…</b></div></div>
+      <div class="lb-rpanel">
+        <div class="lb-rrow"><span id="lbRPg">पान ${MR(R.page)} / ${MR(R.pages || '…')} (${MR(R.pages ? Math.round(R.page / R.pages * 100) : 0)}%)</span><span class="lb-rtime" id="lbRTime">${I('hour', 18)}${MR(Math.floor(R.sec / 60))} मि. वाचन</span></div>
+        <div class="lb-rrow"><input type="range" class="lb-rslide" id="lbRSl" min="1" max="${R.pages || 1}" value="${R.page}" onchange="TL.rGo(+this.value)" aria-label="पान"><button class="lb-rb sm" onclick="TL.rStep(-1)" aria-label="मागचं पान">${ic('back', 18, 'style="transform:none"')}</button><button class="lb-rb sm" onclick="TL.rStep(1)" aria-label="पुढचं पान">${ic('chev', 18)}</button></div>
+        <div class="lb-rrow"><button class="lb-rpill ${R.tts ? 'on' : ''}" onclick="TL.rTts()">${I('music', 22)}${R.tts ? 'थांबवा' : 'ऐकत वाचा'}<i onclick="event.stopPropagation();TL.rRate()">${MR(D.set.ttsRate)}x</i></button><button class="lb-rsq" onclick="TL.rSize(-1)" aria-label="लहान">A−</button><button class="lb-rsq big" onclick="TL.rSize(1)" aria-label="मोठे">A+</button><small>${R.view === 'page' ? MR(Math.round(R.zoom * 100)) + '%' : MR(D.set.fontPx) + ' pt'}</small></div>
+        <div class="lb-rmodes">${modes.map(([k, l]) => `<button class="lb-rm k-${k} ${D.set.mode === k ? 'on' : ''}" onclick="TL.rMode('${k}')">${l}</button>`).join('')}<button class="lb-rm ${D.set.lowRam ? 'on' : ''}" onclick="TL.rLow()">लो-रॅम</button></div>
+      </div>`;
+  }
+  async function pageText(n) {
+    if (!R) return '';
+    if (R.txt) return R.txt[n - 1] || '';
+    if (R.ptext[n] != null) return R.ptext[n];
+    const all = TL.TEXTS.get(R.it.id); if (all && all[n - 1] != null) return (R.ptext[n] = all[n - 1]);
+    try { const tc = await (await R.pdf.getPage(n)).getTextContent(); let lastY = null, out = ''; tc.items.forEach((x) => { const y = x.transform ? Math.round(x.transform[5]) : 0; if (lastY !== null && Math.abs(y - lastY) > 4) out += '\n'; else if (out && !/\s$/.test(out)) out += ' '; out += x.str; lastY = y; }); if (D.set.lowRam) R.ptext = {}; return (R.ptext[n] = out.trim()); } catch (e) { return ''; }
+  }
+  async function draw() {
+    if (!R) return; const box = document.getElementById('lbRB'); if (!box) return;
+    const n = R.page; R.visited.add(n);
+    if (!R.it.external) { R.it.page = n; save(); }
+    const pg = document.getElementById('lbRPg'); if (pg) pg.textContent = `पान ${MR(n)} / ${MR(R.pages)} (${MR(Math.round(n / R.pages * 100))}%)`;
+    const sl = document.getElementById('lbRSl'); if (sl) { sl.max = R.pages; sl.value = n; }
+    const ch = document.getElementById('lbRCh'); if (ch) ch.textContent = curChapter();
+    const bmb = document.getElementById('lbRBm'); if (bmb) { const on = isBm(); bmb.classList.toggle('on', on); bmb.querySelector('svg').setAttribute('fill', on ? 'currentColor' : 'none'); }
+    hideSel();
+    if (R.view === 'text') {
+      const t = await pageText(n);
+      const hls = D.notes.filter((x) => x.itemId === R.it.id && x.page === n && x.type === 'highlight');
+      let html = '';
+      const paras = t ? t.split(/\n{2,}|\n(?=[\u0900-\u097F0-9A-Z])/).map((p) => p.trim()).filter(Boolean) : [];
+      let si = 0;
+      paras.forEach((p) => { html += '<p>' + sentences(p).map((s) => { let h = esc(s); hls.forEach((x) => { const e = esc(x.text); if (e && h.includes(e)) h = h.split(e).join(`<mark class="hl">${e}</mark>`); }); return `<span class="lb-s" data-i="${si++}">${h}</span>`; }).join(' ') + '</p>'; });
+      box.innerHTML = `<div class="lb-rtext" style="font-size:${D.set.fontPx}px">${html || `<div class="lb-rmsg">${I('note', 60)}<b>या पानावर निवडता येईल असा मजकूर नाही</b><small>हे पान स्कॅन केलेलं (फोटो) असावं. "पान" मोडमध्ये वाचा.</small></div>`}</div>`;
+      box.scrollTop = 0; return;
+    }
+    if (!R.pdf) return;
+    try {
+      const page = await R.pdf.getPage(n); const base = page.getViewport({ scale: 1 });
+      const W = (box.clientWidth - 16) * R.zoom; const scale = W / base.width; const dpr = D.set.lowRam ? 1 : Math.min(window.devicePixelRatio || 1, 2.2);
+      const vp = page.getViewport({ scale: scale * dpr }); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.width = (vp.width / dpr) + 'px'; c.className = 'lb-rcanvas';
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      if (!R || R.page !== n || R.view !== 'page') return;
+      box.innerHTML = ''; const wrap = document.createElement('div'); wrap.className = 'lb-rpagew'; wrap.appendChild(c); box.appendChild(wrap); box.scrollTop = 0;
+      if (D.set.lowRam) page.cleanup();
+    } catch (e) {}
+  }
+  const isBm = () => R && D.notes.some((x) => x.itemId === R.it.id && x.type === 'bookmark' && x.page === R.page);
+
+  // ---------- निवड टूलबार ----------
+  function onSel() {
+    if (!R || R.view !== 'text') return;
+    const s = window.getSelection(); const t = s ? String(s).trim() : '';
+    const box = document.getElementById('lbRB');
+    if (!t || !box || !s.anchorNode || !box.contains(s.anchorNode)) { hideSel(); return; }
+    R.sel = t.slice(0, 600);
+    let bar = document.getElementById('lbSel');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'lbSel'; bar.className = 'lb-sel'; document.body.appendChild(bar); }
+    const b = (k, ill, l) => `<button onmousedown="event.preventDefault()" onclick="TL.selDo('${k}')">${I(ill, 24)}<span>${l}</span></button>`;
+    bar.innerHTML = b('mean', 'ebook', 'अर्थ') + b('ai', 'ai', 'AI सारांश') + b('voice', 'mic', 'व्हॉईस नोट') + b('hl', 'note', 'हायलाइट') + b('card', 'target', 'फ्लॅशकार्ड') + b('ref', 'link', 'संदर्भ');
+    try { const r = s.getRangeAt(0).getBoundingClientRect(); const top = Math.max(70, r.top - 72); bar.style.top = top + 'px'; } catch (e) { bar.style.top = '80px'; }
+  }
+  function hideSel() { document.getElementById('lbSel')?.remove(); }
+  function selDo(k) {
+    if (!R) return; const t = R.sel || ''; hideSel(); try { window.getSelection().removeAllRanges(); } catch (e) {}
+    const base = { id: uid('n'), itemId: R.it.id, page: R.page, text: t, time: Date.now() };
+    if (k === 'mean') meaning(t, 'dict');
+    else if (k === 'ai') meaning(t, 'ai');
+    else if (k === 'hl') {
+      if (R.it.external) { toast('ही फाइल आधी लायब्ररीत जतन करा'); return; }
+      D.notes.push(Object.assign(base, { type: 'highlight', color: 'y' })); TL.logAdd({ notes: 1 }); save(); draw();
+      TL.sheet('हायलाइट केलं ✓', `<p class="lb-quote">“${esc(t)}”</p><textarea id="lbHN" class="lb-in" rows="3" placeholder="नोट जोडा (ऐच्छिक) — उदा. परीक्षेत विचारलं"></textarea>`, () => { const v = document.getElementById('lbHN').value.trim(); if (v) { base.note = v; save(); } }, 'जतन करा');
+    } else if (k === 'voice') {
+      if (R.it.external) { toast('ही फाइल आधी लायब्ररीत जतन करा'); return; }
+      TL.recordVoice((v) => { D.notes.push(Object.assign(base, { type: 'voice', mediaId: v.mediaId, dur: v.dur })); TL.logAdd({ notes: 1 }); save(); toast('व्हॉईस नोट या पानाशी जोडली ✓'); });
+    } else if (k === 'card') cardFrom(t);
+    else if (k === 'ref') TL.share({ item: R.it.external ? null : R.it, title: R.it.title, text: t, page: R.page });
+  }
+  function cardFrom(t, q0, a0) {
+    const ws = words(t).filter((w) => w.length >= 4 && !STOP.has(w.toLowerCase())).sort((a, b) => b.length - a.length);
+    const a = a0 || (ws[0] || ''); const q = q0 || (a ? t.replace(a, '_____') : t);
+    TL.sheet('फ्लॅशकार्ड बनवा', `<label class="lb-lab">प्रश्न (पुढची बाजू)</label><textarea id="lbCQ" class="lb-in" rows="3">${esc(q)}</textarea><label class="lb-lab">उत्तर (मागची बाजू)</label><textarea id="lbCA" class="lb-in" rows="2">${esc(a)}</textarea>`, () => {
+      const qq = document.getElementById('lbCQ').value.trim(), aa = document.getElementById('lbCA').value.trim(); if (!qq || !aa) { alert('प्रश्न व उत्तर दोन्ही लिहा'); return false; }
+      D.cards.push({ id: uid('c'), itemId: R && !R.it.external ? R.it.id : '', page: R ? R.page : 0, q: qq, a: aa, due: Date.now(), ivl: 0, reps: 0, ok: 0, bad: 0, tag: R ? TL.catName(R.it.cat) : '' }); save(); toast('फ्लॅशकार्ड जोडलं ✓ — आजच्या रिविजनमध्ये');
+    }, 'कार्ड जोडा');
+  }
+
+  // ---------- शब्दकोश / AI सारांश / सराव प्रश्न ----------
+  async function meaning(text, tab) {
+    const word = (words(text)[0] || text).trim();
+    const tabs = `<div class="lb-tabs3"><button class="${tab === 'dict' ? 'on' : ''}" onclick="TL.mean(${JSON.stringify(text).replace(/"/g, '&quot;')},'dict')">${I('ebook', 20)}शब्दकोश</button><button class="${tab === 'ai' ? 'on' : ''}" onclick="TL.mean(${JSON.stringify(text).replace(/"/g, '&quot;')},'ai')">${I('ai', 20)}AI सारांश</button><button class="${tab === 'quiz' ? 'on' : ''}" onclick="TL.mean(${JSON.stringify(text).replace(/"/g, '&quot;')},'quiz')">${I('target', 20)}सराव प्रश्न</button></div>`;
+    if (tab === 'dict') {
+      const local = GLOSS[word] || GLOSS[word.replace(/(ाचे|ाची|ाचा|ाला|ात|ने|ांना|ांचे)$/, '')] || '';
+      TL.sheet('शब्दकोश', tabs + `<div class="lb-word"><h2>${esc(word)}</h2><button class="lb-circ" onclick="TL.say(${JSON.stringify(word).replace(/"/g, '&quot;')})" aria-label="उच्चार ऐका">${ic('mic', 18)}</button></div><div id="lbDef">${local ? `<p class="lb-def">${esc(local)}</p><span class="lb-tagc">टिटवी शब्दकोश • ऑफलाइन</span>` : '<div class="lb-load">अर्थ शोधत आहे…</div>'}</div>
+        <div class="lb-row"><button class="lb-pill" onclick="TL.closeSheet(true);TL.cardFrom(${JSON.stringify(text).replace(/"/g, '&quot;')},'${esc(word).replace(/'/g, '')} म्हणजे काय?',${JSON.stringify(local || '').replace(/"/g, '&quot;')})">${I('note', 22)}फ्लॅशकार्ड बनवा</button></div>`);
+      if (!local) {
+        let def = '';
+        if (navigator.onLine) {
+          try {
+            if (/^[A-Za-z]+$/.test(word)) { const j = await (await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(word.toLowerCase()))).json(); const d = (j.en || [])[0]; if (d) def = d.partOfSpeech + ': ' + (d.definitions || []).slice(0, 2).map((x) => x.definition.replace(/<[^>]+>/g, '')).join(' • '); }
+            else {
+              const j = await (await fetch('https://mr.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=1&titles=' + encodeURIComponent(word) + '&format=json&origin=*')).json();
+              const pg = Object.values((j.query || {}).pages || {})[0]; if (pg && pg.extract) def = pg.extract.slice(0, 300);
+              if (!def) { const w = await (await fetch('https://mr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(word))).json(); if (w.extract) def = w.extract.slice(0, 320); }
+            }
+          } catch (e) {}
+        }
+        const box = document.getElementById('lbDef'); if (box) box.innerHTML = def ? `<p class="lb-def">${esc(def)}</p><span class="lb-tagc">इंटरनेटवरून (विक्शनरी/विकिपीडिया)</span>` : `<p class="lb-def muted">${navigator.onLine ? 'या शब्दाचा अर्थ सापडला नाही.' : 'हा शब्द ऑफलाइन शब्दकोशात नाही — इंटरनेट चालू करून पुन्हा पाहा.'}</p>`;
+      }
       return;
     }
-    reader = { book: b, pdf: null, page: b.page || 1, loading: true, err: '' };
-    renderReader();
-    try {
-      const lib = await loadPdfJs();
-      const buf = await (await fetch(url)).arrayBuffer();
-      reader.pdf = await lib.getDocument({ data: buf }).promise;
-      b.pages = reader.pdf.numPages; save();
-      reader.page = Math.min(Math.max(1, reader.page), b.pages);
-      reader.loading = false;
-      renderReader();
-    } catch (e) {
-      reader.loading = false;
-      reader.err = 'PDF उघडता आली नाही. पहिल्यांदा वाचताना इंटरनेट चालू ठेवा.';
-      renderReader();
+    if (tab === 'ai') {
+      TL.sheet('AI सारांश', tabs + `<div class="lb-aibox"><div class="h">${I('ai', 24)}<b>निवडलेल्या मजकुराचा सारांश</b></div><div id="lbAiOut"><div class="lb-load">सारांश बनत आहे…</div></div></div>`);
+      const r = await ai('खालील मजकुराचा ३ मुद्द्यांत सोप्या मराठीत सारांश द्या:\n\n' + text);
+      const box = document.getElementById('lbAiOut'); if (!box) return;
+      if (r) box.innerHTML = `<div class="lb-aitext">${esc(r).replace(/\n/g, '<br>')}</div><span class="lb-tagc">AI (तुमचा सर्व्हर)</span>`;
+      else { const pts = summarize(text, 3); box.innerHTML = `<ol class="lb-ol">${pts.map((p) => `<li>${esc(p)}</li>`).join('')}</ol><span class="lb-tagc">ऑफलाइन सारांश — महत्त्वाची वाक्यं निवडली. AI साठी सेटिंग्जमध्ये AI सर्व्हर जोडा.</span>`; }
+      return;
     }
-  };
-  window.libPage = (d) => {
-    if (!reader || !reader.pdf) return;
-    const n = reader.page + d;
-    if (n < 1 || n > reader.pdf.numPages) return;
-    reader.page = n; reader.book.page = n; save();
-    renderReader();
-  };
-  window.libGoto = () => {
-    if (!reader || !reader.pdf) return;
-    const n = parseInt(prompt(`पान नंबर (१ ते ${reader.pdf.numPages}):`, reader.page), 10);
-    if (n >= 1 && n <= reader.pdf.numPages) { reader.page = n; reader.book.page = n; save(); renderReader(); }
-  };
-  window.libClose = () => {
-    const ext = reader && reader.external; reader = null; document.getElementById('libReader')?.remove();
-    if (ext) { if (typeof window.libReturn === 'function') window.libReturn(); } else render();
-  };
-  // दुसऱ्या भागातून (उदा. चॅनल) PDF उघडा — लायब्ररीत जतन न करता
-  window.libOpenMedia = async (mediaId, name, mime) => {
-    const url = await window.TitviMedia.url(mediaId);
-    if (!url) { alert('फाइल फोनमध्ये सापडली नाही.'); return; }
-    if (!(/pdf/i.test(mime || '') || /\.pdf$/i.test(name || ''))) { const a = document.createElement('a'); a.href = url; a.download = name || 'file'; a.click(); return; }
-    const b = { id: 'ext', name: name || 'PDF', mediaId, mime, page: 1 };
-    reader = { book: b, pdf: null, page: 1, loading: true, err: '', external: true };
-    renderReader();
-    try {
-      const lib = await loadPdfJs();
-      const buf = await (await fetch(url)).arrayBuffer();
-      reader.pdf = await lib.getDocument({ data: buf }).promise;
-      reader.loading = false; renderReader();
-    } catch (e) { reader.loading = false; reader.err = 'PDF उघडता आली नाही. पहिल्यांदा वाचताना इंटरनेट चालू ठेवा.'; renderReader(); }
-  };
+    const page = R ? await pageText(R.page) : text; const qs = makeQuiz((text.length > 200 ? text : page) || text, 10);
+    if (!qs.length) { TL.sheet('सराव प्रश्न', tabs + '<div class="lb-load">या मजकुरातून प्रश्न बनवता आले नाहीत — थोडा मोठा परिच्छेद निवडा.</div>'); return; }
+    TL.closeSheet(true); quiz(qs, R ? R.it : null, R ? R.page : 0);
+  }
+  function say(t) { if (!window.speechSynthesis) { toast('या फोनमध्ये आवाज नाही'); return; } const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : 'mr-IN'; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  function pickVoice() { const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; return vs.find((v) => /mr/i.test(v.lang)) || vs.find((v) => /hi/i.test(v.lang)) || null; }
 
-  async function renderReader() {
-    let el = document.getElementById('libReader');
-    if (!el) { el = document.createElement('div'); el.id = 'libReader'; document.body.appendChild(el); }
-    const r = reader;
-    el.innerHTML = `
-      <div class="lib-reader-top">
-        <button class="lib-btn" onclick="window.libClose()" aria-label="मागे">←</button>
-        <div class="lib-reader-title">${esc(r.book.title)}</div>
-        <button class="lib-btn" onclick="window.libShare('${r.book.id}')" aria-label="पाठवा">📤</button>
-      </div>
-      <div class="lib-reader-body" id="libPageBox">
-        ${r.loading ? '<div class="lib-msg">पुस्तक उघडत आहे...</div>' : r.err ? `<div class="lib-msg">${esc(r.err)}</div>` : '<canvas id="libCanvas"></canvas>'}
-      </div>
-      ${r.pdf ? `
-      <div class="lib-reader-bar">
-        <button class="lib-btn" onclick="window.libPage(-1)" ${r.page <= 1 ? 'disabled' : ''}>‹ मागे</button>
-        <button class="lib-page" onclick="window.libGoto()">पान ${r.page} / ${r.pdf.numPages}</button>
-        <button class="lib-btn" onclick="window.libPage(1)" ${r.page >= r.pdf.numPages ? 'disabled' : ''}>पुढे ›</button>
-      </div>` : ''}`;
-    if (!r.pdf) return;
-    const page = await r.pdf.getPage(r.page);
-    const box = document.getElementById('libPageBox');
-    const canvas = document.getElementById('libCanvas');
-    if (!box || !canvas) return;
-    const base = page.getViewport({ scale: 1 });
-    const scale = (box.clientWidth - 16) / base.width;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    const vp = page.getViewport({ scale: scale * dpr });
-    canvas.width = vp.width; canvas.height = vp.height;
-    canvas.style.width = (vp.width / dpr) + 'px';
-    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-    box.scrollTop = 0;
+  // ---------- सराव प्रश्न (क्विझ) ----------
+  function quiz(qs, it, page, title) {
+    const Q = { qs, i: 0, score: 0, it, page };
+    const step = () => {
+      if (Q.i >= Q.qs.length) { TL.logAdd({ cards: Q.qs.length }); TL.sheet('सराव पूर्ण 🎉', `<div class="lb-qdone">${I('target', 90)}<b>${MR(Q.score)} / ${MR(Q.qs.length)} बरोबर</b><small>${Q.score === Q.qs.length ? 'शाबास! सगळे बरोबर.' : 'चुकलेले प्रश्न "माझ्या नोट्स → चुकलेले" मध्ये जतन झाले.'}</small></div>`, () => {}, 'झालं'); return; }
+      const q = Q.qs[Q.i];
+      TL.sheet(title || ('सराव प्रश्न ' + MR(Q.i + 1) + ' / ' + MR(Q.qs.length)), `<div class="lb-qq">${esc(q.q)}</div><div class="lb-qopts">${q.opts.map((o, k) => `<button class="lb-qo" data-k="${k}">${esc(o)}</button>`).join('')}</div><div id="lbQF"></div>`);
+      document.querySelectorAll('#lbSheet .lb-qo').forEach((b) => b.onclick = () => {
+        const k = +b.dataset.k; const ok = k === q.correct;
+        document.querySelectorAll('#lbSheet .lb-qo').forEach((x) => { x.disabled = true; const kk = +x.dataset.k; if (kk === q.correct) x.classList.add('ok'); else if (kk === k) x.classList.add('bad'); });
+        if (ok) Q.score++; else if (Q.it && !Q.it.external) { const ex = D.notes.find((n) => n.type === 'mistake' && n.q === q.q && n.itemId === Q.it.id); if (ex) { ex.times = (ex.times || 1) + 1; ex.mine = q.opts[k]; } else D.notes.push({ id: uid('n'), itemId: Q.it.id, page: q.page || Q.page, type: 'mistake', q: q.q, opts: q.opts, correct: q.correct, mine: q.opts[k], text: q.q, times: 1, time: Date.now() }); save(); }
+        const f = document.getElementById('lbQF'); if (f) f.innerHTML = `<div class="lb-qfb ${ok ? 'ok' : 'bad'}">${ok ? '🎉 बरोबर!' : '❌ बरोबर उत्तर: ' + esc(q.opts[q.correct])}</div><button class="lb-grad lb-big" onclick="TL.quizNext()">${Q.i + 1 < Q.qs.length ? 'पुढचा प्रश्न' : 'निकाल पहा'}</button>`;
+      });
+    };
+    TL.quizNext = () => { Q.i++; step(); };
+    step();
+  }
+  async function quizFromPage() {
+    if (!R) return; let text = '';
+    for (let p = R.page; p < Math.min(R.pages, R.page + 3) + 1; p++) text += ' ' + await pageText(p);
+    if (!text.trim()) { toast('या पानांवर मजकूर नाही (स्कॅन केलेली PDF)'); return; }
+    toast('प्रश्न बनत आहेत…');
+    let qs = null; const r = await ai('खालील मजकुरावरून मराठीत १० बहुपर्यायी प्रश्न बनवा. फक्त JSON द्या: [{"q":"प्रश्न","opts":["अ","ब","क","ड"],"correct":0}]\n\n' + text.slice(0, 6000));
+    if (r) { try { const m = r.match(/\[[\s\S]*\]/); qs = m ? JSON.parse(m[0]).filter((x) => x.q && x.opts && x.opts.length >= 2) : null; } catch (e) { qs = null; } }
+    if (!qs || !qs.length) qs = makeQuiz(text, 10);
+    if (!qs.length) { toast('प्रश्न बनवता आले नाहीत'); return; }
+    quiz(qs, R.it, R.page);
   }
 
-  // ---------- मोफत पुस्तकं (Project Gutenberg) ----------
-  async function loadFree() {
-    freeLoading = true; freeErr = ''; render();
-    try {
-      const url = 'https://gutendex.com/books/?' + (freeQuery ? 'search=' + encodeURIComponent(freeQuery) : 'sort=popular');
-      const r = await fetch(url);
-      const j = await r.json();
-      freeList = (j.results || []).slice(0, 30).map((b) => ({
-        id: b.id,
-        title: b.title,
-        author: (b.authors && b.authors[0] && b.authors[0].name) || '',
-        cover: b.formats && b.formats['image/jpeg'],
-        read: `https://www.gutenberg.org/ebooks/${b.id}.html.images`,
-        lang: (b.languages || []).join(', ')
-      }));
-      if (!freeList.length) freeErr = 'पुस्तकं सापडली नाहीत. इंग्रजीत शोधून पाहा (उदा. Gandhi, Tagore, Panchatantra).';
-    } catch (e) {
-      freeErr = 'इंटरनेटवरून पुस्तकं आणता आली नाहीत. नेट चालू आहे का ते पाहा.';
+  // ---------- ऐकत वाचा (TTS) ----------
+  function stopTts() { if (window.speechSynthesis) speechSynthesis.cancel(); if (R) R.tts = false; document.querySelectorAll('.lb-s.reading').forEach((x) => x.classList.remove('reading')); }
+  async function readPage() {
+    if (!R || !R.tts) return;
+    const t = await pageText(R.page); const ss = sentences(t);
+    if (!ss.length) { if (R.page < R.pages) { R.page++; await draw(); return readPage(); } stopTts(); shell(); draw(); return; }
+    let i = 0; const v = pickVoice();
+    const next = () => {
+      if (!R || !R.tts) return;
+      document.querySelectorAll('.lb-s.reading').forEach((x) => x.classList.remove('reading'));
+      if (i >= ss.length) { if (R.page < R.pages) { R.page++; draw().then(readPage); } else { stopTts(); shell(); draw(); } return; }
+      const el = document.querySelector(`.lb-s[data-i="${i}"]`); if (el) { el.classList.add('reading'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      const u = new SpeechSynthesisUtterance(ss[i]); if (v) u.voice = v; u.lang = v ? v.lang : 'mr-IN'; u.rate = D.set.ttsRate || 1; u.onend = () => { i++; R && (R.last = Date.now()); next(); }; u.onerror = () => { i++; next(); };
+      speechSynthesis.speak(u);
+    };
+    next();
+  }
+
+  // ---------- इंडेक्स / अधिक ----------
+  async function index() {
+    if (!R) return;
+    if (R.pdf && !R.outline) { try { const ol = await R.pdf.getOutline(); R.outline = []; for (const o of (ol || []).slice(0, 60)) { let p = 0; try { const dest = typeof o.dest === 'string' ? await R.pdf.getDestination(o.dest) : o.dest; if (dest) p = (await R.pdf.getPageIndex(dest[0])) + 1; } catch (e) {} if (p) R.outline.push({ title: o.title, page: p }); } } catch (e) { R.outline = []; } }
+    const bms = D.notes.filter((x) => x.itemId === R.it.id && x.type === 'bookmark').sort((a, b) => a.page - b.page);
+    const npages = [...new Set(D.notes.filter((x) => x.itemId === R.it.id && x.type !== 'bookmark').map((x) => x.page))].sort((a, b) => a - b);
+    TL.sheet('क्विक इंडेक्स', `<div class="lb-row"><input id="lbGo" class="lb-in" type="number" inputmode="numeric" min="1" max="${R.pages}" placeholder="पान नंबर (१–${MR(R.pages)})" style="flex:1;margin:0"><button class="lb-pill on" onclick="TL.rGo(+document.getElementById('lbGo').value);TL.closeSheet(true)">जा</button></div>
+      ${R.outline && R.outline.length ? `<div class="lb-lab">प्रकरणे</div><div class="lb-menu">${R.outline.map((o) => `<button class="lb-mi ${o.page <= R.page ? '' : ''}" onclick="TL.closeSheet(true);TL.rGo(${o.page})"><span>${esc(o.title)}</span><small>पान ${MR(o.page)}</small></button>`).join('')}</div>` : ''}
+      <div class="lb-lab">बुकमार्क्स</div>${bms.length ? `<div class="lb-menu">${bms.map((b) => `<button class="lb-mi" onclick="TL.closeSheet(true);TL.rGo(${b.page})">${I('bmk', 24)}<span>पान ${MR(b.page)}</span><small>${TL.ago(b.time)}</small></button>`).join('')}</div>` : '<div class="lb-hint">वरचं 🔖 दाबून पान बुकमार्क करा.</div>'}
+      ${npages.length ? `<div class="lb-lab">नोट्स असलेली पानं</div><div class="lb-row wrap">${npages.map((p) => `<button class="lb-pill" onclick="TL.closeSheet(true);TL.rGo(${p})">${MR(p)}</button>`).join('')}</div>` : ''}`);
+  }
+  function more() {
+    if (!R) return; const it = R.it;
+    const opts = [
+      { label: R.view === 'page' ? 'मजकूर मोड (निवड, हायलाइट, मोठी अक्षरं)' : 'पान मोड (मूळ PDF)', ill: 'ebook', fn: () => TL.rView() },
+      { label: 'या पानांवर सराव प्रश्न', ill: 'target', fn: quizFromPage },
+      { label: 'या पानाचा AI सारांश', ill: 'ai', fn: async () => meaning(await pageText(R.page) || '', 'ai') },
+      { label: 'फोकस टायमर सुरू करा', ill: 'hour', fn: () => { if (TL.focusStart) TL.focusStart(25, it); } }
+    ];
+    if (!it.external) opts.push({ label: 'नोट्स व हायलाइट्स', ill: 'note', fn: () => { closeReader(true); TL.S.notesItem = it.id; TL.go('notes'); } }, { label: 'फ्लॅशकार्ड्स', ill: 'flame', fn: () => { closeReader(true); TL.go('cards'); } }, { label: 'मित्रांना शेअर करा', ill: 'chat', fn: () => TL.share({ item: it, page: R.page }) });
+    else opts.push({ label: 'लायब्ररीत जतन करा', ill: 'bmk', fn: async () => { const b = await TL.media().get(it.mediaId); if (b) { await TL.addFiles([new File([b], it.name, { type: it.mime })], 'book'); } } });
+    TL.menu(esc(it.title), opts);
+  }
+  async function pageImage(it, n) {
+    try { const doc = R && R.it === it && R.pdf ? R.pdf : await TL.openPdf(it.mediaId); const pg = await doc.getPage(n); const v0 = pg.getViewport({ scale: 1 }); const vp = pg.getViewport({ scale: 1100 / v0.width }); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; return await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85)); } catch (e) { return null; }
+  }
+
+  Object.assign(TL, {
+    openReader, closeReader, pageImage, ai, summarize, makeQuiz, quiz, say, cardFrom, mean: (t, tab) => meaning(t, tab), selDo,
+    rAct: () => { if (R) R.last = Date.now(); },
+    rGo: (n) => { if (!R || !n) return; R.page = Math.max(1, Math.min(R.pages || 1, n)); R.last = Date.now(); draw(); if (R.tts) { speechSynthesis.cancel(); setTimeout(readPage, 200); } },
+    rStep: (d) => TL.rGo((R ? R.page : 1) + d),
+    rView: () => { if (!R) return; if (R.txt) { toast('हे फक्त मजकूर पुस्तक आहे'); return; } R.view = R.view === 'page' ? 'text' : 'page'; D.set.view = R.view; save(); shell(); draw(); if (R.view === 'text') toast('मजकूर निवडा → अर्थ, हायलाइट, फ्लॅशकार्ड'); },
+    rMode: (m) => { D.set.mode = m; save(); const el = document.getElementById('libReader'); if (el) { el.className = 'lb-reader m-' + m + (D.set.lowRam ? ' low' : ''); el.querySelectorAll('.lb-rm').forEach((b) => b.classList.toggle('on', b.classList.contains('k-' + m))); } },
+    rLow: () => { D.set.lowRam = !D.set.lowRam; save(); shell(); draw(); toast(D.set.lowRam ? 'लो-रॅम मोड चालू — कमी मेमरी' : 'लो-रॅम मोड बंद'); },
+    rSize: (d) => { if (!R) return; if (R.view === 'page') { R.zoom = Math.max(1, Math.min(2.5, +(R.zoom + d * 0.25).toFixed(2))); } else D.set.fontPx = Math.max(13, Math.min(30, D.set.fontPx + d * 1)); save(); shell(); draw(); },
+    rTts: () => { if (!R) return; if (!window.speechSynthesis) { toast('या फोनमध्ये वाचून दाखवण्याची सोय नाही'); return; } if (R.tts) { stopTts(); shell(); draw(); return; } R.tts = true; if (R.view === 'page' && !R.txt) { R.view = 'text'; } shell(); draw().then(readPage); if (!pickVoice()) toast('मराठी आवाज फोनमध्ये नाही — सेटिंग्ज → Text-to-speech मध्ये मराठी आवाज डाउनलोड करा'); },
+    rRate: () => { const r = [0.8, 1, 1.25, 1.5]; D.set.ttsRate = r[(r.indexOf(D.set.ttsRate) + 1) % r.length]; save(); shell(); draw(); if (R && R.tts) { speechSynthesis.cancel(); setTimeout(readPage, 150); } },
+    rBm: () => { if (!R) return; const i = D.notes.findIndex((x) => x.itemId === R.it.id && x.type === 'bookmark' && x.page === R.page); if (i >= 0) D.notes.splice(i, 1); else D.notes.push({ id: uid('n'), itemId: R.it.id, page: R.page, type: 'bookmark', time: Date.now() }); save(); draw(); toast(i >= 0 ? 'बुकमार्क काढला' : 'पान बुकमार्क केलं 🔖'); },
+    rIndex: index, rMore: more
+  });
+})();
+
+;
+/* ===== lib-study.js ===== */
+// टिटवी लायब्ररी — नोट्स व हायलाइट्स, चुकलेले प्रश्न, ऑटो-रिविजन फ्लॅशकार्ड्स, वाचन फोकस टायमर व स्ट्रीक
+(function () {
+  const TL = window.TL; if (!TL) return;
+  const { D, S, esc, MR, toast, I, ic, save, uid, dayKey } = TL;
+  const DAY = 864e5;
+
+  // ---------- ७. नोट्स ----------
+  function notesView() {
+    const it = S.notesItem ? TL.byId(S.notesItem) : null;
+    const all = D.notes.filter((n) => (!it || n.itemId === it.id) && (!TL.byId(n.itemId) || !TL.byId(n.itemId).private || S.unlocked)).sort((a, b) => b.time - a.time);
+    const f = S.noteChip || 'all';
+    const kinds = { all: () => true, highlight: (n) => n.type === 'highlight', note: (n) => n.type === 'highlight' && n.note, voice: (n) => n.type === 'voice', mistake: (n) => n.type === 'mistake', bookmark: (n) => n.type === 'bookmark' };
+    const list = all.filter(kinds[f]);
+    const cnt = (k) => all.filter(kinds[k]).length;
+    const src = (n) => { const b = TL.byId(n.itemId); return (it ? '' : (b ? esc(b.title) + ' • ' : '')) + (n.page ? 'पान ' + MR(n.page) + ' • ' : '') + TL.ago(n.time); };
+    const card = (n) => {
+      if (n.type === 'mistake') return `<div class="lb-nc bad"><div class="h">${I('target', 20)}<b>चुकलेला प्रश्न</b><span>${src(n)}</span>${n.times > 1 ? `<em>${MR(n.times)} वेळा चुकला</em>` : ''}</div><div class="lb-nq">${esc(n.q)}</div><div class="lb-nans"><span class="bad">तुमचं: ${esc(n.mine || '—')} ✗</span><span class="ok">बरोबर: ${esc(n.opts ? n.opts[n.correct] : '')} ✓</span></div><div class="lb-row">${n.page && TL.byId(n.itemId) ? `<button class="lb-pill" onclick="TL.open('${n.itemId}',${n.page})">पान ${MR(n.page)} वर जा</button>` : ''}<button class="lb-pill on" onclick="TL.redoMistakes('${n.itemId}')">पुन्हा सराव करा</button><button class="lb-x3" onclick="TL.noteDel('${n.id}')" aria-label="काढा">${ic('x', 14)}</button></div></div>`;
+      if (n.type === 'voice') return `<div class="lb-nc"><div class="h">${I('mic', 20)}<b>व्हॉईस नोट</b><span>${src(n)}</span></div><div class="lb-vrow"><button class="lb-vplay" onclick="TL.playNote('${n.id}',this)" aria-label="ऐका">${ic('play', 14)}</button><span class="lb-vw">${[8, 16, 22, 12, 20, 26, 14, 18, 10, 22, 12, 8, 16, 20].map((h) => `<i style="height:${h}px"></i>`).join('')}</span><small>${MR(Math.floor((n.dur || 0) / 60))}:${MR(String(Math.round((n.dur || 0) % 60)).padStart(2, '0'))}</small></div>${n.text ? `<div class="lb-nsub">“${esc(n.text.slice(0, 160))}”</div>` : ''}<div class="lb-row"><button class="lb-pill" onclick="TL.open('${n.itemId}',${n.page || 1})">पानावर जा</button><button class="lb-x3" onclick="TL.noteDel('${n.id}')" aria-label="काढा">${ic('x', 14)}</button></div></div>`;
+      if (n.type === 'bookmark') return `<div class="lb-nc"><div class="h">${I('bmk', 20)}<b>बुकमार्क</b><span>${src(n)}</span></div><div class="lb-row"><button class="lb-pill on" onclick="TL.open('${n.itemId}',${n.page})">पान ${MR(n.page)} उघडा</button><button class="lb-x3" onclick="TL.noteDel('${n.id}')" aria-label="काढा">${ic('x', 14)}</button></div></div>`;
+      if (n.type === 'anote') return `<div class="lb-nc"><div class="h">${I('music', 20)}<b>ऑडिओ नोट</b><span>${esc((TL.byId(n.itemId) || {}).title || '')} • ${TL.fmtT ? TL.fmtT(n.t) : ''}</span></div><div class="lb-nsub">${esc(n.text)}</div><div class="lb-row"><button class="lb-pill" onclick="TL.seekNote('${n.id}')">या वेळेवर ऐका</button><button class="lb-x3" onclick="TL.noteDel('${n.id}')" aria-label="काढा">${ic('x', 14)}</button></div></div>`;
+      return `<div class="lb-nc"><div class="h">${I('note', 20)}<b>हायलाइट</b><span>${src(n)}</span><button class="lb-icb" onclick="TL.noteLink('${n.id}')" aria-label="परिच्छेदाची लिंक">${I('link', 22)}</button></div><div class="lb-nhl"><span>${esc(n.text)}</span></div>${n.note ? `<div class="lb-nsub">नोट: ${esc(n.note)}</div>` : ''}<div class="lb-row"><button class="lb-pill" onclick="TL.open('${n.itemId}',${n.page || 1})">पान ${MR(n.page || 1)} वर जा</button><button class="lb-pill" onclick="TL.noteEdit('${n.id}')">नोट ${n.note ? 'बदला' : 'जोडा'}</button><button class="lb-pill" onclick="TL.cardFrom(${JSON.stringify(n.text).replace(/"/g, '&quot;')})">फ्लॅशकार्ड</button><button class="lb-x3" onclick="TL.noteDel('${n.id}')" aria-label="काढा">${ic('x', 14)}</button></div></div>`;
+    };
+    const chips = [['all', 'सगळे', ''], ['highlight', 'हायलाइट्स', 'note'], ['note', 'नोट्स', 'pdf'], ['voice', 'व्हॉईस', 'mic'], ['mistake', 'चुकलेले', 'target'], ['bookmark', 'बुकमार्क', 'bmk']];
+    return `<div class="lb-pg"><div class="lb-top"><button class="lb-circ" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button>${it ? TL.cover(it, 30, 44) : I('note', 38)}<div class="lb-tt"><h1>माझ्या नोट्स</h1><small>${it ? esc(it.title) + ' • ' : ''}${MR(all.length)} गोष्टी</small></div><button class="lb-pill" onclick="TL.notesTxt()">${I('pdf', 22)}TXT</button></div>
+      <div class="lb-chips">${chips.map(([k, l, ill]) => TL.chip(f === k, l + ' ' + MR(cnt(k)), `TL.noteChip('${k}')`, ill)).join('')}</div>
+      ${list.length ? `<div class="lb-ncs">${list.slice(0, 120).map(card).join('')}</div>` : TL.empty('note', 'अजून नोट्स नाहीत', 'पुस्तक "मजकूर" मोडमध्ये उघडा, ओळ निवडा आणि हायलाइट, व्हॉईस नोट किंवा फ्लॅशकार्ड बनवा. सराव प्रश्नांतले चुकलेले इथे जमा होतात.')}
+      <div class="lb-darkhint">${I('link', 30)}<span>परिच्छेदाच्या 🔗 ने लिंक कॉपी करा — चॅटमध्ये पाठवल्यावर मित्राला पुस्तक, पान व ओळ दिसते</span></div></div>`;
+  }
+  let noteAudio = null;
+  async function playNote(id, btn) {
+    const n = D.notes.find((x) => x.id === id); if (!n) return;
+    if (noteAudio) { noteAudio.pause(); noteAudio = null; document.querySelectorAll('.lb-vplay.on').forEach((b) => { b.classList.remove('on'); b.innerHTML = ic('play', 14); }); if (btn && btn.dataset.on) { delete btn.dataset.on; return; } }
+    const u = await TL.media().url(n.mediaId); if (!u) { toast('ऑडिओ सापडला नाही'); return; }
+    noteAudio = new Audio(u); noteAudio.play().catch(() => {}); if (btn) { btn.classList.add('on'); btn.dataset.on = 1; btn.innerHTML = ic('pause', 14); }
+    noteAudio.onended = () => { if (btn) { btn.classList.remove('on'); delete btn.dataset.on; btn.innerHTML = ic('play', 14); } noteAudio = null; };
+  }
+  function notesTxt() {
+    const it = S.notesItem ? TL.byId(S.notesItem) : null;
+    const list = D.notes.filter((n) => (!it || n.itemId === it.id) && n.type !== 'bookmark');
+    const t = list.map((n) => `[${(TL.byId(n.itemId) || {}).title || ''}${n.page ? ' • पान ' + n.page : ''}] ${n.type === 'mistake' ? 'प्रश्न: ' + n.q + ' | बरोबर: ' + (n.opts ? n.opts[n.correct] : '') : n.text || ''}${n.note ? '\n  नोट: ' + n.note : ''}`).join('\n\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t || 'नोट्स नाहीत'], { type: 'text/plain' })); a.download = (it ? it.title : 'titvi') + ' नोट्स.txt'; a.click(); toast('TXT फाइल सेव्ह होत आहे ✓');
+  }
+  function redoMistakes(itemId) {
+    const ms = D.notes.filter((n) => n.type === 'mistake' && (!itemId || n.itemId === itemId));
+    if (!ms.length) return;
+    TL.quiz(ms.map((m) => ({ q: m.q, opts: m.opts, correct: m.correct, page: m.page })), TL.byId(itemId), 0, 'चुकलेले प्रश्न — पुन्हा');
+  }
+
+  // ---------- ८. फ्लॅशकार्ड्स ----------
+  function dueCards() { const now = Date.now(); return D.cards.filter((c) => (c.due || 0) <= now).sort((a, b) => (a.reps || 0) - (b.reps || 0) || a.due - b.due); }
+  function cardsView() {
+    if (!S.cardT0) S.cardT0 = Date.now();
+    const due = S.cardAll ? D.cards.slice() : dueCards(); const c = due[0];
+    const today = (D.log[dayKey()] || {}).cards || 0; const goal = D.set.goalCards || 15; const pct = Math.min(100, Math.round(today / goal * 100));
+    const again = due.filter((x) => x.bad && x.ivl === 0).length, newer = due.filter((x) => !x.reps).length, rest = due.length - again - newer;
+    const ok = D.cards.reduce((a, x) => a + (x.ok || 0), 0), bad = D.cards.reduce((a, x) => a + (x.bad || 0), 0);
+    const it = c && c.itemId ? TL.byId(c.itemId) : null;
+    const next = D.cards.filter((x) => x.due > Date.now()).sort((a, b) => a.due - b.due)[0];
+    const body = !D.cards.length ? TL.empty('target', 'अजून फ्लॅशकार्ड्स नाहीत', 'पुस्तकातली ओळ निवडा → "फ्लॅशकार्ड", किंवा खालचं बटण दाबून स्वतः कार्ड बनवा. टिटवी योग्य दिवशी पुन्हा विचारेल.', `<button class="lb-grad lb-pbtn" onclick="TL.cardFrom('')">${ic('plus', 16)} नवीन कार्ड</button>`)
+      : !c ? `<div class="lb-empty">${I('flame', 84)}<b>आजचं रिविजन पूर्ण 🎉</b><small>${next ? 'पुढचं कार्ड ' + new Date(next.due).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' }) + ' ला' : ''}</small><button class="lb-pill on" onclick="TL.cardAll()">तरीही सगळ्यांचा सराव करा</button></div>`
+        : `<div class="lb-fstack"><i></i><i></i><div class="lb-fcard ${S.cardFlip ? 'flip' : ''}" onclick="TL.cardFlip()"><div class="h"><span class="g">${esc(c.tag || 'व्याख्या व नियम')}</span>${it ? `<span class="o">${esc(it.title.slice(0, 22))}${c.page ? ' • पान ' + MR(c.page) : ''}</span>` : ''}</div>
+          <div class="m"><span class="lb-fill">${I('ebook', 88)}</span><small>कार्ड ${MR(Math.min(today + 1, today + due.length))} • ${MR(due.length)} बाकी</small><b class="q">${esc(S.cardFlip ? c.a : c.q)}</b>${S.cardFlip ? `<small class="qa">प्रश्न: ${esc(c.q.slice(0, 90))}</small>` : ''}</div>
+          <button class="lb-flipb" onclick="event.stopPropagation();TL.cardFlip()">${ic('back', 16, 'style="transform:rotate(90deg)"')}${S.cardFlip ? 'प्रश्न पहा' : 'उत्तर पहा'}</button><small class="t">कार्डवर टॅप करून उलटा</small></div></div>
+        <div class="lb-hint c">उत्तर किती आठवलं? पुढचं रिविजन ठरेल</div>
+        <div class="lb-grades"><button class="g1" onclick="TL.grade(0)">कठीण<small>लगेच पुन्हा</small></button><button class="g2" onclick="TL.grade(1)">ठीक<small>${MR(Math.max(3, Math.round((c.ivl || 0) * 2)))} दिवसांनी</small></button><button class="g3" onclick="TL.grade(2)">सोपे<small>${MR(Math.max(7, Math.round((c.ivl || 0) * 3)))} दिवसांनी</small></button></div>`;
+    return `<div class="lb-pg"><div class="lb-top"><button class="lb-circ" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button>${I('ai', 38)}<div class="lb-tt"><h1>आजचं रिविजन</h1><small>फ्लॅशकार्ड्स • अभ्यास सराव</small></div><span class="lb-streak">${I('flame', 20)}${MR(TL.streak())} दिवस</span><button class="lb-circ" onclick="TL.cardFrom('')" aria-label="नवीन कार्ड">${ic('plus', 20)}</button></div>
+      ${D.cards.length ? `<div class="lb-goal"><div class="h"><b>आजचं ध्येय: ${MR(today)} / ${MR(goal)} कार्ड्स</b><span>${MR(pct)}%</span></div><i class="lb-bar big"><i style="width:${pct}%"></i></i><div class="lb-row"><span class="lb-mini r">पुन्हा: ${MR(again)}</span><span class="lb-mini y">आज देय: ${MR(rest)}</span><span class="lb-mini g">नवीन: ${MR(newer)}</span><button class="lb-link" onclick="TL.goalCards()">ध्येय बदला</button></div></div>` : ''}
+      ${body}
+      ${D.cards.length ? `<div class="lb-cfoot"><span>वेळ: ${MR(Math.round((Date.now() - S.cardT0) / 60000))} मि.</span><span>लक्षात राहिलेले: ${MR(ok + bad ? Math.round(ok / (ok + bad) * 100) : 0)}%</span>${it ? `<button class="lb-link" onclick="TL.open('${it.id}',${c.page || 1})">पुस्तकाशी जोडलेले</button>` : `<span>${MR(D.cards.length)} कार्ड्स</span>`}</div>` : ''}</div>`;
+  }
+  function grade(g) {
+    const due = S.cardAll ? D.cards.slice() : dueCards(); const c = due[0]; if (!c) return;
+    c.reps = (c.reps || 0) + 1;
+    if (g === 0) { c.ivl = 0; c.bad = (c.bad || 0) + 1; c.due = Date.now() + 60000; }
+    else { c.ok = (c.ok || 0) + 1; c.ivl = g === 1 ? Math.max(3, Math.round((c.ivl || 0) * 2)) : Math.max(7, Math.round((c.ivl || 0) * 3)); c.due = Date.now() + c.ivl * DAY; }
+    if (S.cardAll) { D.cards.push(D.cards.splice(D.cards.indexOf(c), 1)[0]); }
+    TL.logAdd({ cards: 1 }); S.cardFlip = false; save(); TL.render();
+  }
+
+  // ---------- ९. फोकस ----------
+  const F = { dur: 25, end: 0, left: 25 * 60, run: false, brk: false, itemId: '', tm: null };
+  function focusTick() {
+    if (!F.run) return; F.left = Math.max(0, Math.round((F.end - Date.now()) / 1000));
+    const t = document.getElementById('lbFT'); if (t) { t.textContent = MR(Math.floor(F.left / 60)) + ':' + MR(String(F.left % 60).padStart(2, '0')); const r = document.getElementById('lbFR'); if (r) r.setAttribute('stroke-dasharray', `${(540 * (1 - F.left / (F.dur * 60))).toFixed(0)} 540`); }
+    if (F.left <= 0) {
+      F.run = false; clearInterval(F.tm); if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]);
+      try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.4); } catch (e) {}
+      if (!F.brk) { TL.logAdd({ min: F.dur }); toast('🎉 ' + MR(F.dur) + ' मिनिटांचं फोकस सत्र पूर्ण! ५ मिनिटं विश्रांती घ्या'); F.brk = true; F.dur = 5; F.left = 300; } else { toast('विश्रांती संपली — पुन्हा वाचूया!'); F.brk = false; F.dur = 25; F.left = 1500; }
+      if (TL.S.view === 'focus') TL.render();
     }
-    freeLoading = false; render();
   }
-  window.libFreeSearch = (e) => {
-    e.preventDefault();
-    freeQuery = (document.getElementById('libFreeBox')?.value || '').trim();
-    loadFree();
-  };
-
-  // ---------- स्क्रीन ----------
-  function bookRows(list) {
-    if (!list.length) return '';
-    return list.map((b) => {
-      const pct = b.pages ? Math.round((b.page / b.pages) * 100) : 0;
-      return `
-        <div class="chat-row-card lib-row" onclick="window.libOpen('${b.id}')">
-          <div class="lib-cover"><span>${/pdf/i.test(b.mime) || /\.pdf$/i.test(b.name) ? 'PDF' : '📄'}</span></div>
-          <div class="row-main">
-            <div class="row-name">${esc(b.title)}</div>
-            <div class="row-last" style="font-size:12px;color:#4b5563;">${esc(b.cat)} • ${sizeText(b.size)}${b.pages ? ` • पान ${b.page}/${b.pages}` : ''}</div>
-            ${b.pages ? `<div class="lib-progress"><div style="width:${pct}%"></div></div>` : ''}
-          </div>
-          <button class="lib-mini" onclick="window.libShare('${b.id}', event)" aria-label="पाठवा">📤</button>
-          <button class="lib-mini" onclick="window.libDelete('${b.id}', event)" aria-label="काढा">🗑</button>
-        </div>`;
-    }).join('');
+  function focusStart(min, it) { if (min) { F.dur = min; F.left = min * 60; F.brk = false; } if (it) F.itemId = it.id; F.end = Date.now() + F.left * 1000; F.run = true; clearInterval(F.tm); F.tm = setInterval(focusTick, 1000); if (TL.S.view !== 'focus') { if (document.getElementById('libReader') && TL.closeReader) TL.closeReader(true); TL.go('focus'); } else TL.render(); }
+  function focusView() {
+    const it = (F.itemId && TL.byId(F.itemId)) || D.items.filter((x) => x.kind === 'book' && x.opened).sort((a, b) => b.opened - a.opened)[0];
+    const now = new Date(); const y = now.getFullYear(), m = now.getMonth(); const days = new Date(y, m + 1, 0).getDate();
+    let cells = '', read = 0;
+    for (let d = 1; d <= days; d++) { const L = D.log[dayKey(new Date(y, m, d).getTime())]; const v = L ? (L.min || 0) + (L.cards || 0) / 3 : 0; if (v > 0) read++; const lv = v === 0 ? 0 : v < 10 ? 1 : v < 25 ? 2 : 3; cells += `<i class="lv${lv} ${d === now.getDate() ? 'today' : ''} ${d > now.getDate() ? 'fut' : ''}" title="${d}"></i>`; }
+    const wk = [0, 1, 2, 3, 4, 5, 6].map((i) => D.log[dayKey(Date.now() - i * DAY)] || {}); const wmin = wk.reduce((a, L) => a + (L.min || 0), 0), wpg = wk.reduce((a, L) => a + (L.pages || 0), 0), wn = wk.reduce((a, L) => a + (L.notes || 0), 0);
+    const tmin = (D.log[dayKey()] || {}).min || 0; const gp = Math.min(100, Math.round(tmin / (D.set.goalMin || 30) * 100));
+    const pct = 1 - F.left / (F.dur * 60);
+    return `<div class="lb-pg"><div class="lb-top"><button class="lb-circ" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button>${I('hour', 38)}<div class="lb-tt"><h1>वाचन फोकस</h1><small>टायमर, ध्येय आणि स्ट्रीक</small></div><span class="lb-streak">${I('flame', 20)}${MR(TL.streak())} दिवस</span></div>
+      <div class="lb-focus">${it ? `<button class="lb-fbook" onclick="TL.open('${it.id}')">${TL.cover(it, 22, 30)}${esc(it.title.slice(0, 30))}</button>` : ''}
+        <div class="lb-ring"><svg width="196" height="196" viewBox="0 0 200 200" role="img" aria-label="टायमर"><defs><linearGradient id="lbfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="14"/><circle id="lbFR" cx="100" cy="100" r="86" fill="none" stroke="url(#lbfg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(540 * pct).toFixed(0)} 540" transform="rotate(-90 100 100)"/></svg><div><b id="lbFT">${MR(Math.floor(F.left / 60))}:${MR(String(F.left % 60).padStart(2, '0'))}</b><small>${F.brk ? 'विश्रांती' : MR(F.dur) + ' मि. फोकस सत्र'}</small></div></div>
+        <div class="lb-fbtns"><button class="lb-fb" onclick="TL.focusReset()" aria-label="पुन्हा सुरू">${ic('back', 20, 'style="transform:rotate(-45deg)"')}</button><button class="lb-fb big" onclick="TL.focusToggle()" aria-label="${F.run ? 'थांबवा' : 'सुरू करा'}">${ic(F.run ? 'pause' : 'play', 22)}</button><button class="lb-fb wide" onclick="TL.focusBreak()">५ मि. ब्रेक</button></div>
+        <div class="lb-fdur">${[15, 25, 45].map((n) => `<button class="${F.dur === n && !F.brk ? 'on' : ''}" onclick="TL.focusDur(${n})">${MR(n)} मि.</button>`).join('')}</div>
+        <small class="lb-fnote">फोन बाजूला ठेवा — वेळ संपल्यावर कंपन व आवाज येईल</small></div>
+      <div class="lb-cal"><div class="h">${I('cal', 24)}<b>${now.toLocaleDateString('mr-IN', { month: 'long' })} — वाचनाचे दिवस</b><span>${MR(read)} / ${MR(now.getDate())} दिवस</span></div><div class="lb-calg">${cells}</div><div class="lb-leg">कमी<i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i>जास्त</div></div>
+      <div class="lb-stats"><div>${I('hour', 34)}<b>${MR(Math.floor(wmin / 60))} ता. ${MR(wmin % 60)} मि.</b><small>या आठवड्यात</small></div><div>${I('ebook', 34)}<b>${MR(wpg)} पानं</b><small>वाचली</small></div><div>${I('note', 34)}<b>${MR(wn)} नोट्स</b><small>लिहिल्या</small></div></div>
+      <div class="lb-goalb"><div><b>आजचं ध्येय: ${MR(D.set.goalMin)} मि. (${MR(tmin)} झाले)</b><i class="lb-bar"><i style="width:${gp}%"></i></i></div><button class="lb-pill" onclick="TL.goalMin()">ध्येय बदला</button></div></div>`;
   }
-  const addBtn = (label) => `
-    <label class="music-add-btn lib-add">${label}
-      <input type="file" accept="application/pdf,.pdf,.epub,.txt" multiple onchange="window.libAdd(this)" hidden />
-    </label>`;
 
-  function render() {
-    const view = document.getElementById('mainView');
-    if (!view || !view.querySelector('#libScreen')) return;
-    view.querySelector('#libTabs').innerHTML = `
-      <button class="pill-btn ${tab === 'mine' ? 'active' : ''}" onclick="window.libTab('mine')">📱 माझी पुस्तकं</button>
-      <button class="pill-btn ${tab === 'study' ? 'active' : ''}" onclick="window.libTab('study')">📚 अभ्यास</button>
-      <button class="pill-btn ${tab === 'free' ? 'active' : ''}" onclick="window.libTab('free')">🌐 मोफत</button>`;
-    let html = '';
-    if (tab === 'mine') {
-      html = addBtn('+ फोनमधली PDF पुस्तकं जोडा') + (bookRows(books) || `<div class="shell-card lib-empty">अजून पुस्तकं नाहीत.<br>वरचं बटण दाबून फोनमधली PDF पुस्तकं निवडा.</div>`);
-    } else if (tab === 'study') {
-      const list = books.filter((b) => b.cat === studyCat);
-      html = `<div class="lib-cats">${CATS.slice(1).map((c) => `<button class="pill-btn ${c === studyCat ? 'active' : ''}" onclick="window.libCat('${c}')">${c}</button>`).join('')}</div>`
-        + addBtn(`+ "${studyCat}" मध्ये PDF जोडा`)
-        + (bookRows(list) || `<div class="shell-card lib-empty">"${esc(studyCat)}" मध्ये अजून काही नाही.<br>तुमच्या नोट्स, पाठ्यपुस्तकं, प्रश्नपत्रिका PDF इथे जोडा.</div>`);
-    } else {
-      html = `
-        <form class="search-pill-box" onsubmit="window.libFreeSearch(event)" style="margin-bottom:12px;">
-          <span class="search-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
-          <input id="libFreeBox" value="${esc(freeQuery)}" placeholder="पुस्तक किंवा लेखक शोधा..." style="flex:1;min-width:0;background:none;border:none !important;outline:none;font-size:13px;padding:6px 0 !important;" />
-          <button type="submit" class="pill-btn" style="padding:5px 12px !important;">शोधा</button>
-        </form>
-        <div class="lib-note">Project Gutenberg ची ७०,००० पेक्षा जास्त मोफत आणि कायदेशीर पुस्तकं (बहुतेक इंग्रजी, जुनी अभिजात पुस्तकं).</div>
-        ${freeErr ? `<div class="shell-card" style="color:#b91c1c;font-size:13px;">${esc(freeErr)}</div>` : ''}
-        ${freeLoading ? '<div class="shell-card lib-empty">पुस्तकं आणत आहे...</div>' : freeList.map((b) => `
-          <a class="chat-row-card lib-row" href="${esc(b.read)}" target="_blank" rel="noopener">
-            ${b.cover ? `<img class="lib-cover-img" src="${esc(b.cover)}" alt="" loading="lazy" />` : '<div class="lib-cover"><span>📖</span></div>'}
-            <div class="row-main">
-              <div class="row-name">${esc(b.title)}</div>
-              <div class="row-last" style="font-size:12px;color:#4b5563;">${esc(b.author)}${b.lang ? ' • ' + esc(b.lang) : ''}</div>
-            </div>
-            <span class="music-play-ic" style="background:linear-gradient(135deg,#f59e0b,#b45309);">📖</span>
-          </a>`).join('')}`;
+  TL.V.notes = notesView; TL.V.cards = cardsView; TL.V.focus = focusView;
+  TL.beforeBack = TL.beforeBack || {}; TL.beforeBack.cards = () => { S.cardT0 = 0; S.cardFlip = false; S.cardAll = false; };
+  Object.assign(TL, {
+    noteChip: (k) => { S.noteChip = k; TL.render(); }, playNote, notesTxt, redoMistakes,
+    noteDel: (id) => { if (!confirm('हे काढायचं?')) return; D.notes = D.notes.filter((n) => n.id !== id); save(); TL.render(); },
+    noteEdit: (id) => { const n = D.notes.find((x) => x.id === id); if (!n) return; TL.sheet('नोट', `<p class="lb-quote">“${esc(n.text)}”</p><textarea id="lbNE" class="lb-in" rows="4">${esc(n.note || '')}</textarea>`, () => { n.note = document.getElementById('lbNE').value.trim(); save(); TL.render(); }, 'जतन करा'); },
+    noteLink: (id) => { const n = D.notes.find((x) => x.id === id); if (!n) return; TL.share({ item: TL.byId(n.itemId), title: (TL.byId(n.itemId) || {}).title, text: n.text, note: n.note, page: n.page }); },
+    cardFlip: () => { S.cardFlip = !S.cardFlip; TL.render(); }, grade, cardAll: () => { S.cardAll = true; TL.render(); },
+    goalCards: () => { const v = parseInt(prompt('रोज किती कार्ड्स?', D.set.goalCards), 10); if (v > 0) { D.set.goalCards = v; save(); TL.render(); } },
+    focusStart, focusToggle: () => { if (F.run) { F.run = false; clearInterval(F.tm); F.left = Math.max(0, Math.round((F.end - Date.now()) / 1000)); TL.render(); } else focusStart(0); },
+    focusReset: () => { F.run = false; clearInterval(F.tm); F.brk = false; F.left = F.dur * 60; TL.render(); }, focusBreak: () => { F.brk = true; F.dur = 5; F.left = 300; focusStart(0); },
+    focusDur: (n) => { if (F.run) return toast('आधी टायमर थांबवा'); F.dur = n; F.left = n * 60; F.brk = false; TL.render(); },
+    goalMin: () => { const v = parseInt(prompt('रोज किती मिनिटं वाचायचं?', D.set.goalMin), 10); if (v > 0) { D.set.goalMin = v; save(); TL.render(); } }
+  });
+})();
+
+;
+/* ===== lib-audio.js ===== */
+// टिटवी लायब्ररी — ऑडिओ हब: ऑडिओबुक्स, व्हॉईस नोट्स, लेक्चर्स, सराव • वेव्हफॉर्म, स्पीड, ±१०से., स्लीप टायमर,
+// टाइम-स्टॅम्प बुकमार्क, आपोआप अध्याय (शांततेवरून), वेळेवर नोट (व्हॉईस-टू-नोट), लॉक स्क्रीन नियंत्रणे
+(function () {
+  const TL = window.TL; if (!TL) return;
+  const { D, S, esc, MR, toast, I, ic, save, uid } = TL;
+  const A = new Audio(); A.preload = 'metadata';
+  const AU = { id: '', sleepEnd: 0, sleepCh: false, lastSave: 0 };
+  const fmtT = (s) => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? MR(h) + ':' + MR(String(m).padStart(2, '0')) : MR(m)) + ':' + MR(String(x).padStart(2, '0')); };
+  const cur = () => TL.byId(AU.id);
+  const SUBS = [['all', 'सर्व', ''], ['audiobook', 'ऑडिओबुक्स', 'music'], ['voice', 'व्हॉईस नोट्स', 'mic'], ['lecture', 'लेक्चर्स', 'ebook'], ['practice', 'सराव', 'target']];
+
+  async function playAudio(it, at) {
+    if (!it || !it.mediaId) return;
+    if (AU.id !== it.id || !A.src) { const u = await TL.media().url(it.mediaId); if (!u) { toast('ऑडिओ फाइल सापडली नाही'); return; } AU.id = it.id; A.src = u; A.currentTime = 0; await new Promise((r) => { A.onloadedmetadata = r; setTimeout(r, 1500); }); if (A.duration && isFinite(A.duration)) { it.audio.dur = A.duration; save(); } A.currentTime = at != null ? at : (it.audio.pos > 3 && it.audio.pos < (it.audio.dur || 9e9) - 3 ? it.audio.pos : 0); }
+    else if (at != null) A.currentTime = at;
+    A.playbackRate = it.audio.speed || 1;
+    A.play().catch(() => {}); it.opened = Date.now(); save();
+    try { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: it.title, artist: 'टिटवी लायब्ररी', artwork: [{ src: './img/lib/music.webp', sizes: '192x192', type: 'image/webp' }] }); navigator.mediaSession.setActionHandler('play', () => A.play()); navigator.mediaSession.setActionHandler('pause', () => A.pause()); navigator.mediaSession.setActionHandler('seekbackward', () => skip(-10)); navigator.mediaSession.setActionHandler('seekforward', () => skip(10)); } } catch (e) {}
+    if (!it.audio.peaks && !D.set.lowRam) setTimeout(() => peaks(it), 400);
+    ui();
+  }
+  function skip(d) { A.currentTime = Math.max(0, Math.min((A.duration || 0) - 0.5, A.currentTime + d)); ui(); }
+  A.addEventListener('timeupdate', () => {
+    const it = cur(); if (!it) return;
+    it.audio.pos = A.currentTime; if (Date.now() - AU.lastSave > 5000) { AU.lastSave = Date.now(); save(); }
+    if (AU.sleepEnd && Date.now() >= AU.sleepEnd) { A.pause(); AU.sleepEnd = 0; toast('स्लीप टायमर — ऑडिओ थांबवला 🌙'); }
+    if (AU.sleepCh) { const ch = chapters(it); const nx = ch.find((c) => c.t > (AU.chStart || 0) + 1); if (nx && A.currentTime >= nx.t) { A.pause(); AU.sleepCh = false; toast('अध्याय संपला — ऑडिओ थांबवला 🌙'); } }
+    tick();
+  });
+  A.addEventListener('play', ui); A.addEventListener('pause', () => { const it = cur(); if (it) { it.audio.pos = A.currentTime; save(); } ui(); });
+  A.addEventListener('ended', () => { const it = cur(); if (it) { it.audio.pos = 0; it.audio.done = true; save(); } ui(); });
+  function tick() {
+    const it = cur(); if (!it) return; const d = A.duration || it.audio.dur || 1; const p = A.currentTime / d;
+    const c = document.getElementById('lbACur'); if (c) c.style.left = (p * 100) + '%';
+    const t = document.getElementById('lbATime'); if (t) t.textContent = fmtT(A.currentTime);
+    const pb = document.getElementById('lbAPB'); if (pb) pb.style.width = (p * 100) + '%';
+    document.querySelectorAll('#lbWave i').forEach((b, i, all) => b.classList.toggle('on', i / all.length <= p));
+    const nowCh = document.querySelector('.lb-chap.now'); const ch = chapters(it); let k = -1; ch.forEach((x, i) => { if (x.t <= A.currentTime + 0.5) k = i; });
+    if (nowCh && +nowCh.dataset.i !== k) TL.S.view === 'player' && TL.render();
+  }
+  function ui() { if (TL.S.view === 'audio' || TL.S.view === 'player') { const v = document.getElementById('mainView'); const sc = v ? v.scrollTop : 0; TL.render(); if (v) v.scrollTop = sc; } }
+
+  // वेव्हफॉर्म + आपोआप अध्याय (शांततेच्या जागा)
+  async function peaks(it) {
+    if (it.audio.peaks || (it.size || 0) > 25 * 1048576) return;
+    try {
+      const b = await TL.media().get(it.mediaId); if (!b) return;
+      const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext || window.AudioContext; const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const buf = await ac.decodeAudioData(await b.arrayBuffer()); const ch = buf.getChannelData(0); const N = 60, M = 400;
+      const fine = new Float32Array(M); const step = Math.floor(ch.length / M);
+      for (let i = 0; i < M; i++) { let s = 0; for (let j = i * step; j < (i + 1) * step; j += 64) s += ch[j] * ch[j]; fine[i] = Math.sqrt(s / (step / 64)); }
+      const mx = Math.max(...fine) || 1; const pk = []; for (let i = 0; i < N; i++) { let m = 0; for (let j = Math.floor(i * M / N); j < Math.floor((i + 1) * M / N); j++) m = Math.max(m, fine[j]); pk.push(+(m / mx).toFixed(2)); }
+      it.audio.peaks = pk; it.audio.dur = it.audio.dur || buf.duration;
+      const binSec = buf.duration / M; const auto = []; let run = 0;
+      for (let i = 0; i < M; i++) { if (fine[i] < mx * 0.06) run++; else { if (run * binSec >= 1.2 && i * binSec > 20 && (!auto.length || i * binSec - auto[auto.length - 1].t > 60)) auto.push({ t: Math.round(i * binSec), title: 'भाग ' + MR(auto.length + 2) }); run = 0; } }
+      it.audio.auto = auto.slice(0, 14); save(); try { ac.close(); } catch (e) {} ui(); void AC;
+    } catch (e) {}
+  }
+  function chapters(it) {
+    const a = it.audio; const own = (a.chapters || []).map((c) => Object.assign({ own: 1 }, c));
+    const marks = (a.marks || []).map((m) => ({ t: m.t, title: m.label || 'बुकमार्क', mark: 1 }));
+    const auto = own.length ? [] : (a.auto || []);
+    const all = [{ t: 0, title: 'सुरुवात' }].concat(own, auto, marks).sort((x, y) => x.t - y.t);
+    return all.filter((c, i) => i === 0 || Math.abs(c.t - all[i - 1].t) > 1 || c.mark);
+  }
+
+  // ---------- १०. ऑडिओ हब ----------
+  function audioView() {
+    const all = D.items.filter((x) => x.kind === 'audio' && (!x.private || S.unlocked));
+    const f = S.audSub || 'all'; const list = all.filter((x) => f === 'all' || x.audio.sub === f).sort((a, b) => (b.opened || b.added) - (a.opened || a.added));
+    const it = cur() || list[0];
+    let card = '';
+    if (it) {
+      const a = it.audio; const d = A.src && AU.id === it.id ? (A.duration || a.dur) : a.dur; const pos = AU.id === it.id ? A.currentTime : a.pos; const p = d ? pos / d : 0; const playing = AU.id === it.id && !A.paused;
+      const pk = a.peaks || [10, 18, 26, 14, 32, 22, 40, 28, 18, 36, 48, 30, 22, 44, 18, 30, 46, 34, 20, 32, 44, 26, 16, 36, 22, 30, 14, 24, 34, 18, 28, 12, 22, 30, 16, 10].map((v) => v / 48);
+      card = `<div class="lb-now dark"><div class="lb-nowh">${it.cover ? `<img class="lb-acov" src="${it.cover}" alt="">` : `<span class="lb-acov">${I(a.sub === 'voice' ? 'mic' : 'music', 64)}</span>`}<div><small class="lb-live">${playing ? 'आता सुरू आहे' : 'शेवटचं ऐकलेलं'} • ${({ audiobook: 'ऑडिओबुक', voice: 'व्हॉईस नोट', lecture: 'लेक्चर', practice: 'सराव' })[a.sub] || 'ऑडिओ'}</small><b>${esc(it.title)}</b><span class="lb-off d">${ic('check', 12)} ऑफलाइन</span></div><button class="lb-dots w" onclick="TL.itemMenu('${it.id}')" aria-label="पर्याय">${ic('more', 18)}</button></div>
+        <div class="lb-wave" id="lbWave" onclick="TL.waveSeek(event,this)" role="slider" aria-label="ऑडिओ प्रगती" aria-valuenow="${Math.round(p * 100)}">${pk.map((v, i) => `<i class="${i / pk.length <= p ? 'on' : ''}" style="height:${Math.max(6, Math.round(v * 52))}px"></i>`).join('')}<span id="lbACur" style="left:${p * 100}%"></span></div>
+        <div class="lb-atimes"><span id="lbATime">${fmtT(pos)}</span><span class="lb-amarks">${(a.marks || []).slice(0, 3).map((m) => `<button onclick="TL.aSeek(${m.t})">${I('bmk', 14)}${fmtT(m.t)}</button>`).join('')}</span><span>${fmtT(d)}</span></div>
+        <div class="lb-actl"><button class="lb-aspd" onclick="TL.aSpeed()">${MR(a.speed || 1)}x</button><button class="lb-ab" onclick="TL.aSkip(-10)" aria-label="१० सेकंद मागे">${ic('back', 22, 'style="transform:rotate(-45deg)"')}<small>१०</small></button><button class="lb-aplay" onclick="TL.aToggle('${it.id}')" aria-label="${playing ? 'थांबवा' : 'वाजवा'}">${ic(playing ? 'pause' : 'play', 26)}</button><button class="lb-ab" onclick="TL.aSkip(10)" aria-label="१० सेकंद पुढे">${ic('back', 22, 'style="transform:rotate(225deg)"')}<small>१०</small></button><button class="lb-aspd" onclick="TL.aSleep()">🌙 ${AU.sleepEnd ? MR(Math.max(1, Math.round((AU.sleepEnd - Date.now()) / 60000))) + ' मि.' : AU.sleepCh ? 'अध्याय' : 'बंद'}</button></div>
+        <div class="lb-arow"><button class="lb-ap hl" onclick="TL.aPlayer('${it.id}')">${I('ai', 20)}व्हॉईस-टू-नोट</button><button class="lb-ap" onclick="TL.aMark()">${I('bmk', 20)}बुकमार्क</button><button class="lb-ap" onclick="TL.share({item:TL.byId('${it.id}')})">${I('chat', 20)}शेअर</button></div></div>`;
     }
-    view.querySelector('#libBody').innerHTML = html;
+    return `<div class="lb-pg">${TL.head('ऑडिओ व व्हॉईस नोट्स', MR(all.length) + ' ऑडिओ • सगळे ऑफलाइन', 'music', `<button class="lb-circ dk" onclick="TL.recordVoice()" aria-label="व्हॉईस नोट रेकॉर्ड">${ic('mic', 19)}</button><button class="lb-grad lb-add" onclick="TL.addKind('audio')">${ic('plus', 15)}जोडा</button>`)}
+      <div class="lb-chips">${SUBS.map(([k, l, ill]) => TL.chip(f === k, l, `TL.audSub('${k}')`, ill)).join('')}</div>
+      ${card || TL.empty('music', 'अजून ऑडिओ नाही', 'लेक्चर्स, ऑडिओबुक्स किंवा स्वतःची व्हॉईस नोट जोडा. पुस्तकही "ऐकत वाचा" ने ऐकता येतं.', `<button class="lb-grad lb-pbtn" onclick="TL.addKind('audio')">${ic('plus', 16)} ऑडिओ जोडा</button>`)}
+      ${list.filter((x) => x !== it).length ? `<div class="lb-sec">${I('hour', 22)}<b>पुढे ऐकायचं</b><small>स्क्रीन बंद असतानाही वाजू शकतं</small></div><div class="lb-alist">${list.filter((x) => x !== it).map((x) => `<div class="lb-ai"><span class="lb-aic">${I(x.audio.sub === 'voice' ? 'mic' : x.audio.sub === 'practice' ? 'target' : x.audio.sub === 'audiobook' ? 'music' : x.cat === 'शेती' ? 'sprout' : 'ebook', 38)}</span><button class="lb-aim" onclick="TL.open('${x.id}')"><b>${esc(x.title)}</b><small>${({ audiobook: 'ऑडिओबुक', voice: 'व्हॉईस नोट', lecture: 'लेक्चर', practice: 'सराव' })[x.audio.sub]} • ${fmtT(x.audio.dur)}${x.audio.pos > 5 && !x.audio.done ? ' • ' + fmtT(x.audio.pos) + ' पासून' : x.audio.done ? ' • ऐकलं ✓' : ''}</small></button><button class="lb-aplaysm" onclick="TL.aToggle('${x.id}')" aria-label="वाजवा">${ic('play', 13)}</button><button class="lb-dots w" onclick="TL.itemMenu('${x.id}')" aria-label="पर्याय">${ic('more', 16)}</button></div>`).join('')}</div>` : ''}</div>`;
   }
 
-  window.libTab = (t) => { tab = t; if (t === 'free' && !freeList.length && !freeLoading) loadFree(); render(); };
-  window.libCat = (c) => { studyCat = c; render(); };
+  // ---------- ११. चॅप्टर जंप व व्हॉईस-टू-नोट ----------
+  function playerView() {
+    const it = TL.byId(S.playerId) || cur(); if (!it) return audioView();
+    const a = it.audio; const d = a.dur || A.duration || 1; const pos = AU.id === it.id ? A.currentTime : a.pos; const playing = AU.id === it.id && !A.paused;
+    const ch = chapters(it); let k = -1; ch.forEach((x, i) => { if (x.t <= pos + 0.5) k = i; });
+    const notes = D.notes.filter((n) => n.itemId === it.id && n.type === 'anote').sort((x, y) => x.t - y.t);
+    return `<div class="lb-pg"><div class="lb-top mini"><button class="lb-circ dk" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button><span class="lb-acov sm">${I(a.sub === 'voice' ? 'mic' : 'music', 40)}</span><div class="lb-tt"><h1>${esc(it.title)}</h1><i class="lb-bar dk"><i id="lbAPB" style="width:${pos / d * 100}%"></i></i></div><button class="lb-aplay sm" onclick="TL.aToggle('${it.id}')" aria-label="${playing ? 'थांबवा' : 'वाजवा'}">${ic(playing ? 'pause' : 'play', 18)}</button></div>
+      <div class="lb-sec">${I('ebook', 24)}<b>अध्याय — टॅप करून थेट उडी</b>${a.auto && a.auto.length && !(a.chapters || []).length ? '<em class="lb-autob">आपोआप ओळखले</em>' : ''}</div>
+      <div class="lb-chaps">${ch.map((c, i) => `<button class="lb-chap ${i === k ? 'now' : ''}" data-i="${i}" onclick="TL.aSeek(${c.t})"><span class="t">${fmtT(c.t)}</span><span class="n">${esc(c.title)}</span>${i === k ? '<span class="eq"><i></i><i></i><i></i></span>' : c.mark ? '<em>बुकमार्क</em>' : i < k ? ic('check', 16, 'style="color:#6ee7b7"') : ic('chev', 16, 'style="color:#8b84a8"')}</button>`).join('')}</div>
+      <div class="lb-row pad"><button class="lb-pill dk" onclick="TL.aChapter()">${ic('plus', 14)} इथे अध्याय (${fmtT(pos)})</button>${(a.chapters || []).length ? '<button class="lb-pill dk" onclick="TL.aChClear()">माझे अध्याय काढा</button>' : ''}</div>
+      <div class="lb-sec">${I('ai', 24)}<b>व्हॉईस-टू-नोट</b><small>ऐकलेलं → लिहिलेलं</small></div>
+      <div class="lb-v2n"><small>या वेळेला नोट: <b>${fmtT(pos)}</b> • बोलून (🎤) किंवा लिहून</small><textarea id="lbV2N" class="lb-in" rows="3" placeholder="उदा. खेलरत्न पुरस्कार — ४ खेळाडू, नावं लक्षात ठेवा"></textarea>
+        <div class="lb-row"><button class="lb-pill" onclick="TL.dictate('lbV2N')">${I('mic', 20)}बोलून</button><button class="lb-pill" onclick="TL.v2nCard()">${I('target', 20)}फ्लॅशकार्ड</button><button class="lb-grad lb-pbtn" onclick="TL.v2nSave()">${I('note', 20)}नोट जतन</button></div></div>
+      ${notes.length ? `<div class="lb-ncs">${notes.map((n) => `<button class="lb-anote" onclick="TL.aSeek(${n.t})"><span>${fmtT(n.t)}</span><b>${esc(n.text)}</b></button>`).join('')}</div>` : ''}
+      <div class="lb-darkhint ok">${ic('check', 18)}<span>नोटवर टॅप केल्यावर ऑडिओ त्याच वेळेपासून वाजेल</span></div></div>`;
+  }
 
-  window.renderLibraryModule = function renderLibraryModule() {
-    const view = document.getElementById('mainView');
-    if (!view) return;
-    view.innerHTML = `
-      <div id="libScreen">
-        <h2 style="font-size:19px;margin-bottom:10px;">📚 Library</h2>
-        <div id="libTabs" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;"></div>
-        <div id="libBody"></div>
-      </div>`;
-    render();
-  };
+  TL.V.audio = audioView; TL.V.player = playerView;
+  // वेव्हफॉर्म व लांबी — ऑडिओ पाहताच मागे काढा (वाजवायची वाट न पाहता)
+  const pkDone = new Set();
+  const scanPeaks = () => { if (D.set.lowRam) return; D.items.filter((x) => x.kind === 'audio' && x.audio && !x.audio.peaks && !pkDone.has(x.id)).slice(0, 3).forEach((x, i) => { pkDone.add(x.id); setTimeout(() => peaks(x), 300 + i * 900); }); };
+  TL.after = TL.after || {}; TL.after.audio = scanPeaks; TL.after.player = scanPeaks;
+  Object.assign(TL, {
+    playAudio, fmtT,
+    audSub: (k) => { S.audSub = k; TL.render(); },
+    aToggle: (id) => { const it = TL.byId(id); if (!it) return; if (AU.id === id && A.src && !A.paused) { A.pause(); return; } playAudio(it); },
+    aSkip: skip, aSeek: (t) => { const it = TL.byId(S.view === 'player' ? S.playerId : AU.id) || cur(); if (!it) return; playAudio(it, t); },
+    waveSeek: (e, el) => { const r = el.getBoundingClientRect(); const p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); const it = cur() || TL.byId((D.items.find((x) => x.kind === 'audio') || {}).id); if (!it) return; playAudio(it, p * (A.duration || it.audio.dur || 0)); },
+    aSpeed: () => { const it = cur(); if (!it) return; const r = [0.8, 1, 1.25, 1.5, 2]; it.audio.speed = r[(r.indexOf(it.audio.speed || 1) + 1) % r.length]; A.playbackRate = it.audio.speed; save(); ui(); },
+    aSleep: () => TL.menu('स्लीप टायमर', [['बंद', 0], ['१५ मिनिटं', 15], ['३० मिनिटं', 30], ['४५ मिनिटं', 45], ['हा अध्याय संपल्यावर', -1]].map(([l, m]) => ({ label: l, ill: 'hour', fn: () => { AU.sleepEnd = m > 0 ? Date.now() + m * 60000 : 0; AU.sleepCh = m === -1; AU.chStart = A.currentTime; ui(); toast(m ? '🌙 स्लीप टायमर लावला' : 'स्लीप टायमर बंद'); } }))),
+    aMark: () => { const it = cur(); if (!it) { toast('आधी ऑडिओ वाजवा'); return; } const l = prompt('बुकमार्कचं नाव (' + fmtT(A.currentTime) + '):', 'महत्त्वाचा मुद्दा'); if (l === null) return; it.audio.marks = it.audio.marks || []; it.audio.marks.push({ t: Math.round(A.currentTime), label: l.trim() || 'बुकमार्क' }); save(); ui(); toast('टाइम-स्टॅम्प बुकमार्क ✓'); },
+    aPlayer: (id) => { S.playerId = id; const it = TL.byId(id); if (it && AU.id !== id) playAudio(it); TL.go('player'); },
+    aChapter: () => { const it = TL.byId(S.playerId); if (!it) return; const t = prompt('अध्यायाचं नाव (' + fmtT(A.currentTime || it.audio.pos) + '):'); if (!t) return; it.audio.chapters = it.audio.chapters || []; it.audio.chapters.push({ t: Math.round(AU.id === it.id ? A.currentTime : it.audio.pos), title: t.trim() }); save(); TL.render(); },
+    aChClear: () => { const it = TL.byId(S.playerId); if (it && confirm('तुम्ही जोडलेले अध्याय काढायचे?')) { it.audio.chapters = []; save(); TL.render(); } },
+    v2nSave: () => { const it = TL.byId(S.playerId); const v = (document.getElementById('lbV2N') || {}).value || ''; if (!it || !v.trim()) { toast('आधी नोट लिहा किंवा बोला'); return; } D.notes.push({ id: uid('n'), itemId: it.id, type: 'anote', t: Math.round(AU.id === it.id ? A.currentTime : it.audio.pos), text: v.trim(), time: Date.now() }); TL.logAdd({ notes: 1 }); save(); toast('नोट जतन ✓ — या वेळेशी जोडली'); TL.render(); },
+    v2nCard: () => { const v = (document.getElementById('lbV2N') || {}).value || ''; if (!v.trim()) { toast('आधी नोट लिहा'); return; } TL.cardFrom(v.trim()); },
+    seekNote: (id) => { const n = D.notes.find((x) => x.id === id); const it = n && TL.byId(n.itemId); if (!it) return; S.playerId = it.id; playAudio(it, n.t); TL.go('player'); }
+  });
 })();
 
 ;
@@ -5550,6 +6672,7 @@ window.renderTopHubModule = function renderTopHubModule(tabName) {
     if (q('#libReader')) { window.libClose && window.libClose(); return true; }
     if (window.chnHandleBack && window.chnHandleBack()) return true;
     if (window.stHandleBack && window.stHandleBack()) return true;
+    if (window.libHandleBack && window.libHandleBack()) return true;
     if (q('#attachSheet.open')) { window.closeAttachSheet(); return true; }
     if (q('#threadMenu.open')) { q('#threadMenu').classList.remove('open'); return true; }
     if (q('#mainView #chatMsgInput')) { window.closeChatThread && window.closeChatThread(); return true; }
@@ -5640,7 +6763,7 @@ window.openTab = function openTab(tabName) {
     el.classList.toggle('active', el.dataset.tab === safeTab);
   });
 
-  document.body.classList.remove('chn-full', 'st-full', 'st-home');
+  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full');
   const view = document.getElementById('mainView');
   if (!view) return;
 

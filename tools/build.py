@@ -4,7 +4,7 @@
 import os, hashlib
 W = os.path.join(os.path.dirname(__file__), '..', 'www')
 FILES = ['utils.js', 'i18n.js', 'i18n-dict.js', 'settings.js', 'attach.js', 'translate.js', 'chats.js', 'groups.js', 'status.js',
-         'calls.js', 'profile.js', 'posts.js', 'music.js', 'library.js', 'channels.js', 'games.js', 'ai.js', 'tophub.js', 'nav.js', 'app.js']
+         'calls.js', 'profile.js', 'posts.js', 'music.js', 'library.js', 'lib-reader.js', 'lib-study.js', 'lib-audio.js', 'channels.js', 'games.js', 'ai.js', 'tophub.js', 'nav.js', 'app.js']
 parts = []
 for f in FILES:
     src = open(os.path.join(W, f), encoding='utf-8').read()
