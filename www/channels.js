@@ -859,7 +859,7 @@
   function deliver() {
     let ch = false;
     channels.forEach((c) => (c.sched || []).slice().forEach((it) => { if (it.at <= Date.now()) { c.posts.unshift({ id: 'p' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'text', text: it.text, views: 0, react: R(), time: it.at }); c.sched = c.sched.filter((x) => x !== it); ch = true; } }));
-    if (ch) { save(); const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); if (document.querySelector('#mainView .chn-wrap') && !typing) render(true); }
+    if (ch) { save(); const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); if (document.querySelector('#mainView .chn-wrap:not(.grp-wrap)') && !typing) render(true); }
   }
   deliver(); setInterval(deliver, 30000);
 
@@ -936,7 +936,7 @@
   // ---------- बॅक बटण ----------
   window.chnHandleBack = () => {
     if (document.getElementById('chnSheet')) { closeSheet(); return true; }
-    const w = document.querySelector('#mainView .chn-wrap');
+    const w = document.querySelector('#mainView .chn-wrap:not(.grp-wrap)');
     if (w && w.dataset.view !== 'directory') return chnBack();
     return false;
   };

@@ -191,7 +191,7 @@
     const out = []; const have = new Set(D.items.map((x) => x.mediaId));
     const scan = (arr, src) => (arr || []).forEach((c) => (c.messages || []).forEach((m) => { if (m.type === 'file' && m.mediaId && !have.has(m.mediaId) && !(D.dismissed || []).includes(m.mediaId)) out.push({ mediaId: m.mediaId, name: m.name || 'फाइल', size: m.size || 0, mime: m.mime || '', who: c.name || '', src }); }));
     try { scan(JSON.parse(localStorage.getItem('titvi_chats_v4') || '[]'), 'chat'); } catch (e) {}
-    try { const g = JSON.parse(localStorage.getItem('titvi_groups_v1') || '[]'); scan(Array.isArray(g) ? g : g.groups, 'group'); } catch (e) {}
+    try { const g = JSON.parse(localStorage.getItem('titvi_groups_v3') || '[]'); (Array.isArray(g) ? g : []).forEach((c) => (c.notes || []).forEach((n) => { if (n.mediaId && !have.has(n.mediaId) && !(D.dismissed || []).includes(n.mediaId)) out.push({ mediaId: n.mediaId, name: (n.title || 'फाइल') + '.pdf', size: n.size || 0, mime: n.mime || 'application/pdf', who: c.name || '', src: 'group' }); })); } catch (e) {}
     return out.reverse();
   }
   function importChatFile(mediaId) {
