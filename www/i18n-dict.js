@@ -92,7 +92,9 @@
   function tr(root) {
     const lang = window.getAppLang ? window.getAppLang() : 'mr';
     const i = IDX[lang];
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    // चॅनल (व्हिडिओ) व म्युझिक पूर्ण मराठीत आहेत — तिथे एखादाच शब्द बदलू नका (मिश्र भाषा होते)
+    const SKIP = '.vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet';
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach((n) => {
@@ -106,6 +108,7 @@
       if (want !== t) n.nodeValue = raw.replace(t, want);
     });
     root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
+      if (el.closest(SKIP)) return;
       const t = el.placeholder; const mr = D[t] ? t : reverse[t];
       if (!mr) return;
       const want = i === undefined ? mr : D[mr][i];

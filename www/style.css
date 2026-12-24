@@ -4062,3 +4062,4 @@ body.vd-hasmini .vd-inbar.fix { bottom: calc(86px + env(safe-area-inset-bottom))
 .vd-mi > span.vd-mav { flex: 0 0 38px; }
 .vd-ccplay { top: 30% !important; }
 .kids .vd-desc { color: #6d28d9; } .kids .vd-chrow, .kids .vd-lesson { background: #fff !important; border-color: #fbcfe8 !important; } .kids .vd-chrow.on { background: #ffedd5 !important; border-color: #fb923c !important; } .kids .vd-chrow small, .kids .vd-tool small, .kids .vd-auto { color: #7c3aed; } .kids .vd-more, .kids .vd-stuck { display: none !important; } .kids .vd-chrow .n { background: #fde68a; } .kids .vd-chnow { color: #c2410c; }
+body #mainView#mainView .vd-wrap .vd-sbar input:not([type=range]):not([type=file]) { border: none !important; background: none !important; outline: none !important; box-shadow: none !important; padding: 0 !important; }
