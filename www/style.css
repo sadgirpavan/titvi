@@ -4747,3 +4747,92 @@ body.theme-dark #mainView#mainView .ps-wrap .ps-tog { background: #3a4160; }
 .ps-nav2 .avs { display: flex; align-items: center; }
 body.theme-dark #mainView#mainView .ps-wrap .ps-tog.on { background: var(--grad); }
 /* ===== /टिटवी पोस्ट ===== */
+
+/* ===== लायब्ररी: गडद थीममध्ये अक्षरं दिसावीत ===== */
+.lb-wrap, .lb-wrap * { -webkit-text-fill-color: currentcolor; }
+body.theme-dark #mainView .lb-pinempty { background: rgba(255,255,255,.06); border-color: rgba(196,181,253,.45); color: #e5e7eb; }
+body.theme-dark #mainView#mainView .lb-lowram { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.14) !important; color: #e5e7eb !important; }
+body.theme-dark #mainView#mainView .lb-lowram small { color: #b9b0d8 !important; }
+
+/* ===== टिटवी गेम्स ===== */
+body.gm-full .app-header, body.gm-full .top-nav, body.gm-full .bottom-nav, body.gm-full .fab-ai, body.gm-full .sys-bar, body.gm-full #miniMusic, body.gm-full .fab-compose { display: none !important; }
+body.gm-full #mainView { padding: 0 !important; background: transparent !important; }
+.gm-wrap { --ink: #1e1433; --sub: #6b5b8a; --card: #fff; --soft: #f6f2ff; --line: #efe8fc; --bd: rgba(124,58,237,.16); --acc: var(--accent, #7c3aed); --grad: linear-gradient(135deg, var(--accent, #7c3aed), var(--accent2, #db2777)); --sh: 76,29,149; color: var(--ink); padding: 4px 14px 24px; }
+body.theme-dark .gm-wrap { --ink: #f1ecff; --sub: #b9b0d8; --card: #171d32; --soft: #20273f; --line: rgba(255,255,255,.08); --bd: rgba(255,255,255,.14); --sh: 0,0,0; }
+.gm-wrap, .gm-wrap * { box-sizing: border-box; -webkit-text-fill-color: currentcolor; }
+.gm-wrap.full { min-height: 100vh; padding: calc(10px + env(safe-area-inset-top)) 14px 30px; }
+.gm-i { object-fit: contain; flex: none; display: inline-block; vertical-align: middle; }
+#mainView#mainView .gm-wrap button { font: inherit; color: inherit; cursor: pointer; border-radius: var(--r, 16px); }
+#mainView#mainView .gm-wrap button.gb { background: none; border: none; padding: 0; }
+.gm-hero { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; background: var(--card); box-shadow: 0 6px 18px rgba(var(--sh), .08); }
+.gm-hero span { flex: 1; } .gm-hero b { display: block; font-size: 22px; } .gm-hero small { font-size: 12.5px; color: var(--sub); }
+.gm-hero em { display: flex; align-items: center; gap: 4px; font-style: normal; font-weight: 800; font-size: 16px; padding: 6px 10px; border-radius: 14px; background: var(--soft); }
+#mainView#mainView .gm-wrap .gm-today { --r: 22px; display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0; padding: 12px 14px; border: none; text-align: left; color: #fff; background: var(--grad); box-shadow: 0 10px 24px rgba(var(--accent-rgb, 124,58,237), .3); }
+.gm-today span { flex: 1; } .gm-today small { font-size: 12px; opacity: .9; } .gm-today b { display: block; font-size: 20px; } .gm-today i { font-style: normal; font-size: 13px; opacity: .92; }
+.gm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#mainView#mainView .gm-wrap .gm-card { --r: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px; border: none; text-align: left; background: var(--card); box-shadow: 0 6px 16px rgba(var(--sh), .08); min-height: 158px; }
+.gm-card .ic { width: 74px; height: 74px; border-radius: 20px; background: var(--bg); display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+body.theme-dark .gm-card .ic { background: color-mix(in srgb, var(--bg) 18%, #20273f); }
+.gm-card b { font-size: 16px; } .gm-card small { font-size: 12px; color: var(--sub); line-height: 1.35; } .gm-card em { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--acc); margin-top: auto; padding-top: 4px; }
+body.theme-dark .gm-card em { color: var(--accent-l, #c4b5fd); }
+.gm-note { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sub); margin: 14px 2px 70px; }
+.gm-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } .gm-top b { flex: 1; font-size: 21px; } .gm-top > i { width: 44px; }
+#mainView#mainView .gm-wrap .gm-rb { --r: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--card); border: none; box-shadow: 0 4px 12px rgba(var(--sh), .12); flex: none; }
+.gm-score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .gm-score.two { grid-template-columns: 1fr 1fr; } .gm-score.cric { grid-template-columns: 1fr 1fr; }
+.gm-score span { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border-radius: 18px; background: var(--card); box-shadow: 0 4px 12px rgba(var(--sh), .07); border: 2px solid transparent; }
+.gm-score span.on { border-color: var(--acc); } .gm-score small { font-size: 12px; color: var(--sub); } .gm-score b { font-size: 24px; } .gm-score em { font-style: normal; font-size: 11.5px; color: var(--sub); }
+.gm-msg { text-align: center; font-weight: 700; font-size: 15px; margin: 12px 0; padding: 10px; border-radius: 16px; background: var(--soft); } .gm-msg.end { background: var(--grad); color: #fff; }
+.gm-hint { text-align: center; font-size: 12.5px; color: var(--sub); margin: 10px 4px; }
+.gm-chips { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+#mainView#mainView .gm-wrap .gm-chip { --r: 999px; height: 38px; padding: 0 16px; border: 1px solid var(--bd); background: var(--card); font-weight: 700; font-size: 13.5px; }
+#mainView#mainView .gm-wrap .gm-chip.on { background: var(--grad); color: #fff; border-color: transparent; }
+#mainView#mainView .gm-wrap .gm-btn { --r: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; border: none; font-weight: 700; font-size: 15.5px; margin-top: 6px; }
+#mainView#mainView .gm-wrap .gm-btn.grad { background: var(--grad); color: #fff; box-shadow: 0 8px 18px rgba(var(--accent-rgb, 124,58,237), .3); }
+#mainView#mainView .gm-wrap .gm-btn.ghost { background: var(--card); border: 1px solid var(--bd); }
+.gm-row2 { display: flex; gap: 10px; width: 100%; } .gm-row2 > * { flex: 1; }
+.gm-panel { padding: 18px 16px; border-radius: 22px; background: var(--card); box-shadow: 0 6px 18px rgba(var(--sh), .08); margin-top: 12px; } .gm-panel.center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 42px; }
+.gm-panel h3 { font-size: 19px; margin: 4px 0; color: var(--ink); } .gm-panel p { font-size: 14px; line-height: 1.6; color: var(--sub); margin: 0 0 8px; }
+/* टिक-टॅक-टो */
+.gm-ttt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 330px; margin: 0 auto; }
+#mainView#mainView .gm-wrap .gm-ttt button { --r: 20px; aspect-ratio: 1; border: none; background: var(--card); box-shadow: 0 4px 12px rgba(var(--sh), .08); font-size: 52px; font-weight: 800; line-height: 1; }
+#mainView#mainView .gm-wrap .gm-ttt button.x { color: #2563eb; } #mainView#mainView .gm-wrap .gm-ttt button.o { color: #db2777; } #mainView#mainView .gm-wrap .gm-ttt button.win { background: linear-gradient(135deg, #fde68a, #fbcfe8); }
+/* २०४८ */
+.gm-2048 { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px; margin-top: 12px; border-radius: 20px; background: #e9dcc9; touch-action: none; }
+body.theme-dark .gm-2048 { background: #2a2440; }
+.gm-2048 > i { aspect-ratio: 1; border-radius: 12px; background: rgba(255,255,255,.45); display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: 28px; }
+body.theme-dark .gm-2048 > i { background: rgba(255,255,255,.07); }
+.gm-2048 > i.m { font-size: 22px; } .gm-2048 > i.s { font-size: 17px; }
+.gm-over { position: absolute; inset: 0; border-radius: 20px; background: rgba(30,20,51,.78); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; font-size: 40px; text-align: center; } .gm-over b { font-size: 18px; }
+.gm-pad { display: flex; flex-direction: column; align-items: center; gap: 6px; } .gm-pad > div { display: flex; gap: 6px; }
+#mainView#mainView .gm-wrap .gm-pad button { --r: 16px; width: 64px; height: 50px; border: none; background: var(--card); box-shadow: 0 4px 10px rgba(var(--sh), .1); font-size: 20px; color: var(--acc); }
+/* सापशिडी */
+.gm-players { display: flex; gap: 8px; margin-bottom: 10px; } .gm-players span { flex: 1; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 16px; background: var(--card); font-weight: 700; font-size: 14px; border: 2px solid transparent; }
+.gm-players span.on { border-color: var(--acc); } .gm-players img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; } .gm-players b { margin-left: auto; color: var(--acc); }
+.gm-board { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 20px rgba(var(--sh), .14); aspect-ratio: 1; }
+.gm-board > i { display: flex; align-items: flex-start; justify-content: flex-start; padding: 2px 3px; font-style: normal; font-size: 9px; font-weight: 700; color: rgba(30,20,51,.55); } .gm-board > i.a { background: #f3edff; } .gm-board > i.b { background: #fdf2f8; } .gm-board > i.end { background: #fde68a; }
+.gm-board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gm-board .lad line { stroke: #d97706; stroke-width: 1.1; stroke-linecap: round; } .gm-board .snk { fill: none; stroke: #16a34a; stroke-width: 2.2; stroke-linecap: round; opacity: .85; } .gm-board .snh { fill: #15803d; }
+.gm-tok { position: absolute; width: 8.5%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; transform: translate(-50%, -50%); border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.35); transition: left .3s, top .3s; background: #fff; } .gm-tok.m { border-color: #2563eb; } .gm-tok.t { border-color: #db2777; }
+#mainView#mainView .gm-wrap .gm-dice { --r: 22px; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: none; background: var(--grad); color: #fff; box-shadow: 0 10px 22px rgba(var(--accent-rgb, 124,58,237), .3); font-weight: 700; font-size: 16px; }
+.gm-dice b { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 26px; } #mainView#mainView .gm-wrap .gm-dice.wait { opacity: .6; }
+/* हँड क्रिकेट */
+.gm-last { text-align: center; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.gm-log { display: flex; gap: 6px; justify-content: center; min-height: 34px; margin-bottom: 12px; } .gm-log i { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: 13px; background: var(--soft); }
+.gm-log i.w { background: #ef4444; color: #fff; } .gm-log i.s { background: #7c3aed; color: #fff; } .gm-log i.f { background: #2563eb; color: #fff; }
+.gm-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#mainView#mainView .gm-wrap .gm-nums button { --r: 20px; height: 74px; border: none; background: var(--card); box-shadow: 0 5px 14px rgba(var(--sh), .1); font-size: 32px; font-weight: 800; color: var(--acc); }
+/* जोड्या */
+.gm-mem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+#mainView#mainView .gm-wrap .gm-mem button { --r: 16px; aspect-ratio: .8; border: none; background: var(--grad); color: #fff; font-size: 26px; font-weight: 800; box-shadow: 0 4px 10px rgba(var(--sh), .14); }
+#mainView#mainView .gm-wrap .gm-mem button.open { background: var(--card); color: var(--ink); font-size: 34px; } #mainView#mainView .gm-wrap .gm-mem button.done { background: color-mix(in srgb, #22c55e 18%, var(--card)); }
+/* बुद्धिबळ */
+.gm-chess { display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 20px rgba(var(--sh), .18); aspect-ratio: 1; }
+#mainView#mainView .gm-wrap .gm-chess button { --r: 0; position: relative; border: none; padding: 0; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; }
+#mainView#mainView .gm-wrap .gm-chess button.l { background: #f3edff; } #mainView#mainView .gm-wrap .gm-chess button.d { background: #a78bfa; }
+#mainView#mainView .gm-wrap .gm-chess button.last { box-shadow: inset 0 0 0 100px rgba(250,204,21,.35); } #mainView#mainView .gm-wrap .gm-chess button.sel { box-shadow: inset 0 0 0 100px rgba(34,197,94,.45); }
+#mainView#mainView .gm-wrap .gm-chess button.chk { box-shadow: inset 0 0 0 100px rgba(239,68,68,.6); }
+.gm-chess button.mv::after { content: ''; width: 26%; height: 26%; border-radius: 50%; background: rgba(30,20,51,.35); } .gm-chess button.cap::after { content: ''; position: absolute; inset: 6%; border-radius: 50%; border: 3px solid rgba(239,68,68,.75); }
+.gm-chess span, .gm-caps span { font-size: 34px; line-height: 1; font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', sans-serif; }
+.gm-chess span.w, .gm-caps span.w { color: #fff; text-shadow: 0 0 2px #1e1433, 0 0 2px #1e1433, 0 1px 3px rgba(0,0,0,.5); } .gm-chess span.b, .gm-caps span.b { color: #1e1433; text-shadow: 0 1px 2px rgba(255,255,255,.5); }
+.gm-caps { min-height: 26px; display: flex; flex-wrap: wrap; gap: 2px; margin: 6px 0; } .gm-caps span { font-size: 20px; }
+/* ===== /टिटवी गेम्स ===== */

@@ -47,7 +47,7 @@ const TAB_RENDERERS = {
   news: () => callRenderer('renderNewsModule') || callRenderer('renderTopHubModule', 'news'),
   channel: () => callRenderer('renderVideoModule') || callRenderer('renderChannelsModule'),
   reel: () => callRenderer('renderTopHubModule', 'reel'),
-  gems: () => callRenderer('renderTopHubModule', 'gems')
+  gems: () => callRenderer('renderGamesModule') || callRenderer('renderTopHubModule', 'gems')
 };
 
 window.openTab = function openTab(tabName) {
@@ -55,6 +55,7 @@ window.openTab = function openTab(tabName) {
   try { window.vdOnTab && window.vdOnTab(safeTab); } catch {}
   try { window.nwOnTab && window.nwOnTab(safeTab); } catch {}
   try { window.psOnTab && window.psOnTab(safeTab); } catch {}
+  try { window.gmOnTab && window.gmOnTab(safeTab); } catch {}
   try {
     localStorage.setItem('titvi_active_tab_v1', safeTab);
   } catch {}
@@ -63,7 +64,7 @@ window.openTab = function openTab(tabName) {
     el.classList.toggle('active', el.dataset.tab === safeTab);
   });
 
-  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full', 'ps-full');
+  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full', 'ps-full', 'gm-full');
   const view = document.getElementById('mainView');
   if (!view) return;
 

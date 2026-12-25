@@ -7,6 +7,7 @@
     if (rm) { rm.remove(); return true; }
     if (q('#libReader')) { window.libClose && window.libClose(); return true; }
     if (window.psHandleBack && window.psHandleBack()) return true;
+    if (window.gmHandleBack && window.gmHandleBack()) return true;
     if (window.nwHandleBack && window.nwHandleBack()) return true;
     if (window.vdHandleBack && window.vdHandleBack()) return true;
     if (window.chnHandleBack && window.chnHandleBack()) return true;
