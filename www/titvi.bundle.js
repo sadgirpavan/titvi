@@ -6272,7 +6272,7 @@ window.renderPostsModule = function renderPostsModule() {
     const v = document.getElementById('mainView'); if (!v) return;
     if (!force && !v.querySelector('.lb-wrap')) return;
     const fn = V[S.view] || (TL.V && TL.V[S.view]) || homeView;
-    const dark = S.view === 'audio' || S.view === 'player';
+    const dark = (S.view === 'audio' || S.view === 'player') && document.body.classList.contains('theme-dark');
     v.innerHTML = `<div class="lb-wrap ${dark ? 'dark' : ''}" data-view="${S.view}">${fn()}</div>`;
     v.querySelectorAll('button:not([class])').forEach((b) => { b.className = 'cb'; });
     document.body.classList.add('lib-full'); // होमवरही ॲपचा वरचा भाग लपवा — लायब्ररीचा स्वतःचा हेडर आहे
