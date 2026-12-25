@@ -322,7 +322,7 @@
       const t = today(); const now = new Date(); const [h, m] = (D.routine.time || '06:30').split(':').map(Number);
       if (!D.routine.remind || D.remindShown === t || D.read.date === t || !D.routine.days[now.getDay()]) return;
       if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return;
-      if (document.body.classList.contains('nw-full')) return;
+      if (document.body.classList.contains('nw-full') || document.body.classList.contains('ps-full')) return;
       D.remindShown = t; save();
       toast('आजचा पेपर आला — वर “News” (बातम्या) उघडा');
     } catch (e) {}

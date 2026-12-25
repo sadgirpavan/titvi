@@ -266,7 +266,7 @@ function nameInitials(name, len = 2) {
     const lang = window.getAppLang ? window.getAppLang() : 'mr';
     const i = IDX[lang];
     // चॅनल (व्हिडिओ), म्युझिक व लायब्ररी पूर्ण मराठीत आहेत — तिथे एखादाच शब्द बदलू नका (मिश्र भाषा होते)
-    const SKIP = '.nw-wrap, #nwSheet, .vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet, .lb-wrap, #lbSheet';
+    const SKIP = '.ps-wrap, #psSheet, #psRx, #psView, .nw-wrap, #nwSheet, .vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet, .lb-wrap, #lbSheet';
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -1531,6 +1531,15 @@ window.translateText = async function translateText(text, lang) {
   }
   setInterval(deliverScheduled, 20000);
   setTimeout(deliverScheduled, 1500);
+
+  // पोस्ट विभागातून चॅटमध्ये पाठवणं
+  window.titviChatList = () => chats.filter((c) => !c.locked).map((c) => ({ id: c.id, name: c.name, avatar: c.avatar || '', initials: c.initials || '' }));
+  window.titviSendToChat = (id, text) => {
+    const chat = chats.find((c) => c.id === id); if (!chat || !text) return false;
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    chat.messages.push({ id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 5), from: 'me', text, time: now });
+    chat.time = now; saveChats(); return true;
+  };
 
   window.sendChatMessage = (e) => {
     e.preventDefault();
@@ -3905,7 +3914,7 @@ window.changeChatPin = function changeChatPin() {
 
 window.resetTitviLocalData = function resetTitviLocalData() {
   if (!confirm('स्थानिक चॅट्स, ग्रुप्स, स्टेटस, कॉल्स आणि हब (News, Reels, Posts, Gems) डेटा रीसेट करायचा का?')) return;
-  ['titvi_chats_v1', 'titvi_chats_v2', 'titvi_groups_v1', 'titvi_groups_v3', 'titvi_status_v1', 'titvi_calls_v1', 'titvi_top_hub_v1', 'titvi_games_state_v1', 'titvi_ai_messages_v1', 'titvi_posts_v2', 'titvi_video_v1', 'titvi_news_v1'].forEach((k) => localStorage.removeItem(k));
+  ['titvi_chats_v1', 'titvi_chats_v2', 'titvi_groups_v1', 'titvi_groups_v3', 'titvi_status_v1', 'titvi_calls_v1', 'titvi_top_hub_v1', 'titvi_games_state_v1', 'titvi_ai_messages_v1', 'titvi_posts_v2', 'titvi_posts_v3', 'titvi_video_v1', 'titvi_news_v1'].forEach((k) => localStorage.removeItem(k));
   alert('डेटा रीसेट झाला.');
   // Reload so every module re-reads its (now default) data instead of keeping old data in memory.
   location.reload();
@@ -3940,180 +3949,1370 @@ window.renderProfileModule = function renderProfileModule() {
 };
 
 ;
-/* ===== posts.js ===== */
-const POSTS_STORAGE_KEY = 'titvi_posts_v2';
-
-const DEFAULT_POSTS = [
-  {
-    id: 'p-101',
-    mode: 'note',
-    author: 'सतीश काळे',
-    topic: 'टिटवी',
-    text: 'स्वतंत्र रचना असेल तर ॲपला स्वतःची ओळख मिळते. कॉपी न करता स्वच्छ UI ठेवणं जास्त महत्त्वाचं.',
-    accent: '#22d3ee',
-    likes: 24,
-    saved: false,
-    replies: ['अगदी बरोबर!']
+/* ===== posts-data.js ===== */
+// टिटवी पोस्ट — नमुना माहिती (लोक, पोस्ट, उत्तरं, टिपा, चावडी, सूचना)
+// ago = किती मिनिटांपूर्वी. सर्व्हर जोडल्यावर ही माहिती खऱ्या पोस्टनी बदलेल.
+window.PS_DATA = {
+  users: {
+    satish: { name: 'सतीश काळे', h: 'satish.kale', av: 'av-satish', bio: 'शेतकरी • ठिबक व सेंद्रिय शेती', place: 'धानोरा', fol: 312, ing: 180 },
+    sneha: { name: 'स्नेहा सावंत', h: 'sneha.teacher', av: 'av-sneha', bio: 'शिक्षिका • मुलांना सोप्या भाषेत शिकवते', place: 'चोपडा', fol: 640, ing: 210 },
+    priya: { name: 'प्रिया पाटील', h: 'priya.chopda', av: 'vd/a_priya', bio: 'फोटोची आवड • किल्ले व निसर्ग', place: 'चोपडा', fol: 520, ing: 300 },
+    rahul: { name: 'राहुल देशमुख', h: 'rahul.d', av: 'av-rahul', bio: 'पाणलोट कार्यकर्ता', place: 'अडावद', fol: 410, ing: 260 },
+    amol: { name: 'अमोल जाधव', h: 'amol.jadhav', av: 'vd/a_amol', bio: 'गावकरी मंडळ • जत्रा समिती', place: 'चोपडा', fol: 290, ing: 150 },
+    doc: { name: 'डॉ. अनिल पाटील', h: 'dr.anil.vet', av: 'vd/a_nikhil', bio: 'पशुवैद्य • जनावरांच्या आरोग्याविषयी सल्ला', place: 'चोपडा', fol: 1800, ing: 90, role: 'पशुवैद्य' },
+    gp: { name: 'ग्रामपंचायत अडावद', h: 'gp.adavad', av: 'nw/n_gov', bio: 'अडावद ग्रामपंचायतीचं अधिकृत खातं', place: 'अडावद', fol: 2400, ing: 12, off: 1 },
+    school: { name: 'जि.प. शाळा चोपडा', h: 'zp.school.chopda', av: 'vd/v_course', bio: 'जिल्हा परिषद शाळा • अधिकृत खातं', place: 'चोपडा', fol: 980, ing: 20, off: 1 },
+    aai: { name: 'सुमन देशमुख', h: 'suman.aaji', av: 'vd/a_aai', bio: 'आजी • रोज सकाळी शुभेच्छा', place: 'अडावद', fol: 760, ing: 40 },
+    rohit: { name: 'रोहित कोळी', h: 'rohit.k', av: 'vd/a_rohit', bio: 'कबड्डीपटू', place: 'चोपडा', fol: 330, ing: 270 },
+    baba: { name: 'बाबा पाटील', h: 'baba.patil', av: 'vd/a_baba', bio: 'भजनी मंडळ', place: 'धानोरा', fol: 120, ing: 60 },
+    dattu: { name: 'दत्तू पाटील', h: 'dattu.patil', av: 'vd/a_dada', bio: 'शेतकरी', place: 'धानोरा', fol: 140, ing: 70 },
+    priyanka: { name: 'प्रियांका शिंदे', h: 'priyanka.krushi', av: 'vd/a_priyanka', bio: 'कृषी सहायक • पिकांविषयी सल्ला', place: 'चोपडा', fol: 1300, ing: 110, role: 'कृषी सहायक' },
+    kiran: { name: 'किरण जोशी', h: 'kiran.j', av: 'av-kiran', bio: 'जत्रा समिती', place: 'चोपडा', fol: 210, ing: 190 },
+    amit: { name: 'अमित साळुंखे', h: 'amit.s', av: 'av-amit', bio: 'हवामानाची आवड', place: 'चोपडा', fol: 180, ing: 140 },
+    fwd: { name: 'फॉरवर्ड काका', h: 'forward.kaka', av: 'nw/a_dada', bio: 'सगळं पुढे पाठवतो', place: 'चोपडा', fol: 60, ing: 900 }
   },
-  {
-    id: 'p-102',
-    mode: 'card',
-    author: 'स्नेहा सावंत',
-    topic: 'अभ्यास',
-    text: 'रोज सकाळी १ तास सराव आणि संध्याकाळी उजळणी — सातत्यच यश देतं.',
-    accent: '#c084fc',
-    likes: 41,
-    saved: true,
-    replies: []
+  follows: ['satish', 'sneha', 'priya', 'rahul', 'aai', 'doc', 'gp', 'rohit', 'amol', 'baba'],
+  posts: [
+    { id: 'p18', u: 'amit', ago: 20, text: '#थंडी वाढली! सकाळी ६ वाजता ८° 🥶 सगळ्यांनी काळजी घ्या, लहान मुलं आणि आजी-आजोबांना उबदार कपडे घाला.', top: 'गाव', loc: 1, km: 1, c: { r: 9, rp: 22, q: 3, v: 2100, s: 12, x: { heart: 40, bulb: 31, namaste: 8 } } },
+    { id: 'p17', u: 'satish', ago: 32, type: 'help', help: { kind: 'blood', helpers: 6 }, text: 'चोपडा रुग्णालयात B+ रक्ताची गरज आहे, आज संध्याकाळपर्यंत. कोणी देऊ शकत असेल तर कळवा 🙏', top: 'गाव', loc: 1, km: 3, c: { r: 14, rp: 48, q: 2, v: 3800, s: 9, x: { namaste: 64, heart: 20 } } },
+    { id: 'p4', u: 'gp', ago: 40, text: 'उद्या सकाळी ९ ते १२ गावात वीज बंद राहील. रोहित्राच्या देखभालीचं काम आहे. सहकार्याबद्दल धन्यवाद 🙏 #अडावद', top: 'गाव', loc: 1, km: 1, c: { r: 24, rp: 61, q: 4, v: 3400, s: 30, x: { namaste: 180, heart: 22 } } },
+    { id: 'p10', u: 'fwd', ago: 60, text: 'उद्यापासून सगळ्या बँका ७ दिवस बंद राहणार! लगेच पैसे काढून ठेवा!! 🚨 सगळ्यांना पाठवा…', note: 'n1', top: 'गाव', c: { r: 120, rp: 3, q: 9, v: 5600, s: 0, x: { heart: 8 } } },
+    { id: 'p2', u: 'sneha', ago: 62, quote: 'p1', text: 'प्रत्येक शेतकऱ्याने वाचावं असं 👇 आमच्या गावातही हे करू या.', top: 'शेती', c: { r: 4, rp: 2, q: 0, v: 640, s: 5, x: { clap: 21 } } },
+    { id: 'p16', u: 'kiran', ago: 90, media: ['nw/ph_jatra'], text: '#जत्रा२०२६ ची तयारी जोरात सुरू 🎉 यंदा खंडोबाच्या जत्रेत पाळणे, कुस्ती आणि भजन संध्या!', top: 'सण', loc: 1, km: 2, c: { r: 11, rp: 15, q: 1, v: 1900, s: 7, x: { heart: 88, clap: 30 } } },
+    { id: 'p1', u: 'satish', ago: 120, text: 'आज शेतात पहिल्यांदा ठिबक सुरू केलं. पाणी अर्धं लागतंय आणि रोपं हिरवीगार! जुन्या पाटपाण्यापेक्षा खूपच सोपं 🌱 #शेती #ठिबक', top: 'शेती', loc: 1, km: 6, c: { r: 12, rp: 8, q: 3, v: 1200, s: 20, x: { bulb: 46, heart: 32, clap: 18 } } },
+    { id: 'r1', u: 'rahul', ago: 150, type: 'repost', of: 'p3' },
+    { id: 'p3', u: 'priya', ago: 180, media: ['vd/p_fort', 'vd/p_view', 'vd/p_sunrise', 'vd/p_park'], alt: 'किल्ल्यावरून दिसणारं धरण आणि हिरवे डोंगर', text: 'रविवारी सगळे मिळून किल्ल्यावर गेलो ⛰️ वरून दिसणारं धरण बघून मन भरून आलं! #किल्ले #रविवार', top: 'गाव', c: { r: 18, rp: 9, q: 2, v: 2100, s: 33, x: { heart: 64, clap: 31, namaste: 12, laugh: 9, bulb: 8 } } },
+    { id: 'p15', u: 'baba', ago: 200, type: 'voice', voice: { dur: 18, text: 'आज आमच्या गावात हरिनाम सप्ताह सुरू झाला. सगळ्यांनी कीर्तनाला नक्की या. रोज संध्याकाळी सात वाजता मंदिरात.' }, text: 'हरिनाम सप्ताहाचं आमंत्रण 🙏 #भक्ती', top: 'भक्ती', loc: 1, km: 6, c: { r: 6, rp: 12, q: 0, v: 900, s: 4, x: { namaste: 72 } } },
+    { id: 'p5', u: 'amol', ago: 300, type: 'poll', poll: { opts: ['कुस्तीचा फड', 'भजन संध्या', 'लोकनाट्य'], votes: [150, 97, 65], hours: 72 }, text: 'यंदा गावच्या जत्रेत कोणता कार्यक्रम हवा? #जत्रा२०२६', top: 'सण', loc: 1, km: 1, c: { r: 30, rp: 14, q: 2, v: 1800, s: 3, x: { heart: 92 } } },
+    { id: 'p9', u: 'doc', ago: 305, text: 'थंडीत जनावरांना रात्री गोठ्यात ठेवा, खाली वाळलेलं गवत टाका आणि पाणी कोमट द्या. आपलं पशुधन जपू या! 🐄 #थंडी', top: 'शेती', c: { r: 3, rp: 34, q: 9, v: 2400, s: 58, x: { heart: 140, bulb: 98, namaste: 42, clap: 24, laugh: 8 } } },
+    { id: 'p6', u: 'rohit', ago: 360, media: ['nw/ph_kabaddi'], text: 'काल रात्री कबड्डीचा अंतिम सामना — आपलं गाव जिंकलं! 🏆 #कबड्डी', top: 'खेळ', loc: 1, km: 2, c: { r: 44, rp: 20, q: 3, v: 5100, s: 11, x: { clap: 210, heart: 100 } } },
+    { id: 'p7', u: 'aai', ago: 370, type: 'card', card: { tpl: 'sunrise', big: 'शुभ सकाळ! 🌼', small: 'हसत राहा, हसवत राहा.', by: '— आजीची शिकवण' }, text: '', top: 'गाव', c: { r: 7, rp: 30, q: 1, v: 1600, s: 14, x: { namaste: 88, heart: 40 } } },
+    { id: 't1', u: 'sneha', ago: 480, thread: 'th1', part: 1, total: 5, text: 'दहावीच्या परीक्षेसाठी ५ सोप्या टिप्स — एक साखळी 👇 #दहावी', top: 'अभ्यास', c: { r: 3, rp: 5, q: 1, v: 900, s: 40, x: { bulb: 40 } } },
+    { id: 't2', u: 'sneha', ago: 480, thread: 'th1', part: 2, total: 5, text: '१) रोज सकाळी फक्त एक तास गणित — पण न चुकता. सातत्य हेच यशाचं गुपित.', top: 'अभ्यास', c: { r: 3, rp: 5, q: 0, v: 900, s: 6, x: { bulb: 33 } } },
+    { id: 't3', u: 'sneha', ago: 480, thread: 'th1', part: 3, total: 5, media: ['nw/ph_school'], text: '२) प्रत्येक धड्यानंतर ५ प्रश्न स्वतः तयार करा आणि उत्तरं लिहा.', top: 'अभ्यास', c: { r: 3, rp: 5, q: 0, v: 900, s: 4, x: { bulb: 26 } } },
+    { id: 't4', u: 'sneha', ago: 480, thread: 'th1', part: 4, total: 5, text: '३) रात्री झोपण्याआधी १० मिनिटं उजळणी. मोबाईल दूर ठेवा ✍️', top: 'अभ्यास', c: { r: 3, rp: 5, q: 0, v: 900, s: 3, x: { bulb: 19 } } },
+    { id: 't5', u: 'sneha', ago: 480, thread: 'th1', part: 5, total: 5, text: '४) आठवड्यातून एकदा जुना पेपर घड्याळ लावून सोडवा. ५) भरपूर झोप आणि पाणी — डोकं ताजं राहतं 😊', top: 'अभ्यास', c: { r: 5, rp: 7, q: 1, v: 900, s: 9, x: { bulb: 21, heart: 10 } } },
+    { id: 'p14', u: 'priyanka', ago: 600, text: 'कापूस वेचणीनंतर शेतात पऱ्हाटी जाळू नका — बारीक करून खत म्हणून वापरा. जमिनीचा कस वाढतो 🌱 #कापूसभाव #शेती', top: 'शेती', c: { r: 21, rp: 40, q: 5, v: 4200, s: 70, x: { bulb: 120, heart: 44 } } },
+    { id: 'p13', u: 'dattu', ago: 700, type: 'help', help: { kind: 'work', helpers: 2 }, text: 'सोयाबीन काढणी सुरू आहे — ३ मजूर हवेत, ४ दिवसांसाठी. चॅटवर संपर्क करा.', top: 'शेती', loc: 1, km: 6, c: { r: 5, rp: 8, q: 0, v: 800, s: 1, x: { heart: 6 } } },
+    { id: 'p12', u: 'gp', ago: 900, media: ['nw/ph_tank'], text: 'पाण्याच्या टाकीचं काम पूर्ण झालं — उद्यापासून गावात नियमित पाणीपुरवठा 💧 #अडावद', top: 'गाव', loc: 1, km: 1, c: { r: 16, rp: 30, q: 2, v: 3000, s: 9, x: { namaste: 142, clap: 60 } } },
+    { id: 'p11', u: 'school', ago: 1500, media: ['nw/ph_trees'], text: 'शाळेच्या मुलांनी आज २०० झाडं लावली 🌳 प्रत्येक मुलगा आपल्या झाडाची काळजी घेणार! #झाडं', top: 'अभ्यास', loc: 1, km: 3, c: { r: 20, rp: 44, q: 6, v: 4400, s: 18, x: { clap: 210, heart: 90 } } },
+    { id: 'p8', u: 'rahul', ago: 4320, type: 'ba', ba: { a: 'x_before', b: 'x_after', la: 'आधी • मे', lb: 'आता • डिसेंबर' }, text: 'पाणलोटाचं काम केल्यावर आमच्या शेताचं रूप बघा! 💪 #पाणलोट', top: 'शेती', loc: 1, km: 4, c: { r: 26, rp: 52, q: 8, v: 6200, s: 41, x: { clap: 160, heart: 70, bulb: 33 } } },
+    { id: 'p19', u: 'amol', ago: 25, mention: 1, text: '@ME उद्या चावडीवर तुम्ही थंडीतल्या शेतीबद्दल बोलाल का? 🙏', top: 'शेती', c: { r: 1, rp: 0, q: 0, v: 40, s: 0, x: { heart: 3 } } }
+  ],
+  replies: {
+    p9: [
+      { id: 'rr1', u: 'rohit', ago: 60, text: '@dr.anil.vet धन्यवाद! कोमट पाणी दिवसातून किती वेळा द्यायचं?', sub: [{ id: 'rr2', u: 'doc', ago: 45, text: 'दोनदा पुरे — सकाळी आणि संध्याकाळी 👍', x: 16 }], x: 4 },
+      { id: 'rr3', u: 'baba', ago: 30, voice: { dur: 14, text: 'डॉक्टर साहेब, खूप उपयोगी माहिती. आमच्या गोठ्यात आजच करतो.' }, x: 6 }
+    ],
+    p1: [{ id: 'rr4', u: 'dattu', ago: 90, text: 'ठिबकसाठी अनुदान कुठे मिळतं?', sub: [{ id: 'rr5', u: 'priyanka', ago: 70, text: 'कृषी कार्यालयात अर्ज करा, मी उद्या माहिती पोस्ट करते.', x: 9 }], x: 2 }],
+    p17: [{ id: 'rr6', u: 'rohit', ago: 20, text: 'मी B+ आहे, ४ वाजता येतो 🙏', x: 30 }],
+    p3: [{ id: 'rr7', u: 'rohit', ago: 120, text: 'अरे वा! पुढच्या वेळी मलाही घेऊन जा 😄', sub: [{ id: 'rr8', u: 'priya', ago: 100, text: 'नक्की! पुढच्या रविवारी रायगड 🙌', x: 3 }], x: 4 }]
+  },
+  notes: {
+    n1: { post: 'p10', text: 'हे खरं नाही. कोणत्याही अधिकृत संस्थेने अशी सूचना दिलेली नाही. बँका नेहमीप्रमाणे सुरू आहेत.', src: 'बँकेची अधिकृत साइट', yes: 84, no: 6 }
+  },
+  rooms: [
+    { id: 'room1', live: 1, title: 'पाऊस कधी येणार? — शेतकऱ्यांची चावडी', tag: 'शेती', host: 'satish', spk: ['satish', 'dattu', 'priyanka', 'rahul', 'baba', 'sneha'], lis: 86, mins: 45,
+      caps: [['satish', 'या वर्षी पाऊस थोडा उशिरा येईल असा अंदाज आहे, म्हणून पेरणीची घाई करू नका.'], ['priyanka', 'जमिनीत पुरेसा ओलावा आल्याशिवाय पेरणी करू नका — किमान ७५ ते १०० मिमी पाऊस हवा.'], ['dattu', 'आमच्याकडे विहिरीला पाणी कमी आहे, ठिबक लावावं का?'], ['satish', 'हो, ठिबकने पाणी अर्ध्यावर येतं. मी माझा अनुभव पोस्ट केलाय.'], ['rahul', 'पाणलोटाचं काम केलं तर विहिरीचं पाणी वाढतं — आमच्या अडावदमध्ये फरक दिसला.']] },
+    { id: 'room2', live: 0, title: 'दहावीची तयारी — प्रश्नोत्तरं', tag: 'अभ्यास', host: 'sneha', spk: ['sneha'], when: 'आज संध्याकाळी ७:००', lis: 0 },
+    { id: 'room3', live: 0, title: 'जत्रेचं नियोजन — सगळ्यांच्या सूचना', tag: 'सण', host: 'amol', spk: ['amol', 'kiran'], when: 'उद्या सकाळी १०:००', lis: 0 }
+  ],
+  notifs: [
+    { k: 'mention', post: 'p19', ago: 25 },
+    { k: 'chav', room: 'room1', ago: 10 },
+    { k: 'note', post: 'p10', ago: 50 },
+    { k: 'follow', us: ['kiran', 'amit', 'priyanka'], ago: 180 },
+    { k: 'help', post: 'p17', ago: 32 }
+  ],
+  trendBase: { 'कापूसभाव': 2400, 'जत्रा२०२६': 1800, 'थंडी': 1200, 'दहावी': 840, 'कबड्डी': 610, 'पाणलोट': 320, 'किल्ले': 280, 'शेती': 900, 'अडावद': 150 },
+  topics: [['सगळे', 'p_grid'], ['शेती', 'mu/m_tractor'], ['अभ्यास', 'vd/v_course'], ['गाव', 'nw/n_house'], ['सण', 'mu/m_diya'], ['खेळ', 'mu/m_trophy'], ['भक्ती', 'mu/m_lotus'], ['विनोद', 'vd/v_laugh'], ['स्वयंपाक', 'mu/m_modak']],
+  covers: ['vd/p_sunrise', 'vd/p_fort', 'vd/p_rain', 'vd/p_village', 'nw/ph_wheat', 'x_rangoli'],
+  cards: {
+    sunrise: 'linear-gradient(135deg,#fb923c,#ec4899 55%,#8b5cf6)', ocean: 'linear-gradient(135deg,#06b6d4,#3b82f6 60%,#6366f1)',
+    green: 'linear-gradient(135deg,#22c55e,#0d9488)', pink: 'linear-gradient(135deg,#f472b6,#a855f7)',
+    diwali: 'radial-gradient(circle at 30% 20%,#fde68a,#f59e0b 32%,#9a3412 78%)', kite: 'linear-gradient(135deg,#fde047,#f97316 70%)',
+    night: 'linear-gradient(135deg,#1e1b4b,#7c3aed)', paper: 'linear-gradient(135deg,#fff7ed,#fde7f3)'
+  },
+  helpKinds: { blood: ['रक्ताची गरज', '#dc2626', 'r_namaste'], lost: ['हरवलं-सापडलं', '#d97706', 'nw/b_search'], work: ['माणसं हवीत', '#0d9488', 'mu/m_tractor'], health: ['दवाखाना / औषध', '#2563eb', 'nw/m_shield'], other: ['इतर मदत', '#7c3aed', 'mu/group'] },
+  rx: [['heart', 'nw/b_heart', 'आवडलं'], ['clap', 'r_clap', 'छान'], ['laugh', 'vd/v_laugh', 'हसू'], ['namaste', 'r_namaste', 'नमस्कार'], ['bulb', 'r_bulb', 'उपयोगी']]
+};
+
+;
+/* ===== posts.js ===== */
+// टिटवी पोस्ट — मुख्य भाग: माहिती, दृश्य व्यवस्था, पोस्ट कार्ड, फीड, पोस्ट उघडणं, प्रतिक्रिया, पुन्हा पोस्ट, पत्रकं
+// X सारखी मजकूर-प्रधान रचना, पण टिटवीची स्वतःची: चावडी, गावकऱ्यांची टीप, मदत हवी, आधी–नंतर, आवाज पोस्ट.
+(function () {
+  const PS = (window.PS = window.PS || {});
+  const DATA = (PS.DATA = window.PS_DATA || { users: {}, posts: [], replies: {}, notes: {}, rooms: [], notifs: [], rx: [] });
+  const KEY = 'titvi_posts_v3';
+  const BOOT = Date.now();
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const jsq = (s) => esc(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+  const MR = (n) => String(n).replace(/[0-9]/g, (d) => '०१२३४५६७८९'[d]);
+  const PH = (n) => {
+    n = String(n || '');
+    if (/^(\.\/|blob:|data:|https?:)/.test(n)) return n;
+    if (n.startsWith('av-')) return './img/' + n + '.png';
+    return n.includes('/') ? './img/' + n + '.webp' : './img/ps/' + n + '.webp';
+  };
+  const I = (n, s, st) => `<img class="ps-i" src="${esc(PH(n))}" alt="" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">`;
+  const toast = (m) => (window.titviToast ? window.titviToast(m) : alert(m));
+  const MONTHS = ['जाने', 'फेब्रु', 'मार्च', 'एप्रि', 'मे', 'जून', 'जुलै', 'ऑग', 'सप्टें', 'ऑक्टो', 'नोव्हें', 'डिसें'];
+  const uid = (p) => (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const k = (n) => { n = Math.max(0, Math.round(n || 0)); return n >= 1000 ? MR((n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')) + ' ह' : MR(n); };
+  const ago = (t) => {
+    const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (m < 1) return 'आत्ता'; if (m < 60) return MR(m) + ' मि';
+    const h = Math.round(m / 60); if (h < 24) return MR(h) + ' ता';
+    const d = Math.round(h / 24); if (d < 7) return MR(d) + ' दिवस';
+    const dt = new Date(t); return MR(dt.getDate()) + ' ' + MONTHS[dt.getMonth()];
+  };
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  Object.assign(PS, { esc, jsq, MR, PH, I, toast, uid, k, ago, today, BOOT });
+
+  // ---------- या फोनवरची माहिती ----------
+  const DEF = {
+    me: { h: '', bio: '', place: 'चोपडा', cover: 'vd/p_sunrise', coverMid: '', joined: Date.now() },
+    posts: [], replies: {}, rx: {}, rp: {}, votes: {}, saved: {}, views: {}, hist: {},
+    cols: [{ id: 'c1', n: 'आवडते' }, { id: 'c2', n: 'शेती माहिती' }, { id: 'c3', n: 'पाककृती' }],
+    follows: (DATA.follows || []).slice(),
+    lists: [{ id: 'l1', n: 'शेतकरी मित्र', ic: 'mu/m_tractor', m: ['satish', 'dattu', 'priyanka', 'rahul'], priv: 0 }, { id: 'l2', n: 'गावातील अधिकृत', ic: 'nw/n_gov', m: ['gp', 'school'], priv: 0 }],
+    hidden: [], blocked: [], muted: ['शिवी'], reported: [], noteR: {}, myNotes: [], helped: {}, hands: {}, chavRem: {}, myRooms: [],
+    drafts: [], sched: [], pinned: '', mineN: [],
+    set: { hideCounts: 0, noDl: 0, kids: 0, reply: 'all', vis: 'all', blur: 1, limit: 0, big: 0, quiet: 1 },
+    usage: { d: '', s: 0 }, lastSeen: 0, seenNow: 0, notifRead: 0
+  };
+  function load() {
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { d = {}; }
+    const o = Object.assign(JSON.parse(JSON.stringify(DEF)), d);
+    o.set = Object.assign({}, DEF.set, d.set || {}); o.me = Object.assign({}, DEF.me, d.me || {}); o.usage = Object.assign({}, DEF.usage, d.usage || {});
+    return o;
   }
-];
-
-// escapeHtml(), formatNow() and nameInitials() come from utils.js.
-
-function loadPosts() {
-  try {
-    const raw = localStorage.getItem(POSTS_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : DEFAULT_POSTS;
-    return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_POSTS;
-  } catch {
-    return DEFAULT_POSTS;
+  const D = (PS.D = load());
+  function save() {
+    if (D.mineN.length > 60) D.mineN = D.mineN.slice(0, 60);
+    try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast('फोनमध्ये जागा कमी आहे'); }
   }
-}
+  PS.save = save;
 
-function savePosts(list) {
-  localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(list));
-}
+  // ---------- लोक ----------
+  const myName = () => localStorage.getItem('titvi_profile_name_v1') || 'टिटवी वापरकर्ता';
+  const myHandle = () => D.me.h || 'titvi.user';
+  PS.me = () => ({ id: 'me', name: myName(), h: myHandle(), av: 'av-me', bio: D.me.bio || '', place: D.me.place || '', fol: 0, ing: D.follows.length, me: 1 });
+  PS.user = (id) => (id === 'me' ? PS.me() : (DATA.users[id] ? Object.assign({ id }, DATA.users[id]) : { id, name: '?', h: '', av: 'av-me' }));
+  PS.byHandle = (h) => { h = String(h).toLowerCase(); if (h === myHandle().toLowerCase() || h === 'me') return 'me'; return Object.keys(DATA.users).find((x) => DATA.users[x].h.toLowerCase() === h) || null; };
+  PS.av = (id, s, st) => {
+    const u = PS.user(id); const off = u.av && !u.av.startsWith('av-') && !/\/a_|\/a2_/.test(u.av);
+    if (id === 'me') return `<img class="ps-av" data-me="1" src="./img/av-me.png" alt="" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">`;
+    return off ? `<span class="ps-av ps-avi" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">${I(u.av, Math.round(s * 0.72))}</span>` : `<img class="ps-av" src="${esc(PH(u.av))}" alt="" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">`;
+  };
+  PS.badges = (u) => (u.off ? `<span class="ps-badge ok">${I('nw/b_check', 13)}अधिकृत</span>` : '') + (u.role ? `<span class="ps-badge">${esc(u.role)}</span>` : '');
+  PS.follows = (id) => D.follows.includes(id);
+  PS.follow = (id) => {
+    const i = D.follows.indexOf(id);
+    if (i >= 0) D.follows.splice(i, 1); else { D.follows.push(id); toast(PS.user(id).name + ' यांना जोडलं'); }
+    save(); render();
+  };
 
-let postsState = loadPosts();
-let activeComposerMode = 'note';
-let activePostFilter = 'all';
-
-window.setPostComposerMode = function setPostComposerMode(mode) {
-  activeComposerMode = mode === 'card' ? 'card' : 'note';
-  window.renderPostsModule();
-};
-
-window.setPostFilter = function setPostFilter(filter) {
-  activePostFilter = filter;
-  window.renderPostsModule();
-};
-
-window.submitTitviPost = function submitTitviPost(event) {
-  event.preventDefault();
-  const textEl = document.getElementById('titviPostText');
-  const topicEl = document.getElementById('titviPostTopic');
-  const text = (textEl?.value || '').trim();
-  const topic = (topicEl?.value || 'सामान्य').trim() || 'सामान्य';
-  if (!text) return;
-
-  const author = localStorage.getItem('titvi_profile_name_v1') || 'तुम्ही';
-  const accents = ['#22d3ee', '#c084fc', '#34d399', '#fbbf24'];
-
-  postsState.unshift({
-    id: `p-${Date.now()}`,
-    mode: activeComposerMode,
-    author,
-    topic,
-    text,
-    accent: accents[postsState.length % accents.length],
-    likes: 1,
-    saved: false,
-    replies: []
-  });
-
-  savePosts(postsState);
-  window.renderPostsModule();
-};
-
-window.likeTitviPost = function likeTitviPost(id) {
-  const item = postsState.find((p) => p.id === id);
-  if (!item) return;
-  item.likes += 1;
-  savePosts(postsState);
-  window.renderPostsModule();
-};
-
-window.saveTitviPost = function saveTitviPost(id) {
-  const item = postsState.find((p) => p.id === id);
-  if (!item) return;
-  item.saved = !item.saved;
-  savePosts(postsState);
-  window.renderPostsModule();
-};
-
-window.replyTitviPost = function replyTitviPost(id) {
-  const item = postsState.find((p) => p.id === id);
-  if (!item) return;
-  const reply = (prompt('पोस्टवर प्रतिक्रिया लिहा:') || '').trim();
-  if (!reply) return;
-  item.replies.push(reply);
-  savePosts(postsState);
-  window.renderPostsModule();
-};
-
-window.renderPostsModule = function renderPostsModule() {
-  const container = document.getElementById('mainView');
-  if (!container) return;
-
-  const filtered = postsState.filter((p) => {
-    if (activePostFilter === 'note') return p.mode === 'note';
-    if (activePostFilter === 'card') return p.mode === 'card';
-    if (activePostFilter === 'saved') return p.saved;
+  // ---------- पोस्ट ----------
+  let cache = null;
+  PS.dirty = () => { cache = null; };
+  PS.all = () => {
+    if (cache) return cache;
+    const s = DATA.posts.map((p) => Object.assign({ t: BOOT - (p.ago || 0) * 60000 }, p));
+    cache = D.posts.concat(s).sort((a, b) => b.t - a.t);
+    return cache;
+  };
+  PS.get = (id) => PS.all().find((p) => p.id === id) || null;
+  PS.mine = (p) => p && p.u === 'me';
+  PS.tags = (text) => (String(text || '').match(/#[\p{L}\p{M}\p{N}_]+/gu) || []).map((x) => x.slice(1));
+  PS.thread = (th) => PS.all().filter((p) => p.thread === th).sort((a, b) => a.part - b.part);
+  const BAD = ['शिवी', 'मूर्ख', 'हरामी'];
+  PS.okPost = (p) => {
+    if (!p) return false;
+    if (D.hidden.includes(p.id) || D.blocked.includes(p.u)) return false;
+    const txt = (p.text || '') + ' ' + ((p.card && (p.card.big + ' ' + p.card.small)) || '');
+    const words = D.muted.concat(D.set.kids ? BAD : []);
+    if (!PS.mine(p) && words.some((w) => w && txt.includes(w))) return false;
+    if (D.set.kids && p.sens) return false;
     return true;
-  });
+  };
+  // आकडे: नमुना + तुमच्या कृती
+  PS.cnt = (p) => {
+    const c = p.c || {}; const x = Object.assign({ heart: 0, clap: 0, laugh: 0, namaste: 0, bulb: 0 }, c.x || {});
+    const my = D.rx[p.id]; if (my) x[my] = (x[my] || 0) + 1;
+    const myR = (D.replies[p.id] || []).reduce((a, r) => a + 1 + (r.sub || []).length, 0) + (DATA.replies[p.id] || []).reduce((a, r) => a + (r.mySub || 0), 0);
+    const myQ = D.posts.filter((q) => q.quote === p.id).length;
+    const tot = Object.values(x).reduce((a, b) => a + b, 0);
+    return { x, tot, r: (c.r || 0) + myR, rp: (c.rp || 0) + (D.rp[p.id] ? 1 : 0), q: (c.q || 0) + myQ, v: (c.v || 0) + (D.views[p.id] || 0), s: (c.s || 0) + (D.saved[p.id] ? 1 : 0) };
+  };
+  PS.rxIcon = (key) => ((DATA.rx.find((r) => r[0] === key) || DATA.rx[0])[1]);
+  PS.rxName = (key) => ((DATA.rx.find((r) => r[0] === key) || DATA.rx[0])[2]);
+  PS.topRx = (p) => { const x = PS.cnt(p).x; return Object.keys(x).filter((a) => x[a] > 0).sort((a, b) => x[b] - x[a]).slice(0, 3); };
 
-  const cardsHtml = filtered.map((p) => {
-    const isCard = p.mode === 'card';
-    return `
-      <div class="shell-card" style="margin-bottom:10px;border-left:3px solid ${p.accent};">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <div style="font-weight:700;font-size:13.5px;">${escapeHtml(p.author)}</div>
-          <span style="font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.08);color:${p.accent};">
-            ${isCard ? 'कार्ड' : 'नोंद'} • #${escapeHtml(p.topic)}
-          </span>
-        </div>
+  // मजकूर: #विषय व @नाव दाबता येतात
+  PS.rich = (text) => {
+    let h = esc(String(text || '').replace(/@ME\b/g, '@' + myHandle()));
+    h = h.replace(/#([\p{L}\p{M}\p{N}_]+)/gu, (m, t) => `<b class="ps-tag" onclick="event.stopPropagation();PS.go('tag','${jsq(t)}')">#${t}</b>`);
+    h = h.replace(/@([a-z0-9._]+)/gi, (m, hd) => { const u = PS.byHandle(hd); return u ? `<b class="ps-tag" onclick="event.stopPropagation();PS.go('profile','${u}')">@${hd}</b>` : m; });
+    return h.replace(/\n/g, '<br>');
+  };
 
-        <div style="${isCard
-          ? 'padding:14px;border-radius:12px;background:linear-gradient(135deg,rgba(34,211,238,0.14),rgba(192,132,252,0.16));font-size:15px;font-weight:600;line-height:1.45;margin-bottom:8px;'
-          : 'font-size:13.5px;line-height:1.5;margin-bottom:8px;color:#e2e8f0;'
-        }white-space:pre-wrap;word-break:break-word;">${escapeHtml(p.text)}</div>
+  // ---------- दृश्य व्यवस्था ----------
+  const S = (PS.S = { view: 'feed', arg: null, stack: [], tab: 'people', topic: 'सगळे' });
+  const V = (PS.V = PS.V || {});
+  PS.after = PS.after || {};
+  PS.leave = PS.leave || {};
+  const NOFAB = new Set(['compose', 'editor', 'voice', 'room', 'post', 'thread', 'insights', 'safety']);
+  const NONAV = new Set(['compose', 'editor', 'voice', 'room', 'post', 'thread']);
+  function render(force) {
+    const v = document.getElementById('mainView'); if (!v) return;
+    const w = v.querySelector('.ps-wrap');
+    if (!force && !w) return;
+    const st = w ? v.scrollTop : 0;
+    const fn = V[S.view] || V.feed;
+    let html = '';
+    try { html = fn(S.arg); } catch (e) { console.error(e); html = `<div class="ps-empty">${I('p_block', 56)}<b>काहीतरी चुकलं</b><small>${esc(e.message || '')}</small><button class="ps-btn grad" onclick="PS.home()">फीडवर जा</button></div>`; }
+    const fab = NOFAB.has(S.view) ? '' : `<button class="ps-fab" aria-label="नवीन पोस्ट" onclick="PS.compose()">${I('nw/b_edit', 34)}</button>`;
+    v.innerHTML = `<div class="ps-wrap${D.set.big ? ' big' : ''}${NONAV.has(S.view) ? ' nonav' : ''}" data-view="${S.view}">${html}${fab}${NONAV.has(S.view) ? '' : PS.nav()}</div>`;
+    v.querySelectorAll('button:not([class])').forEach((x) => { x.className = 'nb'; });
+    if (!force) v.scrollTop = st;
+    document.body.classList.add('ps-full');
+    PS.hydrate(v);
+    if (PS.after[S.view]) try { PS.after[S.view](S.arg); } catch (e) { console.error(e); }
+  }
+  PS.render = render;
+  const leaveView = () => { const f = PS.leave[S.view]; if (f) try { f(); } catch (e) {} };
+  PS.go = (view, arg) => {
+    const v = document.getElementById('mainView');
+    if (S.view === view && S.arg === (arg == null ? null : arg)) { render(true); return; }
+    leaveView();
+    S.stack.push([S.view, S.arg, v ? v.scrollTop : 0]); S.view = view; S.arg = arg == null ? null : arg;
+    PS.closeSheet(); render(true); if (v) v.scrollTop = 0;
+  };
+  PS.back = () => {
+    if (!S.stack.length) return false;
+    leaveView();
+    const [vw, arg, st] = S.stack.pop(); S.view = vw; S.arg = arg; render(true);
+    const v = document.getElementById('mainView'); if (v) v.scrollTop = st || 0; return true;
+  };
+  PS.home = () => { leaveView(); S.stack = []; S.view = 'feed'; S.arg = null; render(true); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; };
+  PS.tab = (view, arg) => { leaveView(); S.stack = view === 'feed' ? [] : [['feed', null, 0]]; S.view = view; S.arg = arg == null ? null : arg; PS.closeSheet(); render(true); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; };
+  PS.exit = () => { leaveView(); PS.markSeen(); document.body.classList.remove('ps-full'); PS.closeSheet(); if (window.openTab) window.openTab('chats'); };
+  window.psHandleBack = () => {
+    if (document.getElementById('psView')) { PS.closeView(); return true; }
+    if (document.getElementById('psRx')) { PS.closeRx(); return true; }
+    if (document.getElementById('psSheet')) { PS.closeSheet(); return true; }
+    if (!document.querySelector('#mainView .ps-wrap')) return false;
+    if (S.view === 'compose' && PS.composeBack) { PS.composeBack(); return true; }
+    if (S.view !== 'feed') { if (!PS.back()) PS.home(); return true; }
+    return false;
+  };
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button onclick="window.likeTitviPost('${p.id}')" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.85);color:#fff;font-size:11.5px;cursor:pointer;">♥ ${p.likes}</button>
-          <button onclick="window.replyTitviPost('${p.id}')" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.85);color:#fff;font-size:11.5px;cursor:pointer;">↩ ${p.replies.length}</button>
-          <button onclick="window.saveTitviPost('${p.id}')" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.85);color:#fff;font-size:11.5px;cursor:pointer;">${p.saved ? '★ सेव्ह' : '☆ सेव्ह'}</button>
-        </div>
+  // ---------- मदतनीस HTML ----------
+  PS.rb = (ic, label, on, isz) => `<button class="ps-rb" aria-label="${label}" onclick="${on}">${I(ic, isz || 24)}</button>`;
+  PS.head = (title, sub, right, onback) => `<div class="ps-top">${PS.rb('nw/b_back', 'मागे', onback || 'PS.back()||PS.home()')}<div class="ps-ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${right || ''}</div>`;
+  PS.chip = (ic, label, on, click, extra) => `<button class="ps-chip${on ? ' on' : ''}" onclick="${click || ''}" ${extra || ''}>${ic ? I(ic, 20) : ''}${label}</button>`;
+  PS.tog = (on, click, label) => `<button class="ps-tog${on ? ' on' : ''}" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${label || ''}" onclick="${click}"><i></i></button>`;
+  PS.row = (ic, title, sub, right, click) => `<div class="ps-row"${click ? ` onclick="${click}"` : ''}>${ic ? I(ic, 32) : ''}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right || (click ? '<i class="ps-chev">›</i>' : '')}</div>`;
+  PS.empty = (ic, t, s, btn) => `<div class="ps-empty">${I(ic, 60)}<b>${t}</b>${s ? `<small>${s}</small>` : ''}${btn || ''}</div>`;
+  PS.btn = (label, ic, click, cls) => `<button class="ps-btn ${cls || 'grad'}" onclick="${click}">${ic ? I(ic, 24) : ''}${label}</button>`;
+  PS.sec = (ic, t, extra) => `<div class="ps-sec">${ic ? I(ic, 24) : ''}<b>${t}</b>${extra || ''}</div>`;
+  PS.tabs = (items, cur, fn) => `<div class="ps-tabs">${items.map(([key, ic, l]) => `<button class="ps-tab${key === cur ? ' on' : ''}" onclick="${fn}('${key}')">${I(ic, 21)}${l}</button>`).join('')}</div>`;
+  PS.nav = () => {
+    const unread = PS.unread ? PS.unread() : 0;
+    const cur = { feed: 'feed', find: 'find', tag: 'find', chav: 'chav', noti: 'noti', profile: S.arg === 'me' || S.arg == null ? 'me' : '' }[S.view] || '';
+    const it = [['feed', 'vd/v_home', 'फीड', "PS.tab('feed')"], ['find', 'nw/b_search', 'शोधा', "PS.tab('find')"], ['chav', 'p_chavadi', 'चावडी', "PS.tab('chav')"], ['noti', 'nw/b_bell', 'सूचना', "PS.tab('noti')"], ['me', 'me', 'माझं', "PS.tab('profile','me')"]];
+    return `<nav class="ps-nav">${it.map(([key, ic, l, on]) => `<button class="${key === cur ? 'on' : ''}" onclick="${on}">${ic === 'me' ? PS.av('me', 28) : I(ic, 28)}${key === 'noti' && unread ? `<em>${MR(unread)}</em>` : ''}<span>${l}</span></button>`).join('')}</nav>`;
+  };
 
-        ${p.replies.length ? `<div style="margin-top:7px;font-size:11.5px;color:#94a3b8;">शेवटची प्रतिक्रिया: ${escapeHtml(p.replies[p.replies.length - 1])}</div>` : ''}
-      </div>
-    `;
-  }).join('');
+  // फोनमध्ये जपलेले फोटो/आवाज (IndexedDB) दाखवणं
+  PS.hydrate = (root) => {
+    const M = window.TitviMedia; if (!M) return;
+    (root || document).querySelectorAll('[data-mid]').forEach(async (el) => {
+      const id = el.getAttribute('data-mid'); el.removeAttribute('data-mid');
+      const u = await M.url(id); if (!u) return;
+      if (el.tagName === 'IMG') el.src = u; else el.style.backgroundImage = `url("${u}")`;
+    });
+    const av = localStorage.getItem('titvi_avatar_media_v1');
+    if (av) (async () => { const u = await M.url(av); if (u) (root || document).querySelectorAll('img[data-me]').forEach((i) => { i.src = u; }); })();
+  };
+  PS.src = (m) => (m && typeof m === 'object' ? (m.mid ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : PH(m.src)) : PH(m));
+  PS.midAttr = (m) => (m && typeof m === 'object' && m.mid ? ` data-mid="${esc(m.mid)}"` : '');
 
-  container.innerHTML = `
-    <h2 style="font-size:19px;margin-bottom:10px;">Posts (टिटवी फीड)</h2>
+  // ---------- खालचं पत्रक ----------
+  PS.sheet = (title, html, sub) => {
+    PS.closeSheet();
+    const d = document.createElement('div'); d.id = 'psSheet'; d.className = 'ps-ov';
+    d.innerHTML = `<div class="ps-sh" onclick="event.stopPropagation()"><i class="ps-grip"></i><div class="ps-shh"><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><button class="ps-rb sm" aria-label="बंद करा" onclick="PS.closeSheet()">${I('nw/b_close', 20)}</button></div><div class="ps-shb">${html}</div></div>`;
+    d.addEventListener('click', () => PS.closeSheet());
+    document.body.appendChild(d);
+    d.querySelectorAll('button:not([class])').forEach((x) => { x.className = 'nb'; });
+    PS.hydrate(d);
+  };
+  PS.closeSheet = () => { const s = document.getElementById('psSheet'); if (s) s.remove(); };
 
-    <form onsubmit="window.submitTitviPost(event)" class="shell-card" style="margin-bottom:10px;">
-      <div style="display:flex;gap:6px;margin-bottom:8px;">
-        <button type="button" onclick="window.setPostComposerMode('note')" style="flex:1;padding:6px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:${activeComposerMode === 'note' ? 'rgba(34,211,238,0.22)' : 'transparent'};color:#fff;font-size:12px;cursor:pointer;">✍ लहान नोंद</button>
-        <button type="button" onclick="window.setPostComposerMode('card')" style="flex:1;padding:6px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:${activeComposerMode === 'card' ? 'rgba(192,132,252,0.24)' : 'transparent'};color:#fff;font-size:12px;cursor:pointer;">🖼 व्हिज्युअल कार्ड</button>
-      </div>
-      <textarea id="titviPostText" rows="2" placeholder="${activeComposerMode === 'card' ? 'कार्डवर ठळक मजकूर लिहा...' : 'तुमचा विचार किंवा अपडेट लिहा...'}" style="width:100%;padding:9px 11px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.85);color:#fff;outline:none;resize:none;margin-bottom:8px;font-family:inherit;"></textarea>
-      <div style="display:flex;gap:8px;">
-        <input id="titviPostTopic" placeholder="विषय (उदा. अभ्यास)" style="flex:1;min-width:0;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.85);color:#fff;font-size:12px;outline:none;" />
-        <button type="submit" style="padding:7px 14px;border-radius:10px;border:none;background:linear-gradient(135deg,#34d399,#22d3ee);color:#070b14;font-weight:700;font-size:12px;cursor:pointer;">प्रकाशित करा</button>
-      </div>
-    </form>
+  // ---------- पोस्ट कार्ड ----------
+  function mediaHtml(p) {
+    const ms = p.media || []; if (!ms.length) return '';
+    const blur = p.sens && D.set.blur && !PS.mine(p);
+    const n = Math.min(ms.length, 4);
+    return `<div class="ps-media m${n}${blur ? ' blur' : ''}" onclick="event.stopPropagation();PS.viewer('${p.id}',0)">${ms.slice(0, 4).map((m, i) => `<img src="${esc(PS.src(m))}"${PS.midAttr(m)} alt="${esc(p.alt || '')}" onclick="event.stopPropagation();PS.viewer('${p.id}',${i})">`).join('')}${ms.length > 4 ? `<span class="more">+${MR(ms.length - 4)}</span>` : ''}${blur ? `<span class="ps-sens" onclick="event.stopPropagation();this.parentNode.classList.remove('blur');this.remove()">${I('p_hide', 26)}संवेदनशील फोटो — बघण्यासाठी दाबा</span>` : ''}</div>`;
+  }
+  function pollHtml(p) {
+    const P = p.poll; const my = D.votes[p.id];
+    const votes = P.votes.map((v, i) => v + (my === i ? 1 : 0)); const tot = votes.reduce((a, b) => a + b, 0) || 1;
+    const ends = p.t + (P.hours || 24) * 3600000; const over = Date.now() > ends; const show = my != null || over || PS.mine(p);
+    const left = Math.max(0, ends - Date.now()); const lh = Math.round(left / 3600000);
+    return `<div class="ps-poll" onclick="event.stopPropagation()">${P.opts.map((o, i) => {
+      const pc = Math.round(votes[i] * 100 / tot);
+      return show ? `<div class="ps-opt res${my === i ? ' me' : ''}"><i style="width:${pc}%"></i><span>${my === i ? I('nw/b_check', 16) : ''}${esc(o)}</span><b>${MR(pc)}%</b></div>`
+        : `<button class="ps-opt" onclick="PS.vote('${p.id}',${i})"><span>${esc(o)}</span></button>`;
+    }).join('')}<small>${k(tot)} मतं • ${over ? 'मतदान संपलं' : lh >= 24 ? 'अजून ' + MR(Math.round(lh / 24)) + ' दिवस' : 'अजून ' + MR(Math.max(1, lh)) + ' तास'}${my != null ? ' • तुम्ही मत दिलं' : ''}</small></div>`;
+  }
+  PS.cardBg = (tpl) => (DATA.cards || {})[tpl] || (DATA.cards || {}).sunrise;
+  function cardHtml(p) {
+    const c = p.card || {}; const dark = c.tpl === 'paper';
+    return `<div class="ps-cardp${dark ? ' dk' : ''}" style="background:${PS.cardBg(c.tpl)}"><i></i><i></i><b>${esc(c.big)}</b>${c.small ? `<span>${esc(c.small)}</span>` : ''}${c.by ? `<small>${esc(c.by)}</small>` : ''}</div>`;
+  }
+  function baHtml(p) {
+    const b = p.ba || {};
+    const img = (x) => (x && typeof x === 'object' && x.mid ? `src="${PS.src(x)}" data-mid="${esc(x.mid)}"` : `src="${esc(PH(x))}"`);
+    return `<div class="ps-ba" style="--c:50%" onclick="event.stopPropagation()"><img ${img(b.b)} alt="नंतर"><img class="a" ${img(b.a)} alt="आधी"><i class="ln"></i><span class="hd">${I('p_ba', 30)}</span>
+<span class="lb l">${esc(b.la || 'आधी')}</span><span class="lb r">${esc(b.lb || 'आता')}</span><input type="range" min="0" max="100" value="50" aria-label="आधी आणि नंतर" oninput="this.parentNode.style.setProperty('--c',this.value+'%')"></div>`;
+  }
+  const WAVE = (seed, n) => { let s = 0; for (const ch of String(seed)) s = (s * 31 + ch.charCodeAt(0)) % 9973; return Array.from({ length: n }, (_, i) => { s = (s * 7 + 13 + i) % 101; return 6 + (s % 20); }); };
+  function voiceHtml(p) {
+    const v = p.voice || {};
+    return `<div class="ps-voice" onclick="event.stopPropagation()"><button class="ps-vplay" onclick="PS.playVoice('${p.id}')" aria-label="ऐका">${I(PS.playing === p.id ? 'nw/b_pause' : 'nw/b_play', 34)}</button><span class="ps-wave${PS.playing === p.id ? ' on' : ''}">${WAVE(p.id, 30).map((h) => `<i style="height:${h}px"></i>`).join('')}</span><small>${MR(Math.floor((v.dur || 0) / 60))}:${MR(String((v.dur || 0) % 60).padStart(2, '0'))}</small></div>${v.text ? `<div class="ps-vtxt">${I('mu/ai', 14)}${esc(v.text)}</div>` : ''}`;
+  }
+  function helpHtml(p) {
+    const h = p.help || {}; const K = (DATA.helpKinds || {})[h.kind] || ['मदत हवी', '#7c3aed', 'mu/group'];
+    const n = (h.helpers || 0) + (D.helped[p.id] ? 1 : 0);
+    const act = h.done ? `<span class="ps-hdone">${I('nw/b_check', 18)}मदत मिळाली — धन्यवाद!</span>`
+      : PS.mine(p) ? `<button class="ps-btn ghost sm" onclick="event.stopPropagation();PS.helpDone('${p.id}')">${I('nw/b_check', 18)}मदत मिळाली</button>`
+        : `<button class="ps-btn ${D.helped[p.id] ? 'ghost' : 'grad'} sm" onclick="event.stopPropagation();PS.help('${p.id}')">${I(D.helped[p.id] ? 'nw/b_check' : 'r_namaste', 18)}${D.helped[p.id] ? 'तुम्ही मदत करताय' : 'मी मदत करतो'}</button>`;
+    return `<div class="ps-help${h.done ? ' done' : ''}" style="--hc:${K[1]}"><div class="ps-hh">${I(K[2], 22)}<b>${K[0]}</b>${p.km ? `<span>${I('vd/v_pin', 13)}${MR(p.km)} किमी</span>` : ''}</div><div class="ps-hf"><small>${MR(n)} जण मदत करतायत</small>${act}</div></div>`;
+  }
+  function noteHtml(p) {
+    const n = (DATA.notes || {})[p.note]; if (!n) return '';
+    const r = D.noteR[p.note];
+    return `<div class="ps-note" onclick="event.stopPropagation()"><div class="ps-nh">${I('p_note', 26)}<b>गावकऱ्यांनी टीप जोडली</b></div><p>${esc(n.text)}</p><small>${I('nw/b_link', 13)}स्रोत: ${esc(n.src)}</small>
+<div class="ps-nf"><span>ही टीप उपयोगी आहे का?</span>${r ? `<em>${r === 'yes' ? 'तुम्ही "हो" म्हटलं' : 'तुम्ही "नाही" म्हटलं'} • धन्यवाद</em>` : `<span class="b"><button class="ps-chip sm" onclick="PS.rateNote('${p.note}','yes')">${I('nw/b_check', 16)}हो</button><button class="ps-chip sm" onclick="PS.rateNote('${p.note}','no')">${I('p_block', 16)}नाही</button></span>`}</div></div>`;
+  }
+  PS.quoteBox = (q) => {
+    if (!q) return `<div class="ps-qt gone">ही पोस्ट आता उपलब्ध नाही</div>`;
+    const u = PS.user(q.u); const pic = (q.media || [])[0] || (q.type === 'ba' ? q.ba.b : null);
+    return `<div class="ps-qt" onclick="event.stopPropagation();PS.go('post','${q.id}')"><div class="ps-th">${PS.av(q.u, 20)}<b>${esc(u.name)}</b><span class="ps-h">@${esc(u.h)} • ${ago(q.t)}</span></div><div class="ps-qtt">${q.type === 'card' ? esc(q.card.big) : PS.rich((q.text || '').slice(0, 160))}${(q.text || '').length > 160 ? '…' : ''}</div>${pic ? `<img src="${esc(PS.src(pic))}"${PS.midAttr(pic)} alt="">` : ''}</div>`;
+  };
+  PS.acts = (p, big) => {
+    const c = PS.cnt(p); const my = D.rx[p.id]; const hide = D.set.hideCounts && PS.mine(p);
+    const n = (x) => (hide ? '' : x ? k(x) : '');
+    const s = big ? 26 : 20;
+    return `<div class="ps-acts${big ? ' big' : ''}" onclick="event.stopPropagation()">
+<button class="ps-act" aria-label="उत्तर" onclick="PS.go('post','${p.id}');setTimeout(()=>PS.focusReply&&PS.focusReply(),60)">${I('nw/chat', s)}<span>${n(c.r)}</span></button>
+<button class="ps-act${D.rp[p.id] ? ' on g' : ''}" aria-label="पुन्हा पोस्ट" onclick="PS.repostMenu('${p.id}')">${I('p_repost', s)}<span>${n(c.rp + c.q)}</span></button>
+<button class="ps-act${my ? ' on' : ''}" aria-label="प्रतिक्रिया" onpointerdown="PS.lp(event,'${p.id}')" onpointerup="PS.lpUp(event,'${p.id}')" onpointerleave="PS.lpX()" onpointercancel="PS.lpX()" oncontextmenu="event.preventDefault()">${I(my ? PS.rxIcon(my) : 'nw/b_heart', s, my ? '' : 'filter:grayscale(.15)')}<span>${n(c.tot)}</span></button>
+<button class="ps-act" aria-label="किती जणांनी पाहिलं" onclick="PS.go('insights','${p.id}')">${I('p_views', s)}<span>${hide ? '' : k(c.v)}</span></button>
+<button class="ps-act${D.saved[p.id] ? ' on' : ''}" aria-label="सेव्ह" onclick="PS.saveToggle('${p.id}')">${I('nw/bmk', s, D.saved[p.id] ? '' : 'opacity:.55')}</button>
+<button class="ps-act" aria-label="पाठवा" onclick="PS.share('${p.id}')">${I('nw/g_send', s)}</button></div>`;
+  };
+  PS.body = (p, big) => {
+    let h = '';
+    if (p.type === 'card') h += cardHtml(p);
+    if (p.text) h += `<div class="ps-tt${big ? ' big' : ''}">${PS.rich(p.text)}</div>`;
+    if (p.type === 'help') h += helpHtml(p);
+    if (p.type === 'poll') h += pollHtml(p);
+    if (p.type === 'voice') h += voiceHtml(p);
+    if (p.type === 'ba') h += baHtml(p);
+    h += mediaHtml(p);
+    if (p.quote) h += PS.quoteBox(PS.get(p.quote));
+    if (p.note) h += noteHtml(p);
+    return h;
+  };
+  PS.card = (p, opt) => {
+    opt = opt || {};
+    let ctx = opt.ctx || '';
+    if (p.type === 'repost') {
+      const o = PS.get(p.of); if (!o || !PS.okPost(o)) return '';
+      return PS.card(o, { ctx: `${I('p_repost', 16)}${esc(PS.user(p.u).name)} यांनी पुन्हा पोस्ट केली`, key: p.id });
+    }
+    const u = PS.user(p.u);
+    if (!ctx && p.quote) ctx = `${I('p_quote', 16)}टीपसह पुन्हा पोस्ट`;
+    if (!ctx && D.pinned === p.id && opt.pin) ctx = `${I('nw/g_pin', 16)}पिन केलेली पोस्ट`;
+    if (!ctx && D.rp[p.id] && !PS.mine(p)) ctx = `${I('p_repost', 16)}तुम्ही पुन्हा पोस्ट केली`;
+    const th = p.thread && p.part === 1 && !opt.inThread ? `<button class="ps-thchip" onclick="event.stopPropagation();PS.go('thread','${p.thread}')">${I('p_thread', 18)}साखळी • ${MR(p.total)} भाग वाचा ›</button>` : '';
+    const part = p.thread && opt.inThread ? `<span class="ps-badge">${I('p_thread', 13)}${MR(p.part)}/${MR(p.total)}</span>` : '';
+    return `<article class="ps-tw${opt.cls ? ' ' + opt.cls : ''}" onclick="PS.go('post','${p.id}')">${ctx ? `<div class="ps-ctx">${ctx}</div>` : ''}<div class="ps-tr">
+<span class="ps-avw" onclick="event.stopPropagation();PS.go('profile','${p.u}')">${PS.av(p.u, 44)}</span><div class="ps-tc">
+<div class="ps-th"><b onclick="event.stopPropagation();PS.go('profile','${p.u}')">${esc(u.name)}</b>${PS.badges(u)}<span class="ps-h">@${esc(u.h)} • ${ago(p.t)}${p.edited ? ' • बदलली' : ''}</span>${part}<button class="ps-more" aria-label="आणखी" onclick="event.stopPropagation();PS.menu('${p.id}')">${I('nw/b_more', 20)}</button></div>
+${PS.body(p)}${th}${PS.acts(p)}</div></div></article>`;
+  };
 
-    <div style="display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;">
-      <button onclick="window.setPostFilter('all')" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:${activePostFilter === 'all' ? 'rgba(255,255,255,0.16)' : 'transparent'};color:#fff;font-size:11.5px;cursor:pointer;">सर्व</button>
-      <button onclick="window.setPostFilter('note')" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:${activePostFilter === 'note' ? 'rgba(255,255,255,0.16)' : 'transparent'};color:#fff;font-size:11.5px;cursor:pointer;">नोंदी</button>
-      <button onclick="window.setPostFilter('card')" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:${activePostFilter === 'card' ? 'rgba(255,255,255,0.16)' : 'transparent'};color:#fff;font-size:11.5px;cursor:pointer;">कार्ड्स</button>
-      <button onclick="window.setPostFilter('saved')" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:${activePostFilter === 'saved' ? 'rgba(255,255,255,0.16)' : 'transparent'};color:#fff;font-size:11.5px;cursor:pointer;">सेव्ह</button>
-    </div>
+  // ---------- फीड ----------
+  PS.setTab = (t) => { S.tab = t; render(true); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; };
+  PS.setTopic = (t) => { S.topic = t; render(true); };
+  PS.feedList = () => {
+    const all = PS.all().filter((p) => PS.okPost(p) && !(p.thread && p.part > 1));
+    if (S.tab === 'people') return all.filter((p) => p.u === 'me' || D.follows.includes(p.u) || D.rp[p.id] || p.mention);
+    if (S.tab === 'village') return all.filter((p) => p.loc || PS.user(p.u).off || p.u === 'me');
+    return all.filter((p) => p.type !== 'repost' && (S.topic === 'सगळे' || p.top === S.topic));
+  };
+  PS.markSeen = () => { if (D.seenNow) { D.lastSeen = D.seenNow; D.seenNow = 0; save(); } };
+  V.feed = () => {
+    if (PS.publishDue) PS.publishDue();
+    if (!D.seenNow) D.seenNow = Date.now();
+    const list = PS.feedList();
+    const top = `<div class="ps-top feed">${PS.rb('nw/b_back', 'टिटवी होम', 'PS.exit()')}<div class="ps-brand"><img src="./img/logo.png" alt="">पोस्ट</div><button class="ps-rb me" aria-label="मेनू" onclick="PS.menuMain()">${PS.av('me', 40)}</button></div>`;
+    const tabs = PS.tabs([['people', 'mu/group', 'माझे लोक'], ['village', 'nw/n_house', 'गावात'], ['topics', 'p_hash', 'विषय']], S.tab, 'PS.setTab');
+    let pre = '';
+    if (PS.pending) pre += `<div class="ps-undo">${I('nw/b_clock', 22)}<span>पोस्ट ${MR(PS.pending.left)} सेकंदात जाईल</span><button class="ps-chip sm" onclick="PS.undoPost()">थांबवा</button></div>`;
+    const lim = D.set.limit; if (lim && D.usage.d === today() && D.usage.s >= lim * 60) pre += `<div class="ps-calm">${I('p_chai', 44)}<span><b>आज ${MR(lim)} मिनिटं पोस्ट बघून झाल्या</b><small>थोडा ब्रेक घ्या — डोळ्यांना आराम, मनाला शांतता ☕</small></span></div>`;
+    if (S.tab === 'village') {
+      const room = (DATA.rooms || []).find((r) => r.live);
+      if (room) pre += `<div class="ps-livebar" onclick="PS.go('room','${room.id}')">${I('p_chavadi', 46)}<span><em class="ps-live">थेट</em><small>चावडी • #${esc(room.tag)}</small><b>${esc(room.title)}</b><i>${room.spk.slice(0, 4).map((x, i) => PS.av(x, 26, 'margin-left:' + (i ? -8 : 0) + 'px;border:2px solid #fff')).join('')}<small>${MR(room.lis + (D.hands.joined ? 1 : 0))} जण ऐकत आहेत</small></i></span><button class="ps-chip sm" onclick="event.stopPropagation();PS.go('room','${room.id}')">${I('nw/b_play', 16)}ऐका</button></div>`;
+      const helpN = PS.all().filter((p) => p.type === 'help' && !(p.help || {}).done && PS.okPost(p)).length;
+      if (helpN) pre += `<button class="ps-helpbar" onclick="PS.go('help')">${I('r_namaste', 26)}<span><b>गावात ${MR(helpN)} जणांना मदत हवी आहे</b><small>मदत बोर्ड बघा</small></span><i class="ps-chev">›</i></button>`;
+    }
+    if (S.tab === 'topics') pre += `<div class="ps-chips">${(DATA.topics || []).map(([t, ic]) => PS.chip(ic, t, S.topic === t, `PS.setTopic('${jsq(t)}')`)).join('')}</div>`;
+    let body = '';
+    if (!list.length) body = PS.empty('p_chai', S.tab === 'people' ? 'अजून काही पोस्ट नाहीत' : 'या विषयावर पोस्ट नाहीत', S.tab === 'people' ? 'लोकांना जोडा किंवा तुमची पहिली पोस्ट लिहा' : 'दुसरा विषय निवडा', PS.btn('पोस्ट लिहा', 'nw/b_edit', 'PS.compose()'));
+    else {
+      const seen = D.lastSeen || 0; let marked = false;
+      list.forEach((p) => {
+        if (S.tab === 'people' && D.set.quiet && !marked && seen && p.t <= seen) { marked = true; body += endCard(true); }
+        body += PS.card(p);
+      });
+      if (S.tab === 'people' && D.set.quiet && !marked) body += endCard(false);
+    }
+    return top + `<div class="ps-panel">${tabs}${pre}${body}</div>`;
+  };
+  function endCard(mid) {
+    return `<div class="ps-end">${I('p_chai', 52)}<span><b>${mid ? 'नवीन पोस्ट बघून झाल्या!' : 'आजच्या सगळ्या पोस्ट बघून झाल्या!'}</b><small>${mid ? 'खाली आधी पाहिलेल्या पोस्ट आहेत.' : 'उद्या नव्या येतील. तोपर्यंत एक कप चहा ☕'}</small></span>${mid ? '' : `<div class="ps-endb"><button class="ps-btn ghost sm" onclick="PS.tab('find')">${I('nw/flame', 18)}चर्चेत काय?</button><button class="ps-btn grad sm" onclick="PS.exit()">${I('nw/chat', 18)}चॅटवर जा</button></div>`}</div>`;
+  }
 
-    ${cardsHtml || '<div class="shell-card"><p>या फिल्टरमध्ये पोस्ट नाहीत.</p></div>'}
-  `;
-};
+  // ---------- पोस्ट उघडली ----------
+  V.post = (id) => {
+    const p = PS.get(id);
+    if (!p) return PS.head('पोस्ट') + PS.empty('p_hide', 'ही पोस्ट आता उपलब्ध नाही');
+    if (p.type === 'repost') return V.post(p.of);
+    if (!PS.viewedOnce || PS.viewedOnce !== id) { PS.viewedOnce = id; D.views[id] = (D.views[id] || 0) + 1; save(); }
+    const u = PS.user(p.u); const c = PS.cnt(p); const dt = new Date(p.t);
+    const hm = dt.toLocaleTimeString('mr-IN', { hour: 'numeric', minute: '2-digit' });
+    const rxs = DATA.rx.filter(([key]) => c.x[key]).map(([key, ic]) => `<span class="ps-chip sm${D.rx[id] === key ? ' on' : ''}">${I(ic, 17)}${k(c.x[key])}</span>`).join('');
+    const reps = PS.repliesHtml(id);
+    return PS.head('पोस्ट', p.thread ? 'साखळी • भाग ' + MR(p.part) + '/' + MR(p.total) : '', PS.rb('nw/b_more', 'आणखी', `PS.menu('${id}')`)) +
+      `<div class="ps-panel pad"><div class="ps-dh">${`<span onclick="PS.go('profile','${p.u}')">${PS.av(p.u, 50)}</span>`}<div class="ps-tc"><b class="ps-nm" onclick="PS.go('profile','${p.u}')">${esc(u.name)} ${PS.badges(u)}</b><span class="ps-h">@${esc(u.h)}</span></div>${p.u !== 'me' ? `<button class="ps-fol${PS.follows(p.u) ? ' on' : ''}" onclick="PS.follow('${p.u}')">${I('p_follow', 20)}${PS.follows(p.u) ? 'जोडलेले' : 'जोडा'}</button>` : ''}</div>
+${PS.body(p, true)}
+${p.thread ? `<button class="ps-thchip" onclick="PS.go('thread','${p.thread}')">${I('p_thread', 18)}पूर्ण साखळी (${MR(p.total)} भाग) ›</button>` : ''}
+<div class="ps-meta">${esc(hm)} • ${MR(dt.getDate())} ${MONTHS[dt.getMonth()]} • ${I('p_views', 16)}<b>${k(c.v)}</b> जणांनी पाहिलं${p.edited ? ` • <u onclick="PS.history('${id}')">बदलली</u>` : ''}</div>
+${D.set.hideCounts && PS.mine(p) ? '' : `<div class="ps-stats"><span><b>${k(c.rp)}</b> पुन्हा पोस्ट</span><span><b>${k(c.q)}</b> टीपसह</span><span><b>${k(c.tot)}</b> प्रतिक्रिया</span><span><b>${k(c.s)}</b> सेव्ह</span></div>`}
+${rxs ? `<div class="ps-rxrow">${rxs}</div>` : ''}${PS.acts(p, true)}
+${PS.mine(p) ? `<button class="ps-row-btn" onclick="PS.go('insights','${id}')">${I('vd/v_chart', 26)}पोस्टची आकडेवारी बघा<i class="ps-chev">›</i></button>` : ''}
+<div class="ps-replies">${reps}</div></div>
+<form class="ps-replybar" onsubmit="event.preventDefault();PS.sendReply('${id}')">${PS.av('me', 36)}<input id="psReplyIn" class="ps-in" autocomplete="off" placeholder="${PS.replyTo ? 'उत्तर द्या…' : '@' + esc(u.h) + ' ला उत्तर द्या…'}" maxlength="500"><button type="button" class="ps-rb sm" aria-label="बोलून लिहा" onclick="PS.dictate('psReplyIn')">${I('nw/mic', 24)}</button><button class="ps-rb sm" aria-label="पाठवा">${I('nw/g_send', 24)}</button></form>`;
+  };
+  PS.after.post = () => { const i = document.getElementById('psReplyIn'); if (i && PS.replyTo) i.placeholder = (PS.replyTo.name || '') + ' यांना उत्तर द्या…'; };
+  PS.focusReply = () => { const i = document.getElementById('psReplyIn'); if (i) i.focus(); };
+  function replyRow(r, pid, sub, parent) {
+    const u = PS.user(r.u); const t = r.t || BOOT - (r.ago || 0) * 60000;
+    const liked = D.rx['r:' + r.id];
+    const body = r.voice ? `<div class="ps-voice sm"><button class="ps-vplay" onclick="PS.sayText('${jsq(r.voice.text)}','${r.id}')">${I(PS.playing === r.id ? 'nw/b_pause' : 'nw/b_play', 28)}</button><span class="ps-wave${PS.playing === r.id ? ' on' : ''}">${WAVE(r.id, 22).map((h) => `<i style="height:${h}px"></i>`).join('')}</span><small>०:${MR(String(r.voice.dur).padStart(2, '0'))}</small></div><div class="ps-vtxt">${I('mu/ai', 13)}${esc(r.voice.text)}</div>` : `<div class="ps-rt">${PS.rich(r.text)}</div>`;
+    return `<div class="ps-rp${sub ? ' sub' : ''}">${PS.av(r.u, sub ? 32 : 40)}<div class="ps-tc"><div class="ps-th"><b onclick="PS.go('profile','${r.u}')">${esc(u.name)}</b>${(PS.get(pid) || {}).u === r.u ? '<span class="ps-badge">लेखक</span>' : ''}<span class="ps-h">@${esc(u.h)} • ${ago(t)}</span></div>${body}
+<div class="ps-rf"><button onclick="PS.replyAt('${pid}','${parent || r.id}','${jsq(u.name)}','${jsq(u.h)}')">उत्तर द्या</button><button class="${liked ? 'on' : ''}" onclick="PS.likeReply('${r.id}')">${I('nw/b_heart', 15, liked ? '' : 'filter:grayscale(1);opacity:.6')}${MR((r.x || 0) + (liked ? 1 : 0))}</button></div></div></div>`;
+  }
+  PS.repliesHtml = (pid) => {
+    const all = (DATA.replies[pid] || []).map((r) => Object.assign({}, r, { sub: (r.sub || []).concat((D.replies[pid] || []).filter((m) => m.parent === r.id)) }))
+      .concat((D.replies[pid] || []).filter((m) => !m.parent).map((r) => Object.assign({}, r, { sub: (D.replies[pid] || []).filter((m) => m.parent === r.id) })));
+    if (!all.length) return `<div class="ps-noreply">${I('nw/chat', 34)}<span>अजून उत्तर नाही — पहिलं उत्तर तुम्ही द्या</span></div>`;
+    return all.filter((r) => !D.blocked.includes(r.u)).map((r) => `<div class="ps-rpg">${replyRow(r, pid, false)}${(r.sub || []).map((s) => replyRow(s, pid, true, r.id)).join('')}</div>`).join('');
+  };
+  PS.replyTo = null;
+  PS.replyAt = (pid, parent, name, h) => { PS.replyTo = { pid, parent, name }; const i = document.getElementById('psReplyIn'); if (i) { i.placeholder = name + ' यांना उत्तर द्या…'; if (!i.value) i.value = '@' + h + ' '; i.focus(); } };
+  PS.sendReply = (pid) => {
+    const i = document.getElementById('psReplyIn'); const text = (i && i.value || '').trim(); if (!text) return;
+    const p = PS.get(pid);
+    if (p && p.reply === 'people' && !PS.mine(p) && !D.follows.includes(p.u)) { toast('या पोस्टवर फक्त लेखकाने जोडलेले लोक उत्तर देऊ शकतात'); return; }
+    if (p && p.reply === 'none' && !PS.mine(p)) { toast('लेखकाने उत्तरं बंद केली आहेत'); return; }
+    const r = { id: uid('r'), u: 'me', t: Date.now(), text, x: 0 };
+    if (PS.replyTo && PS.replyTo.pid === pid) r.parent = PS.replyTo.parent;
+    (D.replies[pid] = D.replies[pid] || []).push(r); PS.replyTo = null; save(); render();
+    toast('उत्तर पोस्ट झालं');
+  };
+  PS.likeReply = (rid) => { const key = 'r:' + rid; if (D.rx[key]) delete D.rx[key]; else D.rx[key] = 'heart'; save(); render(); };
+
+  // ---------- साखळी ----------
+  V.thread = (th) => {
+    const ps = PS.thread(th); if (!ps.length) return PS.head('साखळी') + PS.empty('p_thread', 'साखळी सापडली नाही');
+    const u = PS.user(ps[0].u);
+    return PS.head('साखळी', `${esc(u.name)} • ${MR(ps.length)} भाग • ${ago(ps[0].t)}`, PS.rb('nw/b_share', 'पाठवा', `PS.share('${ps[0].id}')`)) +
+      `<div class="ps-panel thread">${ps.map((p, i) => PS.card(p, { inThread: 1, cls: i < ps.length - 1 ? 'linked' : '' })).join('')}</div>
+<div class="ps-dock"><button class="ps-btn ghost" onclick="PS.saveThread('${th}')">${I('nw/bmk', 24)}साखळी सेव्ह करा</button><button class="ps-btn grad" onclick="PS.readThread('${th}')">${I(PS.playing === 'th:' + th ? 'nw/b_pause' : 'nw/b_play', 24)}ऐका (${MR(ps.length)} भाग)</button></div>`;
+  };
+  PS.saveThread = (th) => { PS.thread(th).forEach((p) => { D.saved[p.id] = D.saved[p.id] || 'c1'; }); save(); toast('पूर्ण साखळी "आवडते" मध्ये सेव्ह केली'); };
+  PS.readThread = (th) => {
+    if (PS.playing === 'th:' + th) { PS.hush(); render(); return; }
+    const txt = PS.thread(th).map((p, i) => 'भाग ' + (i + 1) + '. ' + (p.text || '').replace(/#/g, '')).join('. ');
+    PS.sayText(txt, 'th:' + th);
+  };
+
+  // ---------- प्रतिक्रिया (दाबून ठेवा = ५ प्रतिक्रिया) ----------
+  let lpT = null, lpFired = false;
+  PS.lp = (e, id) => { lpFired = false; clearTimeout(lpT); lpT = setTimeout(() => { lpFired = true; lpT = null; PS.rxPick(id); }, 420); };
+  PS.lpUp = (e, id) => { if (lpT) { clearTimeout(lpT); lpT = null; if (!lpFired) PS.react(id, D.rx[id] ? null : 'heart'); } };
+  PS.lpX = () => { if (lpT) { clearTimeout(lpT); lpT = null; } };
+  PS.react = (id, key) => {
+    if (key && D.rx[id] === key) key = null;
+    if (key) D.rx[id] = key; else delete D.rx[id];
+    save(); PS.closeRx(); render();
+    if (key && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+  };
+  PS.rxPick = (id) => {
+    PS.closeRx();
+    const d = document.createElement('div'); d.id = 'psRx'; d.className = 'ps-rxov';
+    d.innerHTML = `<div class="ps-rxp" onclick="event.stopPropagation()"><small>प्रतिक्रिया निवडा</small><div>${DATA.rx.map(([key, ic, l]) => `<button class="nb${D.rx[id] === key ? ' on' : ''}" onclick="PS.react('${id}','${key}')">${I(ic, 46)}<span>${l}</span></button>`).join('')}</div></div>`;
+    d.addEventListener('click', PS.closeRx);
+    document.body.appendChild(d);
+    if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
+  };
+  PS.closeRx = () => { const x = document.getElementById('psRx'); if (x) x.remove(); };
+
+  // ---------- मत ----------
+  PS.vote = (id, i) => { D.votes[id] = i; save(); render(); toast('मत नोंदवलं'); };
+
+  // ---------- पुन्हा पोस्ट / सेव्ह / पाठवा ----------
+  PS.repostMenu = (id) => {
+    const on = !!D.rp[id];
+    PS.sheet('पुन्हा पोस्ट', `<div class="ps-two"><button class="ps-big${on ? ' on' : ''}" onclick="PS.repost('${id}')">${I('p_repost', 44)}<b>${on ? 'पुन्हा पोस्ट काढा' : 'पुन्हा पोस्ट'}</b><small>${on ? 'तुमच्या लोकांच्या फीडमधून काढा' : 'जशीच्या तशी तुमच्या लोकांना'}</small></button>
+<button class="ps-big" onclick="PS.closeSheet();PS.compose({quote:'${id}'})">${I('p_quote', 44)}<b>टीपसह</b><small>तुमचं मत जोडून पोस्ट करा</small></button></div>`);
+  };
+  PS.repost = (id) => { if (D.rp[id]) { delete D.rp[id]; toast('पुन्हा पोस्ट काढली'); } else { D.rp[id] = Date.now(); toast('पुन्हा पोस्ट केली'); } save(); PS.closeSheet(); render(); };
+  PS.saveToggle = (id) => {
+    if (D.saved[id]) { delete D.saved[id]; toast('सेव्हमधून काढली'); save(); render(); return; }
+    D.saved[id] = 'c1'; save(); render();
+    PS.sheet('सेव्ह केली', `<p class="ps-p">कोणत्या संग्रहात ठेवायची? (फक्त तुम्हाला दिसतं)</p><div class="ps-cols">${D.cols.map((c) => `<button class="${D.saved[id] === c.id ? 'on' : ''}" onclick="PS.setCol('${id}','${c.id}')">${I(c.id === 'c2' ? 'vd/l_folderg' : c.id === 'c3' ? 'lib/folderr' : 'lib/folder', 36)}<b>${esc(c.n)}</b></button>`).join('')}<button onclick="PS.newCol('${id}')">${I('nw/b_plus', 36)}<b>नवा संग्रह</b></button></div>`);
+  };
+  PS.setCol = (id, c) => { D.saved[id] = c; save(); PS.closeSheet(); toast('“' + (D.cols.find((x) => x.id === c) || {}).n + '” मध्ये ठेवली'); render(); };
+  PS.newCol = (id) => { const n = (prompt('नव्या संग्रहाचं नाव:') || '').trim(); if (!n) return; const c = { id: uid('c'), n: n.slice(0, 30) }; D.cols.push(c); if (id) D.saved[id] = c.id; save(); PS.closeSheet(); toast('संग्रह बनवला'); render(); };
+  PS.postText = (p) => {
+    const u = PS.user(p.u);
+    let t = p.type === 'card' ? (p.card.big + ' ' + (p.card.small || '')) : p.type === 'voice' ? ((p.text || '') + ' ' + ((p.voice || {}).text || '')) : (p.text || '');
+    if (p.type === 'poll') t += '\n' + p.poll.opts.map((o, i) => (i + 1) + ') ' + o).join('\n');
+    return `${u.name} (@${u.h}) — टिटवी पोस्ट:\n${t.replace(/@ME\b/g, '@' + myHandle()).trim()}`;
+  };
+  PS.share = (id) => {
+    const p = PS.get(id); if (!p) return;
+    const chats = window.titviChatList ? window.titviChatList() : [];
+    PS.shareSel = new Set();
+    const ch = chats.length ? `<div class="ps-shr">${chats.slice(0, 8).map((c) => `<button class="nb" onclick="PS.pickChat(this,'${jsq(c.id)}')"><span>${c.avatar ? `<img src="${esc(c.avatar)}" alt="">` : `<b>${esc(c.initials || c.name.slice(0, 1))}</b>`}<i>${I('nw/b_check', 18)}</i></span><small>${esc(c.name.split(' ')[0])}</small></button>`).join('')}</div>` : '';
+    PS.sheet('पोस्ट पाठवा', `${ch}<div class="ps-grid4">
+<button onclick="PS.sysShare('${id}')">${I('p_wa', 36)}<span>व्हॉट्सॲप / इतर</span></button><button onclick="PS.closeSheet();PS.repostMenu('${id}')">${I('p_repost', 36)}<span>पुन्हा पोस्ट</span></button>
+<button onclick="PS.copyPost('${id}')">${I('nw/b_link', 36)}<span>मजकूर कॉपी</span></button><button onclick="PS.closeSheet();PS.saveToggle('${id}')">${I('nw/bmk', 36)}<span>सेव्ह</span></button></div>
+${chats.length ? `<button class="ps-btn grad wide" onclick="PS.sendToChats('${id}')">${I('nw/g_send', 24)}निवडलेल्या चॅटमध्ये पाठवा</button>` : ''}`);
+  };
+  PS.pickChat = (el, cid) => { if (PS.shareSel.has(cid)) { PS.shareSel.delete(cid); el.classList.remove('on'); } else { PS.shareSel.add(cid); el.classList.add('on'); } };
+  PS.sendToChats = (id) => {
+    const p = PS.get(id); if (!PS.shareSel || !PS.shareSel.size) { toast('आधी चॅट निवडा'); return; }
+    let n = 0; PS.shareSel.forEach((c) => { if (window.titviSendToChat && window.titviSendToChat(c, PS.postText(p))) n++; });
+    PS.closeSheet(); toast(MR(n) + ' चॅटमध्ये पाठवली');
+  };
+  PS.sysShare = async (id) => {
+    const t = PS.postText(PS.get(id)); PS.closeSheet();
+    try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { return; }
+    PS.copyText(t);
+  };
+  PS.copyText = async (t) => { try { await navigator.clipboard.writeText(t); toast('कॉपी झालं — कुठेही पेस्ट करा'); } catch (e) { toast('कॉपी करता आलं नाही'); } };
+  PS.copyPost = (id) => { PS.closeSheet(); PS.copyText(PS.postText(PS.get(id))); };
+
+  // ---------- पोस्टचा मेनू ----------
+  PS.menu = (id) => {
+    const p = PS.get(id); if (!p) return; const u = PS.user(p.u); const mine = PS.mine(p);
+    const canEdit = mine && Date.now() - p.t < 30 * 60000 && p.type !== 'poll';
+    const rows = mine ? [
+      ['nw/g_pin', D.pinned === id ? 'प्रोफाइलवरून पिन काढा' : 'प्रोफाइलवर पिन करा', '', `PS.pin('${id}')`],
+      canEdit ? ['nw/b_edit', 'पोस्ट बदला', '३० मिनिटांच्या आत', `PS.closeSheet();PS.compose({edit:'${id}'})`] : null,
+      ['vd/v_chart', 'आकडेवारी', '', `PS.closeSheet();PS.go('insights','${id}')`],
+      ['nw/chat', 'कोण उत्तर देऊ शकतं', { all: 'सगळे', people: 'मी जोडलेले', none: 'कोणी नाही' }[p.reply || 'all'], `PS.replyCtl('${id}')`],
+      ['nw/n_audio', 'ऐका', '', `PS.closeSheet();PS.sayPost('${id}')`],
+      ['nw/b_trash', 'पोस्ट हटवा', '', `PS.delPost('${id}')`]
+    ] : [
+      ['nw/n_audio', 'ऐका', 'मोठ्याने वाचून दाखवा', `PS.closeSheet();PS.sayPost('${id}')`],
+      ['nw/b_globe', 'भाषांतर', 'टिटवी AI ने', `PS.closeSheet();PS.translatePost('${id}')`],
+      ['p_follow', PS.follows(p.u) ? u.name + ' यांना काढा' : u.name + ' यांना जोडा', '@' + u.h, `PS.closeSheet();PS.follow('${p.u}')`],
+      ['p_list', 'यादीत जोडा', 'उदा. शेतकरी मित्र', `PS.addToList('${p.u}')`],
+      ['p_note', 'टीप सुचवा', 'चुकीची माहिती वाटते?', `PS.closeSheet();PS.go('notes','${id}')`],
+      ['p_hide', 'ही पोस्ट लपवा', 'फीडमधून काढा', `PS.hide('${id}')`],
+      ['p_mute', 'असे शब्द नकोत', 'शब्द निवडा', `PS.closeSheet();PS.go('safety')`],
+      ['mu/m_flag', 'तक्रार करा', '', `PS.report('${id}')`],
+      ['p_block', '@' + u.h + ' ला ब्लॉक करा', 'पुन्हा दिसणार नाही', `PS.block('${p.u}')`]
+    ];
+    PS.sheet(mine ? 'माझी पोस्ट' : esc(u.name), `<div class="ps-menu">${rows.filter(Boolean).map(([ic, t, s, on]) => PS.row(ic, t, esc(s), '', on)).join('')}</div>`);
+  };
+  PS.pin = (id) => { D.pinned = D.pinned === id ? '' : id; save(); PS.closeSheet(); toast(D.pinned ? 'प्रोफाइलवर पिन केली' : 'पिन काढली'); render(); };
+  PS.replyCtl = (id) => {
+    PS.sheet('कोण उत्तर देऊ शकतं', `<div class="ps-menu">${[['all', 'nw/b_globe', 'सगळे'], ['people', 'mu/group', 'मी जोडलेले लोक'], ['none', 'nw/lock', 'कोणी नाही']].map(([key, ic, t]) => PS.row(ic, t, '', (PS.get(id).reply || 'all') === key ? I('nw/b_check', 22) : '', `PS.setReplyCtl('${id}','${key}')`)).join('')}</div>`);
+  };
+  PS.setReplyCtl = (id, key) => { const p = D.posts.find((x) => x.id === id); if (p) { p.reply = key; save(); PS.dirty(); } PS.closeSheet(); toast('बदल जतन केला'); render(); };
+  PS.delPost = (id) => {
+    if (!confirm('ही पोस्ट कायमची हटवायची? परत आणता येणार नाही.')) return;
+    const p = D.posts.find((x) => x.id === id);
+    const ids = p && p.thread ? D.posts.filter((x) => x.thread === p.thread).map((x) => x.id) : [id];
+    ids.forEach((x) => { const q = D.posts.find((y) => y.id === x); (q && q.media || []).forEach((m) => { if (m && m.mid && window.TitviMedia) window.TitviMedia.del(m.mid); }); });
+    D.posts = D.posts.filter((x) => !ids.includes(x.id)); if (ids.includes(D.pinned)) D.pinned = '';
+    save(); PS.dirty(); PS.closeSheet(); toast(ids.length > 1 ? 'पूर्ण साखळी हटवली' : 'पोस्ट हटवली');
+    if (S.view === 'post' || S.view === 'thread') { if (!PS.back()) PS.home(); } else render();
+  };
+  PS.hide = (id) => { D.hidden.push(id); save(); PS.closeSheet(); toast('पोस्ट लपवली — सेटिंगमधून परत आणता येईल'); if (S.view === 'post') { if (!PS.back()) PS.home(); } else render(); };
+  PS.block = (u) => {
+    if (!confirm(PS.user(u).name + ' यांना ब्लॉक करायचं? त्यांच्या पोस्ट व उत्तरं दिसणार नाहीत.')) return;
+    if (!D.blocked.includes(u)) D.blocked.push(u); D.follows = D.follows.filter((x) => x !== u); save(); PS.closeSheet(); toast('ब्लॉक केलं'); if (!PS.back()) PS.home();
+  };
+  PS.report = (id) => {
+    const rs = [['p_mute', 'शिवीगाळ / अपमान'], ['nw/n_check', 'खोटी माहिती'], ['p_block', 'फसवणूक / स्पॅम'], ['p_hide', 'अश्लील / संवेदनशील'], ['nw/m_shield', 'मुलांसाठी धोकादायक'], ['nw/b_more', 'इतर']];
+    PS.sheet('तक्रार का?', `<div class="ps-menu">${rs.map(([ic, t]) => PS.row(ic, t, '', '', `PS.doReport('${id}','${jsq(t)}')`)).join('')}</div><p class="ps-p">तुमचं नाव लेखकाला कळणार नाही.</p>`);
+  };
+  PS.doReport = (id, why) => { D.reported.push({ id, why, t: Date.now() }); if (!D.hidden.includes(id)) D.hidden.push(id); save(); PS.closeSheet(); toast('तक्रार नोंदवली — पोस्ट तुमच्यासाठी लपवली'); if (S.view === 'post') { if (!PS.back()) PS.home(); } else render(); };
+  PS.history = (id) => {
+    const h = D.hist[id] || []; const p = PS.get(id);
+    PS.sheet('बदलांचा इतिहास', `<div class="ps-hist"><div><small>आत्ताची</small><p>${esc(p.text)}</p></div>${h.slice().reverse().map((x) => `<div><small>${ago(x.t)} पूर्वीची</small><p>${esc(x.text)}</p></div>`).join('')}</div>`);
+  };
+  PS.addToList = (u) => {
+    PS.sheet('यादीत जोडा', `<div class="ps-menu">${D.lists.map((l) => PS.row(l.ic, esc(l.n), MR(l.m.length) + ' जण', l.m.includes(u) ? I('nw/b_check', 22) : '', `PS.toggleList('${l.id}','${u}')`)).join('')}${PS.row('nw/b_plus', 'नवी यादी', '', '', `PS.closeSheet();PS.newList('${u}')`)}</div>`);
+  };
+  PS.toggleList = (lid, u) => { const l = D.lists.find((x) => x.id === lid); if (!l) return; const i = l.m.indexOf(u); if (i >= 0) l.m.splice(i, 1); else l.m.push(u); save(); PS.addToList(u); };
+
+  // ---------- आवाज: ऐका ----------
+  PS.playing = null; let audioEl = null;
+  PS.hush = () => { try { speechSynthesis.cancel(); } catch (e) {} if (audioEl) { try { audioEl.pause(); } catch (e) {} audioEl = null; } PS.playing = null; };
+  PS.sayText = (text, key) => {
+    if (PS.playing === key) { PS.hush(); render(); return; }
+    PS.hush();
+    if (!('speechSynthesis' in window)) { toast('या फोनमध्ये वाचून दाखवण्याची सोय नाही'); return; }
+    const u = new SpeechSynthesisUtterance(String(text).replace(/#/g, ''));
+    const vs = speechSynthesis.getVoices(); const v = vs.find((x) => /^mr/i.test(x.lang)) || vs.find((x) => /^hi/i.test(x.lang));
+    if (v) u.voice = v; u.lang = v ? v.lang : 'mr-IN'; u.rate = 0.95;
+    u.onend = () => { if (PS.playing === key) { PS.playing = null; render(); } };
+    PS.playing = key; render();
+    try { speechSynthesis.speak(u); } catch (e) { PS.playing = null; toast('वाचून दाखवता आलं नाही'); }
+  };
+  PS.sayPost = (id) => { const p = PS.get(id); PS.sayText(PS.postText(p).split('\n').slice(1).join('. '), id); };
+  PS.playVoice = async (id) => {
+    const p = PS.get(id); if (!p) return;
+    if (PS.playing === id) { PS.hush(); render(); return; }
+    const v = p.voice || {};
+    if (v.mid && window.TitviMedia) {
+      PS.hush(); const u = await window.TitviMedia.url(v.mid); if (!u) { toast('आवाज सापडला नाही'); return; }
+      audioEl = new Audio(u); PS.playing = id; audioEl.onended = () => { PS.playing = null; audioEl = null; render(); };
+      audioEl.play().catch(() => { PS.playing = null; toast('आवाज वाजवता आला नाही'); render(); }); render(); return;
+    }
+    PS.sayText(v.text || p.text, id);
+  };
+
+  // ---------- बोलून लिहा ----------
+  PS.dictate = (inputId) => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('या फोनमध्ये बोलून लिहायची सोय नाही — कृपया टाइप करा'); return; }
+    const rec = new SR(); rec.lang = 'mr-IN'; rec.interimResults = false;
+    toast('बोला… ऐकतोय');
+    rec.onresult = (e) => { const t = e.results[0][0].transcript || ''; const i = document.getElementById(inputId); if (i) { i.value = (i.value ? i.value + ' ' : '') + t; i.dispatchEvent(new Event('input')); i.focus(); } };
+    rec.onerror = () => toast('आवाज ऐकू आला नाही, पुन्हा प्रयत्न करा');
+    try { rec.start(); } catch (e) { toast('माइक सुरू करता आला नाही'); }
+  };
+
+  // ---------- फोटो बघा ----------
+  PS.viewer = (id, i) => {
+    const p = PS.get(id); if (!p || !(p.media || []).length) return;
+    PS.closeView(); PS.vw = { id, i: i || 0 };
+    const d = document.createElement('div'); d.id = 'psView'; d.className = 'ps-view';
+    document.body.appendChild(d); PS.drawView();
+  };
+  PS.drawView = () => {
+    const d = document.getElementById('psView'); if (!d) return; const p = PS.get(PS.vw.id); const ms = p.media; const m = ms[PS.vw.i];
+    const canDl = !(PS.mine(p) ? false : p.noDl);
+    d.innerHTML = `<div class="ps-vtop"><button class="ps-rb" onclick="PS.closeView()" aria-label="बंद">${I('nw/b_close', 22)}</button><span>${MR(PS.vw.i + 1)} / ${MR(ms.length)}</span>${canDl ? `<button class="ps-rb" onclick="PS.download()" aria-label="डाउनलोड">${I('nw/b_download', 24)}</button>` : '<i></i>'}</div>
+<img src="${esc(PS.src(m))}"${PS.midAttr(m)} alt="${esc(p.alt || '')}">${ms.length > 1 ? `<button class="ps-vnav l" onclick="PS.vstep(-1)" aria-label="मागचा">${I('nw/b_back', 26)}</button><button class="ps-vnav r" onclick="PS.vstep(1)" aria-label="पुढचा">${I('nw/b_back', 26, 'transform:scaleX(-1)')}</button>` : ''}
+${p.alt ? `<div class="ps-valt">${I('nw/n_audio', 18)}${esc(p.alt)}</div>` : ''}`;
+    d.querySelectorAll('button:not([class])').forEach((x) => { x.className = 'nb'; });
+    PS.hydrate(d);
+    let sx = null; d.ontouchstart = (e) => { sx = e.touches[0].clientX; }; d.ontouchend = (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) PS.vstep(dx < 0 ? 1 : -1); sx = null; };
+  };
+  PS.vstep = (n) => { const p = PS.get(PS.vw.id); PS.vw.i = (PS.vw.i + n + p.media.length) % p.media.length; PS.drawView(); };
+  PS.closeView = () => { const x = document.getElementById('psView'); if (x) x.remove(); };
+  PS.download = () => { const im = document.querySelector('#psView > img'); if (!im) return; const a = document.createElement('a'); a.href = im.src; a.download = 'titvi-post.jpg'; document.body.appendChild(a); a.click(); a.remove(); toast('फोटो सेव्ह होतोय'); };
+
+  // ---------- वापराचा वेळ (शांत फीड) ----------
+  setInterval(() => {
+    if (!document.body.classList.contains('ps-full') || document.visibilityState !== 'visible') return;
+    if (D.usage.d !== today()) D.usage = { d: today(), s: 0 };
+    D.usage.s += 15; if (D.usage.s % 60 === 0) save();
+  }, 15000);
+
+  // ---------- सुरुवात ----------
+  window.renderPostsModule = function () {
+    S.stack = []; S.arg = null; S.view = 'feed';
+    render(true);
+    return true;
+  };
+  window.psOnTab = (t) => { if (t !== 'post') { PS.closeSheet(); PS.closeRx(); PS.closeView(); PS.hush(); leaveView(); PS.markSeen(); } };
+  document.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('[data-tab]')) { document.body.classList.remove('ps-full'); PS.closeSheet(); PS.hush(); }
+  }, true);
+})();
+
+;
+/* ===== posts-make.js ===== */
+// टिटवी पोस्ट — पोस्ट लिहा: ८ प्रकार, फोटो एडिटर, आवाज रेकॉर्ड, टिटवी AI, मसुदे, ठरलेल्या वेळी, ५ सेकंद "थांबवा"
+(function () {
+  const PS = window.PS; const D = PS.D; const DATA = PS.DATA; const V = PS.V;
+  const { esc, jsq, MR, I, toast, uid } = PS;
+  const TYPES = [['text', 'nw/n_quote', 'विचार'], ['photo', 'nw/l_photo', 'फोटो'], ['card', 'p_card', 'कार्ड'], ['poll', 'vd/g_poll', 'मत'], ['thread', 'p_thread', 'साखळी'], ['voice', 'nw/mic', 'आवाज'], ['ba', 'p_ba', 'आधी–नंतर'], ['help', 'r_namaste', 'मदत हवी']];
+  const MAXT = 500;
+  const blank = () => ({ type: 'text', text: '', media: [], parts: ['', ''], poll: { opts: ['', ''], hours: 24 }, card: { tpl: 'sunrise', big: '', small: '' }, ba: { a: null, b: null, la: 'आधी', lb: 'आता' }, help: { kind: 'blood' }, voice: null, quote: null, edit: null, vis: D.set.vis || 'all', reply: D.set.reply || 'all', place: D.me.place || '', alt: '', sens: false, at: '', draftId: null });
+  let C = (PS.C = blank());
+
+  PS.compose = (opt) => {
+    opt = opt || {}; C = PS.C = blank();
+    if (opt.quote) { C.quote = opt.quote; }
+    if (opt.type) C.type = opt.type;
+    if (opt.edit) {
+      const p = D.posts.find((x) => x.id === opt.edit); if (!p) return;
+      C.edit = p.id; C.type = p.type === 'card' ? 'card' : (p.media || []).length ? 'photo' : 'text'; C.text = p.text || ''; C.media = (p.media || []).slice(); C.alt = p.alt || ''; C.sens = !!p.sens; C.reply = p.reply || 'all'; C.vis = p.vis || 'all';
+      if (p.card) C.card = Object.assign({}, p.card);
+    }
+    if (opt.draft) { const d = D.drafts.find((x) => x.id === opt.draft); if (d) { C = PS.C = Object.assign(blank(), JSON.parse(JSON.stringify(d.c)), { draftId: d.id }); } }
+    PS.go('compose');
+  };
+  const hasContent = () => C.text.trim() || C.media.length || C.parts.some((x) => x.trim()) || C.card.big.trim() || C.poll.opts.some((x) => x.trim()) || C.voice || C.ba.a || C.ba.b;
+  PS.composeBack = () => {
+    if (!C.edit && hasContent()) {
+      if (confirm('हे मसुद्यात जतन करायचं? ("रद्द" दाबलं तर लिहिलेलं जाईल)')) PS.saveDraft(true);
+    }
+    C = PS.C = blank(); if (!PS.back()) PS.home();
+  };
+  PS.saveDraft = (silent) => {
+    const snap = JSON.parse(JSON.stringify(Object.assign({}, C, { draftId: null })));
+    if (C.draftId) { const d = D.drafts.find((x) => x.id === C.draftId); if (d) { d.c = snap; d.t = Date.now(); } } else { const id = uid('d'); D.drafts.unshift({ id, t: Date.now(), c: snap }); C.draftId = id; }
+    D.drafts = D.drafts.slice(0, 20); PS.save(); toast('मसुद्यात जतन केलं');
+    if (!silent) { C = PS.C = blank(); if (!PS.back()) PS.home(); }
+  };
+
+  // ---------- पोस्ट लिहा: दृश्य ----------
+  PS.setType = (t) => { C.type = t; PS.render(); };
+  PS.cset = (path, val) => { const ks = path.split('.'); let o = C; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = val; };
+  const ring = (n) => {
+    const pc = Math.min(100, Math.round(n * 100 / MAXT)); const left = MAXT - n;
+    return `<span class="ps-ring${left < 0 ? ' over' : left < 40 ? ' warn' : ''}" style="--p:${pc}%"><b>${MR(left)}</b></span>`;
+  };
+  function textBox(placeholder) {
+    return `<textarea id="psTx" class="ps-ta" maxlength="${MAXT + 50}" placeholder="${placeholder}" oninput="PS.onTx(this)">${esc(C.text)}</textarea><div id="psMent" class="ps-ment"></div><div class="ps-txf"><div id="psSug" class="ps-sug">${sugHtml(C.text)}</div><span id="psRing">${ring(C.text.length)}</span></div>`;
+  }
+  PS.onTx = (el) => {
+    C.text = el.value;
+    const r = document.getElementById('psRing'); if (r) r.innerHTML = ring(C.text.length);
+    const m = /@([a-z0-9._]*)$/i.exec(C.text.slice(0, el.selectionStart));
+    const box = document.getElementById('psMent');
+    if (box) {
+      if (m) {
+        const q = m[1].toLowerCase();
+        const us = Object.keys(DATA.users).filter((x) => DATA.users[x].h.includes(q) || DATA.users[x].name.includes(q)).sort((a, b) => (D.follows.includes(b) ? 1 : 0) - (D.follows.includes(a) ? 1 : 0)).slice(0, 5);
+        box.innerHTML = us.map((x) => `<button class="nb" onmousedown="event.preventDefault()" onclick="PS.putMention('${x}')">${PS.av(x, 26)}<b>${esc(DATA.users[x].name)}</b><small>@${esc(DATA.users[x].h)}</small></button>`).join('');
+        box.classList.toggle('on', us.length > 0);
+      } else { box.innerHTML = ''; box.classList.remove('on'); }
+    }
+    clearTimeout(PS._sg); PS._sg = setTimeout(() => { const s = document.getElementById('psSug'); if (s) s.innerHTML = sugHtml(C.text); }, 400);
+  };
+  PS.putMention = (u) => {
+    const el = document.getElementById('psTx'); if (!el) return;
+    const pos = el.selectionStart; const before = C.text.slice(0, pos).replace(/@([a-z0-9._]*)$/i, '@' + DATA.users[u].h + ' ');
+    C.text = before + C.text.slice(pos); el.value = C.text; el.focus(); el.selectionStart = el.selectionEnd = before.length;
+    const box = document.getElementById('psMent'); if (box) { box.innerHTML = ''; box.classList.remove('on'); }
+  };
+  const TAGMAP = [[/शेत|पीक|पेरणी|ठिबक/, 'शेती'], [/पाऊस|पावसा/, 'पाऊस'], [/कापूस/, 'कापूसभाव'], [/जत्रा|यात्रा/, 'जत्रा२०२६'], [/शाळा|परीक्षा|अभ्यास|दहावी/, 'शिक्षण'], [/थंडी|गारठा/, 'थंडी'], [/कबड्डी|क्रिकेट|सामना/, 'खेळ'], [/गाव/, 'गाव'], [/दिवाळी|सण|उत्सव/, 'सण'], [/भजन|कीर्तन|मंदिर/, 'भक्ती'], [/जनावर|गाय|म्हैस|गोठा/, 'पशुधन']];
+  function sugTags(text) {
+    const have = new Set(PS.tags(text)); const out = [];
+    TAGMAP.forEach(([re, t]) => { if (re.test(text) && !have.has(t)) out.push(t); });
+    return out.slice(0, 4);
+  }
+  function sugHtml(text) { return sugTags(text).map((t) => `<button class="ps-chip xs" onclick="PS.addTag('${jsq(t)}')">${I('p_hash', 14)}${esc(t)}</button>`).join(''); }
+  PS.addTag = (t) => { C.text = (C.text.trim() + ' #' + t).trim(); const el = document.getElementById('psTx'); if (el) { el.value = C.text; PS.onTx(el); } };
+
+  function mediaStrip(max) {
+    return `<div class="ps-mstrip">${C.media.map((m, i) => `<div class="ps-mth"><img src="${PS.src(m)}"${PS.midAttr(m)} alt=""><button class="nb e" aria-label="सजवा" onclick="PS.editPhoto(${i})">${I('nw/b_edit', 16)}</button><button class="nb x" aria-label="काढा" onclick="PS.rmPhoto(${i})">${I('nw/b_close', 13)}</button></div>`).join('')}
+${C.media.length < max ? `<label class="ps-madd">${I('nw/b_plus', 34)}<small>फोटो</small><input type="file" accept="image/*" ${max > 1 ? 'multiple' : ''} hidden onchange="PS.addPhotos(this)"></label>` : ''}</div>`;
+  }
+  V.compose = () => {
+    const ttl = C.edit ? 'पोस्ट बदला' : C.quote ? 'टीपसह पुन्हा पोस्ट' : 'नवीन पोस्ट';
+    const types = C.edit || C.quote ? '' : `<div class="ps-types">${TYPES.map(([t, ic, l]) => `<button class="${C.type === t ? 'on' : ''}" onclick="PS.setType('${t}')"><span>${I(ic, 32)}</span>${l}</button>`).join('')}</div>`;
+    let ed = '';
+    const T = C.type;
+    if (T === 'text' || T === 'photo') ed = textBox(C.quote ? 'तुमचं मत लिहा…' : T === 'photo' ? 'फोटोबद्दल लिहा…' : 'काय मनात आहे? #विषय, @नाव वापरा') + (T === 'photo' || C.media.length ? mediaStrip(4) + (C.media.length ? `<input class="ps-in" placeholder="फोटोचं वर्णन (ऐकण्यासाठी, ऐच्छिक)" value="${esc(C.alt)}" oninput="PS.cset('alt',this.value)"><label class="ps-check"><input type="checkbox" ${C.sens ? 'checked' : ''} onchange="PS.cset('sens',this.checked)">संवेदनशील फोटो — इतरांना धूसर दिसेल</label>` : '') : '');
+    if (T === 'card') ed = `<div class="ps-tpls">${Object.keys(DATA.cards).map((t) => `<button class="${C.card.tpl === t ? 'on' : ''}" style="background:${DATA.cards[t]}" aria-label="${t}" onclick="PS.cset('card.tpl','${t}');PS.render()"></button>`).join('')}</div>
+<div class="ps-cardp${C.card.tpl === 'paper' ? ' dk' : ''}" style="background:${PS.cardBg(C.card.tpl)}"><i></i><i></i><b id="psCB">${esc(C.card.big || 'तुमचा मोठा मजकूर')}</b><span id="psCS">${esc(C.card.small || 'छोटी ओळ')}</span></div>
+<input class="ps-in" maxlength="60" placeholder="मोठा मजकूर (उदा. शुभ सकाळ! 🌼)" value="${esc(C.card.big)}" oninput="PS.cset('card.big',this.value);document.getElementById('psCB').textContent=this.value||'तुमचा मोठा मजकूर'">
+<input class="ps-in" maxlength="80" placeholder="छोटी ओळ (ऐच्छिक)" value="${esc(C.card.small)}" oninput="PS.cset('card.small',this.value);document.getElementById('psCS').textContent=this.value">
+<div class="ps-tplq">${['शुभ सकाळ! 🌼', 'शुभ रात्री 🌙', 'वाढदिवसाच्या हार्दिक शुभेच्छा! 🎂', 'शुभ दीपावली 🪔', 'मकर संक्रांतीच्या शुभेच्छा — तिळगूळ घ्या, गोड गोड बोला 🪁'].map((q) => `<button class="ps-chip xs" onclick="PS.cset('card.big','${jsq(q)}');PS.render()">${esc(q.length > 22 ? q.slice(0, 22) + '…' : q)}</button>`).join('')}</div>`;
+    if (T === 'poll') ed = textBox('प्रश्न विचारा… (उदा. यंदा जत्रेत कोणता कार्यक्रम हवा?)') + `<div class="ps-pollf">${C.poll.opts.map((o, i) => `<div class="ps-optin"><input class="ps-in" maxlength="40" placeholder="पर्याय ${MR(i + 1)}" value="${esc(o)}" oninput="PS.C.poll.opts[${i}]=this.value">${C.poll.opts.length > 2 ? `<button class="ps-rb sm" aria-label="काढा" onclick="PS.C.poll.opts.splice(${i},1);PS.render()">${I('nw/b_close', 16)}</button>` : ''}</div>`).join('')}
+${C.poll.opts.length < 4 ? `<button class="ps-chip" onclick="PS.C.poll.opts.push('');PS.render()">${I('nw/b_plus', 18)}पर्याय जोडा</button>` : ''}<div class="ps-chips nopad">${[[24, '१ दिवस'], [72, '३ दिवस'], [168, '७ दिवस']].map(([h, l]) => PS.chip('nw/b_clock', l, C.poll.hours === h, `PS.C.poll.hours=${h};PS.render()`)).join('')}</div></div>`;
+    if (T === 'thread') ed = `<div class="ps-thc">${C.parts.map((x, i) => `<div class="ps-thp">${PS.av('me', 34)}<div><small>भाग ${MR(i + 1)}</small><textarea class="ps-ta sm" maxlength="${MAXT}" placeholder="${i ? 'पुढचा भाग…' : 'साखळीची सुरुवात… (उदा. माझे ३ अनुभव 👇)'}" oninput="PS.C.parts[${i}]=this.value">${esc(x)}</textarea></div>${C.parts.length > 2 ? `<button class="ps-rb sm" aria-label="भाग काढा" onclick="PS.C.parts.splice(${i},1);PS.render()">${I('nw/b_close', 16)}</button>` : ''}</div>`).join('')}</div>
+${C.parts.length < 10 ? `<button class="ps-chip dash" onclick="PS.C.parts.push('');PS.render()">${I('nw/b_plus', 20)}साखळीत भाग जोडा</button>` : ''}<span class="ps-badge">${I('p_thread', 14)}${MR(C.parts.length)} भाग</span>` + `<p class="ps-p">पहिल्या भागासोबत फोटो:</p>${mediaStrip(4)}`;
+    if (T === 'voice') ed = C.voice ? `<div class="ps-vrec">${I('nw/mic', 40)}<span><b>आवाज रेकॉर्ड झाला • ${MR(C.voice.dur)} सेकंद</b><small>ऐका किंवा पुन्हा रेकॉर्ड करा</small></span><button class="ps-rb sm" onclick="PS.previewVoice()">${I('nw/b_play', 24)}</button></div>
+<textarea id="psVt" class="ps-ta sm" placeholder="आवाजाचा मजकूर (ॲपने लिहिलेला — दुरुस्त करू शकता)" oninput="PS.C.voice.text=this.value">${esc(C.voice.text || '')}</textarea>
+<input class="ps-in" placeholder="छोटं शीर्षक (ऐच्छिक)" value="${esc(C.text)}" oninput="PS.C.text=this.value"><button class="ps-btn ghost wide" onclick="PS.go('voice')">${I('nw/mic', 24)}पुन्हा रेकॉर्ड करा</button>`
+      : `<button class="ps-bigmic" onclick="PS.go('voice')">${I('nw/mic', 86)}<b>बोलून पोस्ट करा</b><small>टाइप न करता — आजी-आजोबांसाठी सोपं. ॲप मजकूरही लिहील.</small></button>`;
+    if (T === 'ba') ed = textBox('या बदलाबद्दल लिहा… (उदा. पाणलोटानंतर शेत)') + `<div class="ps-baf">${['a', 'b'].map((s) => `<label class="ps-baslot">${C.ba[s] ? `<img src="${PS.src(C.ba[s])}"${PS.midAttr(C.ba[s])} alt="">` : I('nw/l_photo', 40)}<small>${s === 'a' ? 'आधीचा फोटो' : 'नंतरचा फोटो'}</small><input type="file" accept="image/*" hidden onchange="PS.addBa(this,'${s}')"></label>`).join('')}</div>
+<div class="ps-two"><input class="ps-in" maxlength="20" value="${esc(C.ba.la)}" oninput="PS.C.ba.la=this.value" placeholder="आधी • मे"><input class="ps-in" maxlength="20" value="${esc(C.ba.lb)}" oninput="PS.C.ba.lb=this.value" placeholder="आता • डिसेंबर"></div>`;
+    if (T === 'help') ed = `<div class="ps-chips nopad">${Object.keys(DATA.helpKinds).map((kk) => PS.chip(DATA.helpKinds[kk][2], DATA.helpKinds[kk][0], C.help.kind === kk, `PS.C.help.kind='${kk}';PS.render()`)).join('')}</div>` + textBox('काय मदत हवी? कधीपर्यंत? कुठे? (उदा. B+ रक्त, आज संध्याकाळपर्यंत, चोपडा रुग्णालय)') + `<div class="ps-tip">${I('nw/m_shield', 24)}<span>फोन नंबर टाकू नका — मदत करणारे लोक तुम्हाला चॅटवर संपर्क करतील. मदत मिळाली की पोस्टवर "मदत मिळाली" दाबा.</span></div>`;
+    const quote = C.quote ? PS.quoteBox(PS.get(C.quote)) : '';
+    const rowsOpt = `<div class="ps-opts">
+${PS.row('vd/v_pin', 'जागा', esc(C.place || 'निवडलेली नाही'), '', 'PS.pickPlace()')}
+${PS.row(C.vis === 'all' ? 'nw/b_globe' : 'mu/group', 'कोण पाहू शकतं', C.vis === 'all' ? 'सगळे' : 'फक्त मी जोडलेले लोक', '', "PS.C.vis=PS.C.vis==='all'?'people':'all';PS.render()")}
+${PS.row('nw/chat', 'कोण उत्तर देऊ शकतं', { all: 'सगळे', people: 'मी जोडलेले', none: 'कोणी नाही' }[C.reply], '', "PS.C.reply={all:'people',people:'none',none:'all'}[PS.C.reply];PS.render()")}
+${C.edit ? '' : `<label class="ps-row">${I('nw/cal', 32)}<span><b>नंतर टाका</b><small>${C.at ? 'ठरलेली वेळ: ' + esc(C.at.replace('T', ' ')) : 'आत्ताच'}</small></span><input type="datetime-local" class="ps-dt" value="${esc(C.at)}" onchange="PS.C.at=this.value;PS.render()"></label>`}</div>`;
+    const ai = T === 'voice' ? '' : `<div class="ps-ai">${I('mu/ai', 26)}<b>टिटवी AI</b><button class="ps-chip xs" onclick="PS.aiDo('fix')">${I('nw/b_edit', 15)}सुधारा</button><button class="ps-chip xs" onclick="PS.aiDo('line')">${I('nw/n_quote', 15)}ओळ सुचवा</button><button class="ps-chip xs" onclick="PS.aiDo('tags')">${I('p_hash', 15)}#सुचवा</button><button class="ps-chip xs" onclick="PS.aiDo('tr')">${I('nw/b_globe', 15)}भाषांतर</button></div>`;
+    const off = navigator.onLine === false ? `<div class="ps-tip">${I('nw/m_offline', 24)}<span>नेट नाही — पोस्ट फोनमध्ये जतन होईल आणि नेट आल्यावर जाईल.</span></div>` : '';
+    return `<div class="ps-top">${PS.rb('nw/b_close', 'बंद करा', 'PS.composeBack()', 22)}<div class="ps-ttl"><b>${ttl}</b></div>${C.edit ? '' : `<button class="ps-chip" onclick="PS.saveDraft()">${I('nw/l_note', 20)}मसुदा</button>`}<button class="ps-chip on" onclick="PS.publish()">${I('nw/g_send', 20)}${C.at ? 'ठरवा' : C.edit ? 'जतन करा' : 'पोस्ट करा'}</button></div>
+${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>${esc(PS.me().name)}</b><span class="ps-h">@${esc(PS.me().h)}</span></div>${ed}${quote}${ai}${rowsOpt}${off}</div>`;
+  };
+  PS.after.compose = () => { const t = document.getElementById('psTx'); if (t && !t.value) setTimeout(() => t.focus(), 80); };
+  PS.pickPlace = () => { const p = prompt('जागा (गाव / तालुका):', C.place || D.me.place || ''); if (p == null) return; C.place = p.trim().slice(0, 40); PS.render(); };
+
+  // ---------- फोटो ----------
+  async function shrink(file, max) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+      const sc = Math.min(1, (max || 1600) / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      return await new Promise((res) => cv.toBlob((b) => res(b || file), 'image/jpeg', 0.86));
+    } catch (e) { return file; } finally { URL.revokeObjectURL(url); }
+  }
+  PS.addPhotos = async (inp) => {
+    const fs = Array.from(inp.files || []).filter((f) => /^image\//.test(f.type)).slice(0, 4 - C.media.length);
+    if (!fs.length) return; if (!window.TitviMedia) { toast('फोटो जतन करता आला नाही'); return; }
+    toast('फोटो जोडतोय…');
+    for (const f of fs) { const b = await shrink(f, 1600); const mid = await window.TitviMedia.put(b); C.media.push({ mid }); }
+    if (C.type === 'text') C.type = 'photo';
+    PS.render();
+  };
+  PS.rmPhoto = (i) => { const m = C.media[i]; C.media.splice(i, 1); if (m && m.mid && !C.edit && window.TitviMedia) window.TitviMedia.del(m.mid); PS.render(); };
+  PS.addBa = async (inp, s) => { const f = (inp.files || [])[0]; if (!f || !window.TitviMedia) return; const b = await shrink(f, 1400); C.ba[s] = { mid: await window.TitviMedia.put(b) }; PS.render(); };
+
+  // ---------- फोटो एडिटर ----------
+  const FILTERS = [['मूळ', 'none'], ['सकाळ', 'brightness(1.12) saturate(1.12)'], ['संध्याकाळ', 'sepia(.35) saturate(1.45) hue-rotate(-10deg)'], ['पावसाळा', 'saturate(.75) hue-rotate(12deg) brightness(.96)'], ['जुना काळ', 'grayscale(.85) sepia(.45)'], ['चमक', 'contrast(1.22) saturate(1.35)'], ['काळं-पांढरं', 'grayscale(1) contrast(1.1)']];
+  const ASPECTS = [['मूळ', 0], ['चौरस', 1], ['४:५', 0.8], ['१६:९', 16 / 9]];
+  const STICK = ['😊', '😂', '❤️', '🙏', '🌼', '🪔', '🎉', '🌾', '🐄', '🏆', '⭐', '👍'];
+  let E = null;
+  PS.editPhoto = async (i) => {
+    const m = C.media[i]; if (!m) return;
+    let src = m.mid ? await window.TitviMedia.url(m.mid) : PS.PH(m.src || m);
+    E = { i, src, img: null, asp: 0, rot: 0, f: 'none', light: 0, cont: 0, text: '', tcol: '#ffffff', tpos: 'bottom', st: '', tool: 'filter' };
+    const img = new Image(); img.onload = () => { E.img = img; PS.go('editor'); }; img.onerror = () => toast('फोटो उघडता आला नाही'); img.src = src;
+  };
+  function drawE(cv, maxW) {
+    if (!E || !E.img) return; const im = E.img; const rot = E.rot % 180 !== 0;
+    let sw = im.naturalWidth, sh = im.naturalHeight; const W0 = rot ? sh : sw, H0 = rot ? sw : sh;
+    let cw = W0, ch = H0; if (E.asp) { if (W0 / H0 > E.asp) cw = H0 * E.asp; else ch = W0 / E.asp; }
+    const sc = Math.min(1, (maxW || 1600) / Math.max(cw, ch)); cv.width = Math.round(cw * sc); cv.height = Math.round(ch * sc);
+    const x = cv.getContext('2d'); x.save();
+    x.filter = (E.f === 'none' ? '' : E.f + ' ') + `brightness(${1 + E.light / 100}) contrast(${1 + E.cont / 100})`;
+    x.translate(cv.width / 2, cv.height / 2); x.rotate(E.rot * Math.PI / 180); x.scale(sc, sc);
+    x.drawImage(im, -sw / 2, -sh / 2, sw, sh); x.restore();
+    const W = cv.width, H = cv.height;
+    if (E.text) {
+      const fs = Math.round(W / 11); x.font = `700 ${fs}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      const y = E.tpos === 'top' ? fs * 1.1 : E.tpos === 'mid' ? H / 2 : H - fs * 1.1;
+      x.lineWidth = Math.max(3, fs / 7); x.strokeStyle = E.tcol === '#ffffff' ? 'rgba(0,0,0,.65)' : 'rgba(255,255,255,.85)'; x.strokeText(E.text, W / 2, y); x.fillStyle = E.tcol; x.fillText(E.text, W / 2, y);
+    }
+    if (E.st) { const fs = Math.round(W / 5.5); x.font = `${fs}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(E.st, W - fs * 0.75, H - fs * 0.75); }
+  }
+  PS.redrawE = () => { const cv = document.getElementById('psEdCv'); if (cv) drawE(cv, 900); };
+  PS.eset = (k, v, re) => { E[k] = v; if (re) PS.render(); else PS.redrawE(); };
+  V.editor = () => {
+    if (!E) return PS.head('फोटो सजवा') + PS.empty('nw/l_photo', 'फोटो निवडलेला नाही');
+    const tools = [['crop', 'e_crop', 'कापा'], ['filter', 'e_filter', 'फिल्टर'], ['text', 'e_text', 'अक्षरं'], ['sticker', 'e_sticker', 'स्टिकर'], ['light', 'e_sun', 'उजेड']];
+    let panel = '';
+    if (E.tool === 'crop') panel = `<div class="ps-chips nopad">${ASPECTS.map(([l, a]) => PS.chip('', l, E.asp === a, `PS.eset('asp',${a},1)`)).join('')}${PS.chip('nw/b_back', 'फिरवा', false, "PS.eset('rot',(PS.E().rot+90)%360,1)", '')}</div>`;
+    if (E.tool === 'filter') panel = `<div class="ps-filt">${FILTERS.map(([l, f]) => `<button class="${E.f === f ? 'on' : ''}" onclick="PS.eset('f','${f}',1)"><img src="${esc(E.src)}" alt="" style="filter:${f}"><span>${l}</span></button>`).join('')}</div>`;
+    if (E.tool === 'text') panel = `<input class="ps-in" maxlength="30" placeholder="फोटोवर लिहा (उदा. शुभ दीपावली)" value="${esc(E.text)}" oninput="PS.eset('text',this.value)"><div class="ps-chips nopad">${[['#ffffff', 'पांढरं'], ['#fde047', 'पिवळं'], ['#f472b6', 'गुलाबी'], ['#111827', 'काळं']].map(([c, l]) => `<button class="ps-chip${E.tcol === c ? ' on' : ''}" onclick="PS.eset('tcol','${c}',1)"><i class="ps-dot" style="background:${c}"></i>${l}</button>`).join('')}${[['top', 'वर'], ['mid', 'मध्ये'], ['bottom', 'खाली']].map(([p, l]) => PS.chip('', l, E.tpos === p, `PS.eset('tpos','${p}',1)`)).join('')}</div>`;
+    if (E.tool === 'sticker') panel = `<div class="ps-stk">${STICK.map((s) => `<button class="${E.st === s ? 'on' : ''}" onclick="PS.eset('st','${s}',1)">${s}</button>`).join('')}<button onclick="PS.eset('st','',1)">${I('nw/b_close', 20)}</button></div>`;
+    if (E.tool === 'light') panel = `<label class="ps-slide"><span>उजेड</span><input type="range" min="-40" max="40" value="${E.light}" oninput="PS.eset('light',+this.value)"></label><label class="ps-slide"><span>ठळकपणा</span><input type="range" min="-30" max="40" value="${E.cont}" oninput="PS.eset('cont',+this.value)"></label>`;
+    return `<div class="ps-top">${PS.rb('nw/b_back', 'मागे', 'PS.back()')}<div class="ps-ttl"><b>फोटो सजवा</b><small>कापा • फिल्टर • अक्षरं • स्टिकर</small></div><button class="ps-chip on" onclick="PS.edDone()">${I('nw/b_check', 20)}झालं</button></div>
+<div class="ps-edcv"><canvas id="psEdCv"></canvas></div><div class="ps-panel pad ed">${panel}<div class="ps-tools">${tools.map(([t, ic, l]) => `<button class="${E.tool === t ? 'on' : ''}" onclick="PS.eset('tool','${t}',1)"><span>${I(ic, 34)}</span>${l}</button>`).join('')}</div></div>`;
+  };
+  PS.E = () => E;
+  PS.after.editor = () => PS.redrawE();
+  PS.edDone = async () => {
+    if (!E) return; const cv = document.createElement('canvas'); drawE(cv, 1600);
+    const b = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.88)); if (!b) { toast('जतन करता आलं नाही'); return; }
+    const old = C.media[E.i]; const mid = await window.TitviMedia.put(b); C.media[E.i] = { mid };
+    if (old && old.mid && !C.edit) window.TitviMedia.del(old.mid);
+    E = null; toast('फोटो सजवला'); PS.back();
+  };
+
+  // ---------- आवाज रेकॉर्ड ----------
+  let R = null;
+  V.voice = () => {
+    const on = R && R.on; const sec = R ? R.sec : 0;
+    return `${PS.head('बोलून पोस्ट करा', 'टाइप न करता — आजी-आजोबांसाठी सोपं', '', 'PS.voiceCancel()')}
+<div class="ps-rec"><button class="ps-recbtn${on ? ' on' : ''}" onclick="PS.recToggle()" aria-label="${on ? 'थांबवा' : 'रेकॉर्ड सुरू करा'}">${I(on ? 'nw/b_pause' : 'nw/mic', on ? 70 : 96)}</button>
+<b class="ps-rect">${MR(Math.floor(sec / 60))} : ${MR(String(sec % 60).padStart(2, '0'))}</b><small>${on ? 'ऐकतोय… बोलत राहा (जास्तीत जास्त २ मिनिटं)' : R && R.blob ? 'रेकॉर्ड झालं — खाली मजकूर तपासा' : 'मोठं बटण दाबा आणि बोला'}</small>
+<div class="ps-lvl" id="psLvl">${Array.from({ length: 24 }, () => '<i></i>').join('')}</div></div>
+<div class="ps-panel pad"><div class="ps-cme">${I('mu/ai', 26)}<b>ॲपने लिहिलेला मजकूर</b></div><textarea id="psVtx" class="ps-ta sm" placeholder="बोलल्यावर इथे मजकूर येईल. सोय नसेल तर स्वतः लिहा." oninput="PS.recTxt(this.value)">${esc(R ? R.text : '')}</textarea>
+<div class="ps-two"><label class="ps-btn ghost">${I('nw/l_note', 24)}आवाजाची फाइल<input type="file" accept="audio/*" hidden onchange="PS.recFile(this)"></label><button class="ps-btn grad" onclick="PS.recUse()">${I('nw/b_check', 24)}हा आवाज वापरा</button></div></div>`;
+  };
+  PS.recTxt = (v) => { if (R) R.text = v; else R = { on: false, sec: 0, text: v }; };
+  PS.recToggle = async () => {
+    if (R && R.on) { stopRec(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('या फोनमध्ये रेकॉर्डिंग चालत नाही — आवाजाची फाइल निवडा'); return; }
+    let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('माइकची परवानगी द्या, किंवा आवाजाची फाइल निवडा'); return; }
+    R = { on: true, sec: 0, text: R ? R.text || '' : '', chunks: [], st, blob: null };
+    const rec = new MediaRecorder(st); R.rec = rec; rec.ondataavailable = (e) => { if (e.data.size) R.chunks.push(e.data); };
+    rec.onstop = () => { R.blob = new Blob(R.chunks, { type: rec.mimeType || 'audio/webm' }); st.getTracks().forEach((t) => t.stop()); PS.render(); };
+    rec.start();
+    try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const an = ac.createAnalyser(); an.fftSize = 64; ac.createMediaStreamSource(st).connect(an); R.ac = ac; R.an = an; } catch (e) {}
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) { try { const s = new SR(); s.lang = 'mr-IN'; s.continuous = true; s.interimResults = true; const base = R.text ? R.text + ' ' : ''; s.onresult = (e) => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; R.text = base + t; const el = document.getElementById('psVtx'); if (el) el.value = R.text; }; s.onerror = () => {}; s.start(); R.sr = s; } catch (e) {} }
+    R.tm = setInterval(() => { if (!R || !R.on) return; R.sec++; const t = document.querySelector('.ps-rect'); if (t) t.textContent = MR(Math.floor(R.sec / 60)) + ' : ' + MR(String(R.sec % 60).padStart(2, '0')); if (R.sec >= 120) stopRec(); }, 1000);
+    R.lv = setInterval(() => { if (!R || !R.an) return; const a = new Uint8Array(R.an.frequencyBinCount); R.an.getByteFrequencyData(a); document.querySelectorAll('#psLvl i').forEach((el, i) => { el.style.height = (6 + (a[i % a.length] || 0) / 4) + 'px'; }); }, 120);
+    PS.render();
+  };
+  function stopRec() { if (!R) return; R.on = false; clearInterval(R.tm); clearInterval(R.lv); try { R.rec && R.rec.state !== 'inactive' && R.rec.stop(); } catch (e) {} try { R.sr && R.sr.stop(); } catch (e) {} try { R.ac && R.ac.close(); } catch (e) {} PS.render(); }
+  PS.voiceCancel = () => { if (R && R.on) stopRec(); R = null; PS.back(); };
+  PS.leave.voice = () => { if (R && R.on) stopRec(); };
+  PS.recFile = (inp) => { const f = (inp.files || [])[0]; if (!f) return; const a = new Audio(); const u = URL.createObjectURL(f); a.onloadedmetadata = () => { R = Object.assign(R || { text: '' }, { on: false, blob: f, sec: Math.round(a.duration || 0) }); URL.revokeObjectURL(u); PS.render(); }; a.onerror = () => { R = Object.assign(R || { text: '' }, { on: false, blob: f, sec: 0 }); PS.render(); }; a.src = u; };
+  PS.recUse = async () => {
+    if (!R || !R.blob) { toast('आधी रेकॉर्ड करा किंवा फाइल निवडा'); return; }
+    const mid = await window.TitviMedia.put(R.blob); C.voice = { mid, dur: R.sec || 1, text: (R.text || '').trim() }; C.type = 'voice'; R = null; PS.back();
+  };
+  PS.previewVoice = async () => { if (!C.voice || !C.voice.mid) return; const u = await window.TitviMedia.url(C.voice.mid); if (u) new Audio(u).play().catch(() => toast('वाजवता आलं नाही')); };
+
+  // ---------- टिटवी AI ----------
+  PS.aiCall = async (prompt) => {
+    const ep = (localStorage.getItem('titvi_ai_endpoint_key_v1') || '').trim();
+    if (!ep || !/^https:\/\//.test(ep) || navigator.onLine === false) return null;
+    try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) }); if (!r.ok) return null; const d = await r.json(); return String(d.reply || d.text || '').trim() || null; } catch (e) { return null; }
+  };
+  const LINES = [[/शेत|पीक|शेती/, 'मेहनतीचं फळ नेहमी गोड असतं 🌾'], [/पाऊस/, 'पावसाच्या सरी, आनंदाच्या लहरी 🌧️'], [/जत्रा|सण|दिवाळी/, 'सण आपला, आनंद सगळ्यांचा 🎉'], [/शाळा|अभ्यास|परीक्षा/, 'शिकत राहा, पुढे जात राहा 📚'], [/किल्ला|किल्ल्या|डोंगर/, 'इतिहासाच्या कुशीत एक सुंदर दिवस ⛰️'], [/आई|बाबा|आजी|आजोबा/, 'आपली माणसं, आपलं बळ ❤️']];
+  PS.aiDo = async (kind) => {
+    const el = document.getElementById('psTx'); const txt = (el ? el.value : C.text).trim();
+    if (kind === 'tags') { const t = sugTags(txt); if (!t.length) { toast('अजून विषय सापडला नाही — थोडं जास्त लिहा'); return; } t.forEach((x) => PS.addTag(x)); return; }
+    if (!txt && kind !== 'line') { toast('आधी काहीतरी लिहा'); return; }
+    const prompts = { fix: 'खालचा मराठी मजकूर व्याकरण व शुद्धलेखन सुधारून, अर्थ न बदलता परत द्या. फक्त सुधारलेला मजकूर द्या:\n', line: 'या पोस्टसाठी एक छोटी, आकर्षक मराठी ओळ सुचवा. फक्त ओळ द्या:\n', tr: 'हा मजकूर इंग्रजीत भाषांतर करा (इंग्रजी असेल तर मराठीत). फक्त भाषांतर द्या:\n' };
+    toast('टिटवी AI विचार करतोय…');
+    let out = await PS.aiCall(prompts[kind] + txt);
+    if (!out) {
+      if (kind === 'fix') out = txt.replace(/\s+/g, ' ').replace(/\s+([,.!?।])/g, '$1').replace(/([,!?])(?=\S)/g, '$1 ').replace(/!{2,}/g, '!').replace(/([^.!?।…])$/, '$1.');
+      else if (kind === 'line') out = txt + (txt ? '\n' : '') + ((LINES.find(([re]) => re.test(txt)) || [0, 'आजचा दिवस खास! ✨'])[1]);
+      else { toast('भाषांतरासाठी टिटवी AI जोडलेलं हवं (AI → सेटिंग) आणि नेट चालू हवं'); return; }
+    } else if (kind === 'line') out = txt + (txt ? '\n' : '') + out;
+    else if (kind === 'tr') out = txt + '\n\n' + out;
+    C.text = out.slice(0, MAXT + 40); if (el) { el.value = C.text; PS.onTx(el); } toast('झालं ✓');
+  };
+  PS.translatePost = async (id) => {
+    const p = PS.get(id); const t = PS.postText(p).split('\n').slice(1).join('\n');
+    toast('भाषांतर करतोय…');
+    const out = await PS.aiCall('हा मजकूर इंग्रजीत भाषांतर करा (इंग्रजी असेल तर मराठीत). फक्त भाषांतर द्या:\n' + t);
+    if (!out) { toast('भाषांतरासाठी टिटवी AI जोडलेलं हवं (AI → सेटिंग) आणि नेट चालू हवं'); return; }
+    PS.sheet('भाषांतर', `<div class="ps-hist"><div><small>मूळ</small><p>${esc(t)}</p></div><div><small>भाषांतर • टिटवी AI</small><p>${esc(out)}</p></div></div>`);
+  };
+
+  // ---------- प्रसिद्ध करा ----------
+  function build() {
+    const base = { u: 'me', t: Date.now(), vis: C.vis, reply: C.reply, place: C.place, loc: C.place ? 1 : 0, c: { r: 0, rp: 0, q: 0, v: 0, s: 0, x: {} } };
+    const tags = PS.tags(C.text); const topOf = (t) => { const m = [['शेती', /शेती|ठिबक|कापूस|पाणलोट|पशुधन/], ['अभ्यास', /शिक्षण|दहावी|शाळा/], ['सण', /सण|जत्रा|दिवाळी/], ['खेळ', /खेळ|कबड्डी|क्रिकेट/], ['भक्ती', /भक्ती/]].find(([, re]) => re.test(t)); return m ? m[0] : 'गाव'; };
+    const T = C.type; const text = C.text.trim();
+    if (T === 'thread') {
+      const parts = C.parts.map((x) => x.trim()).filter(Boolean); if (parts.length < 2) return 'साखळीत किमान २ भाग लिहा';
+      const th = uid('th');
+      return parts.map((x, i) => Object.assign({}, base, { id: uid('p'), t: base.t + i, thread: th, part: i + 1, total: parts.length, text: x, media: i === 0 ? C.media.slice() : [], top: topOf(parts.join(' ')) }));
+    }
+    const p = Object.assign({}, base, { id: uid('p'), text, top: topOf(tags.join(' ') + ' ' + text) });
+    if (C.quote) p.quote = C.quote;
+    if (T === 'text' || T === 'photo') { if (!text && !C.media.length) return 'काहीतरी लिहा किंवा फोटो जोडा'; if (C.media.length) { p.media = C.media.slice(); p.alt = C.alt.trim(); p.sens = !!C.sens; } }
+    if (T === 'card') { if (!C.card.big.trim()) return 'कार्डवर मोठा मजकूर लिहा'; p.type = 'card'; p.card = { tpl: C.card.tpl, big: C.card.big.trim(), small: C.card.small.trim(), by: '— ' + PS.me().name }; }
+    if (T === 'poll') { const o = C.poll.opts.map((x) => x.trim()).filter(Boolean); if (!text) return 'प्रश्न लिहा'; if (o.length < 2) return 'किमान २ पर्याय लिहा'; p.type = 'poll'; p.poll = { opts: o, votes: o.map(() => 0), hours: C.poll.hours }; }
+    if (T === 'voice') { if (!C.voice) return 'आधी आवाज रेकॉर्ड करा'; p.type = 'voice'; p.voice = C.voice; }
+    if (T === 'ba') { if (!C.ba.a || !C.ba.b) return 'आधीचा आणि नंतरचा — दोन्ही फोटो निवडा'; p.type = 'ba'; p.ba = Object.assign({}, C.ba); }
+    if (T === 'help') { if (!text) return 'काय मदत हवी ते लिहा'; p.type = 'help'; p.help = { kind: C.help.kind, helpers: 0, done: false }; p.loc = 1; }
+    if (text.length > MAXT) return 'मजकूर ' + MR(MAXT) + ' अक्षरांपेक्षा जास्त आहे';
+    return [p];
+  }
+  PS.publish = () => {
+    if (C.edit) {
+      const p = D.posts.find((x) => x.id === C.edit); if (!p) return;
+      if (C.text.trim() !== (p.text || '')) { (D.hist[p.id] = D.hist[p.id] || []).push({ t: Date.now(), text: p.text }); p.edited = Date.now(); }
+      p.text = C.text.trim(); p.media = C.media.slice(); p.alt = C.alt; p.sens = C.sens; p.reply = C.reply; p.vis = C.vis; if (p.card && C.card) p.card = Object.assign({}, p.card, C.card);
+      PS.save(); PS.dirty(); C = PS.C = blank(); toast('पोस्ट बदलली'); if (!PS.back()) PS.home(); return;
+    }
+    const r = build(); if (typeof r === 'string') { toast(r); return; }
+    if (C.draftId) D.drafts = D.drafts.filter((d) => d.id !== C.draftId);
+    if (C.at) {
+      const at = new Date(C.at).getTime(); if (!(at > Date.now() + 60000)) { toast('पुढची वेळ निवडा'); return; }
+      D.sched.push({ id: uid('s'), at, posts: r }); PS.save(); C = PS.C = blank(); toast('ठरलं — त्या वेळी ॲप उघडल्यावर पोस्ट जाईल'); PS.home(); return;
+    }
+    const snap = JSON.parse(JSON.stringify(C)); C = PS.C = blank();
+    PS.pending = { posts: r, snap, left: 5 };
+    clearInterval(PS._pt);
+    PS._pt = setInterval(() => {
+      if (!PS.pending) { clearInterval(PS._pt); return; }
+      PS.pending.left--;
+      const el = document.querySelector('.ps-undo span'); if (el) el.textContent = 'पोस्ट ' + MR(Math.max(0, PS.pending.left)) + ' सेकंदात जाईल';
+      if (PS.pending.left <= 0) { clearInterval(PS._pt); const ps = PS.pending.posts; PS.pending = null; commit(ps); }
+    }, 1000);
+    PS.home();
+  };
+  function commit(posts) {
+    D.posts = posts.concat(D.posts); PS.save(); PS.dirty();
+    if (PS.S.view === 'feed' && document.querySelector('#mainView .ps-wrap')) PS.render();
+    toast(posts.length > 1 ? 'साखळी पोस्ट झाली (' + MR(posts.length) + ' भाग)' : 'पोस्ट झाली ✓');
+  }
+  PS.undoPost = () => { if (!PS.pending) return; clearInterval(PS._pt); const s = PS.pending.snap; PS.pending = null; C = PS.C = Object.assign(blank(), s); toast('थांबवली — बदल करा'); PS.go('compose'); };
+  PS.publishDue = () => {
+    const now = Date.now(); const due = D.sched.filter((s) => s.at <= now); if (!due.length) return;
+    due.forEach((s) => { const ps = s.posts.map((p, i) => Object.assign({}, p, { t: s.at + i })); D.posts = ps.concat(D.posts); D.mineN.unshift({ k: 'sched', t: now, txt: (ps[0].text || (ps[0].card || {}).big || 'पोस्ट').slice(0, 60) }); });
+    D.sched = D.sched.filter((s) => s.at > now); PS.save(); PS.dirty(); toast('ठरवलेली पोस्ट प्रसिद्ध झाली');
+  };
+
+  // मदत
+  PS.help = (id) => { if (D.helped[id]) delete D.helped[id]; else { D.helped[id] = 1; toast('तुमचं नाव मदत करणाऱ्यांत जोडलं — धन्यवाद 🙏'); } PS.save(); PS.render(); };
+  PS.helpDone = (id) => { const p = D.posts.find((x) => x.id === id); if (!p) return; p.help.done = true; PS.save(); PS.dirty(); toast('छान! पोस्टवर "मदत मिळाली" दिसेल'); PS.render(); };
+})();
+
+;
+/* ===== posts-more.js ===== */
+// टिटवी पोस्ट — शोधा व चर्चेत, जवळपास, मदत बोर्ड, चावडी, सूचना, प्रोफाइल, याद्या/सेव्ह/मसुदे, सुरक्षा, आकडेवारी, गावकऱ्यांच्या टिपा
+(function () {
+  const PS = window.PS; const D = PS.D; const DATA = PS.DATA; const V = PS.V; const S = PS.S;
+  const { esc, jsq, MR, I, toast, uid, k, ago } = PS;
+  const TAGCAT = { 'कापूसभाव': 'शेती', 'शेती': 'शेती', 'ठिबक': 'शेती', 'पाणलोट': 'शेती', 'पशुधन': 'शेती', 'जत्रा२०२६': 'सण', 'सण': 'सण', 'थंडी': 'हवामान', 'पाऊस': 'हवामान', 'दहावी': 'शिक्षण', 'शिक्षण': 'शिक्षण', 'झाडं': 'शिक्षण', 'कबड्डी': 'खेळ', 'खेळ': 'खेळ', 'किल्ले': 'गाव', 'अडावद': 'गाव', 'गाव': 'गाव', 'रविवार': 'गाव', 'भक्ती': 'भक्ती' };
+  const CATIC = { 'शेती': 'mu/m_tractor', 'सण': 'mu/m_diya', 'हवामान': 'vd/v_sun', 'शिक्षण': 'vd/v_course', 'खेळ': 'mu/m_trophy', 'गाव': 'nw/n_house', 'भक्ती': 'mu/m_lotus' };
+  const visible = () => PS.all().filter((p) => p.type !== 'repost' && PS.okPost(p));
+
+  // ---------- मुख्य मेनू ----------
+  PS.menuMain = () => {
+    const rows = [['me', 'माझं प्रोफाइल', '@' + esc(PS.me().h), "PS.closeSheet();PS.go('profile','me')"], ['p_list', 'याद्या, सेव्ह व मसुदे', '', "PS.closeSheet();PS.go('lists','lists')"],
+      ['vd/v_pin', 'जवळपास', 'गाव-तालुक्यातल्या पोस्ट', "PS.closeSheet();PS.go('near')"], ['r_namaste', 'मदत बोर्ड', 'कोणाला मदत हवी?', "PS.closeSheet();PS.go('help')"],
+      ['p_note', 'गावकऱ्यांच्या टिपा', 'खोट्या पोस्टवर खरी माहिती', "PS.closeSheet();PS.go('notes')"], ['nw/m_shield', 'सुरक्षा व सेटिंग', 'शब्द, ब्लॉक, शांत फीड', "PS.closeSheet();PS.go('safety')"],
+      ['vd/v_home', 'टिटवी होम', 'चॅट्सवर परत', 'PS.closeSheet();PS.exit()']];
+    PS.sheet('पोस्ट मेनू', `<div class="ps-menu">${rows.map(([ic, t, s, on]) => ic === 'me' ? `<div class="ps-row" onclick="${on}">${PS.av('me', 34)}<span><b>${t}</b><small>${s}</small></span><i class="ps-chev">›</i></div>` : PS.row(ic, t, s, '', on)).join('')}</div>`);
+  };
+
+  // ---------- शोधा व चर्चेत ----------
+  PS.trends = () => {
+    const cnt = Object.assign({}, DATA.trendBase || {});
+    visible().forEach((p) => PS.tags(p.text).forEach((t) => { cnt[t] = (cnt[t] || 0) + 25; }));
+    return Object.keys(cnt).map((t) => ({ t, n: cnt[t], cat: TAGCAT[t] || 'गाव' })).sort((a, b) => b.n - a.n);
+  };
+  PS.setQ = (q) => { S.q = (q || '').trim(); S.qt = S.qt || 'posts'; PS.render(); };
+  PS.setQt = (t) => { S.qt = t; PS.render(); };
+  PS.setTc = (c) => { S.tc = c; PS.render(); };
+  V.find = () => {
+    const q = S.q || '';
+    const bar = `<form class="ps-top" onsubmit="event.preventDefault();PS.setQ(document.getElementById('psQ').value)">${PS.av('me', 40)}<label class="ps-search">${I('nw/b_search', 22)}<input id="psQ" value="${esc(q)}" placeholder="लोक, विषय, #शोधा" autocomplete="off" enterkeyhint="search">${q ? `<button type="button" class="nb" aria-label="पुसा" onclick="PS.setQ('')">${I('nw/b_close', 16)}</button>` : `<button type="button" class="nb" aria-label="बोलून शोधा" onclick="PS.dictateSearch()">${I('nw/mic', 22)}</button>`}</label>${PS.rb('nw/b_gear', 'सेटिंग', "PS.go('safety')")}</form>`;
+    if (q) {
+      const ql = q.toLowerCase().replace(/^[#@]/, '');
+      const posts = visible().filter((p) => (p.text || '').toLowerCase().includes(ql) || ((p.card || {}).big || '').includes(ql));
+      const users = Object.keys(DATA.users).filter((u) => !D.blocked.includes(u) && (DATA.users[u].name.includes(ql) || DATA.users[u].h.includes(ql)));
+      const tags = PS.trends().filter((x) => x.t.toLowerCase().includes(ql));
+      const qt = S.qt || 'posts';
+      const tabs = PS.tabs([['posts', 'nw/n_quote', 'पोस्ट ' + MR(posts.length)], ['users', 'mu/group', 'लोक ' + MR(users.length)], ['tags', 'p_hash', '# ' + MR(tags.length)]], qt, 'PS.setQt');
+      let body = '';
+      if (qt === 'posts') body = posts.length ? posts.map((p) => PS.card(p)).join('') : PS.empty('nw/b_search', '“' + esc(q) + '” सापडलं नाही', 'दुसरा शब्द वापरून बघा');
+      if (qt === 'users') body = users.length ? users.map((u) => PS.userRow(u)).join('') : PS.empty('mu/group', 'कोणी सापडलं नाही');
+      if (qt === 'tags') body = tags.length ? tags.map((x, i) => trendRow(x, i)).join('') : PS.empty('p_hash', 'असा विषय नाही');
+      return bar + `<div class="ps-panel">${tabs}${body}</div>`;
+    }
+    const tc = S.tc || 'सगळे';
+    const tr = PS.trends().filter((x) => tc === 'सगळे' || x.cat === tc).slice(0, 7);
+    const sug = Object.keys(DATA.users).filter((u) => !D.follows.includes(u) && !D.blocked.includes(u) && u !== 'fwd').sort((a, b) => DATA.users[b].fol - DATA.users[a].fol).slice(0, 3);
+    return bar + `<div class="ps-panel"><div class="ps-chips">${['सगळे', 'गाव', 'शेती', 'सण', 'शिक्षण', 'खेळ', 'हवामान'].map((c) => PS.chip(CATIC[c] || 'nw/flame', c, tc === c, `PS.setTc('${c}')`)).join('')}</div>
+${PS.sec('nw/flame', 'आज काय चाललंय')}${tr.length ? tr.map((x, i) => trendRow(x, i)).join('') : PS.empty('nw/flame', 'या विभागात अजून चर्चा नाही')}
+<button class="ps-newsrow" onclick="window.openTab&&window.openTab('news')">${I('nw/n_paper', 40)}<span><small>टिटवी साप्ताहिक • बातमी</small><b>गावात नवं जलशुद्धीकरण केंद्र सुरू</b><small>न्यूजमध्ये पूर्ण बातमी वाचा</small></span><i class="ps-chev">›</i></button>
+${sug.length ? PS.sec('p_follow', 'कोणाला जोडायचं?') + sug.map((u) => PS.userRow(u)).join('') : ''}
+<button class="ps-row-btn" onclick="PS.go('near')">${I('vd/v_pin', 26)}जवळपासच्या पोस्ट बघा<i class="ps-chev">›</i></button></div>`;
+  };
+  PS.dictateSearch = () => { PS.dictate('psQ'); const i = document.getElementById('psQ'); if (i) i.oninput = () => {}; setTimeout(() => { const el = document.getElementById('psQ'); if (el && el.value) PS.setQ(el.value); }, 6000); };
+  function trendRow(x, i) {
+    return `<div class="ps-trend" onclick="PS.go('tag','${jsq(x.t)}')"><span><small>${MR(i + 1)} • ${esc(x.cat)}${i < 3 ? ' • चर्चेत' : ''}</small><b>#${esc(x.t)}</b><small>${k(x.n)} पोस्ट</small></span>${I(CATIC[x.cat] || 'nw/flame', 38)}</div>`;
+  }
+  PS.userRow = (u) => {
+    const x = PS.user(u);
+    return `<div class="ps-urow" onclick="PS.go('profile','${u}')">${PS.av(u, 44)}<span><b>${esc(x.name)} ${PS.badges(x)}</b><small>@${esc(x.h)}${x.bio ? ' • ' + esc(x.bio.split('•')[0]) : ''}</small></span>${u === 'me' ? '' : `<button class="ps-fol${PS.follows(u) ? ' on' : ''}" onclick="event.stopPropagation();PS.follow('${u}')">${I('p_follow', 18)}${PS.follows(u) ? 'जोडलेले' : 'जोडा'}</button>`}</div>`;
+  };
+  V.tag = (t) => {
+    const ps = visible().filter((p) => PS.tags(p.text).includes(t)); const n = (PS.trends().find((x) => x.t === t) || {}).n || ps.length;
+    return PS.head('#' + esc(t), k(n) + ' पोस्ट • ' + esc(TAGCAT[t] || 'गाव'), `<button class="ps-chip on" onclick="PS.compose();setTimeout(()=>PS.addTag('${jsq(t)}'),120)">${I('nw/b_edit', 18)}लिहा</button>`) +
+      `<div class="ps-panel">${ps.length ? ps.map((p) => PS.card(p)).join('') : PS.empty('p_hash', 'या विषयावर अजून पोस्ट नाहीत', 'पहिली पोस्ट तुम्ही लिहा')}</div>`;
+  };
+
+  // ---------- जवळपास ----------
+  PS.setKm = (n) => { S.km = n; PS.render(); };
+  V.near = () => {
+    const km = S.km == null ? 5 : S.km;
+    const ps = visible().filter((p) => p.loc && (km === 99 || (p.km || 0) <= km) && !(p.thread && p.part > 1));
+    const pins = ps.filter((p) => p.u !== 'me').slice(0, 5);
+    const pos = [[150, 46], [58, 22], [240, 66], [104, 92], [200, 18]];
+    return PS.head('जवळपास', esc(D.me.place || 'चोपडा') + ' परिसर • ' + MR(ps.length) + ' पोस्ट', `<button class="ps-chip" onclick="PS.changePlace()">${I('vd/v_pin', 18)}गाव बदला</button>`) +
+      `<div class="ps-chips">${[[1, 'nw/n_house', 'माझं गाव'], [5, 'vd/v_compass', '५ किमी'], [10, 'vd/v_pin', '१० किमी'], [99, 'nw/b_globe', 'सगळे']].map(([n, ic, l]) => PS.chip(ic, l, km === n, `PS.setKm(${n})`)).join('')}</div>
+<div class="ps-map"><svg viewBox="0 0 330 150" preserveAspectRatio="none"><rect width="330" height="150" fill="#e9f7ea"/><path d="M-10 108q60-30 120-8t110-20 120 4" stroke="#93c5fd" stroke-width="16" fill="none"/><path d="M20 -10l60 170M0 40h340M200 -10l-30 170" stroke="#fff" stroke-width="9"/><g fill="#d9f0da"><rect x="100" y="56" width="40" height="26" rx="6"/><rect x="226" y="60" width="54" height="30" rx="6"/><rect x="236" y="8" width="44" height="22" rx="6"/></g><circle cx="165" cy="78" r="${km === 1 ? 26 : km === 5 ? 44 : 62}" fill="rgba(124,58,237,.10)" stroke="rgba(124,58,237,.4)" stroke-dasharray="4 4"/></svg>
+${pins.map((p, i) => `<button class="ps-pin nb" style="left:${pos[i][0] / 3.3}%;top:${pos[i][1]}px" onclick="PS.go('post','${p.id}')">${PS.av(p.u, 34)}</button>`).join('')}<span class="ps-badge here">${I('vd/v_compass', 14)}तुम्ही इथे</span></div>
+<div class="ps-panel">${ps.length ? ps.map((p) => PS.card(p, { ctx: p.km ? `${I('vd/v_pin', 15)}${esc(PS.user(p.u).place || '')} • ${MR(p.km)} किमी` : '' })).join('') : PS.empty('vd/v_pin', 'इतक्या जवळ पोस्ट नाहीत', 'अंतर वाढवून बघा')}</div>`;
+  };
+  PS.changePlace = () => { const p = prompt('तुमचं गाव / तालुका:', D.me.place || ''); if (p == null) return; D.me.place = p.trim().slice(0, 40) || 'चोपडा'; PS.save(); PS.render(); };
+
+  // ---------- मदत बोर्ड ----------
+  PS.setHk = (x) => { S.hk = x; PS.render(); };
+  V.help = () => {
+    const hk = S.hk || 'all';
+    const ps = visible().filter((p) => p.type === 'help' && (hk === 'all' || p.help.kind === hk)).sort((a, b) => (a.help.done ? 1 : 0) - (b.help.done ? 1 : 0) || b.t - a.t);
+    return PS.head('मदत बोर्ड', 'गावात कोणाला काय मदत हवी', `<button class="ps-chip on" onclick="PS.compose({type:'help'})">${I('nw/b_plus', 18)}मदत हवी</button>`) +
+      `<div class="ps-chips">${PS.chip('mu/group', 'सगळे', hk === 'all', "PS.setHk('all')")}${Object.keys(DATA.helpKinds).map((x) => PS.chip(DATA.helpKinds[x][2], DATA.helpKinds[x][0], hk === x, `PS.setHk('${x}')`)).join('')}</div>
+<div class="ps-tip m">${I('nw/m_shield', 24)}<span>मदत करताना काळजी घ्या: पैसे मागणाऱ्या अनोळखी पोस्टवर विश्वास ठेवू नका. ग्रामपंचायत किंवा ओळखीच्या लोकांकडून खात्री करा.</span></div>
+<div class="ps-panel">${ps.length ? ps.map((p) => PS.card(p)).join('') : PS.empty('r_namaste', 'आत्ता कोणाला मदत नको', 'छान! सगळं ठीक आहे')}</div>`;
+  };
+
+  // ---------- चावडी ----------
+  V.chav = () => {
+    const rooms = (DATA.rooms || []).concat(D.myRooms);
+    const live = rooms.filter((r) => r.live); const up = rooms.filter((r) => !r.live);
+    return `<div class="ps-top">${PS.rb('nw/b_back', 'मागे', 'PS.back()||PS.home()')}<div class="ps-ttl"><b>चावडी</b><small>गावच्या चावडीसारख्या आवाजातल्या गप्पा</small></div><button class="ps-chip on" onclick="PS.newRoom()">${I('nw/b_plus', 18)}ठरवा</button></div>
+<div class="ps-panel pad">${live.map((r) => `<div class="ps-livecard" onclick="PS.go('room','${r.id}')"><div class="ps-lch">${I('p_chavadi', 52)}<span><em class="ps-live">थेट</em><small>#${esc(r.tag)} • ${MR(r.mins)} मिनिटं</small><b>${esc(r.title)}</b></span></div>
+<div class="ps-lcf"><span>${r.spk.slice(0, 5).map((x, i) => PS.av(x, 32, 'margin-left:' + (i ? -9 : 0) + 'px;border:2px solid #fff')).join('')}<small>${MR(r.lis)} जण ऐकत आहेत</small></span><button class="ps-chip sm">${I('nw/b_play', 16)}ऐका</button></div></div>`).join('')}
+${PS.sec('nw/cal', 'पुढच्या चावड्या')}${up.map((r) => `<div class="ps-uprow">${PS.av(r.host, 44)}<span><b>${esc(r.title)}</b><small>${esc(r.when || '')} • यजमान: ${esc(PS.user(r.host).name)}${r.mine ? ' (तुम्ही)' : ''}</small></span><button class="ps-chip sm${D.chavRem[r.id] ? ' on' : ''}" onclick="PS.chavRemind('${r.id}')">${I('nw/b_bell', 16)}${D.chavRem[r.id] ? 'आठवण लावली' : 'आठवण करा'}</button></div>`).join('') || PS.empty('nw/cal', 'पुढची चावडी ठरलेली नाही')}
+<div class="ps-tip">${I('mu/ai', 24)}<span>चावडीत बोललेलं "थेट मजकूर" म्हणून दिसतं — ऐकू न येणाऱ्यांनाही समजतं. थेट आवाजासाठी टिटवीचा सर्व्हर जोडावा लागेल; आत्ता नमुना चावडी दिसते.</span></div></div>`;
+  };
+  PS.chavRemind = (id) => { if (D.chavRem[id]) delete D.chavRem[id]; else { D.chavRem[id] = 1; toast('चावडी सुरू होताना आठवण दिसेल'); } PS.save(); PS.render(); };
+  PS.newRoom = () => {
+    PS.sheet('चावडी ठरवा', `<input id="psRt" class="ps-in" maxlength="60" placeholder="विषय (उदा. पीक विमा — प्रश्नोत्तरं)"><div class="ps-chips nopad">${['शेती', 'गाव', 'अभ्यास', 'सण', 'खेळ', 'भक्ती'].map((t, i) => `<button class="ps-chip${i ? '' : ' on'}" onclick="this.parentNode.querySelectorAll('.ps-chip').forEach(b=>b.classList.remove('on'));this.classList.add('on')">#${t}</button>`).join('')}</div>
+<label class="ps-row">${I('nw/cal', 30)}<span><b>कधी?</b></span><input id="psRw" type="datetime-local" class="ps-dt"></label><button class="ps-btn grad wide" onclick="PS.saveRoom()">${I('p_chavadi', 26)}चावडी ठरवा</button>`);
+  };
+  PS.saveRoom = () => {
+    const t = (document.getElementById('psRt').value || '').trim(); const w = document.getElementById('psRw').value;
+    const tag = ((document.querySelector('#psSheet .ps-chips .ps-chip.on') || {}).textContent || '#गाव').replace('#', '');
+    if (!t) { toast('विषय लिहा'); return; } if (!w) { toast('वेळ निवडा'); return; }
+    const d = new Date(w); const when = d.toLocaleString('mr-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const id = uid('room'); D.myRooms.push({ id, live: 0, title: t, tag, host: 'me', spk: ['me'], when, at: d.getTime(), lis: 0, mine: 1 }); D.chavRem[id] = 1;
+    PS.save(); PS.closeSheet(); toast('चावडी ठरली — लोकांना कळवण्यासाठी शेअर करा'); PS.render();
+  };
+  let roomT = null, capI = 0, spkI = 0;
+  V.room = (id) => {
+    const r = (DATA.rooms || []).concat(D.myRooms).find((x) => x.id === id); if (!r) return PS.head('चावडी') + PS.empty('p_chavadi', 'चावडी सापडली नाही');
+    if (!r.live) return PS.head('चावडी', esc(r.when || '')) + `<div class="ps-panel pad center">${I('p_chavadi', 96)}<h3 class="ps-h3">${esc(r.title)}</h3><p class="ps-p">ही चावडी ${esc(r.when || '')} सुरू होईल • यजमान: ${esc(PS.user(r.host).name)}</p>${PS.btn(D.chavRem[r.id] ? 'आठवण लावली ✓' : 'आठवण करा', 'nw/b_bell', `PS.chavRemind('${r.id}')`, D.chavRem[r.id] ? 'ghost' : 'grad')}</div>`;
+    const hand = D.hands[id];
+    const cap = r.caps[capI % r.caps.length];
+    return `<div class="ps-top">${PS.rb('nw/b_back', 'मागे', 'PS.back()')}<div class="ps-ttl"><b>चावडी</b><small>आवाजातल्या गप्पा • #${esc(r.tag)}</small></div><em class="ps-live big">थेट</em>${PS.rb('nw/b_share', 'शेअर', `PS.copyText('टिटवी चावडी: ${jsq(r.title)}')`)}</div>
+<div class="ps-panel pad room"><h3 class="ps-h3">${esc(r.title)}</h3><small class="ps-p">${I('nw/b_clock', 15)}${MR(r.mins)} मिनिटं चालू • ${MR(r.lis + 1)} जण ऐकत आहेत</small>
+<div class="ps-spk">${r.spk.map((x, i) => `<div class="${i === spkI % r.spk.length ? 'talk' : ''}" data-i="${i}"><span>${PS.av(x, 64)}<i>${I('nw/mic', 16, i > 2 ? 'opacity:.35;filter:grayscale(1)' : '')}</i></span><b>${esc(PS.user(x).name.split(' ')[0])}</b><small>${x === r.host ? 'यजमान' : PS.user(x).role || 'बोलणारे'}</small></div>`).join('')}</div>
+<div class="ps-caps">${I('mu/ai', 22)}<span><small>थेट मजकूर • ऐकू न येणाऱ्यांसाठी</small><p id="psCap"><b>${esc(PS.user(cap[0]).name.split(' ')[0])}:</b> ${esc(cap[1])}</p></span></div>
+${PS.sec('mu/group', 'ऐकणारे • ' + MR(r.lis + 1))}<div class="ps-lis">${PS.av('me', 40)}${['vd/a_aai', 'vd/a_amol', 'vd/a_rohit', 'av-kiran', 'av-amit'].map((a) => `<img class="ps-av" src="${PS.PH(a)}" alt="" style="width:40px;height:40px">`).join('')}<span>+${MR(Math.max(0, r.lis - 5))}</span></div>
+${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हात वर केलाय — यजमानांनी परवानगी दिली की बोलता येईल.</span></div>` : ''}</div>
+<div class="ps-dock room"><button class="ps-btn ${hand ? 'grad' : 'ghost'}" onclick="PS.hand('${id}')">${I('p_hand', 28)}${hand ? 'हात खाली' : 'हात वर करा'}</button><button class="ps-rb" aria-label="आवडलं" onclick="PS.heartFly()">${I('nw/b_heart', 28)}</button><button class="ps-btn red" onclick="PS.back()">${I('nw/b_close', 20)}निघा</button></div>`;
+  };
+  PS.after.room = (id) => {
+    clearInterval(roomT);
+    const r = (DATA.rooms || []).find((x) => x.id === id); if (!r || !r.live) return;
+    roomT = setInterval(() => {
+      if (PS.S.view !== 'room') { clearInterval(roomT); return; }
+      capI++; spkI = r.spk.indexOf(r.caps[capI % r.caps.length][0]); if (spkI < 0) spkI = 0;
+      const c = r.caps[capI % r.caps.length]; const el = document.getElementById('psCap');
+      if (el) el.innerHTML = `<b>${esc(PS.user(c[0]).name.split(' ')[0])}:</b> ${esc(c[1])}`;
+      document.querySelectorAll('.ps-spk > div').forEach((d) => d.classList.toggle('talk', +d.dataset.i === spkI));
+    }, 4200);
+  };
+  PS.leave.room = () => clearInterval(roomT);
+  PS.hand = (id) => { if (D.hands[id]) delete D.hands[id]; else { D.hands[id] = 1; toast('हात वर केला ✋'); } PS.save(); PS.render(); };
+  PS.heartFly = () => { const h = document.createElement('div'); h.className = 'ps-fly'; h.innerHTML = I('nw/b_heart', 40); document.body.appendChild(h); setTimeout(() => h.remove(), 1600); };
+
+  // ---------- सूचना ----------
+  function notifs() {
+    const out = (DATA.notifs || []).map((n) => Object.assign({ t: PS.BOOT - (n.ago || 0) * 60000 }, n));
+    D.mineN.forEach((n) => out.push(n));
+    D.posts.forEach((p) => { if (p.type === 'help' && D.helped[p.id]) out.push({ k: 'help', post: p.id, t: p.t }); });
+    D.myNotes.forEach((n) => out.push({ k: 'mynote', post: n.post, t: n.t }));
+    return out.sort((a, b) => b.t - a.t);
+  }
+  PS.unread = () => notifs().filter((n) => n.t > (D.notifRead || 0)).length;
+  PS.setNt = (t) => { S.nt = t; PS.render(); };
+  V.noti = () => {
+    const nt = S.nt || 'all';
+    const list = notifs().filter((n) => nt === 'all' || (nt === 'men' && n.k === 'mention') || (nt === 'note' && (n.k === 'note' || n.k === 'mynote')));
+    const row = (ic, avs, txt, sub, on, t, btn) => `<div class="ps-nrow${t > (PS._nr || 0) ? ' new' : ''}" onclick="${on}">${I(ic, 34)}<div class="ps-tc">${avs.length ? `<div class="ps-nav2"><span class="avs">${avs.map((a, i) => PS.av(a, 30, 'margin-left:' + (i ? -8 : 0) + 'px;border:2px solid var(--card)')).join('')}</span>${btn || ''}</div>` : ''}<p>${txt}</p>${sub ? `<small>${sub}</small>` : ''}<em>${ago(t)}</em></div></div>`;
+    const html = list.map((n) => {
+      if (n.k === 'mention') { const p = PS.get(n.post); return p ? `<div class="ps-ctx pad">${I('p_at', 16)}तुमचा उल्लेख</div>` + PS.card(p) : ''; }
+      if (n.k === 'chav') { const r = DATA.rooms.find((x) => x.id === n.room) || {}; return row('p_chavadi', [r.host], `<b>${esc(PS.user(r.host).name)}</b> चावडीवर थेट आहेत — ${esc(r.title || '')}`, '', `PS.go('room','${n.room}')`, n.t, `<button class="ps-chip on xs">${I('nw/b_play', 14)}ऐका</button>`); }
+      if (n.k === 'note') return row('p_note', [], 'एका खोट्या पोस्टवर गावकऱ्यांनी टीप जोडली — तुम्हीही उपयोगी आहे का ते सांगा', 'बँका ७ दिवस बंद?', `PS.go('post','${n.post}')`, n.t);
+      if (n.k === 'mynote') return row('p_note', ['me'], 'तुमची टीप तपासणीत आहे — वेगवेगळ्या लोकांनी उपयोगी म्हटलं की सगळ्यांना दिसेल', '', "PS.go('notes')", n.t);
+      if (n.k === 'follow') return row('p_follow', n.us, `<b>${esc(PS.user(n.us[0]).name)}</b> व ${MR(n.us.length - 1)} जणांनी तुम्हाला जोडलं`, '', `PS.go('profile','${n.us[0]}')`, n.t);
+      if (n.k === 'help') { const p = PS.get(n.post); if (!p) return ''; return row('r_namaste', [p.u], PS.mine(p) ? 'तुमच्या "मदत हवी" पोस्टवर लोक प्रतिसाद देतायत' : `<b>${esc(PS.user(p.u).name)}</b> यांना मदत हवी आहे`, esc((p.text || '').slice(0, 70)), `PS.go('post','${n.post}')`, n.t); }
+      if (n.k === 'sched') return row('nw/cal', ['me'], 'तुमची ठरवलेली पोस्ट प्रसिद्ध झाली', esc(n.txt || ''), "PS.go('profile','me')", n.t);
+      return '';
+    }).join('');
+    return `<div class="ps-top">${PS.rb('nw/b_back', 'मागे', 'PS.back()||PS.home()')}<div class="ps-ttl"><b>सूचना</b></div>${PS.rb('nw/b_gear', 'सेटिंग', "PS.go('safety')")}</div>
+<div class="ps-panel">${PS.tabs([['all', 'nw/b_bell', 'सगळ्या'], ['men', 'p_at', 'उल्लेख'], ['note', 'p_note', 'टीप']], nt, 'PS.setNt')}${html || PS.empty('nw/b_bell', 'नवीन सूचना नाहीत')}</div>`;
+  };
+  PS.after.noti = () => { PS._nr = D.notifRead || 0; D.notifRead = Date.now(); PS.save(); };
+
+  // ---------- प्रोफाइल ----------
+  PS.setPt = (t) => { S.pt = t; PS.render(); };
+  V.profile = (id) => {
+    id = id || 'me'; const u = PS.user(id); const me = id === 'me';
+    const covers = DATA.covers || ['vd/p_sunrise']; let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 997;
+    const cov = me ? (D.me.coverMid ? `<div class="ps-cover" data-mid="${esc(D.me.coverMid)}"></div>` : `<div class="ps-cover" style="background-image:url('${PS.PH(D.me.cover)}')"></div>`) : `<div class="ps-cover" style="background-image:url('${PS.PH(covers[h % covers.length])}')"></div>`;
+    const mine = PS.all().filter((p) => p.u === id && p.type !== 'repost' && !(p.thread && p.part > 1) && (me || PS.okPost(p)));
+    const pt = S.pt && S.ptFor === id ? S.pt : 'posts'; S.ptFor = id;
+    let body = '';
+    if (pt === 'posts') {
+      const pin = me && D.pinned ? PS.get(D.pinned) : null;
+      const reps = me ? Object.keys(D.rp).map((x) => PS.get(x)).filter(Boolean).map((p) => Object.assign({}, p, { _rp: 1, _t: D.rp[p.id] })) : [];
+      const list = mine.filter((p) => !pin || p.id !== pin.id).map((p) => ({ p, t: p.t })).concat(reps.map((p) => ({ p, t: p._t, rp: 1 }))).sort((a, b) => b.t - a.t);
+      body = (pin ? PS.card(pin, { pin: 1 }) : '') + list.map((x) => PS.card(x.p, x.rp ? { ctx: `${I('p_repost', 16)}तुम्ही पुन्हा पोस्ट केली` } : {})).join('');
+      if (!body) body = PS.empty('nw/n_quote', me ? 'तुमची पहिली पोस्ट लिहा' : 'अजून पोस्ट नाहीत', me ? 'विचार, फोटो, मत किंवा आवाज — काहीही' : '', me ? PS.btn('पोस्ट लिहा', 'nw/b_edit', 'PS.compose()') : '');
+    }
+    if (pt === 'media') {
+      const ms = []; mine.forEach((p) => (p.media || []).forEach((m, i) => ms.push([p.id, m, i])));
+      body = ms.length ? `<div class="ps-grid">${ms.map(([pid, m, i]) => `<img src="${esc(PS.src(m))}"${PS.midAttr(m)} alt="" onclick="PS.viewer('${pid}',${i})">`).join('')}</div>` : PS.empty('nw/l_photo', 'अजून फोटो नाहीत');
+    }
+    if (pt === 'replies') {
+      const rs = []; Object.keys(D.replies).forEach((pid) => (D.replies[pid] || []).forEach((r) => rs.push([pid, r])));
+      body = rs.length ? rs.sort((a, b) => b[1].t - a[1].t).map(([pid, r]) => { const p = PS.get(pid); return `<div class="ps-myrep" onclick="PS.go('post','${pid}')"><small>${p ? '@' + esc(PS.user(p.u).h) + ' यांच्या पोस्टवर' : ''} • ${ago(r.t)}</small><p>${PS.rich(r.text)}</p></div>`; }).join('') : PS.empty('nw/chat', 'अजून उत्तरं दिली नाहीत');
+    }
+    if (pt === 'liked') { const ls = Object.keys(D.rx).filter((x) => !x.startsWith('r:')).map((x) => PS.get(x)).filter(Boolean); body = ls.length ? ls.map((p) => PS.card(p)).join('') : PS.empty('nw/b_heart', 'अजून कोणत्याही पोस्टवर प्रतिक्रिया नाही'); }
+    const mem = me ? memory(mine) : '';
+    const tabs = me ? [['posts', 'nw/n_quote', 'पोस्ट'], ['replies', 'nw/chat', 'उत्तरं'], ['media', 'nw/l_photo', 'फोटो'], ['liked', 'nw/b_heart', 'आवडलेल्या']] : [['posts', 'nw/n_quote', 'पोस्ट'], ['media', 'nw/l_photo', 'फोटो']];
+    const fol = me ? 0 : u.fol + (PS.follows(id) ? 1 : 0);
+    return `<div class="ps-prof">${cov}<div class="ps-ptop">${PS.rb('nw/b_back', 'मागे', 'PS.back()||PS.home()')}<span></span>${me ? PS.rb('nw/m_shield', 'सुरक्षा', "PS.go('safety')") : PS.rb('nw/b_more', 'आणखी', `PS.userMenu('${id}')`)}</div>
+<div class="ps-pbody"><div class="ps-prow">${PS.av(id, 88, 'border:4px solid var(--card)')}${me ? `<button class="ps-chip" onclick="PS.editProfile()">${I('nw/b_edit', 20)}प्रोफाइल बदला</button>` : `<button class="ps-fol big${PS.follows(id) ? ' on' : ''}" onclick="PS.follow('${id}')">${I('p_follow', 20)}${PS.follows(id) ? 'जोडलेले' : 'जोडा'}</button>`}</div>
+<h2 class="ps-pn">${esc(u.name)} ${PS.badges(u)}</h2><div class="ps-h">@${esc(u.h)}</div>${u.bio ? `<p class="ps-bio">${esc(u.bio)}</p>` : me ? `<p class="ps-bio dim" onclick="PS.editProfile()">तुमच्याबद्दल दोन ओळी लिहा ✏️</p>` : ''}
+<div class="ps-pmeta">${u.place ? `<span>${I('vd/v_pin', 15)}${esc(u.place)}</span>` : ''}<span>${I('nw/cal', 15)}${me ? 'टिटवीवर डिसेंबर २०२६ पासून' : 'टिटवीवर'}</span></div>
+<div class="ps-cnts"><span onclick="${me ? "PS.go('lists','follows')" : ''}"><b>${MR(me ? D.follows.length : u.ing)}</b> जोडलेले</span><span><b>${me ? '०' : k(fol)}</b> जोडणारे</span><span><b>${MR(mine.length)}</b> पोस्ट</span></div></div>
+${mem}${PS.tabs(tabs, pt, 'PS.setPt')}<div class="ps-panel flat">${body}</div></div>`;
+  };
+  function memory(mine) {
+    const now = new Date();
+    const m = mine.find((p) => { const d = new Date(p.t); return d.getDate() === now.getDate() && (d.getMonth() !== now.getMonth() || d.getFullYear() !== now.getFullYear()); });
+    if (!m) return '';
+    return `<div class="ps-mem" onclick="PS.go('post','${m.id}')">${I('lib/x_memories', 40)}<span><small>आठवण • याच तारखेला</small><b>${esc((m.text || (m.card || {}).big || '').slice(0, 60))}</b></span><button class="ps-chip xs" onclick="event.stopPropagation();PS.compose({quote:'${m.id}'})">${I('p_repost', 14)}पुन्हा शेअर</button></div>`;
+  }
+  PS.userMenu = (id) => {
+    const u = PS.user(id);
+    PS.sheet(esc(u.name), `<div class="ps-menu">${PS.row('p_list', 'यादीत जोडा', '', '', `PS.addToList('${id}')`)}${PS.row('nw/b_link', 'प्रोफाइल कॉपी', '@' + esc(u.h), '', `PS.closeSheet();PS.copyText('टिटवीवर @${jsq(u.h)} (${jsq(u.name)})')`)}${PS.row('p_block', 'ब्लॉक करा', 'पोस्ट व उत्तरं दिसणार नाहीत', '', `PS.block('${id}')`)}</div>`);
+  };
+  PS.editProfile = () => {
+    PS.sheet('प्रोफाइल बदला', `<label class="ps-lbl">नाव<input id="psPn" class="ps-in" maxlength="30" value="${esc(PS.me().name)}"></label>
+<label class="ps-lbl">@नाव (इंग्रजी अक्षरं, अंक, . _)<input id="psPh" class="ps-in" maxlength="20" value="${esc(PS.me().h)}" autocapitalize="off"></label>
+<label class="ps-lbl">तुमच्याबद्दल<textarea id="psPb" class="ps-ta sm" maxlength="120" placeholder="उदा. शेतकरी • फोटोची आवड">${esc(D.me.bio)}</textarea></label>
+<label class="ps-lbl">गाव<input id="psPp" class="ps-in" maxlength="40" value="${esc(D.me.place)}"></label>
+<div class="ps-lbl">वरचा मोठा फोटो</div><div class="ps-covs">${(DATA.covers || []).map((c) => `<button class="nb${!D.me.coverMid && D.me.cover === c ? ' on' : ''}" style="background-image:url('${PS.PH(c)}')" onclick="PS.setCover('${c}')"></button>`).join('')}<label class="nb">${I('nw/b_plus', 26)}<input type="file" accept="image/*" hidden onchange="PS.upCover(this)"></label></div>
+<button class="ps-btn grad wide" onclick="PS.saveProfile()">${I('nw/b_check', 24)}जतन करा</button>`);
+  };
+  PS.setCover = (c) => { D.me.cover = c; D.me.coverMid = ''; PS.save(); document.querySelectorAll('.ps-covs .on').forEach((b) => b.classList.remove('on')); toast('फोटो निवडला'); };
+  PS.upCover = async (inp) => { const f = (inp.files || [])[0]; if (!f || !window.TitviMedia) return; D.me.coverMid = await window.TitviMedia.put(f); PS.save(); toast('फोटो जोडला'); };
+  PS.saveProfile = () => {
+    const n = document.getElementById('psPn').value.trim(); const h = document.getElementById('psPh').value.trim().toLowerCase().replace(/^@/, '');
+    if (h && !/^[a-z0-9._]{3,20}$/.test(h)) { toast('@नाव ३–२० इंग्रजी अक्षरं/अंक असावं'); return; }
+    if (h && Object.values(DATA.users).some((u) => u.h === h)) { toast('हे @नाव आधीच कोणाचं तरी आहे'); return; }
+    if (n) localStorage.setItem('titvi_profile_name_v1', n);
+    D.me.h = h || D.me.h; D.me.bio = document.getElementById('psPb').value.trim(); D.me.place = document.getElementById('psPp').value.trim();
+    PS.save(); PS.closeSheet(); toast('प्रोफाइल जतन केलं'); PS.render();
+  };
+
+  // ---------- याद्या, सेव्ह, मसुदे ----------
+  V.lists = (sub) => {
+    sub = sub || 'lists';
+    const tabs = `<div class="ps-chips">${PS.chip('p_list', 'याद्या', sub === 'lists', "PS.S.arg='lists';PS.render()")}${PS.chip('nw/bmk', 'सेव्ह', sub === 'saved', "PS.S.arg='saved';PS.render()")}${PS.chip('nw/l_note', 'मसुदे ' + MR(D.drafts.length + D.sched.length), sub === 'drafts', "PS.S.arg='drafts';PS.render()")}${PS.chip('mu/group', 'जोडलेले', sub === 'follows', "PS.S.arg='follows';PS.render()")}</div>`;
+    let body = '';
+    if (sub === 'lists') body = D.lists.map((l) => `<div class="ps-lcard" onclick="PS.go('list','${l.id}')"><span class="t">${I(l.ic || 'p_list', 38)}</span><span><b>${esc(l.n)} ${l.priv ? `<em class="ps-badge">${I('nw/lock', 12)}खाजगी</em>` : ''}</b><small>${MR(l.m.length)} जण</small></span><i>${l.m.slice(0, 3).map((x, i) => PS.av(x, 24, 'margin-left:' + (i ? -8 : 0) + 'px;border:2px solid var(--card)')).join('')}</i></div>`).join('') + `<button class="ps-lcard dash" onclick="PS.newList()">${I('nw/b_plus', 40)}<span><b>नवी यादी बनवा</b><small>उदा. नातेवाईक, क्रिकेट टीम</small></span></button>`;
+    if (sub === 'saved') {
+      const sc = S.sc || 'all';
+      const ids = Object.keys(D.saved).filter((x) => sc === 'all' || D.saved[x] === sc);
+      body = `<div class="ps-chips nopad">${PS.chip('', 'सगळे ' + MR(Object.keys(D.saved).length), sc === 'all', "PS.S.sc='all';PS.render()")}${D.cols.map((c) => PS.chip('', esc(c.n) + ' ' + MR(Object.values(D.saved).filter((v) => v === c.id).length), sc === c.id, `PS.S.sc='${c.id}';PS.render()`)).join('')}${PS.chip('nw/b_plus', 'नवा', false, 'PS.newCol()')}</div>` +
+        `<div class="ps-panel flat">${ids.length ? ids.map((x) => PS.get(x)).filter(Boolean).map((p) => PS.card(p)).join('') : PS.empty('nw/bmk', 'इथे अजून काही सेव्ह नाही', 'पोस्टखालचं सेव्ह बटण दाबा')}</div>`;
+    }
+    if (sub === 'drafts') {
+      body = (D.sched.length ? PS.sec('nw/cal', 'ठरवलेल्या पोस्ट') + D.sched.map((s) => `<div class="ps-drow">${I('nw/cal', 32)}<span><b>${esc((s.posts[0].text || (s.posts[0].card || {}).big || 'पोस्ट').slice(0, 50))}</b><small>${new Date(s.at).toLocaleString('mr-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} ला जाईल</small></span><button class="ps-chip xs" onclick="PS.cancelSched('${s.id}')">रद्द</button></div>`).join('') : '') +
+        PS.sec('nw/l_note', 'मसुदे') + (D.drafts.length ? D.drafts.map((d) => `<div class="ps-drow" onclick="PS.compose({draft:'${d.id}'})">${I(({ card: 'p_card', poll: 'vd/g_poll', thread: 'p_thread', voice: 'nw/mic', ba: 'p_ba', help: 'r_namaste', photo: 'nw/l_photo' })[d.c.type] || 'nw/n_quote', 32)}<span><b>${esc((d.c.text || d.c.parts && d.c.parts[0] || (d.c.card || {}).big || 'मसुदा').slice(0, 50) || 'मसुदा')}</b><small>${ago(d.t)} पूर्वी जतन</small></span><button class="ps-chip xs" onclick="event.stopPropagation();PS.delDraft('${d.id}')">${I('nw/b_trash', 14)}</button></div>`).join('') : PS.empty('nw/l_note', 'मसुदे नाहीत', 'पोस्ट लिहिताना "मसुदा" दाबलं की इथे जपली जाते'));
+    }
+    if (sub === 'follows') body = D.follows.length ? D.follows.map((u) => PS.userRow(u)).join('') : PS.empty('mu/group', 'अजून कोणाला जोडलं नाही');
+    return PS.head('याद्या व सेव्ह', 'फक्त तुम्हाला दिसतं') + tabs + `<div class="ps-panel pad lists">${body}</div>`;
+  };
+  PS.cancelSched = (id) => { D.sched = D.sched.filter((s) => s.id !== id); PS.save(); toast('ठरवलेली पोस्ट रद्द केली'); PS.render(); };
+  PS.delDraft = (id) => { if (!confirm('हा मसुदा हटवायचा?')) return; D.drafts = D.drafts.filter((d) => d.id !== id); PS.save(); PS.render(); };
+  V.list = (id) => {
+    const l = D.lists.find((x) => x.id === id); if (!l) return PS.head('यादी') + PS.empty('p_list', 'यादी सापडली नाही');
+    const ps = visible().filter((p) => l.m.includes(p.u) && !(p.thread && p.part > 1));
+    return PS.head(esc(l.n), MR(l.m.length) + ' जण' + (l.priv ? ' • खाजगी' : ''), PS.rb('nw/b_edit', 'यादी बदला', `PS.editList('${id}')`)) + `<div class="ps-panel">${ps.length ? ps.map((p) => PS.card(p)).join('') : PS.empty('p_list', 'या यादीतल्या लोकांच्या पोस्ट नाहीत', 'यादीत लोक जोडा')}</div>`;
+  };
+  PS.newList = (u) => PS.editList(null, u);
+  PS.editList = (id, preU) => {
+    const l = id ? D.lists.find((x) => x.id === id) : { n: '', m: preU ? [preU] : [], priv: 0 };
+    PS.sheet(id ? 'यादी बदला' : 'नवी यादी', `<input id="psLn" class="ps-in" maxlength="30" placeholder="यादीचं नाव" value="${esc(l.n)}"><label class="ps-check"><input id="psLp" type="checkbox" ${l.priv ? 'checked' : ''}>खाजगी — फक्त मला दिसेल</label>
+<div class="ps-picks">${Object.keys(DATA.users).filter((u) => !D.blocked.includes(u)).map((u) => `<label>${PS.av(u, 34)}<span><b>${esc(DATA.users[u].name)}</b><small>@${esc(DATA.users[u].h)}</small></span><input type="checkbox" value="${u}" ${l.m.includes(u) ? 'checked' : ''}></label>`).join('')}</div>
+<div class="ps-two">${id ? `<button class="ps-btn ghost" onclick="PS.delList('${id}')">${I('nw/b_trash', 22)}हटवा</button>` : ''}<button class="ps-btn grad" onclick="PS.saveList('${id || ''}')">${I('nw/b_check', 22)}जतन करा</button></div>`);
+  };
+  PS.saveList = (id) => {
+    const n = document.getElementById('psLn').value.trim(); if (!n) { toast('यादीला नाव द्या'); return; }
+    const m = Array.from(document.querySelectorAll('#psSheet .ps-picks input:checked')).map((x) => x.value); const priv = document.getElementById('psLp').checked ? 1 : 0;
+    if (id) Object.assign(D.lists.find((x) => x.id === id), { n, m, priv }); else D.lists.push({ id: uid('l'), n, m, priv, ic: 'p_list' });
+    PS.save(); PS.closeSheet(); toast('यादी जतन केली'); PS.render();
+  };
+  PS.delList = (id) => { if (!confirm('ही यादी हटवायची?')) return; D.lists = D.lists.filter((x) => x.id !== id); PS.save(); PS.closeSheet(); if (!PS.back()) PS.home(); };
+
+  // ---------- सुरक्षा व सेटिंग ----------
+  PS.setFlag = (key) => { D.set[key] = D.set[key] ? 0 : 1; PS.save(); PS.dirty(); PS.render(); };
+  PS.setLimit = (m) => { D.set.limit = m; PS.save(); PS.render(); };
+  PS.addMute = () => { const i = document.getElementById('psMw'); const w = (i.value || '').trim(); if (!w) return; if (!D.muted.includes(w)) D.muted.push(w); PS.save(); PS.dirty(); PS.render(); };
+  PS.rmMute = (w) => { D.muted = D.muted.filter((x) => x !== w); PS.save(); PS.dirty(); PS.render(); };
+  PS.unblock = (u) => { D.blocked = D.blocked.filter((x) => x !== u); PS.save(); PS.dirty(); toast('ब्लॉक काढला'); PS.render(); };
+  PS.unhideAll = () => { D.hidden = []; PS.save(); PS.dirty(); toast('लपवलेल्या पोस्ट परत आल्या'); PS.render(); };
+  V.safety = () => {
+    const s = D.set; const used = D.usage.d === PS.today() ? Math.round(D.usage.s / 60) : 0;
+    const t = (key, ic, title, sub) => PS.row(ic, title, sub, PS.tog(s[key], `PS.setFlag('${key}')`, title));
+    return PS.head('सुरक्षा व सेटिंग', 'तुमच्या पोस्ट, तुमचे नियम') + `<div class="ps-panel pad set">
+${PS.sec('', 'एखादी पोस्ट नको असेल तर')}<div class="ps-grid3"><div>${I('p_hide', 40)}<b>लपवा</b><small>फीडमधून काढा</small></div><div>${I('mu/m_flag', 40)}<b>तक्रार</b><small>नाव गुप्त राहतं</small></div><div>${I('p_block', 40)}<b>ब्लॉक</b><small>पुन्हा दिसणार नाही</small></div></div><p class="ps-p">पोस्टच्या ⋯ मेनूमधून हे करता येतं.</p>
+${PS.sec('p_mute', 'नको असलेले शब्द')}<div class="ps-chips nopad wrap">${D.muted.map((w) => `<button class="ps-chip" onclick="PS.rmMute('${jsq(w)}')">${esc(w)} ✕</button>`).join('')}</div><form class="ps-addw" onsubmit="event.preventDefault();PS.addMute()"><input id="psMw" class="ps-in" maxlength="20" placeholder="शब्द लिहा (उदा. जाहिरात)"><button class="ps-btn grad sm">${I('nw/b_plus', 18)}जोडा</button></form>
+${PS.sec('nw/m_shield', 'माझे नियम')}<div class="ps-card0">
+${PS.row('nw/chat', 'नव्या पोस्टवर कोण उत्तर देऊ शकतं', { all: 'सगळे', people: 'मी जोडलेले', none: 'कोणी नाही' }[s.reply], '', "PS.D.set.reply={all:'people',people:'none',none:'all'}[PS.D.set.reply];PS.save();PS.render()")}
+${PS.row(s.vis === 'all' ? 'nw/b_globe' : 'mu/group', 'नव्या पोस्ट कोण पाहू शकतं', s.vis === 'all' ? 'सगळे' : 'मी जोडलेले', '', "PS.D.set.vis=PS.D.set.vis==='all'?'people':'all';PS.save();PS.render()")}
+${t('hideCounts', 'nw/b_heart', 'माझ्या पोस्टचे आकडे लपवा', 'फक्त मला दिसतील')}${t('noDl', 'nw/b_download', 'माझे फोटो डाउनलोड बंद', 'इतरांना सेव्ह करता येणार नाहीत')}
+${t('blur', 'p_hide', 'संवेदनशील फोटो धूसर दाखवा', 'दाबल्यावरच दिसतील')}${t('kids', 'vd/v_kids', 'मुलांसाठी सुरक्षित मोड', 'वाईट शब्द व संवेदनशील पोस्ट लपतात')}${t('big', 'nw/n_dict', 'मोठी अक्षरं', 'आजी-आजोबांसाठी वाचायला सोपं')}</div>
+${PS.sec('p_chai', 'शांत फीड')}<div class="ps-card0">${t('quiet', 'p_chai', '"आज इतकंच" खूण', 'नवीन पोस्ट संपल्या की फीडमध्ये सांगतो')}
+<div class="ps-row">${I('nw/b_clock', 32)}<span><b>रोजची वेळ मर्यादा</b><small>आज ${MR(used)} मिनिटं पोस्ट बघितल्या</small></span></div><div class="ps-chips nopad">${[[0, 'बंद'], [15, '१५ मि'], [30, '३० मि'], [60, '१ तास']].map(([m, l]) => PS.chip('', l, s.limit === m, `PS.setLimit(${m})`)).join('')}</div></div>
+${PS.sec('p_block', 'लपवलेलं व ब्लॉक')}<div class="ps-card0">${PS.row('p_hide', 'लपवलेल्या पोस्ट', MR(D.hidden.length) + ' पोस्ट', D.hidden.length ? `<button class="ps-chip xs" onclick="PS.unhideAll()">परत आणा</button>` : '')}
+${D.blocked.length ? D.blocked.map((u) => `<div class="ps-row">${PS.av(u, 32)}<span><b>${esc(PS.user(u).name)}</b><small>@${esc(PS.user(u).h)}</small></span><button class="ps-chip xs" onclick="PS.unblock('${u}')">ब्लॉक काढा</button></div>`).join('') : PS.row('p_block', 'ब्लॉक केलेले', 'कोणी नाही', '')}</div>
+<p class="ps-p">पोस्ट, फोटो व आवाज सध्या याच फोनमध्ये जपले जातात. टिटवीचा सर्व्हर जोडल्यावर तुमच्या लोकांपर्यंत पोहोचतील.</p></div>`;
+  };
+
+  // ---------- आकडेवारी ----------
+  V.insights = (id) => {
+    const p = PS.get(id); if (!p) return PS.head('आकडेवारी') + PS.empty('vd/v_chart', 'पोस्ट सापडली नाही');
+    const c = PS.cnt(p); const max = Math.max(1, ...Object.values(c.x));
+    const tile = (ic, n, l) => `<div>${I(ic, 30)}<b>${k(n)}</b><small>${l}</small></div>`;
+    return PS.head('पोस्टची आकडेवारी', PS.mine(p) ? 'फक्त तुम्हाला दिसते' : esc(PS.user(p.u).name) + ' यांची पोस्ट') + `<div class="ps-panel pad">${PS.quoteBox(p)}
+<div class="ps-tiles">${tile('p_views', c.v, 'जणांनी पाहिलं')}${tile('nw/b_heart', c.tot, 'प्रतिक्रिया')}${tile('nw/chat', c.r, 'उत्तरं')}${tile('p_repost', c.rp, 'पुन्हा पोस्ट')}${tile('p_quote', c.q, 'टीपसह')}${tile('nw/bmk', c.s, 'सेव्ह')}</div>
+${PS.sec('nw/b_heart', 'प्रतिक्रिया')}${DATA.rx.map(([key, ic, l]) => `<div class="ps-bar">${I(ic, 26)}<span>${l}</span><i><em style="width:${Math.round(c.x[key] * 100 / max)}%"></em></i><b>${k(c.x[key])}</b></div>`).join('')}
+${PS.mine(p) ? `<div class="ps-tip">${I('vd/v_chart', 24)}<span>आत्ता या फोनवरच्या आकड्यांवरून. टिटवीचा सर्व्हर जोडल्यावर इतर लोकांचे आकडेही इथे दिसतील.</span></div>` : ''}</div>`;
+  };
+
+  // ---------- गावकऱ्यांच्या टिपा ----------
+  PS.rateNote = (nid, v) => { D.noteR[nid] = v; PS.save(); toast('धन्यवाद! तुमचं मत नोंदवलं'); PS.render(); };
+  V.notes = (pid) => {
+    const p = pid ? PS.get(pid) : null;
+    const form = p ? `${PS.sec('nw/b_edit', 'या पोस्टवर टीप लिहा')}${PS.quoteBox(p)}<textarea id="psNt" class="ps-ta sm" maxlength="400" placeholder="खरी माहिती काय आहे? सोप्या शब्दांत, कोणाचाही अपमान न करता."></textarea><input id="psNs" class="ps-in" maxlength="120" placeholder="पुरावा / स्रोत (उदा. ग्रामपंचायतीची सूचना, अधिकृत साइट)"><button class="ps-btn grad wide" onclick="PS.sendNote('${pid}')">${I('p_note', 24)}टीप पाठवा</button>` : '';
+    const need = Object.keys(DATA.notes || {}).map((n) => [n, DATA.notes[n]]);
+    return PS.head('गावकऱ्यांच्या टिपा', 'खोट्या पोस्टवर खरी माहिती') + `<div class="ps-panel pad">${form}
+<div class="ps-how">${[['nw/b_edit', 'गावकरी टीप लिहितात', 'पुराव्यासह, सोप्या शब्दांत'], ['mu/group', 'वेगवेगळ्या मतांच्या लोकांनी "उपयोगी" म्हटलं तरच दिसते', 'एका गटाच्या मतावर नाही'], ['nw/n_check', 'न्यूजमधल्या "खरं की खोटं" शी जोडलेली', 'तपासलेली माहिती एकाच ठिकाणी']].map(([ic, t, s]) => PS.row(ic, t, s, '')).join('')}</div>
+${PS.sec('p_note', 'तुमचं मत हवं असलेल्या टिपा')}${need.map(([n, x]) => { const q = PS.get(x.post); return q ? PS.card(q) : ''; }).join('')}
+${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.myNotes.map((n) => `<div class="ps-drow">${I('p_note', 30)}<span><b>${esc(n.text.slice(0, 60))}</b><small>${ago(n.t)} • तपासणीत</small></span></div>`).join('') : ''}
+<button class="ps-btn ghost wide" onclick="window.openTab&&window.openTab('news')">${I('nw/n_check', 24)}न्यूजमध्ये "खरं की खोटं" बघा</button></div>`;
+  };
+  PS.sendNote = (pid) => {
+    const t = (document.getElementById('psNt').value || '').trim(); const s = (document.getElementById('psNs').value || '').trim();
+    if (t.length < 15) { toast('थोडं सविस्तर लिहा (किमान १५ अक्षरं)'); return; } if (!s) { toast('पुरावा / स्रोत लिहा'); return; }
+    D.myNotes.unshift({ id: uid('n'), post: pid, text: t, src: s, t: Date.now() }); PS.save(); toast('टीप पाठवली — तपासणीनंतर दिसेल'); PS.S.arg = null; PS.render();
+  };
+})();
 
 ;
 /* ===== music.js ===== */
@@ -10038,7 +11237,7 @@ window.NW_DATA = {
       const t = today(); const now = new Date(); const [h, m] = (D.routine.time || '06:30').split(':').map(Number);
       if (!D.routine.remind || D.remindShown === t || D.read.date === t || !D.routine.days[now.getDay()]) return;
       if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return;
-      if (document.body.classList.contains('nw-full')) return;
+      if (document.body.classList.contains('nw-full') || document.body.classList.contains('ps-full')) return;
       D.remindShown = t; save();
       toast('आजचा पेपर आला — वर “News” (बातम्या) उघडा');
     } catch (e) {}
@@ -11173,6 +12372,7 @@ window.renderTopHubModule = function renderTopHubModule(tabName) {
     const rm = q('.media-full') || q('.lyrics-view');
     if (rm) { rm.remove(); return true; }
     if (q('#libReader')) { window.libClose && window.libClose(); return true; }
+    if (window.psHandleBack && window.psHandleBack()) return true;
     if (window.nwHandleBack && window.nwHandleBack()) return true;
     if (window.vdHandleBack && window.vdHandleBack()) return true;
     if (window.chnHandleBack && window.chnHandleBack()) return true;
@@ -11264,6 +12464,7 @@ window.openTab = function openTab(tabName) {
   const safeTab = TAB_RENDERERS[tabName] ? tabName : 'chats';
   try { window.vdOnTab && window.vdOnTab(safeTab); } catch {}
   try { window.nwOnTab && window.nwOnTab(safeTab); } catch {}
+  try { window.psOnTab && window.psOnTab(safeTab); } catch {}
   try {
     localStorage.setItem('titvi_active_tab_v1', safeTab);
   } catch {}
@@ -11272,7 +12473,7 @@ window.openTab = function openTab(tabName) {
     el.classList.toggle('active', el.dataset.tab === safeTab);
   });
 
-  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full');
+  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full', 'ps-full');
   const view = document.getElementById('mainView');
   if (!view) return;
 

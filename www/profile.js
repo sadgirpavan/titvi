@@ -33,7 +33,7 @@ window.changeChatPin = function changeChatPin() {
 
 window.resetTitviLocalData = function resetTitviLocalData() {
   if (!confirm('स्थानिक चॅट्स, ग्रुप्स, स्टेटस, कॉल्स आणि हब (News, Reels, Posts, Gems) डेटा रीसेट करायचा का?')) return;
-  ['titvi_chats_v1', 'titvi_chats_v2', 'titvi_groups_v1', 'titvi_groups_v3', 'titvi_status_v1', 'titvi_calls_v1', 'titvi_top_hub_v1', 'titvi_games_state_v1', 'titvi_ai_messages_v1', 'titvi_posts_v2', 'titvi_video_v1', 'titvi_news_v1'].forEach((k) => localStorage.removeItem(k));
+  ['titvi_chats_v1', 'titvi_chats_v2', 'titvi_groups_v1', 'titvi_groups_v3', 'titvi_status_v1', 'titvi_calls_v1', 'titvi_top_hub_v1', 'titvi_games_state_v1', 'titvi_ai_messages_v1', 'titvi_posts_v2', 'titvi_posts_v3', 'titvi_video_v1', 'titvi_news_v1'].forEach((k) => localStorage.removeItem(k));
   alert('डेटा रीसेट झाला.');
   // Reload so every module re-reads its (now default) data instead of keeping old data in memory.
   location.reload();

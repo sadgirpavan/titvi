@@ -54,6 +54,7 @@ window.openTab = function openTab(tabName) {
   const safeTab = TAB_RENDERERS[tabName] ? tabName : 'chats';
   try { window.vdOnTab && window.vdOnTab(safeTab); } catch {}
   try { window.nwOnTab && window.nwOnTab(safeTab); } catch {}
+  try { window.psOnTab && window.psOnTab(safeTab); } catch {}
   try {
     localStorage.setItem('titvi_active_tab_v1', safeTab);
   } catch {}
@@ -62,7 +63,7 @@ window.openTab = function openTab(tabName) {
     el.classList.toggle('active', el.dataset.tab === safeTab);
   });
 
-  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full');
+  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full', 'ps-full');
   const view = document.getElementById('mainView');
   if (!view) return;
 

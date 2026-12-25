@@ -203,6 +203,15 @@
   setInterval(deliverScheduled, 20000);
   setTimeout(deliverScheduled, 1500);
 
+  // पोस्ट विभागातून चॅटमध्ये पाठवणं
+  window.titviChatList = () => chats.filter((c) => !c.locked).map((c) => ({ id: c.id, name: c.name, avatar: c.avatar || '', initials: c.initials || '' }));
+  window.titviSendToChat = (id, text) => {
+    const chat = chats.find((c) => c.id === id); if (!chat || !text) return false;
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    chat.messages.push({ id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 5), from: 'me', text, time: now });
+    chat.time = now; saveChats(); return true;
+  };
+
   window.sendChatMessage = (e) => {
     e.preventDefault();
     const input = document.getElementById('chatMsgInput');
