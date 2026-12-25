@@ -44,7 +44,7 @@ const TAB_RENDERERS = {
   games: () => callRenderer('renderGamesModule'),
   ai: () => callRenderer('renderAiModule'),
   // The top hub's function is named renderTopHubModule in tophub.js.
-  news: () => callRenderer('renderTopHubModule', 'news'),
+  news: () => callRenderer('renderNewsModule') || callRenderer('renderTopHubModule', 'news'),
   channel: () => callRenderer('renderVideoModule') || callRenderer('renderChannelsModule'),
   reel: () => callRenderer('renderTopHubModule', 'reel'),
   gems: () => callRenderer('renderTopHubModule', 'gems')
@@ -53,6 +53,7 @@ const TAB_RENDERERS = {
 window.openTab = function openTab(tabName) {
   const safeTab = TAB_RENDERERS[tabName] ? tabName : 'chats';
   try { window.vdOnTab && window.vdOnTab(safeTab); } catch {}
+  try { window.nwOnTab && window.nwOnTab(safeTab); } catch {}
   try {
     localStorage.setItem('titvi_active_tab_v1', safeTab);
   } catch {}
@@ -61,7 +62,7 @@ window.openTab = function openTab(tabName) {
     el.classList.toggle('active', el.dataset.tab === safeTab);
   });
 
-  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full');
+  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full');
   const view = document.getElementById('mainView');
   if (!view) return;
 

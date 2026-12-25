@@ -266,7 +266,7 @@ function nameInitials(name, len = 2) {
     const lang = window.getAppLang ? window.getAppLang() : 'mr';
     const i = IDX[lang];
     // चॅनल (व्हिडिओ), म्युझिक व लायब्ररी पूर्ण मराठीत आहेत — तिथे एखादाच शब्द बदलू नका (मिश्र भाषा होते)
-    const SKIP = '.vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet, .lb-wrap, #lbSheet';
+    const SKIP = '.nw-wrap, #nwSheet, .vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet, .lb-wrap, #lbSheet';
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -3905,7 +3905,7 @@ window.changeChatPin = function changeChatPin() {
 
 window.resetTitviLocalData = function resetTitviLocalData() {
   if (!confirm('स्थानिक चॅट्स, ग्रुप्स, स्टेटस, कॉल्स आणि हब (News, Reels, Posts, Gems) डेटा रीसेट करायचा का?')) return;
-  ['titvi_chats_v1', 'titvi_chats_v2', 'titvi_groups_v1', 'titvi_groups_v3', 'titvi_status_v1', 'titvi_calls_v1', 'titvi_top_hub_v1', 'titvi_games_state_v1', 'titvi_ai_messages_v1', 'titvi_posts_v2', 'titvi_video_v1'].forEach((k) => localStorage.removeItem(k));
+  ['titvi_chats_v1', 'titvi_chats_v2', 'titvi_groups_v1', 'titvi_groups_v3', 'titvi_status_v1', 'titvi_calls_v1', 'titvi_top_hub_v1', 'titvi_games_state_v1', 'titvi_ai_messages_v1', 'titvi_posts_v2', 'titvi_video_v1', 'titvi_news_v1'].forEach((k) => localStorage.removeItem(k));
   alert('डेटा रीसेट झाला.');
   // Reload so every module re-reads its (now default) data instead of keeping old data in memory.
   location.reload();
@@ -9584,6 +9584,935 @@ window.VD_DATA = {"channels":[{"id":"sai","name":"साई अकॅडमी �
 })();
 
 ;
+/* ===== news-data.js ===== */
+// टिटवी न्यूज — डेटा: पेपर स्टँड (अधिकृत साइट), टिटवी साप्ताहिकाचा नमुना अंक, बाजारभाव (नमुना), दिनविशेष, कोडी
+window.NW_DATA = {
+  // अधिकृत साइटच उघडतात; पानं ॲपमध्ये कॉपी होत नाहीत
+  papers: [
+    { id: 'lokmat', name: 'लोकमत', s: 'लो', lang: 'mr', url: 'https://epaper.lokmat.com', ed: ['जळगाव', 'नाशिक', 'अहमदनगर', 'औरंगाबाद', 'पुणे', 'मुंबई', 'नागपूर', 'कोल्हापूर'] },
+    { id: 'sakal', name: 'सकाळ', s: 'स', lang: 'mr', url: 'https://www.esakal.com', ed: ['पुणे', 'मुंबई', 'नाशिक', 'जळगाव', 'कोल्हापूर', 'सोलापूर', 'नागपूर'] },
+    { id: 'mata', name: 'महाराष्ट्र टाइम्स', s: 'मटा', lang: 'mr', url: 'https://maharashtratimes.com', ed: ['मुंबई', 'पुणे', 'ठाणे', 'नाशिक', 'औरंगाबाद', 'नागपूर'] },
+    { id: 'loksatta', name: 'लोकसत्ता', s: 'लोस', lang: 'mr', url: 'https://www.loksatta.com', ed: ['मुंबई', 'पुणे', 'नागपूर', 'अहमदनगर'] },
+    { id: 'pudhari', name: 'पुढारी', s: 'पु', lang: 'mr', url: 'https://pudhari.news', ed: ['कोल्हापूर', 'पुणे', 'सांगली', 'सोलापूर', 'औरंगाबाद'] },
+    { id: 'divya', name: 'दिव्य मराठी', s: 'दि', lang: 'mr', url: 'https://divyamarathi.bhaskar.com', ed: ['औरंगाबाद', 'नाशिक', 'जळगाव', 'अहमदनगर', 'सोलापूर'] },
+    { id: 'punya', name: 'पुण्यनगरी', s: 'पुन', lang: 'mr', url: 'https://www.epunyanagari.com', ed: ['मुंबई', 'पुणे', 'नाशिक'] },
+    { id: 'tarun', name: 'तरुण भारत', s: 'त', lang: 'mr', url: 'https://epaper.tarunbharat.com', ed: ['बेळगाव', 'कोल्हापूर', 'सांगली', 'गोवा'] }
+  ],
+  districts: ['जळगाव', 'नाशिक', 'धुळे', 'नंदुरबार', 'अहमदनगर', 'पुणे', 'मुंबई', 'ठाणे', 'औरंगाबाद', 'जालना', 'बीड', 'लातूर', 'सोलापूर', 'कोल्हापूर', 'सांगली', 'सातारा', 'नागपूर', 'अमरावती', 'अकोला', 'बुलढाणा'],
+
+  // टिटवी — गावाचा साप्ताहिक (दर मंगळवारी). बातम्या, नावं आणि दर नमुना आहेत.
+  issue: {
+    no: '१५६', date: 'मंगळवार, २२ डिसेंबर २०२६', next: 'मंगळवार, २९ डिसेंबर', place: 'चोपडा', pages: 8,
+    p1: {
+      lead: { kicker: 'गावखबर', title: 'गावात नवं जलशुद्धीकरण केंद्र सुरू; शुद्ध पाणी आता गावातच', sub: 'विद्यार्थी व वृद्धांना दिलासा; केंद्र सकाळी ६ ते रात्री ९ सुरू राहणार', photo: 'ph_ro', cap: 'चोपडा: जलशुद्धीकरण केंद्राच्या उद्घाटनावेळी सरपंच व ग्रामस्थ. (छाया: टिटवी)',
+        text: 'ग्रामपंचायतीच्या पुढाकाराने गावात नवं जलशुद्धीकरण केंद्र उभारण्यात आलं असून त्याचं उद्घाटन रविवारी झालं. केंद्र रोज सकाळी सहा ते रात्री नऊ या वेळेत सुरू राहील. उन्हाळ्यात दूषित पाण्यामुळे होणारे आजार टाळण्यासाठी हे केंद्र महत्त्वाचं ठरेल, असं सरपंचांनी सांगितलं. पाण्याचे दर ग्रामपंचायत लवकरच जाहीर करणार आहे.' },
+      thalak: [['शेती', 'कांदा लागवडीसाठी अनुदान अर्ज सुरू'], ['जत्रा', 'खंडोबा जत्रा ५ जानेवारीपासून'], ['शिक्षण', 'शिष्यवृत्ती अर्ज सुरू'], ['रस्ता', 'अडावद रस्त्याचं काम प्रगतीपथावर']],
+      sheti: { title: 'कापूस व सोयाबीनला चांगला भाव, शेतकरी आनंदी', photo: 'ph_cotton', text: 'यंदा पावसाने साथ दिल्याने कापसाचं उत्पादन वाढलं आहे. सोयाबीनची आवकही चांगली आहे.' },
+      jatra: { title: 'खंडोबा जत्रा ५ जानेवारीपासून, जय्यत तयारी सुरू', photo: 'ph_temple', text: 'मंदिराच्या यात्रेनिमित्त होणाऱ्या जत्रेत दुकानं, पाळणे, कुस्त्यांचा थाट असणार आहे. गावात स्वच्छता मोहीम सुरू झाली आहे.' },
+      gav: [['रस्ता दुरुस्ती', 'अडावद रस्त्यावरील खड्डे बुजवण्याचं काम ग्रामपंचायतीने सुरू केलं.'], ['शाळा', 'जि. प. शाळेत मोफत वह्या वाटपाचा कार्यक्रम पार पडला.'], ['महिला बचत गट', 'सावित्री बचत गटाला शासकीय योजना मंजूर.']],
+      letter: ['गावात शुद्ध पाणी मिळाल्याने आमच्या कुटुंबाला मोठा दिलासा मिळाला आहे.', 'अनिल मोरे, अडावद']
+    },
+    p2: {
+      lead: { title: 'सरपंचांनी ग्रामसभेत घेतला पाणी व रस्त्याचा आढावा', sub: 'ग्रामस्थांच्या तक्रारींवर तातडीच्या सूचना; पुढील कामांचं नियोजन', photo: 'ph_sabha2', cap: 'चोपडा: ग्रामसभेत पाणी व रस्त्याच्या प्रश्नांवर चर्चा करताना सरपंच व ग्रामस्थ. (छाया: टिटवी)',
+        text: 'सरपंचांच्या अध्यक्षतेखाली रविवारी ग्रामसभा पार पडली. गावातील शेकडो ग्रामस्थ, महिला बचत गटाच्या सदस्य आणि युवकांनी मोठ्या संख्येने हजेरी लावली. पाणीपुरवठा योजनेची प्रगती, रस्ता दुरुस्ती, स्वच्छता अभियान आणि शाळा-आरोग्य यावर चर्चा झाली.' },
+      pani: { title: 'पाणीपुरवठा वेळापत्रक जाहीर: सकाळी ७ ते ९', photo: 'ph_tap', cap: 'सार्वजनिक नळावर पाणी भरताना ग्रामस्थ.', text: 'सकाळी ७ ते ९ आणि सायंकाळी ५ ते ७ या वेळेत पाणी मिळेल. टँकर सेवा तात्पुरती थांबवली जाणार आहे.' },
+      rasta: { title: 'अडावद रस्त्याची दुरुस्ती सुरू, खड्डे बुजवण्याचं काम', photo: 'ph_roadwork', cap: 'रस्त्यावर मुरूम व खडी टाकण्याचं काम.', text: 'दोन किलोमीटर रस्त्याच्या दुरुस्तीला सुरुवात झाली. पावसाचं पाणी साचू नये म्हणून नाले साफ केले जात आहेत.' },
+      tharav: ['पाणीपुरवठा देखभाल समिती गठित करावी.', 'रस्ता दुरुस्तीसाठी निधी मंजूर.', 'दर महिन्याला गाव स्वच्छतेसाठी श्रमदान.', 'अंगणवाडी व शाळा दुरुस्तीचा प्रस्ताव पाठवावा.'],
+      sheti: { title: 'सोयाबीनची काढणी अंतिम टप्प्यात, भाव स्थिर', photo: 'ph_soyleaf' },
+      shala: { title: 'जि. प. शाळेत वाचन स्पर्धा उत्साहात', photo: 'ph_reading', text: '४० विद्यार्थ्यांचा सहभाग' }
+    },
+    p3: {
+      lead: { title: 'जत्रा, उत्सव, शाळा आणि क्रीडा: गावाचा आनंद द्विगुणित', sub: 'खंडोबा जत्रेत गर्दी, शाळेत स्नेहसंमेलनाची तयारी; कबड्डीत युवा संघ उपांत्य फेरीत', photo: 'ph_jatra', cap: 'चोपडा: खंडोबा मंदिर जत्रेत भाविकांची गर्दी. (छाया: टिटवी)',
+        text: 'गावातील श्री खंडोबा मंदिराची वार्षिक जत्रा उत्साहात पार पडली. तीन दिवस चाललेल्या या जत्रेत पंचक्रोशीतील भाविकांनी दर्शन घेतलं. पाळणे, दुकानं आणि कुस्त्यांचा थाट होता.' },
+      thalak: [['जत्रा', 'भाविकांची मोठी उपस्थिती'], ['उत्सव', 'भजन मंडळाचा सत्कार'], ['शाळा', 'स्नेहसंमेलन ५ जानेवारीपासून'], ['क्रीडा', 'कबड्डीत गावाचा संघ उपांत्य फेरीत']],
+      utsav: { title: 'भजन-कीर्तनाने दुमदुमलं मंदिर', photo: 'ph_bhajan', cap: 'ग्रामदेवतेच्या उत्सवात भजन. (छाया: टिटवी)' },
+      shala: { title: 'स्नेहसंमेलनाची तयारी जोरात', photo: 'ph_school', cap: 'सरावात मग्न विद्यार्थी. (छाया: टिटवी)' },
+      krida: { title: 'कबड्डीत चोपड्याचा थरारक विजय, युवा संघ उपांत्य फेरीत', photo: 'ph_kabaddi', cap: 'चढाई करताना गावाचा खेळाडू. (छाया: टिटवी)', text: 'तालुकास्तरीय स्पर्धेत शेवटच्या पाच मिनिटांत केलेल्या चढाईमुळे सामना रंगला.' },
+      nikal: [['कबड्डी', 'चोपडा ३२ – २८ अडावद'], ['खो-खो', 'जि. प. शाळा विजयी'], ['धावणे', '१०० मी. — अथर्व प्रथम'], ['लांब उडी', 'स्नेहा द्वितीय']],
+      letter: ['जत्रेत मुलांसाठी पाळणे आणि दुकानं खूप छान होती, गावाची शान वाढली.', 'लक्ष्मण शिंदे']
+    },
+    p4: {
+      letters: [['गावातील पाणी प्रश्नाकडे लक्ष दिल्याबद्दल सरपंचांचे आभार. योजना पूर्ण झाली तर गावाचा प्रश्न कायमचा सुटेल.', 'गणपत शिंदे, अडावद', '१२८'], ['मंडी भावाची माहिती वेळेत मिळते, त्यामुळे विक्रीचा निर्णय घ्यायला मदत होते.', 'सविता जाधव, चोपडा', '१२९'], ['जत्रेची बातमी वाचून आनंद झाला. सर्वांनी मिळून जत्रा यशस्वी करूया.', 'बाळासाहेब पवार, धानोरा', '१३०']],
+      ads: [['m_tractor', 'ट्रॅक्टर विकणे', '२०२१ मॉडेल, चांगल्या स्थितीत, सर्व कागदपत्रं पूर्ण.'], ['l_sprout', 'शेतमजूर हवे आहेत', 'शेतीकामासाठी २ शेतमजूर हवे. राहण्याची सोय आहे.'], ['n_house', 'कृषी सेवा केंद्र', 'खतं, बियाणं, कीटकनाशकं, अवजारं मिळतील.'], ['m_phone', 'मोबाईल दुरुस्ती', 'सर्व प्रकारची मोबाईल दुरुस्ती व रिचार्ज.']],
+      shok: { name: 'कै. दगडू रामभाऊ महाजन', age: '८४', text: 'दशक्रिया विधी: मंगळवार, २९ डिसेंबर, सकाळी ९ वा. त्यांच्या आत्म्यास शांती लाभो.', from: 'समस्त महाजन परिवार, चोपडा', photo: 'ph_elder' },
+      suchana: [['ग्रामसभा सूचना', '३० डिसेंबर रोजी सकाळी ११ वा. ग्रामपंचायत कार्यालयात ग्रामसभा. सर्वांनी उपस्थित राहावं.', 'सरपंच'], ['पाणी दुरुस्ती', '२६ ते २८ डिसेंबर पाइपलाइन दुरुस्तीमुळे पाणीपुरवठा वेळेत होणार नाही.', 'पाणीपुरवठा विभाग'], ['रस्ता बंद', 'पुलाच्या कामामुळे २७ डिसेंबर रोजी सकाळी १० ते सायं. ५ वाहतूक बंद.', 'ग्रामपंचायत']]
+    },
+    // बातमी पान (पूर्ण बातमी)
+    story: {
+      kicker: 'गावातील बातमी', title: 'सरपंचांनी गावासाठी घेतला पाणीपुरवठा योजनेचा आढावा', sub: 'पाणीटंचाईवर मात करण्यासाठी विहीर खोलीकरण, पाइपलाइन दुरुस्तीला प्राधान्य; ग्रामसभेत निर्णय',
+      by: 'टिटवी प्रतिनिधी, चोपडा', date: '२२ डिसेंबर २०२६', min: '३', photo: 'ph_sabha2', cap: 'चोपडा: ग्रामसभेत पाणीपुरवठ्यावर चर्चा करताना सरपंच व ग्रामस्थ. (छायाचित्र: टिटवी)',
+      paras: ['टिटवी प्रतिनिधी, चोपडा: गावातील वाढत्या पाणीटंचाईच्या पार्श्वभूमीवर सरपंचांनी पाणीपुरवठा योजनेचा सविस्तर आढावा घेतला. ग्रामपंचायत सभागृहात झालेल्या या बैठकीला मोठ्या संख्येने ग्रामस्थ उपस्थित होते.', 'मुख्य विहिरीचं खोलीकरण, जुन्या पाइपलाइनची दुरुस्ती आणि नवीन मोटर बसवणं ही कामं प्राधान्याने केली जातील, असं सरपंचांनी सांगितलं. ग्रामस्थांनी पाणी जपून वापरावं, असं आवाहनही त्यांनी केलं.'],
+      decisions: ['विहीर खोलीकरणासाठी तात्काळ मंजुरी व अंदाजपत्रक तयार करण्यास मान्यता.', 'खराब पाइपलाइन दुरुस्ती व नवीन मोटर खरेदीचा प्रस्ताव मंजूर.', 'दर आठवड्याला पाणीपुरवठ्याचा आढावा घेण्यासाठी समिती.', '“पाणी वाचवा, गाव वाचवा” जनजागृती मोहीम.'],
+      next: 'संबंधित विभागाकडे प्रस्ताव पाठवला जाईल. मंजुरी मिळताच खोलीकरणाचं काम सुरू होईल, त्यामुळे उन्हाळ्यातही नियमित पाणी मिळेल, अशी अपेक्षा ग्रामस्थांनी व्यक्त केली.',
+      glance: [['विहीर खोलीकरण', '३० फूट'], ['पाइपलाइन दुरुस्ती', '२.५ किमी'], ['नवीन मोटर', '१० एचपी']],
+      tags: ['चोपडा', 'पाणीपुरवठा', 'ग्रामसभा', 'सरपंच']
+    }
+  },
+  // शब्दार्थ (बातमीतल्या शब्दावर बोट ठेवल्यावर)
+  dict: {
+    'आढावा': 'एखाद्या कामाची सद्यस्थिती तपासणं.', 'पार्श्वभूमी': 'एखादी गोष्ट घडण्यामागची परिस्थिती.', 'खोलीकरण': 'विहीर किंवा तलाव अधिक खोल करणं.',
+    'अंदाजपत्रक': 'कामासाठी लागणाऱ्या खर्चाचा आधी केलेला हिशोब.', 'जनजागृती': 'लोकांना एखाद्या विषयाची माहिती देऊन सावध करणं.', 'आवाहन': 'लोकांना एखादी गोष्ट करण्याची विनंती.',
+    'प्राधान्याने': 'सगळ्यात आधी, महत्त्व देऊन.', 'हमीभाव': 'सरकारने पिकासाठी ठरवलेली किमान खरेदी किंमत.', 'सद्यस्थिती': 'सध्याची परिस्थिती.'
+  },
+  // मंडी भाव — नमुना दर (खरे दर बाजार समितीकडून)
+  mandi: [['सोयाबीन', 4560, 4890, 4720, 'l_sprout'], ['कापूस', 6850, 7120, 7010, 'l_sprout'], ['कांदा', 1400, 1650, 1520, 'g_rupee'], ['गहू', 2275, 2350, 2310, 'l_sprout'], ['हरभरा', 5200, 5600, 5410, 'l_sprout'], ['ज्वारी', 3100, 3290, 3190, 'l_sprout']],
+  // दिनविशेष (MM-DD)
+  dinvishesh: {
+    '01-03': [['आज', 'सावित्रीबाई फुले जयंती']], '01-12': [['आज', 'स्वामी विवेकानंद जयंती; राष्ट्रीय युवा दिन']], '01-23': [['आज', 'नेताजी सुभाषचंद्र बोस जयंती']],
+    '01-26': [['आज', 'प्रजासत्ताक दिन']], '01-30': [['आज', 'महात्मा गांधी पुण्यतिथी; हुतात्मा दिन']], '02-19': [['आज', 'छत्रपती शिवाजी महाराज जयंती']],
+    '02-27': [['आज', 'मराठी भाषा गौरव दिन (कुसुमाग्रज जयंती)']], '02-28': [['आज', 'राष्ट्रीय विज्ञान दिन']], '03-08': [['आज', 'जागतिक महिला दिन']],
+    '03-22': [['आज', 'जागतिक जल दिन']], '04-14': [['आज', 'डॉ. बाबासाहेब आंबेडकर जयंती']], '05-01': [['आज', 'महाराष्ट्र दिन; कामगार दिन']],
+    '06-05': [['आज', 'जागतिक पर्यावरण दिन']], '06-21': [['आज', 'आंतरराष्ट्रीय योग दिन']], '07-01': [['आज', 'कृषी दिन (वसंतराव नाईक जयंती)']],
+    '08-15': [['आज', 'स्वातंत्र्य दिन']], '09-05': [['आज', 'शिक्षक दिन']], '10-02': [['आज', 'महात्मा गांधी जयंती']],
+    '10-31': [['आज', 'राष्ट्रीय एकता दिन (सरदार पटेल जयंती)']], '11-14': [['आज', 'बालदिन']], '11-28': [['आज', 'महात्मा फुले पुण्यतिथी']],
+    '12-06': [['आज', 'महापरिनिर्वाण दिन']], '12-25': [['आज', 'नाताळ; सुशासन दिन'], ['१८६१', 'पं. मदन मोहन मालवीय यांचा जन्म'], ['१९२४', 'अटलबिहारी वाजपेयी यांचा जन्म']]
+  },
+  suvichar: ['वाचणारं गाव विचार करतं, आणि विचार करणारं गाव पुढे जातं.', 'पाणी वाचवा, गाव वाचवा.', 'रोज थोडं वाचन, आयुष्यभर शहाणपण.', 'खरी बातमी आधी तपासा, मगच पुढे पाठवा.', 'मेहनतीचं पीक कधी वाया जात नाही.', 'स्वच्छ गाव, निरोगी गाव.', 'प्रश्न विचारणारं गाव जागं असतं.'],
+  words: [['व्यासंग', 'एखाद्या विषयाचा सखोल, सततचा अभ्यास'], ['हमीभाव', 'सरकारने पिकासाठी ठरवलेली किमान खरेदी किंमत'], ['श्रमदान', 'लोकांनी मिळून विनामोबदला केलेलं काम'], ['आढावा', 'एखाद्या कामाची सद्यस्थिती तपासणं'], ['जनजागृती', 'लोकांना माहिती देऊन सावध करणं'], ['ग्रामस्थ', 'गावात राहणारे लोक'], ['उपांत्य', 'अंतिम फेरीच्या आधीची फेरी']],
+  // शब्दकोडं: उत्तर अक्षरांत
+  cross: [['शेतकऱ्याचा कष्टाळू मित्र', 'बैल'], ['पावसाळ्यात शेतात ओरडणारा पक्षी', 'टिटवी'], ['दिवाळीत लावतात तो दिवा', 'पणती'], ['जिथे पीक उगवतं ते', 'शेत'], ['राष्ट्रीय फूल', 'कमळ'], ['पाऊस मोजायचं एकक', 'मिमी']],
+  sudoku: { q: [1, 0, 0, 4, 0, 4, 1, 0, 0, 1, 4, 0, 4, 0, 0, 1], a: [1, 2, 3, 4, 3, 4, 1, 2, 2, 1, 4, 3, 4, 3, 2, 1] },
+  riddles: [['पाय नाहीत तरी चालतं, तोंड नाही तरी बोलतं — काय?', 'घड्याळ'], ['पाण्यात राहतो, पण कधी भिजत नाही — कोण?', 'सावली'], ['दिवसा झोपतं, रात्री जागं — काय?', 'घुबड'], ['जेवढं काढाल तेवढं मोठं होतं — काय?', 'खड्डा']],
+  ads: [
+    { cat: 'नोकरी', ic: 'n_job', lead: 'हिशोबनीस हवा —', text: 'जिनिंग मिल. १२वी पास, संगणकावर हिशोब येणारा. अनुभवाला प्राधान्य.', place: 'अडावद' },
+    { cat: 'नोकरी', ic: 'n_job', lead: 'ट्रॅक्टर चालक पाहिजे —', text: 'रोजंदारी किंवा महिन्याने. परवाना आवश्यक.', place: 'धानोरा' },
+    { cat: 'अवजारं', ic: 'm_tractor', lead: 'रोटाव्हेटर भाड्याने —', text: 'दिवसाचा किंवा एकराचा दर ठरवून. चालक सोबत.', place: 'चोपडा' },
+    { cat: 'अवजारं', ic: 'm_tractor', lead: 'फवारणी पंप विकणे —', text: 'सहा महिने वापरलेला, चांगल्या स्थितीत.', place: 'चोपडा' },
+    { cat: 'जमीन-घर', ic: 'n_house', lead: 'प्लॉट विकणे —', text: '२ गुंठे, रस्त्याला लागून, सातबारा स्वच्छ. मध्यस्थ नको.', place: 'धानोरा' },
+    { cat: 'जमीन-घर', ic: 'n_house', lead: 'खोली भाड्याने —', text: 'बसस्थानकाजवळ, विद्यार्थ्यांसाठी योग्य.', place: 'चोपडा' },
+    { cat: 'गाडी', ic: 'n_car', lead: 'मोटारसायकल विकणे —', text: '२०१९ मॉडेल, एकच मालक, कागदपत्रं पूर्ण.', place: 'अडावद' },
+    { cat: 'वधू-वर', ic: 'n_rings', lead: 'वधू-वर सूचक मेळावा —', text: 'रविवार, सकाळी ११ वा., ग्रामपंचायत सभागृह. नाव नोंदणी मोफत.', place: 'चोपडा', big: 1 },
+    { cat: 'हरवलं-सापडलं', ic: 'b_search', lead: 'सापडली: काळी पिशवी, कागदपत्रांसह —', text: 'बसस्थानकावर सापडली. ओळख पटवून घेऊन जावी.', place: 'चोपडा बसस्थानक', dbl: 1 }
+  ],
+  greetings: [
+    { id: 'g1', type: 'वाढदिवस', ic: 'n_cake', av: 'a_aarav', name: 'चि. आरव पाटील', sub: '५ वा वाढदिवस • गणपती गल्ली', msg: 'उदंड आयुष्याच्या आणि यशस्वी भविष्याच्या मनःपूर्वक शुभेच्छा!', from: 'आई-बाबा, आजी-आजोबा व पाटील परिवार', n: 24 },
+    { id: 'g2', type: 'लग्नाचा वाढदिवस', ic: 'n_rings', av: 'a_dada', name: 'सुरेश व सुनीता महाजन', sub: 'लग्नाचा २५ वा वाढदिवस', msg: 'रौप्य महोत्सवी वाढदिवसानिमित्त हार्दिक शुभेच्छा.', from: 'महाजन परिवार', n: 41 },
+    { id: 'g3', type: 'अभिनंदन', ic: 'm_trophy', av: 'a_sneha', name: 'कु. स्नेहा चौधरी', sub: 'जिल्हा कबड्डी संघात निवड', msg: 'गावाचं नाव उज्ज्वल केल्याबद्दल मनःपूर्वक अभिनंदन.', from: 'ग्रामस्थ मंडळ', n: 67 }
+  ],
+  letters: [
+    { id: 'l1', title: 'गल्लीतले पथदिवे आठ दिवसांपासून बंद', text: 'रात्री शाळेतून येणाऱ्या मुलांना आणि वृद्धांना अंधारात त्रास होतो. ग्रामपंचायतीने लवकर दुरुस्ती करावी, ही विनंती.', by: 'रोहित महाजन, गल्ली नं. ३', n: 42, reply: 'नवीन दिवे मागवले आहेत. सोमवारपर्यंत बसवले जातील. कळवल्याबद्दल धन्यवाद.', status: 'काम सुरू' },
+    { id: 'l2', title: 'बसस्थानकावर पिण्याच्या पाण्याची सोय हवी', text: 'उन्हाळा येण्याआधी पाणपोई सुरू केली तर प्रवाशांना, विशेषतः वृद्धांना आराम मिळेल.', by: 'प्रिया सोनार, बसस्थानक परिसर', n: 18 }
+  ],
+  // सरकारी बातमीपत्र: नेहमी मूळ अधिकृत पत्रक/साइट
+  gov: [
+    { src: 'महासंवाद', dept: 'महाराष्ट्र शासन', cat: 'योजना', title: 'शेतकऱ्यांसाठीच्या योजना व अर्जांच्या सूचना', sum: 'अर्ज कुठे व कसा करायचा, कोणती कागदपत्रं लागतात — सगळं मूळ पत्रकात. तारखा तिथेच तपासा.', url: 'https://mahasamvad.gov.in' },
+    { src: 'जिल्हा प्रशासन', dept: 'जळगाव', cat: 'निर्णय', title: 'जिल्ह्यातील लोकशाही दिन व नागरिक सेवा', sum: 'नागरिक आपल्या तक्रारी थेट मांडू शकतात. पद्धत जिल्ह्याच्या अधिकृत साइटवर दिली आहे.', url: 'https://jalgaon.gov.in' },
+    { src: 'PIB', dept: 'भारत सरकार', cat: 'भरती', title: 'केंद्र सरकारची अधिकृत पत्रकं व घोषणा', sum: 'भरती, योजना व निर्णयांची मूळ पत्रकं PIB वर. टिटवी फक्त वाट दाखवतं.', url: 'https://pib.gov.in' }
+  ],
+  fact: [
+    { msg: 'उद्यापासून सर्व बँका सलग ७ दिवस बंद राहणार', v: 'खोटं', why: 'बँकांच्या अधिकृत सुट्ट्यांच्या यादीत असं काहीही नाही.', src: 'अधिकृत बँक सुट्टी यादी', n: 214 },
+    { msg: 'रविवारी ग्रामपंचायतीत मोफत आरोग्य तपासणी शिबिर', v: 'खरं', why: 'ग्रामपंचायतीने लेखी सूचना दिली आहे.', src: 'ग्रामपंचायत सूचना', n: 88 },
+    { msg: 'हा फोटो आपल्या गावातल्या पुराचा आहे', v: 'दिशाभूल', why: 'फोटो खरा आहे, पण जुना आणि दुसऱ्या जिल्ह्यातला.', src: 'फोटोचा मूळ शोध', n: 156 }
+  ],
+  photos: { week: { photo: 'ph_rain', title: 'गावावर दाटलेले पावसाळी ढग', quote: 'संध्याकाळी शेतातून घरी येताना आभाळ असं भरून आलं, म्हणून लगेच फोटो काढला.', by: 'ओम पाटील, अडावद', likes: 124 },
+    grid: [['ph_trees', 'शाळेत वृक्षारोपण', 'प्रिया सोनार'], ['ph_soy', 'हिरवंगार सोयाबीन', 'गणेश पाटील'], ['ph_tank', 'नव्या टाकीचं लोकार्पण', 'टिटवी'], ['ph_wheat', 'गव्हाचं पीक बहरलं', 'सुनील पाटील'], ['ph_bhajan', 'उत्सवातलं भजन', 'टिटवी'], ['ph_road', 'पावसानंतरचा रस्ता', 'रोहित महाजन']],
+    contest: 'माझं शेत' },
+  kids: { drawings: [['cv_sunset', 'माझं गाव संध्याकाळी', 'ईश्वरी, चौथी'], ['cv_rain', 'पहिला पाऊस', 'ओम, तिसरी'], ['cv_diwali', 'आमची दिवाळी', 'सई, पाचवी']],
+    story: { title: 'हुशार टिटवी आणि पाऊस', text: 'एका गावाच्या शेताजवळ एक टिटवी राहत होती. आकाशात ढग जमू लागले की ती मोठ्याने ओरडायची. गावातले लोक म्हणायचे, टिटवी ओरडली म्हणजे पाऊस जवळ आला. एके दिवशी टिटवी ओरडली आणि शेतकऱ्यांनी पटकन धान्य झाकून ठेवलं. थोड्याच वेळात मुसळधार पाऊस आला. सगळ्यांचं धान्य सुरक्षित राहिलं. त्या दिवसापासून गावातली मुलं टिटवीला “गावाची हवामान ताई” म्हणू लागली.' },
+    quiz: { q: 'महाराष्ट्राचा राज्यपक्षी कोणता?', opts: ['मोर', 'हरियाल', 'पोपट'], a: 1, why: 'हरियाल म्हणजे पिवळ्या पायांचं हिरवं कबूतर.' } }
+};
+
+;
+/* ===== news.js ===== */
+// टिटवी न्यूज — कागदी वर्तमानपत्रासारखं (डिझाईननुसार)
+// मुख्य भाग: डेटा, दृश्य व्यवस्था, होम, पेपर स्टँड, पेपर व आवृत्ती, ई-पेपर उघडणं, माझा सकाळचा पेपर, सेटिंग्ज
+// ई-पेपर नेहमी पेपरच्या अधिकृत साइटवर उघडतो; पानं ॲपमध्ये कॉपी होत नाहीत.
+(function () {
+  const NW = (window.NW = window.NW || {});
+  const DATA = (NW.DATA = window.NW_DATA || { papers: [], districts: [], issue: {} });
+  const KEY = 'titvi_news_v1';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const jsq = (s) => esc(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+  const MR = (n) => String(n).replace(/[0-9]/g, (d) => '०१२३४५६७८९'[d]);
+  const PH = (n) => (String(n).startsWith('./') || String(n).startsWith('blob:') || String(n).startsWith('data:') ? n : './img/nw/' + n + '.webp');
+  const I = (n, s, st) => `<img class="nw-i" src="${esc(PH(n))}" alt="" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">`;
+  const toast = (m) => (window.titviToast ? window.titviToast(m) : alert(m));
+  const pad = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const today = () => ymd(new Date());
+  const MONTHS = ['जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'];
+  const WD = ['रविवार', 'सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+  const WDS = ['र', 'सो', 'मं', 'बु', 'गु', 'शु', 'श'];
+  const mrDate = (d) => `${WD[d.getDay()]}, ${MR(d.getDate())} ${MONTHS[d.getMonth()]} ${MR(d.getFullYear())}`;
+  const rs = (n) => '₹' + MR(Math.round(n).toLocaleString('en-IN'));
+  Object.assign(NW, { esc, jsq, MR, PH, I, toast, today, ymd, mrDate, MONTHS, WD, WDS, rs, pad });
+
+  // ---------- या फोनवरची माहिती ----------
+  const DEF = {
+    pins: ['lokmat', 'loksatta'], myPapers: [], ed: {}, district: 'जळगाव',
+    routine: { ids: ['lokmat', 'loksatta', 'titvi'], time: '06:30', days: [0, 1, 1, 1, 1, 1, 1], remind: true },
+    read: { date: '', ids: [] }, days: {}, streak: { last: '', n: 0, best: 0 }, resume: {},
+    set: { big: false, elder: false, night: false, listenTitvi: true, size: 1, autoRead: false, data: true, n_paper: true, n_titvi: true, n_gov: true, n_fc: true, n_mine: false },
+    clips: [], notes: [], saved: [], myNews: [], myAds: [], myGreet: [], myLetters: [], fc: [], myPhotos: [], likes: {}, kidsAns: null,
+    dlv: { vendor: { name: '', phone: '', time: 'सकाळी ६ ते ७' }, subs: [], pause: null, paid: {} },
+    puz: { date: '', cross: {}, sud: [], streak: { last: '', n: 0 } }, govRem: {}, remindShown: '', foldSeen: ''
+  };
+  function load() {
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { d = {}; }
+    const o = Object.assign(JSON.parse(JSON.stringify(DEF)), d);
+    o.set = Object.assign({}, DEF.set, d.set || {}); o.routine = Object.assign({}, DEF.routine, d.routine || {});
+    o.dlv = Object.assign({}, DEF.dlv, d.dlv || {}); o.dlv.vendor = Object.assign({}, DEF.dlv.vendor, (d.dlv || {}).vendor || {});
+    o.puz = Object.assign({}, DEF.puz, d.puz || {});
+    return o;
+  }
+  const D = (NW.D = load());
+  function save() {
+    const ks = Object.keys(D.days); if (ks.length > 70) ks.sort().slice(0, ks.length - 70).forEach((k) => delete D.days[k]);
+    try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast('फोनमध्ये जागा कमी आहे'); }
+  }
+  NW.save = save;
+
+  // ---------- पेपर ----------
+  const TITVI = { id: 'titvi', name: 'टिटवी', s: 'टि', titvi: 1, lang: 'mr', ed: [] };
+  NW.papers = () => DATA.papers.concat(D.myPapers);
+  NW.paper = (id) => (id === 'titvi' ? TITVI : NW.papers().find((p) => p.id === id) || null);
+  NW.ptile = (p, s, cls) => p && p.titvi
+    ? `<span class="nw-pt titvi ${cls || ''}" style="--s:${s}px"><b><i>टि</i></b></span>`
+    : `<span class="nw-pt ${cls || ''}" style="--s:${s}px"><b>${esc(p ? p.s : '?')}</b><i></i><i></i><i></i></span>`;
+  NW.edOf = (p) => D.ed[p.id] || (p.ed || []).find((e) => e === D.district) || (p.ed || [])[0] || '';
+  NW.host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+  NW.openUrl = (u) => {
+    const B = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+    if (B && B.open) { B.open({ url: u }).catch(() => window.open(u, '_blank')); return; }
+    try { window.open(u, '_blank', 'noopener'); } catch (e) { location.href = u; }
+  };
+  NW.share = async (text, url) => {
+    try { if (navigator.share) { await navigator.share(url ? { text, url } : { text }); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(text + (url ? ' ' + url : '')); toast('कॉपी झालं — कुठेही पेस्ट करा'); } catch (e) { toast(text); }
+  };
+
+  // आज वाचलं (मालिका)
+  NW.readToday = () => (D.read.date === today() ? D.read.ids : []);
+  NW.markRead = (id) => {
+    const t = today();
+    if (D.read.date !== t) D.read = { date: t, ids: [] };
+    if (!D.read.ids.includes(id)) D.read.ids.push(id);
+    if (D.streak.last !== t) {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      D.streak.n = D.streak.last === ymd(y) ? D.streak.n + 1 : 1;
+      D.streak.last = t; D.streak.best = Math.max(D.streak.best || 0, D.streak.n);
+    }
+    D.days[t] = 1; save();
+  };
+  NW.streakN = () => { const t = today(); const y = new Date(); y.setDate(y.getDate() - 1); return D.streak.last === t || D.streak.last === ymd(y) ? D.streak.n : 0; };
+  NW.next = () => {
+    const done = NW.readToday();
+    const id = D.routine.ids.find((x) => !done.includes(x));
+    if (!id) { toast('आजचे सगळे पेपर वाचून झाले! उद्या भेटू.'); return; }
+    if (id === 'titvi') { NW.markRead('titvi'); NW.go(D.foldSeen === today() ? 'p1' : 'fold'); return; }
+    NW.go('reader', id);
+  };
+  NW.openPaper = (id) => {
+    const p = NW.paper(id); if (!p) return;
+    if (p.titvi) { NW.markRead('titvi'); NW.go('p1'); return; }
+    NW.markRead(id); NW.openUrl(p.url); render(true);
+  };
+
+  // ---------- दृश्य व्यवस्था ----------
+  const S = (NW.S = { view: 'home', arg: null, stack: [] });
+  const V = (NW.V = NW.V || {});
+  NW.after = NW.after || {};
+  const TBL = new Set(['fold', 'p1', 'p2', 'p3', 'p4', 'epaper']);
+  function render(force) {
+    const v = document.getElementById('mainView'); if (!v) return;
+    const w = v.querySelector('.nw-wrap');
+    if (!force && !w) return;
+    const st = w ? v.scrollTop : 0;
+    const fn = V[S.view] || V.home;
+    let html = '';
+    try { html = fn(S.arg); } catch (e) { console.error(e); html = `<div class="nw-empty">${I('b_close', 56)}<b>काहीतरी चुकलं</b><small>${esc(e.message || '')}</small><button class="nw-cta" onclick="NW.home()">होमवर जा</button></div>`; }
+    const z = [0.92, 1, 1.12, 1.28][D.set.size] || 1;
+    v.innerHTML = `<div class="nw-wrap ${TBL.has(S.view) ? 'tbl' : 'np'}${D.set.elder ? ' elder' : ''}${D.set.big ? ' big' : ''}" data-view="${S.view}" style="--nwz:${z}">${html}</div>`;
+    v.querySelectorAll('button:not([class])').forEach((x) => { x.className = 'nb'; });
+    if (!force) v.scrollTop = st;
+    document.body.classList.add('nw-full');
+    if (NW.after[S.view]) try { NW.after[S.view](S.arg); } catch (e) { console.error(e); }
+  }
+  NW.render = render;
+  NW.go = (view, arg) => {
+    const v = document.getElementById('mainView');
+    if (S.view === view && S.arg === (arg == null ? null : arg)) { render(true); return; }
+    S.stack.push([S.view, S.arg, v ? v.scrollTop : 0]); S.view = view; S.arg = arg == null ? null : arg;
+    NW.closeSheet(); render(true); if (v) v.scrollTop = 0;
+  };
+  NW.back = () => {
+    if (!S.stack.length) return false;
+    const [vw, arg, st] = S.stack.pop(); S.view = vw; S.arg = arg; render(true);
+    const v = document.getElementById('mainView'); if (v) v.scrollTop = st || 0; return true;
+  };
+  NW.home = () => { S.stack = []; S.view = 'home'; S.arg = null; render(true); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; };
+  NW.tab = (view, arg) => { S.stack = view === 'home' ? [] : [['home', null, 0]]; S.view = view; S.arg = arg == null ? null : arg; NW.closeSheet(); render(true); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; };
+  window.nwHandleBack = () => {
+    if (document.getElementById('nwSheet')) { NW.closeSheet(); return true; }
+    if (!document.querySelector('#mainView .nw-wrap')) return false;
+    if (S.view !== 'home') { if (!NW.back()) NW.home(); return true; }
+    return false;
+  };
+
+  // ---------- खालची पत्रक-खिडकी ----------
+  NW.sheet = (title, html, sub) => {
+    NW.closeSheet();
+    const d = document.createElement('div'); d.id = 'nwSheet'; d.className = 'nw-ov';
+    d.innerHTML = `<div class="nw-sheet" onclick="event.stopPropagation()"><div class="nw-shh"><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><button class="nw-rb" aria-label="बंद करा" onclick="NW.closeSheet()">${I('b_close', 20)}</button></div><div class="nw-shb">${html}</div></div>`;
+    d.addEventListener('click', () => NW.closeSheet());
+    document.body.appendChild(d);
+  };
+  NW.closeSheet = () => { const s = document.getElementById('nwSheet'); if (s) s.remove(); };
+
+  // ---------- मदतनीस (HTML) ----------
+  NW.rb = (ic, label, on, isz) => `<button class="nw-rb" aria-label="${label}" onclick="${on}">${I(ic, isz || 22)}</button>`;
+  NW.head = (title, sub, ill, right, onback) => `<div class="nw-top">${NW.rb('b_back', 'मागे', onback || 'NW.back()||NW.home()')}${ill ? I(ill, 34) : ''}<div class="nw-tt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${right || ''}</div>`;
+  NW.sec = (ic, title, extra) => `<div class="nw-sec">${ic ? I(ic, 26) : ''}<b>${title}</b>${extra || ''}</div>`;
+  NW.more = (label, on) => `<button class="nw-more" onclick="${on}">${label} ›</button>`;
+  NW.chip = (ic, label, on, click, extra) => `<button class="nw-chip${on ? ' on' : ''}" onclick="${click || ''}" ${extra || ''}>${ic ? I(ic, 20) : ''}${label}</button>`;
+  NW.tog = (on, click, label) => `<button class="nw-tog${on ? ' on' : ''}" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${label || ''}" onclick="${click}"><i></i></button>`;
+  NW.row = (ic, title, sub, right, click) => `<div class="nw-row"${click ? ` onclick="${click}"` : ''}>${ic ? I(ic, 34) : ''}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right || ''}</div>`;
+  NW.ok = (t) => `<span class="nw-ok">${I('b_check', 15)}${t || 'तपासलेली बातमी'}</span>`;
+  NW.tag = (t, cls) => `<span class="nw-tag ${cls || ''}">${t}</span>`;
+  NW.tile = (ic, label, click) => `<button class="nw-tile" onclick="${click}">${I(ic, 44)}<span>${label}</span></button>`;
+  NW.bar = (inner) => `<div class="nw-bar">${inner}</div>`;
+  NW.cta = (label, ic, click, cls) => `<button class="nw-cta ${cls || ''}" onclick="${click}">${ic ? I(ic, 26) : ''}${label}</button>`;
+  NW.empty = (ic, t, s) => `<div class="nw-empty">${I(ic, 56)}<b>${t}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  NW.nav = (active) => {
+    const it = [['home', 'n_paper', 'होम', "NW.tab('home')"], ['stand', 'n_stand', 'स्टँड', "NW.tab('stand')"], ['titvi', 'n_archive', 'टिटवी पेपर', "NW.tab('p1')"], ['clips', 'm_trim', 'कात्रणं', "NW.tab('clips')"], ['settings', 'b_gear', 'सेटिंग', "NW.tab('settings')"]];
+    return `<nav class="nw-nav">${it.map(([k, ic, l, on]) => `<button class="${k === active ? 'on' : ''}" onclick="${on}">${I(ic, 28)}<span>${l}</span></button>`).join('')}</nav>`;
+  };
+  NW.toggle = (path) => { const ks = path.split('.'); let o = D; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = !o[ks[ks.length - 1]]; save(); render(); };
+
+  // ---------- मराठी आवाज (ऐका) ----------
+  const T = (NW.T = { on: false, rate: 1, voice: '' });
+  NW.voices = () => { try { return speechSynthesis.getVoices().filter((v) => /^(mr|hi)/i.test(v.lang)); } catch (e) { return []; } };
+  NW.say = (text, opt) => {
+    opt = opt || {};
+    if (!('speechSynthesis' in window)) { toast('या फोनमध्ये वाचून दाखवण्याची सोय नाही'); return false; }
+    try { speechSynthesis.cancel(); } catch (e) {}
+    const u = new SpeechSynthesisUtterance(text);
+    const vs = speechSynthesis.getVoices();
+    const v = vs.find((x) => x.name === T.voice) || vs.find((x) => /^mr/i.test(x.lang)) || vs.find((x) => /^hi/i.test(x.lang));
+    if (v) u.voice = v; u.lang = v ? v.lang : 'mr-IN'; u.rate = opt.rate || T.rate || 1;
+    u.onend = () => { T.on = false; opt.onend && opt.onend(); };
+    u.onerror = () => { T.on = false; };
+    T.on = true; speechSynthesis.speak(u); return true;
+  };
+  NW.hush = () => { try { speechSynthesis.cancel(); } catch (e) {} T.on = false; };
+
+  // ---------- होम (वर्तमानपत्राच्या पहिल्या पानासारखं) ----------
+  V.home = () => {
+    const d = new Date();
+    const ids = D.routine.ids.filter((x) => NW.paper(x));
+    const done = NW.readToday().filter((x) => ids.includes(x));
+    const names = ids.map((x) => NW.paper(x).name);
+    const nm = names.length > 1 ? names.slice(0, -1).join(', ') + ' आणि ' + names[names.length - 1] : names[0] || '';
+    const left = ids.length - done.length;
+    const sn = NW.streakN();
+    const ear = (ic, a, b, on) => `<button class="nw-ear" onclick="${on}">${I(ic, 26)}<b>${a}</b><small>${b}</small></button>`;
+    const mast = `<div class="nw-hm"><div class="nw-hmeta"><span>${mrDate(d)}</span><span>तुमचं रोजचं वर्तमानपत्र</span></div>
+      <div class="nw-hmr">${ear('flame', sn ? MR(sn) + ' दिवस' : 'आज सुरू', 'सलग वाचन', "NW.go('routine')")}<div class="nw-hname">वर्तमानपत्र</div>${ear('v_sun', 'हवामान', 'IMD अंदाज', "NW.go('daily')")}</div>
+      <div class="nw-hslog">शांत • तपासलेलं • आपलं</div></div>`;
+    const q = ids.map((x) => { const p = NW.paper(x); return `<span class="nw-qp${done.includes(x) ? ' done' : ''}">${NW.ptile(p, 32)}<b>${esc(p.name)}</b>${done.includes(x) ? I('b_check', 15) : ''}</span>`; }).join('');
+    const lead = ids.length ? `<div class="nw-lead"><div class="nw-kick">माझा सकाळचा पेपर</div>
+      <div class="nw-lh">${left ? `आजचे ${MR(ids.length)} पेपर तयार — ${esc(nm)}` : 'आजचे सगळे पेपर वाचून झाले!'}</div>
+      <div class="nw-ld">${left ? (done.length ? `${MR(done.length)} वाचून झाले. उरलेले ${MR(left)} वाचायचे आहेत.` : 'तुमच्या क्रमाने एकामागून एक उघडतील.') : `सलग ${MR(sn)} दिवस वाचन — छान! उद्या पुन्हा भेटू.`}</div>
+      <div class="nw-qps">${q}</div>
+      <div class="nw-btns">${left ? `<button class="nw-cta" onclick="NW.next()">${I('b_play', 22)}पुढचा पेपर उघडा</button>` : `<button class="nw-cta" onclick="NW.go('daily')">${I('v_sun', 22)}रोजचं पान वाचा</button>`}<button class="nw-ghost" onclick="NW.go('routine')">${I('b_edit', 20)}क्रम</button></div></div>`
+      : `<div class="nw-lead"><div class="nw-lh">तुमचा सकाळचा पेपर निवडा</div><button class="nw-cta" onclick="NW.go('routine')">${I('b_plus', 22)}पेपर निवडा</button></div>`;
+    const pins = D.pins.map((x) => NW.paper(x)).filter(Boolean);
+    const list = (pins.length ? pins : NW.papers()).slice(0, 4);
+    const lc = `<div class="nw-hc"><div class="nw-hch">पेपर स्टँड</div>${list.map((p) => `<button class="nw-hrow" onclick="NW.go('paper','${jsq(p.id)}')">${NW.ptile(p, 28)}<span>${esc(p.name)}</span>${NW.readToday().includes(p.id) ? I('b_check', 15) : ''}</button>`).join('')}<button class="nw-more" onclick="NW.go('stand')">सर्व ${MR(NW.papers().length)} पेपर ›</button></div>`;
+    const L = DATA.issue.p1 ? DATA.issue.p1.lead : null;
+    const rc = L ? `<button class="nw-hc nw-ht" onclick="NW.go(D_fold())"><div class="nw-hch">टिटवी साप्ताहिक</div><img src="${PH(L.photo)}" alt="" class="nw-hti"><b>${esc(L.title.split(';')[0])}</b><small>${esc(DATA.issue.date.split(',')[0])}चा अंक • ${MR(DATA.issue.pages)} पानं</small><span class="nw-more">पेपर उघडा ›</span></button>` : '';
+    const T12 = [['v_sun', 'रोजचं पान', 'daily'], ['n_cross', 'कोडी', 'puzzle'], ['n_job', 'जाहिराती', 'ads'], ['n_cake', 'शुभेच्छा', 'greet'], ['n_gov', 'सरकारी बातमी', 'gov'], ['n_cycle', 'घरपोच पेपर', 'delivery'], ['n_check', 'खरं की खोटं?', 'fact'], ['n_press', 'तुम्हीही पत्रकार', 'reporter'], ['n_letter', 'वाचकांची पत्रं', 'letters'], ['n_archive', 'जुने अंक', 'archive'], ['t_kids', 'बालगाथा', 'kids'], ['l_photo', 'गावचे क्षण', 'photos']];
+    const idx = `<div class="nw-idx"><div class="nw-idxh">आतल्या पानांवर</div><div class="nw-tiles">${T12.map(([ic, l, v]) => NW.tile(ic, l, `NW.go('${v}')`)).join('')}</div></div>`;
+    const calm = `<div class="nw-calm">${I('m_shield', 30)}<span><b>शांत पेपर.</b> रील्स नाहीत, ब्रेकिंगचा गोंगाट नाही. ई-पेपर फक्त अधिकृत साइटवर, गावची बातमी तपासूनच.</span></div>`;
+    const right = NW.rb('b_search', 'शोधा', "NW.go('stand')") + NW.rb('b_bell', 'सूचना', "NW.go('settings')");
+    return `<div class="nw-top">${NW.rb('b_back', 'मागे', "openTab('chats')")}<span style="flex:1"></span>${right}</div>${mast}${lead}<div class="nw-hcols">${lc}<i class="nw-vr"></i>${rc}</div>${idx}${calm}${NW.nav('home')}`;
+  };
+  window.D_fold = () => (D.foldSeen === today() ? 'p1' : 'fold');
+
+  // ---------- पेपर स्टँड ----------
+  S.sf = 'all';
+  V.stand = () => {
+    const t = NW.readToday();
+    const row = (p) => {
+      const pin = D.pins.includes(p.id);
+      return `<div class="nw-prow" data-name="${esc(p.name)}" onclick="NW.go('paper','${jsq(p.id)}')">${NW.ptile(p, 48)}<span><b>${esc(p.name)}</b><small>${esc(NW.edOf(p) ? NW.edOf(p) + ' आवृत्ती' : 'तुम्ही जोडलेला')} • ${esc(NW.host(p.url))}</small><em class="${t.includes(p.id) ? 'rd' : ''}">${t.includes(p.id) ? I('b_check', 14) + 'आज वाचला' : 'अधिकृत साइटवर उघडेल'}</em></span><button class="nw-star${pin ? ' on' : ''}" aria-label="${pin ? 'पिन काढा' : 'पिन करा'}" onclick="event.stopPropagation();NW.pin('${jsq(p.id)}')">${I('b_star', 26)}</button></div>`;
+    };
+    let ps = NW.papers();
+    if (S.sf === 'pin') ps = ps.filter((p) => D.pins.includes(p.id));
+    if (S.sf === 'mine') ps = ps.filter((p) => p.mine);
+    const pinned = S.sf === 'all' ? ps.filter((p) => D.pins.includes(p.id)) : [];
+    const rest = S.sf === 'all' ? ps.filter((p) => !D.pins.includes(p.id)) : ps;
+    const srch = `<label class="nw-srch">${I('b_search', 22)}<input type="search" placeholder="पेपरचं नाव शोधा…" oninput="NW.filterStand(this.value)" aria-label="पेपर शोधा"></label>`;
+    const chips = `<div class="nw-chips">${NW.chip(null, 'सर्व पेपर', S.sf === 'all', "NW.S.sf='all';NW.render()")}${NW.chip('b_star', 'पिन केलेले', S.sf === 'pin', "NW.S.sf='pin';NW.render()")}${NW.chip('b_plus', 'मी जोडलेले', S.sf === 'mine', "NW.S.sf='mine';NW.render()")}${NW.chip('g_pin', 'जिल्हा: ' + esc(D.district), false, 'NW.pickDistrict()')}</div>`;
+    const body = (pinned.length ? `<div class="nw-lbl">पिन केलेले — रोज वर दिसतात</div>${pinned.map(row).join('')}<div class="nw-lbl">सर्व मराठी पेपर</div>` : '') + (rest.length ? rest.map(row).join('') : NW.empty('n_stand', S.sf === 'mine' ? 'तुम्ही अजून पेपर जोडला नाही' : 'पिन केलेला पेपर नाही', 'खालच्या बटणाने तुमचा पेपर जोडा'));
+    const note = `<div class="nw-note">${I('b_link', 24)}<span>प्रत्येक पेपर त्याच्या <b>अधिकृत साइटवर</b> उघडतो. काही पेपरसाठी त्यांच्या साइटवर लॉग-इन लागू शकतं.</span></div>`;
+    return NW.head('पेपर स्टँड', `${MR(NW.papers().length)} मराठी पेपर • अधिकृत ई-पेपर`, 'n_stand', NW.rb('b_plus', 'पेपर जोडा', 'NW.addPaper()')) + srch + chips + `<div id="nwStand">${body}</div>` + note + `<button class="nw-addp" onclick="NW.addPaper()">${I('b_plus', 22)}तुमचा पेपर जोडा (नाव व लिंक)</button>` + NW.nav('stand');
+  };
+  NW.filterStand = (q) => { q = q.trim(); document.querySelectorAll('#nwStand .nw-prow').forEach((r) => { r.style.display = !q || r.dataset.name.includes(q) ? '' : 'none'; }); };
+  NW.pin = (id) => { const i = D.pins.indexOf(id); if (i >= 0) D.pins.splice(i, 1); else D.pins.push(id); save(); render(); };
+  NW.pickDistrict = () => NW.sheet('तुमचा जिल्हा', `<div class="nw-grid3">${DATA.districts.map((d) => `<button class="nw-chip${d === D.district ? ' on' : ''}" onclick="NW.setDistrict('${jsq(d)}')">${esc(d)}</button>`).join('')}</div>`, 'आवृत्ती आपोआप तुमच्या जिल्ह्याची निवडली जाईल');
+  NW.setDistrict = (d) => { D.district = d; save(); NW.closeSheet(); render(); };
+  NW.addPaper = () => NW.sheet('तुमचा पेपर जोडा', `<label class="nw-fl">पेपरचं नाव<input id="nwPn" class="nw-in" maxlength="30" placeholder="उदा. सामना"></label><label class="nw-fl">अधिकृत ई-पेपरची लिंक<input id="nwPu" class="nw-in" type="url" placeholder="https://..."></label><div class="nw-hint">पेपरच्या स्वतःच्या साइटची लिंकच टाका. टिटवी पानं कॉपी करत नाही, फक्त ती साइट उघडतं.</div><button class="nw-cta" onclick="NW.savePaper()">${I('b_check', 22)}जोडा</button>`);
+  NW.savePaper = () => {
+    const n = (document.getElementById('nwPn').value || '').trim(); let u = (document.getElementById('nwPu').value || '').trim();
+    if (!n) { toast('पेपरचं नाव लिहा'); return; }
+    if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+    try { new URL(u); } catch (e) { toast('योग्य लिंक टाका'); return; }
+    const id = 'u' + Date.now(); const s = (window.Intl && Intl.Segmenter ? [...new Intl.Segmenter('mr', { granularity: 'grapheme' }).segment(n)].map((x) => x.segment) : [...n]).slice(0, 2).join('');
+    D.myPapers.push({ id, name: n, s, url: u, lang: 'mr', ed: [], mine: 1 }); D.pins.push(id); save(); NW.closeSheet(); toast('पेपर जोडला'); render();
+  };
+
+  // ---------- पेपर व आवृत्ती ----------
+  S.pday = 0;
+  V.paper = (id) => {
+    const p = NW.paper(id); if (!p) return NW.head('पेपर', '') + NW.empty('n_stand', 'पेपर सापडला नाही');
+    const inR = D.routine.ids.includes(id);
+    const days = [];
+    for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); days.push(`<button class="nw-day${S.pday === i ? ' on' : ''}" onclick="NW.S.pday=${i};NW.render()"><b>${MR(d.getDate())}</b><span>${i ? WDS[d.getDay()] : 'आज'}</span></button>`); }
+    const ed = (p.ed || []).map((e) => NW.chip(e === NW.edOf(p) ? 'g_pin' : null, esc(e), e === NW.edOf(p), `NW.setEd('${jsq(id)}','${jsq(e)}')`)).join('');
+    const head = `<div class="nw-card nw-ph">${NW.ptile(p, 72)}<span><b>${esc(p.name)}</b><small>मराठी दैनिक • ${esc(NW.host(p.url))}</small><span class="nw-tags">${NW.ok('अधिकृत साइट')}${D.pins.includes(id) ? NW.tag('पिन केलेला') : ''}</span></span></div>`;
+    const resume = D.resume[id] ? `<div class="nw-note">${I('bmk', 24)}<span>मागच्या वेळी <b>पान ${MR(D.resume[id].p)}</b> वर थांबला होता.</span></div>` : '';
+    const opts = `<div class="nw-card">${NW.row('flame', 'माझ्या सकाळच्या पेपरमध्ये', inR ? 'क्रम: ' + MR(D.routine.ids.indexOf(id) + 1) : 'जोडला नाही', NW.tog(inR, `NW.inRoutine('${jsq(id)}')`, 'सकाळचा पेपर'))}${NW.row('b_clock', 'रोज आठवण', 'ॲप उघडल्यावर • ' + MR(D.routine.time), NW.tog(D.routine.remind, "NW.toggle('routine.remind')", 'आठवण'))}${p.mine ? NW.row('b_trash', 'हा पेपर काढा', 'तुम्ही जोडलेला', `<button class="nw-sbtn" onclick="NW.delPaper('${jsq(id)}')">काढा</button>`) : ''}</div>`;
+    const note = `<div class="nw-note">${I('m_shield', 26)}<span>टिटवी पेपरची पानं कॉपी किंवा साठवत नाही. <b>वाचन पेपरच्या स्वतःच्या साइटवर</b> होतं — टिटवी फक्त आवृत्ती, जागा आणि आठवण लक्षात ठेवतं. ${S.pday ? 'जुना अंक पेपरच्या साइटवर तारीख निवडून पाहा.' : ''}</span></div>`;
+    return NW.head('पेपर व आवृत्ती', 'तारीख आणि जिल्हा निवडा', '', NW.rb('b_share', 'लिंक शेअर', `NW.share('${jsq(p.name)} — अधिकृत ई-पेपर','${jsq(p.url)}')`)) + head + NW.sec('cal', 'कोणत्या दिवसाचा?') + `<div class="nw-days">${days.join('')}</div>` + (ed ? NW.sec('g_pin', 'आवृत्ती') + `<div class="nw-chips">${ed}</div>` : '') + resume + opts + note + NW.bar(NW.cta('अधिकृत ई-पेपर उघडा', 'n_epaper', `NW.go('reader','${jsq(id)}')`));
+  };
+  NW.setEd = (id, e) => { D.ed[id] = e; save(); render(); };
+  NW.inRoutine = (id) => { const i = D.routine.ids.indexOf(id); if (i >= 0) D.routine.ids.splice(i, 1); else { if (D.routine.ids.length >= 5) { toast('जास्तीत जास्त ५ पेपर'); return; } D.routine.ids.push(id); } save(); render(); };
+  NW.delPaper = (id) => { D.myPapers = D.myPapers.filter((p) => p.id !== id); D.pins = D.pins.filter((x) => x !== id); D.routine.ids = D.routine.ids.filter((x) => x !== id); save(); NW.back() || NW.home(); };
+
+  // ---------- ई-पेपर उघडणं (अधिकृत साइट) ----------
+  V.reader = (id) => {
+    const p = NW.paper(id); if (!p) return NW.head('ई-पेपर', '') + NW.empty('n_stand', 'पेपर सापडला नाही');
+    const ids = D.routine.ids; const k = ids.indexOf(id); const done = NW.readToday();
+    const nx = ids.find((x) => x !== id && !done.includes(x));
+    const url = `<div class="nw-url">${I('lock', 18)}<span><b>${esc(p.name)} • अधिकृत ई-पेपर</b><small>${esc(NW.host(p.url))} • पेपरची स्वतःची साइट</small></span></div>`;
+    const q = k >= 0 ? `<div class="nw-queue">${I('flame', 20)}<span>माझा सकाळचा पेपर: <b>${MR(k + 1)} / ${MR(ids.length)}</b></span><span class="nw-qmini">${ids.map((x) => NW.ptile(NW.paper(x), 22, done.includes(x) ? 'dim' : '')).join('')}</span></div>` : '';
+    const r = D.resume[id];
+    const card = `<div class="nw-card nw-rc">${NW.ptile(p, 76)}<b class="nw-rct">${esc(p.name)}</b><small>${esc(NW.edOf(p) ? NW.edOf(p) + ' आवृत्ती • ' : '')}${mrDate(new Date())}</small>
+      ${r ? `<div class="nw-resume">${I('bmk', 22)}<span>मागच्या वेळी <b>पान ${MR(r.p)}</b> वर थांबला होता — साइटवर तिथून पुढे वाचा.</span></div>` : ''}
+      <button class="nw-cta" onclick="NW.openPaper('${jsq(id)}')">${I('n_epaper', 26)}${done.includes(id) ? 'पुन्हा उघडा' : 'अधिकृत साइटवर उघडा'}</button>
+      <div class="nw-hint">पेपर त्याच्या स्वतःच्या साइटवर उघडेल. वाचून झाल्यावर टिटवीत परत या.</div></div>`;
+    const tools = `<div class="nw-tools"><button onclick="NW.markPage('${jsq(id)}')">${I('bmk', 28)}<span>इथे थांबलो</span></button><button onclick="NW.share('${jsq(p.name)} — आजचा ई-पेपर','${jsq(p.url)}')">${I('b_share', 28)}<span>लिंक शेअर</span></button><button onclick="NW.go('paper','${jsq(id)}')">${I('g_pin', 28)}<span>आवृत्ती</span></button><button onclick="NW.go('routine')">${I('b_edit', 28)}<span>क्रम</span></button></div>`;
+    const nxt = nx ? `<button class="nw-next" onclick="${nx === 'titvi' ? "NW.markRead('titvi');NW.go(D_fold())" : `NW.go('reader','${jsq(nx)}')`}"><span>पुढे: <b>${esc(NW.paper(nx).name)}</b></span>›</button>` : (k >= 0 && done.includes(id) ? `<div class="nw-note">${I('m_trophy', 26)}<span>आजचा सकाळचा पेपर पूर्ण! सलग <b>${MR(NW.streakN())} दिवस</b>.</span></div>` : '');
+    return `<div class="nw-top">${NW.rb('b_back', 'मागे', 'NW.back()||NW.home()')}${url}</div>` + q + card + tools + nxt;
+  };
+  NW.markPage = (id) => NW.sheet('कोणत्या पानावर थांबलात?', `<div class="nw-grid6">${Array.from({ length: 24 }, (_, i) => `<button class="nw-chip${D.resume[id] && D.resume[id].p === i + 1 ? ' on' : ''}" onclick="NW.setPage('${jsq(id)}',${i + 1})">${MR(i + 1)}</button>`).join('')}</div>`, 'पुढच्या वेळी आठवण करून देऊ');
+  NW.setPage = (id, n) => { D.resume[id] = { p: n, at: Date.now() }; save(); NW.closeSheet(); toast('पान ' + MR(n) + ' लक्षात ठेवलं'); render(); };
+
+  // ---------- माझा सकाळचा पेपर ----------
+  V.routine = () => {
+    const ids = D.routine.ids.filter((x) => NW.paper(x)); const done = NW.readToday();
+    const items = ids.map((x, i) => { const p = NW.paper(x); return `<div class="nw-ritem"><b class="nw-rn">${MR(i + 1)}</b>${NW.ptile(p, 42)}<span><b>${esc(p.name)}</b><small>${p.titvi ? 'टिटवी साप्ताहिक • मंगळवारचा अंक' : esc(NW.edOf(p) + ' आवृत्ती')}</small></span>${done.includes(x) ? NW.ok('वाचला') : ''}<span class="nw-ud"><button aria-label="वर" onclick="NW.moveR(${i},-1)" ${i ? '' : 'disabled'}>▲</button><button aria-label="खाली" onclick="NW.moveR(${i},1)" ${i < ids.length - 1 ? '' : 'disabled'}>▼</button></span><button class="nw-x" aria-label="काढा" onclick="NW.inRoutine('${jsq(x)}')">${I('b_close', 18)}</button></div>`; }).join('');
+    const lst = `<div class="nw-card">${items || '<div class="nw-hint">अजून पेपर निवडला नाही.</div>'}${ids.length < 5 ? `<button class="nw-addp in" onclick="NW.addRoutine()">${I('b_plus', 20)}पेपर जोडा (जास्तीत जास्त ५)</button>` : ''}</div>`;
+    const days = D.routine.days.map((on, i) => `<button class="nw-wd${on ? ' on' : ''}" onclick="NW.D.routine.days[${i}]=NW.D.routine.days[${i}]?0:1;NW.save();NW.render()">${WDS[i]}</button>`);
+    const time = `<div class="nw-card"><div class="nw-trow">${I('b_clock', 42)}<span><small>रोज आठवण (ॲप उघडल्यावर)</small><input type="time" class="nw-time" value="${esc(D.routine.time)}" onchange="NW.D.routine.time=this.value;NW.save()" aria-label="आठवणीची वेळ"></span>${NW.tog(D.routine.remind, "NW.toggle('routine.remind')", 'आठवण')}</div><div class="nw-wds">${days.slice(1).concat(days[0]).join('')}</div></div>`;
+    const mon = new Date(); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    let wk = '';
+    for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(mon.getDate() + i); const k = ymd(d); const fut = k > today(); wk += `<span class="nw-wk">${I('flame', 26, D.days[k] ? '' : 'filter:grayscale(1);opacity:' + (fut ? '.15' : '.35'))}<small>${WDS[d.getDay()]}</small></span>`; }
+    const streak = `<div class="nw-card"><div class="nw-trow">${I('m_trophy', 44)}<span><b>वाचनाची मालिका — ${MR(NW.streakN())} दिवस</b><small>सर्वात मोठी: ${MR(D.streak.best || 0)} दिवस</small></span></div><div class="nw-wks">${wk}</div></div>`;
+    const opts = `<div class="nw-card">${NW.row('n_dict', 'मोठी अक्षरं', 'टिटवीत अक्षरं मोठी', NW.tog(D.set.big, "NW.toggle('set.big')", 'मोठी अक्षरं'))}${NW.row('n_audio', 'टिटवी ऐकून', 'चहा घेताना ऐकायला', NW.tog(D.set.listenTitvi, "NW.toggle('set.listenTitvi')", 'ऐकून'))}</div>`;
+    return NW.head('माझा सकाळचा पेपर', 'तुमचे पेपर, तुमचा क्रम, एका बटणावर', 'flame') + NW.sec(null, 'कोणते पेपर, कोणत्या क्रमाने?') + lst + time + streak + opts + NW.bar(NW.cta('आत्ता वाचायला सुरू करा', 'b_playw', 'NW.next()'));
+  };
+  NW.moveR = (i, dir) => { const a = D.routine.ids; const j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; save(); render(); };
+  NW.addRoutine = () => {
+    const ps = [TITVI].concat(NW.papers()).filter((p) => !D.routine.ids.includes(p.id));
+    NW.sheet('पेपर जोडा', ps.length ? `<div class="nw-menu">${ps.map((p) => `<button class="nw-mi" onclick="NW.closeSheet();NW.inRoutine('${jsq(p.id)}')">${NW.ptile(p, 36)}<span><b>${esc(p.name)}</b><small>${p.titvi ? 'टिटवी साप्ताहिक' : esc(NW.host(p.url))}</small></span></button>`).join('')}</div>` : NW.empty('n_stand', 'सगळे पेपर आधीच जोडलेत'));
+  };
+
+  // ---------- सूचना व सेटिंग्ज ----------
+  V.settings = () => {
+    const s = D.set;
+    const n = `<div class="nw-card">${NW.row('b_bell', '“आजचा पेपर आला”', 'ॲप उघडल्यावर, ' + MR(D.routine.time) + ' नंतर', NW.tog(D.routine.remind, "NW.toggle('routine.remind')", 'पेपर आला'))}${NW.row('n_archive', 'टिटवीचा नवा अंक', 'दर मंगळवारी', NW.tog(s.n_titvi, "NW.toggle('set.n_titvi')", 'टिटवी'))}${NW.row('n_gov', 'महत्त्वाची सरकारी सूचना', 'आठवण लावलेल्या पत्रकांची', NW.tog(s.n_gov, "NW.toggle('set.n_gov')", 'सरकारी'))}${NW.row('n_check', 'खरं की खोटं — उत्तर आलं', 'तुम्ही विचारलेल्या मेसेजचं', NW.tog(s.n_fc, "NW.toggle('set.n_fc')", 'उत्तर'))}</div>`;
+    const sizes = [15, 19, 24, 30].map((px, i) => `<button class="nw-sz${s.size === i ? ' on' : ''}" style="font-size:${px}px" aria-label="आकार ${i + 1}" onclick="NW.D.set.size=${i};NW.save();NW.render()">अ</button>`).join('');
+    const rd = `<div class="nw-card"><div class="nw-trow">${I('n_dict', 32)}<b>अक्षरांचा आकार</b></div><div class="nw-szs">${sizes}</div>${NW.row('a_baba', 'आजी-आजोबांचा सोपा मोड', 'मोठी बटणं, मोठी अक्षरं', NW.tog(s.elder, "NW.toggle('set.elder')", 'सोपा मोड'))}${NW.row('n_audio', 'टिटवी उघडताच वाचून दाखवा', 'पान १ आपोआप ऐकू येईल', NW.tog(s.autoRead, "NW.toggle('set.autoRead')", 'वाचून'))}</div>`;
+    const o = `<div class="nw-card">${NW.row('lang_mr', 'भाषा', 'मराठी', '')}${NW.row('g_pin', 'जिल्हा', esc(D.district), '›', 'NW.pickDistrict()')}${NW.row('m_gauge', 'डेटा बचत', 'फोटो कमी आकारात', NW.tog(s.data, "NW.toggle('set.data')", 'डेटा बचत'))}${NW.row('b_trash', 'न्यूजची माहिती पुसा', 'कात्रणं, नोंदी, क्रम — फक्त या फोनवरची', '›', 'NW.wipe()')}</div>`;
+    const promise = `<div class="nw-promise">${I('m_shield', 40)}<span><b>टिटवी न्यूजचं वचन</b>ब्रेकिंगचा गोंगाट नाही • रील्स नाहीत • ई-पेपर फक्त अधिकृत साइटवर • गावातली प्रत्येक बातमी तपासून • तुमची माहिती विकत नाही</span></div>`;
+    return NW.head('सूचना व सेटिंग्ज', 'तुमचा पेपर, तुमच्या पद्धतीने', 'b_gear') + NW.sec('b_bell', 'सूचना') + n + NW.sec('n_dict', 'वाचणं सोपं') + rd + o + promise + NW.nav('settings');
+  };
+  NW.wipe = () => NW.sheet('माहिती पुसायची?', `<div class="nw-hint">या फोनवरची न्यूजची सगळी माहिती (कात्रणं, नोंदी, पाठवलेल्या बातम्या, क्रम) पुसली जाईल. हे परत येणार नाही.</div><button class="nw-cta red" onclick="localStorage.removeItem('${KEY}');location.reload()">${I('b_trash', 22)}हो, पुसा</button>`);
+
+  // ---------- आठवण: ॲप उघडल्यावर ----------
+  setTimeout(() => {
+    try {
+      const t = today(); const now = new Date(); const [h, m] = (D.routine.time || '06:30').split(':').map(Number);
+      if (!D.routine.remind || D.remindShown === t || D.read.date === t || !D.routine.days[now.getDay()]) return;
+      if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return;
+      if (document.body.classList.contains('nw-full')) return;
+      D.remindShown = t; save();
+      toast('आजचा पेपर आला — वर “News” (बातम्या) उघडा');
+    } catch (e) {}
+  }, 4000);
+
+  // ---------- सुरुवात ----------
+  window.renderNewsModule = function () {
+    S.stack = []; S.arg = null; S.view = 'home';
+    render(true);
+    return true;
+  };
+  window.nwOnTab = (t) => { if (t !== 'news') { NW.closeSheet(); NW.hush(); } };
+  document.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('[data-tab]')) { document.body.classList.remove('nw-full'); NW.closeSheet(); NW.hush(); }
+  }, true);
+})();
+
+;
+/* ===== news-paper.js ===== */
+// टिटवी न्यूज — टिटवी साप्ताहिक: घडीचा पेपर, पान १–४, बातमी पान, ई-पेपर (बातमीवर बोट ठेवा), गावचे क्षण (फोटो), आजचा पेपर ऐका
+(function () {
+  const NW = window.NW; if (!NW) return;
+  const { esc, jsq, MR, PH, I, toast, D, V, DATA } = NW;
+  const IS = DATA.issue || {};
+  const SW = (w, c) => `<svg viewBox="0 0 220 14" width="${w}" height="12" aria-hidden="true" class="np-sw"><path d="M3 10 C 70 1, 150 2, 217 7" stroke="${c || '#b3261e'}" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+  const CAM = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="#1c1915" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.6" fill="none" stroke="#1c1915" stroke-width="1.8"/></svg>';
+  const STRIP = [['सरपंच', 'p2'], ['पाणी', 'p2'], ['शेती', 'p1'], ['जत्रा', 'p3'], ['शिक्षण', 'p3'], ['मंडी भाव', 'daily'], ['वाचक पत्रे', 'p4']];
+  const name = (cls) => `<span class="np-name ${cls || ''}"><span class="a">टिट</span>वी</span>`;
+  const strip = (act) => `<div class="np-strip">${STRIP.map(([t, v]) => `<button class="${t === act ? 'on' : ''}" onclick="NW.go('${v}')">${t}</button>`).join('')}<i></i></div>`;
+  const mast = (act) => `<div class="np-meta"><span>वर्ष ३ रे • अंक ${IS.no}</span><span class="r">॥ गाव तेथे, बातमी तेथे ॥</span><span>${esc(IS.date)}</span></div>
+    <div class="np-mr">${I('ph_birds', 50, 'height:39px')}<div class="np-mid">${name()}${SW(150)}</div><div class="np-side"><b>गावाचा<br>साप्ताहिक</b><small>पाने: ${MR(IS.pages)} • किंमत: मोफत</small><i>वृत्तपत्र</i></div></div>
+    <div class="np-tl">तालुका ${esc(IS.place)} • ग्रामीण जनतेचा विश्वास</div>${strip(act)}`;
+  const cmast = (pg, act) => `<div class="np-cm">${I('ph_birds', 34, 'height:26px')}${name('sm')}<b>गावाचा<br>साप्ताहिक</b><span>पान ${pg}<br>${esc(IS.date)}</span></div>${strip(act)}`;
+  const rib = (t) => `<div class="np-rib">${t}</div>`;
+  const redl = (t, r) => `<div class="np-redl"><span>${t}</span><em>${r || ''}</em></div>`;
+  const cap = (t) => `<div class="np-cap">${CAM}<span>${esc(t)}</span></div>`;
+  const ph = (n, h, c, cls) => `<img class="np-ph ${cls || ''}" src="${PH(n)}" alt="" loading="lazy" style="height:${h}px">${c ? cap(c) : ''}`;
+  const para = (t, c2, st) => `<div class="np-p${c2 ? ' c2' : ''}" ${st ? `style="${st}"` : ''}>${t}</div>`;
+  const box = (title, inner, red, st) => `<div class="np-box" ${st ? `style="${st}"` : ''}><div class="np-boxh${red ? ' red' : ''}">${title}</div><div class="np-boxb${red ? ' red' : ''}">${inner}</div></div>`;
+  const bul = (arr, fs) => `<div class="np-bul" ${fs ? `style="font-size:${fs}px"` : ''}>${arr.map((t) => `<div><i></i><span>${t}</span></div>`).join('')}</div>`;
+  const foot = () => `<div class="np-foot"><div>${I('ph_birds', 26, 'height:20px')}<b>टिटवी • गावासाठी, शेतकऱ्यासाठी, प्रत्येकासाठी</b>${I('ph_birds', 26, 'height:20px;transform:scaleX(-1)')}</div><p><span>प्रकाशक: टिटवी, ${esc(IS.place)}</span><span>पुढील अंक: ${esc(IS.next)}</span></p></div>`;
+  const sheet = (inner, to, lbl, lift) => `<div class="np-sheet${to ? ' curl' : ''}">${inner}<i class="np-crease"></i>${to ? `<button class="np-curl" aria-label="पान उलटा" onclick="NW.go('${to}')"></button><span class="np-curlt">${lbl || 'पान उलटा →'}</span>` : ''}${lift ? '<i class="np-lift"></i>' : ''}</div>`;
+  const dtop = (title, sub, right, back) => `<div class="np-dtop">${NW.rb('b_back', 'मागे', back || 'NW.back()||NW.home()')}<span><b>${title}</b><small>${sub}</small></span>${right || ''}</div>`;
+  const thumbs = (cur, extra) => {
+    const pg = [['१', 'p1'], ['२', 'p2'], ['३', 'p3'], ['४', 'p4']].map(([p, v], i) => `<button class="${i === cur ? 'on' : ''}" onclick="NW.go('${v}')"><span class="np-th"><i></i><i></i><i></i><i></i><i></i></span><small>पान ${p}</small></button>`).join('');
+    return `<div class="np-thumbs">${pg}<button onclick="NW.go('epaper')"><span class="np-th more">ई</span><small>ई-पेपर</small></button><span style="flex:1"></span>${extra || ''}</div>`;
+  };
+  const listenBtn = () => `<button class="np-lis" onclick="NW.go('listen')">${I('b_playw', 22)}ऐका</button>`;
+  NW.np = { name, mast, cmast, rib, redl, cap, ph, para, box, bul, foot, sheet, SW, CAM };
+
+  // ---------- घडी घातलेला पेपर ----------
+  V.fold = () => {
+    D.foldSeen = NW.today(); NW.save();
+    const L = IS.p1.lead, S = IS.p1.sheti;
+    return `<div class="nf"><div class="nf-top">${NW.rb('b_back', 'मागे', 'NW.back()||NW.home()')}</div>
+      <div class="nf-h"><small>${esc(IS.date.split(',')[0])} • या आठवड्याचा अंक</small><b>सुप्रभात! या आठवड्याचा टिटवी दारात आला</b><span>अंक ${IS.no} • ${MR(IS.pages)} पानं</span></div>
+      <div class="nf-mat"></div>
+      <button class="nf-paper" onclick="NW.go('p1')" aria-label="घडी उघडा">
+        <span class="nf-in"><span class="nf-meta"><span>अंक ${IS.no}</span><span class="r">॥ गाव तेथे, बातमी तेथे ॥</span><span>मोफत</span></span>
+        <span class="nf-mr">${I('ph_birds', 34, 'height:26px')}${name('fd')}<b>गावाचा<br>साप्ताहिक</b></span>${SW(110)}
+        <span class="nf-strip"><span>सरपंच</span><span>पाणी</span><span>शेती</span><span>जत्रा</span><span>शिक्षण</span><span>मंडी भाव</span></span>
+        <span class="nf-h1">${esc(L.title.split(';')[0])}</span>
+        <span class="nf-row"><img src="${PH(L.photo)}" alt=""><span>टिटवी प्रतिनिधी, ${esc(IS.place)}: ${esc(L.text.slice(0, 110))}…</span></span>
+        <span class="nf-row s"><img src="${PH(S.photo)}" alt=""><span><b>${esc(S.title)}</b>${esc(S.text)}</span></span></span>
+        <i class="nf-shade"></i><i class="nf-band"></i></button>
+      <div class="nf-btns"><button class="nw-cta light" onclick="NW.go('p1')">${I('n_paper', 28)}घडी उघडा, पेपर वाचा</button><span><button class="nw-ghost dark" onclick="NW.go('listen')">${I('n_audio', 24)}ऐका</button><button class="nw-ghost dark" onclick="NW.go('epaper')">${I('n_epaper', 24)}ई-पेपर</button></span></div></div>`;
+  };
+
+  // ---------- पान १ : मुखपृष्ठ ----------
+  V.p1 = () => {
+    const P = IS.p1, L = P.lead;
+    const lead = `${redl(L.kicker, 'गावातील ताज्या घडामोडी')}<button class="np-h" onclick="NW.go('p2')">${esc(L.title)}</button><div class="np-sub">${esc(L.sub)}</div>${ph(L.photo, 186, L.cap)}${para(`<b>टिटवी प्रतिनिधी, ${esc(IS.place)}:</b> ${esc(L.text)}`, 1, 'margin-top:7px')}<button class="np-more" onclick="NW.go('p2')">पुढील पानावर सविस्तर ▸</button>`;
+    const side = `<div class="np-flex">${box('आजची ठळक', bul(P.thalak.map(([a, b]) => `<b>${a}:</b> ${b}`)), 0, 'flex:1.25')}${box('हवामान', `<div class="np-c">${I('v_sun', 40)}</div><div class="np-p" style="text-align:center">आजचा अधिकृत अंदाज भारतीय हवामान विभागाकडे.</div><button class="np-more c" onclick="NW.openUrl('https://mausam.imd.gov.in')">IMD चा अंदाज पहा ▸</button>`, 1, 'flex:1')}</div>`;
+    const sh = `<div>${rib('शेती')}<button class="np-sh" onclick="NW.go('story')">${esc(P.sheti.title)}</button>${ph(P.sheti.photo, 92)}${para(esc(P.sheti.text), 0, 'margin-top:5px')}<div class="np-red">शेती सल्ला: पान ५ वर</div></div>`;
+    const ja = `<div onclick="NW.go('p3')">${rib('जत्रा')}<div class="np-sh">${esc(P.jatra.title)}</div><div class="np-flex">${para(esc(P.jatra.text), 0, 'flex:1')}<img src="${PH(P.jatra.photo)}" alt="" class="np-temple"></div></div>`;
+    const gb = `<div class="np-mt">${rib('गाव बातम्या')}${bul(P.gav.map(([a, b]) => `<b class="r">${a}:</b> ${b}`), 11)}</div>`;
+    const tr = (DATA.mandi || []).map((r) => `<tr><td>${r[0]}</td><td>${MR(r[1].toLocaleString('en-IN'))}</td><td>${MR(r[2].toLocaleString('en-IN'))}</td><td>${MR(r[3].toLocaleString('en-IN'))}</td></tr>`).join('');
+    const mandi = `<div class="np-mandi"><div class="np-mh"><span>मंडी भाव</span> (कालचे बाजारभाव)</div><table><tr><th>शेतमाल (क्विंटल)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th></tr>${tr}</table><small>* नमुना दर — खरे दर ${esc(IS.place)} बाजार समितीकडून, प्रति क्विंटल ₹</small></div>`;
+    const bottom = `<div class="np-flex np-mt"><button class="np-mini" style="flex:1.2" onclick="NW.go('p4')"><b>वाचक पत्र</b><i>“${esc(P.letter[0])}”</i><small>— ${esc(P.letter[1])}</small></button><button class="np-mini" onclick="NW.go('ads')"><b>जाहिरात</b><span class="np-flex"><span><b>विकणे:</b> ट्रॅक्टर, २०२१ मॉडेल<br><b>नोकरी:</b> शेतमजूर हवा</span>${I('m_tractor', 34)}</span></button></div>`;
+    const inner = mast('शेती') + lead + side + `<div class="np-row2">${sh}<i class="np-vr"></i>${ja}</div>` + gb + mandi + bottom + foot();
+    return dtop(`टिटवी • पान १ / ${MR(IS.pages)}`, `अंक ${IS.no} • ${esc(IS.place)} आवृत्ती`, NW.rb('n_audio', 'ऐका', "NW.go('listen')", 28) + NW.rb('n_epaper', 'ई-पेपर', "NW.go('epaper')", 26), "NW.back()||NW.home()") + sheet(inner, 'p2') + thumbs(0, listenBtn());
+  };
+  NW.after.p1 = () => {
+    if (D.set.autoRead && !NW._autoRead) { NW._autoRead = 1; const L = IS.p1.lead; NW.say(L.title + '. ' + L.text); }
+  };
+
+  // ---------- पान २ : गावखबर ----------
+  V.p2 = () => {
+    const P = IS.p2, L = P.lead;
+    const lead = `${redl('गावखबर', 'पाणी • रस्ता • ग्रामसभा')}<button class="np-h s" onclick="NW.go('story')">${esc(L.title)}</button><div class="np-sub">${esc(L.sub)}</div>${ph(L.photo, 190, L.cap)}${para(`<b>टिटवी प्रतिनिधी, ${esc(IS.place)}:</b> ${esc(L.text)}`, 1, 'margin-top:7px')}<button class="np-more" onclick="NW.go('story')">सविस्तर बातमी वाचा ▸</button>`;
+    const col = (r, d, click) => `<div ${click ? `onclick="${click}"` : ''}>${rib(r)}<div class="np-sh">${esc(d.title)}</div>${ph(d.photo, 88, d.cap)}${para(esc(d.text), 0, 'margin-top:4px')}</div>`;
+    const th = `<div class="np-mt">${rib('ग्रामसभेत मंजूर ठराव')}<div class="np-flex np-mt6"><div style="width:120px;flex-shrink:0">${ph('ph_gp', 96, 'ग्रामपंचायत कार्यालय.')}</div><div style="flex:1;min-width:0">${bul(P.tharav, 11)}</div></div></div>`;
+    const b = (t, d, extra) => `<div class="np-box np-pad" style="flex:1"><div class="np-c">${rib(t)}</div><div class="np-sh s">${esc(d.title)}</div>${ph(d.photo, 62)}<div class="np-red">${extra}</div></div>`;
+    const inner = cmast('२', 'पाणी') + lead + `<div class="np-row2">${col('पाणी', P.pani, "NW.go('story')")}<i class="np-vr"></i>${col('रस्ता', P.rasta)}</div>` + th + `<div class="np-flex np-mt">${b('शेती बातमी', P.sheti, 'शेतकरी सल्ला: पान ५ वर')}${b('शिक्षण', P.shala, esc(P.shala.text))}</div>` + foot();
+    return dtop(`टिटवी • पान २ / ${MR(IS.pages)}`, 'गावखबर • पान उलटलं', NW.rb('n_audio', 'ऐका', "NW.go('listen')", 28)) + sheet(inner, 'p3', 'पान ३ →', 1) + thumbs(1, listenBtn());
+  };
+
+  // ---------- पान ३ : जत्रा, उत्सव, शाळा, क्रीडा ----------
+  V.p3 = () => {
+    const P = IS.p3, L = P.lead;
+    const lead = `<div class="np-h s">${esc(L.title)}</div><div class="np-sub">${esc(L.sub)}</div>${ph(L.photo, 200, L.cap)}<div class="np-flex np-mt">${para(`<b>टिटवी प्रतिनिधी, ${esc(IS.place)}:</b> ${esc(L.text)}`, 0, 'flex:1.2')}${box('आजची ठळक', bul(P.thalak.map(([a, b]) => `<b>${a}:</b> ${b}`), 10), 0, 'flex:1')}</div>`;
+    const col = (r, d) => `<div>${rib(r)}<div class="np-sh">${esc(d.title)}</div>${ph(d.photo, 86, d.cap)}</div>`;
+    const res = P.nikal.map(([a, b]) => `<div class="np-res"><b>${a}</b><span>${b}</span></div>`).join('');
+    const kr = `<div class="np-mt">${rib('क्रीडा')}<div class="np-sh l">${esc(P.krida.title)}</div><div class="np-flex"><div style="flex:1.3;min-width:0">${ph(P.krida.photo, 96, P.krida.cap)}${para(esc(P.krida.text), 0, 'margin-top:4px')}</div>${box('क्रीडा निकाल', res, 1, 'flex:1')}</div></div>`;
+    const bottom = `<div class="np-flex np-mt"><button class="np-mini" style="flex:1.2" onclick="NW.go('letters')"><b>वाचक पत्र</b><i>“${esc(P.letter[0])}”</i><small>— ${esc(P.letter[1])}</small></button><button class="np-mini" onclick="NW.go('ads')"><b>जाहिरात</b><span class="np-flex"><span>शालेय व क्रीडा साहित्य मिळेल. बसस्थानकाजवळ.</span>${I('m_trophy', 34)}</span></button></div>`;
+    const inner = cmast('३', 'जत्रा') + lead + `<div class="np-row2">${col('उत्सव', P.utsav)}<i class="np-vr"></i>${col('शाळा', P.shala)}</div>` + kr + bottom + foot();
+    return dtop(`टिटवी • पान ३ / ${MR(IS.pages)}`, 'जत्रा • उत्सव • शाळा • क्रीडा', NW.rb('n_audio', 'ऐका', "NW.go('listen')", 28)) + sheet(inner, 'p4', 'पान ४ →') + thumbs(2, listenBtn());
+  };
+
+  // ---------- पान ४ : वाचक पत्रे, जाहिरात, शोक संदेश, सूचना ----------
+  V.p4 = () => {
+    const P = IS.p4;
+    const hd = (t, ic) => `<div class="np-hd">${I(ic, 28)}${rib(t)}</div>`;
+    const letters = P.letters.map(([t, w, n]) => `<div class="np-let"><div><b class="q">“</b><span>${esc(t)}</span></div><p><b>— ${esc(w)}</b><span>पत्र क्र. ${n}</span></p></div>`).join('');
+    const vp = `<div class="np-box np-pad">${hd('वाचक पत्रे', 'n_letter')}${letters}<div class="np-tip">${I('b_edit', 18)}<span>वाचकांनी आपली पत्रं १५० शब्दांत पाठवावीत. निवडक पत्रं प्रसिद्ध केली जातील. — संपादक</span></div><button class="np-more" onclick="NW.go('letters')">पत्र लिहा ▸</button></div>`;
+    const ads = `<div class="np-box np-pad np-mt">${hd('जाहिरात', 'n_job')}<div class="np-g2">${P.ads.map(([ic, t, d], i) => `<div class="np-ad"><div>${I(ic, 40)}<b class="${i > 1 ? 'r' : ''}">${t}</b></div><p>${d}</p><button onclick="NW.go('ads')">${I('m_phone', 16)}संपर्क करा</button></div>`).join('')}</div></div>`;
+    const s = P.shok;
+    const shok = `<div class="np-box np-pad np-mt">${hd('शोक संदेश', 'm_diya')}<div class="np-shok"><img src="${PH(s.photo)}" alt=""><div><b class="r">दुःखद निधन</b><small>आमचे गावचे ज्येष्ठ नागरिक</small><b>${esc(s.name)}</b><small>(वय ${s.age} वर्षे)</small><p>${esc(s.text)}</p><b class="s">${esc(s.from)}</b></div></div><button class="np-more l" onclick="NW.go('greet')">${I('m_diya', 18)}श्रद्धांजली वाहा ▸</button></div>`;
+    const su = `<div class="np-box np-pad np-mt">${hd('सूचना', 'b_bell')}${bul(P.suchana.map(([a, b, c]) => `<b class="r">${a}:</b> ${b} <i>— ${c}</i>`), 11)}</div>`;
+    const ctas = `<div class="np-flex np-mt"><button class="nw-cta sm" onclick="NW.go('ads')">${I('b_plus', 22)}जाहिरात द्या</button><button class="nw-ghost sm" onclick="NW.go('reporter')">${I('n_press', 24)}बातमी पाठवा</button></div>`;
+    const inner = cmast('४', 'वाचक पत्रे') + '<div style="height:10px"></div>' + vp + ads + shok + su + ctas + foot();
+    return dtop(`टिटवी • पान ४ / ${MR(IS.pages)}`, 'वाचक पत्रे • जाहिरात • शोक संदेश • सूचना', '') + sheet(inner) + thumbs(3);
+  };
+
+  // ---------- बातमी पान ----------
+  const wrapWords = (t) => {
+    const keys = Object.keys(DATA.dict || {});
+    return esc(t).split(/(\s+)/).map((tok) => {
+      const w = tok.replace(/[.,:;!?“”"()]/g, '');
+      const k = keys.find((key) => w === key || (key.length >= 4 && w.startsWith(key)));
+      return k ? tok.replace(w, `<button class="np-w" onclick="NW.word('${jsq(k)}')">${w}</button>`) : tok;
+    }).join('');
+  };
+  NW.word = (k) => NW.sheet(esc(k), `<div class="nw-trow">${I('n_dict', 44)}<span class="nw-big">${esc(DATA.dict[k] || '')}</span></div><button class="nw-ghost" onclick="NW.say('${jsq(k)}. ${jsq(DATA.dict[k] || '')}')">${I('n_audio', 24)}ऐका</button>`, 'शब्दार्थ');
+  V.story = () => {
+    const s = IS.story;
+    const saved = D.saved.includes('story');
+    const drop = `<span class="np-drop">${esc(s.paras[0].slice(0, 2))}</span>`;
+    const glance = `<div class="np-gl"><div class="np-glh">${I('b_check', 18)}<b>पाणीपुरवठा: एका नजरेत</b><small>प्रस्तावित</small></div><div class="np-g3">${s.glance.map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>`;
+    const art = `<div class="ns">${cmast('२', 'पाणी')}<span class="np-kick">${esc(s.kicker)}</span><div class="np-h st">${esc(s.title)}</div><div class="np-c">${SW(200, '#1c1915')}</div><div class="np-sub l">${esc(s.sub)}</div>
+      <div class="np-by"><span>${esc(s.by)}</span><span>${esc(s.date)}</span><span>${I('b_clock', 16)}वाचन: ${s.min} मिनिटं</span></div>
+      <div class="np-mt">${ph(s.photo, 200, s.cap)}</div><div class="np-r">${NW.ok()}</div>
+      <div class="ns-p">${drop}${wrapWords(s.paras[0].slice(2))}</div><div class="ns-p">${wrapWords(s.paras[1])}</div>
+      <div class="ns-hint">${I('n_dict', 20)}अधोरेखित शब्दावर बोट ठेवा — अर्थ लगेच</div>
+      <div class="ns-dec"><b>ग्रामसभेत काय निर्णय झाले?</b>${bul(s.decisions, 13)}</div>
+      <b class="ns-h">पुढील पाऊल काय?</b><div class="ns-p s">${wrapWords(s.next)}</div>${glance}
+      <div class="ns-tags">${s.tags.map((x) => `<span>#${esc(x)}</span>`).join('')}</div>
+      <button class="ns-next" onclick="NW.go('p3')">▸ पुढील बातमी: खंडोबा जत्रेत भाविकांची गर्दी (पान ३)</button></div>`;
+    const acts = [['chat', 'व्हॉट्सॲपवर पाठवा', 'NW.shareStory()'], ['b_share', 'शेअर', 'NW.shareStory()'], ['n_audio', 'ऐका', 'NW.readStory()'], ['m_trim', 'कात्रण', 'NW.clipStory()'], ['bmk', saved ? 'सेव्ह केली' : 'सेव्ह', 'NW.saveStory()']];
+    return NW.head('बातमी', `टिटवी • पान २`, '', NW.rb('n_audio', 'ऐका', 'NW.readStory()', 26)) + art + `<div class="ns-bar">${acts.map(([ic, l, on]) => `<button onclick="${on}">${I(ic, 28)}<span>${l}</span></button>`).join('')}</div>`;
+  };
+  const storyText = () => { const s = IS.story; return `${s.title}\n${s.sub}\n\n${s.paras.join('\n\n')}\n\n— टिटवी साप्ताहिक, अंक ${IS.no}`; };
+  NW.shareStory = () => NW.share(storyText());
+  NW.readStory = () => { if (NW.T.on) { NW.hush(); toast('थांबवलं'); return; } const s = IS.story; NW.say(s.title + '. ' + s.paras.join(' ') + ' ' + s.next) && toast('ऐका… पुन्हा दाबलं की थांबेल'); };
+  NW.clipStory = () => { if (D.clips.some((c) => c.ref === 'story')) { toast('हे कात्रण आधीच आहे'); return; } D.clips.unshift({ id: 'c' + Date.now(), ref: 'story', title: IS.story.title, src: `टिटवी • अंक ${IS.no}`, tag: 'गाव', photo: IS.story.photo, at: Date.now() }); NW.save(); toast('कात्रणांत ठेवलं'); };
+  NW.saveStory = () => { const i = D.saved.indexOf('story'); if (i >= 0) D.saved.splice(i, 1); else D.saved.push('story'); NW.save(); NW.render(); toast(i >= 0 ? 'सेव्हमधून काढलं' : 'सेव्ह केली'); };
+
+  // ---------- ई-पेपर: पान फोटोसारखं, बातमीवर बोट ठेवा ----------
+  const EP = { w: 390, h: 1472, hs: [[10, 158, 370, 429, 'मुख्य बातमी', 'p2'], [10, 740, 174, 221, 'शेती बातमी', 'story'], [206, 740, 174, 221, 'जत्रा बातमी', 'p3'], [10, 1078, 370, 193, 'मंडी भाव', 'daily']] };
+  NW.S.epz = 1;
+  V.epaper = () => {
+    const W = Math.round(330 * NW.S.epz), sc = W / EP.w, H = Math.round(EP.h * sc);
+    const hs = EP.hs.map(([x, y, w, h, l, to], i) => `<button class="ne-hs${i ? '' : ' on'}" aria-label="${l}" onclick="NW.go('${to}')" style="left:${Math.round(x * sc)}px;top:${Math.round(y * sc)}px;width:${Math.round(w * sc)}px;height:${Math.round(h * sc)}px"></button>`).join('');
+    const [x0, y0, , h0] = EP.hs[0];
+    const tip = `<button class="ne-tip" onclick="NW.go('p2')" style="left:${Math.round(x0 * sc + 18)}px;top:${Math.round(y0 * sc + h0 * sc * 0.42)}px">${I('n_dict', 24)}बातमीवर बोट ठेवा — मोठी वाचा</button>`;
+    const pgs = Array.from({ length: IS.pages }, (_, i) => `<button class="${i ? '' : 'on'}${i > 3 ? ' dim' : ''}" onclick="${i === 0 ? '' : i < 4 ? `NW.go('p${i + 1}')` : "NW.toast('हे पान पुढच्या आवृत्तीत')"}"><span class="np-th"><i></i><i></i><i></i><i></i><i></i></span><small>${MR(i + 1)}</small></button>`).join('');
+    return `<div class="np-dtop">${NW.rb('b_back', 'मागे', 'NW.back()||NW.home()')}<span class="ne-url">${I('lock', 18)}<span><b>टिटवी ई-पेपर • अंक ${IS.no}</b><small>पान १ / ${MR(IS.pages)} • ${esc(IS.date)}</small></span></span>${NW.rb('b_share', 'पान शेअर', 'NW.shareEp()', 22)}</div>
+      <div class="ne-box"><div class="ne-pg" style="width:${W}px;height:${H}px"><img src="${PH('ep_p1')}" alt="टिटवी अंक ${IS.no}, पान १" style="width:${W}px;height:${H}px">${hs}${tip}</div></div>
+      <div class="ne-zoom"><button aria-label="मोठं करा" onclick="NW.S.epz=Math.min(2.2,NW.S.epz+0.3);NW.render()">+</button><button aria-label="लहान करा" onclick="NW.S.epz=Math.max(1,NW.S.epz-0.3);NW.render()">−</button></div>
+      <div class="np-thumbs ne">${pgs}</div>`;
+  };
+  NW.shareEp = async () => {
+    try {
+      const r = await fetch(PH('ep_p1')); const b = await r.blob(); const f = new File([b], `titvi-${IS.no}-p1.webp`, { type: b.type || 'image/webp' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'टिटवी — पान १' }); return; }
+    } catch (e) {}
+    NW.share(`टिटवी साप्ताहिक, अंक ${IS.no} — ${IS.p1.lead.title}`);
+  };
+
+  // ---------- गावचे क्षण (फोटो पान) ----------
+  V.photos = () => {
+    const P = DATA.photos, w = P.week, liked = !!D.likes.week;
+    const mine = D.myPhotos.map((p) => `<div class="nph-c"><img data-nwimg="${esc(p.mediaId)}" src="${PH('l_photo')}" alt=""><b>${esc(p.cap || 'माझा फोटो')}</b><small>${I('b_clock', 14)}संपादकाकडे पाठवला</small><button class="nw-x" aria-label="काढा" onclick="NW.delPhoto('${jsq(p.id)}')">${I('b_close', 16)}</button></div>`).join('');
+    return NW.head('गावचे क्षण', 'फोटो पान • वाचकांनी पाठवलेले फोटो', 'l_photo', NW.rb('b_share', 'शेअर', `NW.share('टिटवी — गावचे क्षण: ${jsq(w.title)}')`)) +
+      `<div class="nph"><div class="np-box np-pad"><div class="nph-wh"><span>आठवड्याचा फोटो</span><small>विषय: पाऊस</small></div><img class="np-ph" src="${PH(w.photo)}" alt="" style="height:200px"><b class="nph-t">${esc(w.title)}</b><p class="nph-q">“${esc(w.quote)}”</p><div class="nph-by">${I('l_photo', 24)}<span><b>छाया:</b> ${esc(w.by)}</span><button class="nw-sbtn${liked ? ' on' : ''}" onclick="NW.D.likes.week=!NW.D.likes.week;NW.save();NW.render()">${I('b_heart', 18)}आवडला • ${MR(w.likes + (liked ? 1 : 0))}</button></div></div>
+      <div class="nph-comp">${I('l_photo', 46)}<span><small>फोटो स्पर्धा • पुढचा अंक</small><b>विषय: “${esc(P.contest)}”</b><em>शेवटची तारीख: शनिवार • निवडक फोटो छापले जातील</em></span></div>
+      ${mine ? `<div class="nw-lbl">माझे पाठवलेले फोटो</div><div class="nph-g">${mine}</div>` : ''}
+      <div class="nw-lbl">या आठवड्याचे फोटो</div><div class="nph-g">${P.grid.map(([n, a, b]) => `<div class="nph-c"><img src="${PH(n)}" alt="" loading="lazy"><b>${esc(a)}</b><small>${CAM}छाया: ${esc(b)}</small></div>`).join('')}</div>
+      <div class="nw-note">${I('m_shield', 26)}<span>मुलांचे फोटो पालकांच्या परवानगीनेच • दुसऱ्याचा फोटो विचारूनच • अपघात-हिंसेचे फोटो नकोत • फोटो तुमचाच हवा</span></div></div>
+      <input type="file" id="nwPhotoIn" accept="image/*" hidden onchange="NW.addPhoto(this)">` + NW.bar(NW.cta('तुमचा फोटो पाठवा', 'l_photo', "document.getElementById('nwPhotoIn').click()"));
+  };
+  NW.hydrate = () => {
+    document.querySelectorAll('#mainView img[data-nwimg]:not([data-ok])').forEach(async (im) => { im.dataset.ok = '1'; if (!window.TitviMedia) return; const u = await window.TitviMedia.url(im.dataset.nwimg); if (u) im.src = u; });
+  };
+  NW.after.photos = NW.hydrate;
+  NW.addPhoto = async (inp) => {
+    const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+    if (!window.TitviMedia) { toast('फोटो जतन करता आला नाही'); return; }
+    NW.sheet('फोटोबद्दल दोन शब्द', `<label class="nw-fl">फोटोचं नाव<input id="nwPhCap" class="nw-in" maxlength="40" placeholder="उदा. माझं हिरवंगार शेत"></label><label class="nw-ck"><input type="checkbox" id="nwPhOk"> फोटो मी काढला आहे आणि फोटोतील लोकांची परवानगी घेतली आहे</label><button class="nw-cta" id="nwPhSend">${I('g_send', 22)}संपादकाकडे पाठवा</button>`);
+    document.getElementById('nwPhSend').onclick = async () => {
+      if (!document.getElementById('nwPhOk').checked) { toast('आधी खूण करा'); return; }
+      const cap = (document.getElementById('nwPhCap').value || '').trim();
+      try { const id = await window.TitviMedia.put(f); D.myPhotos.unshift({ id: 'p' + Date.now(), mediaId: id, cap, at: Date.now() }); NW.save(); NW.closeSheet(); toast('फोटो संपादकाकडे पाठवला'); NW.render(); } catch (e) { toast('फोटो जतन करता आला नाही'); }
+    };
+  };
+  NW.delPhoto = (id) => { const p = D.myPhotos.find((x) => x.id === id); if (p && window.TitviMedia) window.TitviMedia.del(p.mediaId).catch(() => {}); D.myPhotos = D.myPhotos.filter((x) => x.id !== id); NW.save(); NW.render(); };
+
+  // ---------- आजचा पेपर ऐका ----------
+  const STORIES = () => [IS.p1.lead, { title: IS.p1.sheti.title, text: IS.p1.sheti.text }, { title: IS.p1.jatra.title, text: IS.p1.jatra.text }, IS.p2.lead, IS.p2.pani, IS.p2.rasta, IS.p3.lead, IS.p3.krida, { title: 'सूचना', text: IS.p4.suchana.map((s) => s[0] + ': ' + s[1]).join(' ') }];
+  const LS = (NW.LS = { i: 0, play: false, rate: 1, sleep: 0, timer: null });
+  const dur = (t) => { const s = Math.round(t.length / 13); return MR(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
+  NW.lPlay = () => {
+    if (LS.play) { LS.play = false; NW.hush(); NW.render(); return; }
+    const st = STORIES(); LS.play = true; NW.T.rate = LS.rate;
+    const go = () => { if (!LS.play) return; const s = st[LS.i]; if (!s) { LS.play = false; LS.i = 0; NW.render(); return; } NW.render(); if (!NW.say(s.title + '. ' + (s.text || ''), { rate: LS.rate, onend: () => { if (LS.play) { LS.i++; go(); } } })) { LS.play = false; NW.render(); } };
+    go();
+  };
+  NW.lJump = (d) => { const n = STORIES().length; LS.i = Math.max(0, Math.min(n - 1, LS.i + d)); if (LS.play) { LS.play = false; NW.hush(); NW.lPlay(); } else NW.render(); };
+  NW.lAt = (i) => { LS.i = i; if (LS.play) { LS.play = false; NW.hush(); } NW.lPlay(); };
+  NW.lRate = () => { const r = [1, 1.2, 1.5, 0.8]; LS.rate = r[(r.indexOf(LS.rate) + 1) % r.length]; NW.render(); };
+  NW.lSleep = () => { const o = [0, 15, 30, 60]; LS.sleep = o[(o.indexOf(LS.sleep) + 1) % o.length]; clearTimeout(LS.timer); if (LS.sleep) LS.timer = setTimeout(() => { LS.play = false; NW.hush(); NW.render(); toast('झोपेचा टायमर: ऐकणं थांबवलं'); }, LS.sleep * 60000); NW.render(); };
+  NW.lVoice = () => {
+    const vs = NW.voices();
+    NW.sheet('आवाज निवडा', vs.length ? `<div class="nw-menu">${vs.map((v) => `<button class="nw-mi" onclick="NW.T.voice='${jsq(v.name)}';NW.closeSheet();NW.render()">${I('mic', 30)}<span><b>${esc(v.name)}</b><small>${esc(v.lang)}</small></span>${NW.T.voice === v.name ? I('b_check', 20) : ''}</button>`).join('')}</div>` : NW.empty('mic', 'मराठी/हिंदी आवाज सापडला नाही', 'फोनच्या Settings › Text-to-speech मध्ये मराठी आवाज डाउनलोड करा'));
+  };
+  V.listen = () => {
+    const st = STORIES(), s = st[LS.i];
+    const art = `<div class="nl-art"><div class="nl-m"><i></i>${name('lg')}<i></i><small>ऐकायचा अंक • ${esc(IS.date.split(', ')[1] || IS.date)}</small></div><img src="${PH(s.photo || IS.p1.lead.photo)}" alt="">${I('n_audio', 54, 'position:absolute;right:14px;top:96px')}</div>`;
+    const prog = `<div class="nl-pr"><i style="width:${Math.round(((LS.i + (LS.play ? 0.5 : 0)) / st.length) * 100)}%"></i></div><div class="nl-pt"><span>बातमी ${MR(LS.i + 1)} / ${MR(st.length)}</span><span>सुमारे ${dur(s.text || '')} मिनिटं</span></div>`;
+    const ctrl = `<div class="nl-c">${NW.rb('b_back', 'मागची बातमी', 'NW.lJump(-1)', 26)}<button class="nl-play" aria-label="${LS.play ? 'थांबवा' : 'ऐका'}" onclick="NW.lPlay()">${I(LS.play ? 'b_pausew' : 'b_playw', 44)}</button><button class="nw-rb" aria-label="पुढची बातमी" onclick="NW.lJump(1)">${I('b_back', 26, 'transform:scaleX(-1)')}</button></div>`;
+    const opt = `<div class="nl-o">${NW.chip(null, MR(LS.rate) + '×', false, 'NW.lRate()')}${NW.chip('m_sleep', LS.sleep ? MR(LS.sleep) + ' मिनिटांनी बंद' : 'झोप टायमर', !!LS.sleep, 'NW.lSleep()')}${NW.chip('mic', 'आवाज', false, 'NW.lVoice()')}</div>`;
+    const list = `<div class="nw-card nl-l"><div class="nw-trow"><b>या अंकातल्या बातम्या</b><small>${MR(st.length)} बातम्या</small></div>${st.map((x, i) => `<button class="${i === LS.i ? 'on' : ''}" onclick="NW.lAt(${i})"><b>${MR(i + 1)}</b><span>${esc(x.title)}</span><small>${dur(x.text || '')}</small></button>`).join('')}</div>`;
+    return NW.head('आजचा पेपर ऐका', 'चहा घेताना, शेतात जाताना', '', '') + art + `<div class="nl-tt"><b>${esc(s.title)}</b><small>टिटवी साप्ताहिक • अंक ${IS.no}</small></div>` + prog + ctrl + opt + list;
+  };
+})();
+
+;
+/* ===== news-more.js ===== */
+// टिटवी न्यूज — छोट्या जाहिराती, शुभेच्छा, तुम्हीही पत्रकार, रोजचं पान, कोडी, वाचकांची पत्रं, जुने अंक, बालगाथा, सरकारी बातमीपत्र, घरपोच पेपर, कात्रणं, खरं की खोटं
+(function () {
+  const NW = window.NW; if (!NW) return;
+  const { esc, jsq, MR, PH, I, toast, D, V, DATA, today, ymd, MONTHS, WDS } = NW;
+  const IS = DATA.issue || {};
+  const val = (id) => ((document.getElementById(id) || {}).value || '').trim();
+  const mhead = (t, s) => `<div class="nw-mh"><b>${t}</b><small>${s}</small></div>`;
+  const when = (at) => { const d = new Date(at); return `${MR(d.getDate())} ${MONTHS[d.getMonth()]}`; };
+  const tel = (p) => (p ? `<a class="nw-call" href="tel:${esc(p.replace(/[^0-9+]/g, ''))}">${I('m_phone', 16)}फोन करा</a>` : `<span class="nw-call off">${I('m_phone', 16)}संपर्क: टिटवी कार्यालय</span>`);
+
+  // ---------- छोट्या जाहिराती ----------
+  NW.S.adc = '';
+  const CATS = [['n_job', 'नोकरी'], ['n_house', 'जमीन-घर'], ['n_car', 'गाडी'], ['m_tractor', 'अवजारं'], ['n_rings', 'वधू-वर'], ['b_search', 'हरवलं-सापडलं']];
+  V.ads = () => {
+    const all = D.myAds.map((a) => Object.assign({ mine: 1 }, a)).concat(DATA.ads);
+    const list = all.filter((a) => !NW.S.adc || a.cat === NW.S.adc);
+    const cats = CATS.map(([ic, c]) => `<button class="nw-cat${NW.S.adc === c ? ' on' : ''}" onclick="NW.S.adc=NW.S.adc==='${c}'?'':'${c}';NW.render()">${I(ic, 40)}<span>${c}</span><em>${MR(all.filter((a) => a.cat === c).length)}</em></button>`).join('');
+    const groups = {};
+    list.forEach((a) => { (groups[a.cat] = groups[a.cat] || []).push(a); });
+    const ad = (a) => `<div class="nw-ad${a.dbl ? ' dbl' : ''}${a.big ? ' big' : ''}">${a.big ? I(a.ic || 'n_rings', 40) : ''}<p><b>${esc(a.lead)}</b> ${esc(a.text)} <i>${esc(a.place)}.</i></p>${a.mine ? `<small class="nw-st">${I('b_clock', 14)}तपासणीनंतर छापली जाईल • ${when(a.at)}</small>` : ''}${tel(a.phone)}</div>`;
+    const body = Object.keys(groups).map((c) => `<div class="nw-band">${I((CATS.find((x) => x[1] === c) || ['n_job'])[0], 22)}<b>${esc(c)}</b></div><div class="nw-g2">${groups[c].map(ad).join('')}</div>`).join('') || NW.empty('n_job', 'या प्रकारात जाहिरात नाही', 'तुमची पहिली जाहिरात द्या');
+    const safe = `<div class="nw-note">${I('m_shield', 26)}<span><b>सावध राहा:</b> वस्तू पाहिल्याशिवाय पैसे आधी पाठवू नका. संशयास्पद जाहिरात टिटवीला कळवा.</span></div>`;
+    return NW.head('छोट्या जाहिराती', 'टिटवी • पान ४', '', '') + mhead('छोट्या जाहिराती', `आजच्या ${MR(all.length)} जाहिराती • गावातल्या गावात`) + `<div class="nw-cats">${cats}</div>` + body + safe + NW.bar(NW.cta('जाहिरात द्या — पहिल्या ३ ओळी मोफत', 'b_plus', 'NW.newAd()'));
+  };
+  NW.newAd = () => NW.sheet('जाहिरात द्या', `<label class="nw-fl">प्रकार<select id="nwAc" class="nw-in">${CATS.map(([, c]) => `<option>${c}</option>`).join('')}</select></label><label class="nw-fl">थोडक्यात शीर्षक<input id="nwAl" class="nw-in" maxlength="40" placeholder="उदा. ट्रॅक्टर विकणे —"></label><label class="nw-fl">माहिती (३ ओळी)<textarea id="nwAt" class="nw-in" rows="3" maxlength="160" placeholder="काय, किती, कसं…"></textarea></label><label class="nw-fl">गाव<input id="nwAp" class="nw-in" maxlength="30" placeholder="उदा. अडावद"></label><label class="nw-fl">फोन (ऐच्छिक)<input id="nwAf" class="nw-in" type="tel" maxlength="14"></label><div class="nw-hint">संपादक तपासून पुढच्या अंकात छापतील. फसवणुकीच्या जाहिराती छापल्या जात नाहीत.</div><button class="nw-cta" onclick="NW.saveAd()">${I('g_send', 22)}जाहिरात पाठवा</button>`);
+  NW.saveAd = () => {
+    const cat = val('nwAc'), lead = val('nwAl'), text = val('nwAt');
+    if (!lead || !text) { toast('शीर्षक आणि माहिती लिहा'); return; }
+    D.myAds.unshift({ cat, ic: (CATS.find((x) => x[1] === cat) || ['n_job'])[0], lead: /—$/.test(lead) ? lead : lead + ' —', text, place: val('nwAp') || IS.place, phone: val('nwAf'), at: Date.now() });
+    NW.save(); NW.closeSheet(); toast('जाहिरात संपादकाकडे पाठवली'); NW.render();
+  };
+
+  // ---------- शुभेच्छा व श्रद्धांजली ----------
+  NW.S.gt = '';
+  V.greet = () => {
+    const types = ['वाढदिवस', 'लग्नाचा वाढदिवस', 'अभिनंदन', 'श्रद्धांजली'];
+    const all = D.myGreet.map((g) => Object.assign({ mine: 1 }, g)).concat(DATA.greetings);
+    const list = all.filter((g) => !NW.S.gt || g.type === NW.S.gt);
+    const card = (g) => {
+      if (g.type === 'श्रद्धांजली') return `<div class="nw-rip"><div class="nw-riph">भावपूर्ण श्रद्धांजली</div><div class="nw-ripb">${g.av ? `<img src="${PH(g.av)}" alt="" class="gray">` : I('m_diya', 60)}<span><b>${esc(g.name)}</b><small>${esc(g.sub || '')}</small><p>${esc(g.msg)}</p><em>${esc(g.from || '')}</em></span></div>${g.mine ? `<small class="nw-st">${I('b_clock', 14)}पुढच्या अंकात छापली जाईल</small>` : ''}</div>`;
+      const n = (g.n || 0) + (D.likes[g.id] ? 1 : 0);
+      return `<div class="nw-gr"><div class="nw-grh">${I(g.ic || 'n_cake', 36)}<b>${g.type === 'अभिनंदन' ? 'हार्दिक अभिनंदन' : g.type === 'लग्नाचा वाढदिवस' ? 'लग्नाच्या वाढदिवसाच्या शुभेच्छा' : 'वाढदिवसाच्या हार्दिक शुभेच्छा'}</b>${I(g.ic || 'n_cake', 36)}</div>${g.av ? `<img src="${PH(g.av)}" alt="" class="nw-grp">` : ''}<b class="nw-grn">${esc(g.name)}</b><small>${esc(g.sub || '')}</small><p>${esc(g.msg)}</p>${g.from ? `<div class="nw-grf"><b>शुभेच्छुक:</b> ${esc(g.from)}</div>` : ''}${g.mine ? `<small class="nw-st">${I('b_clock', 14)}पुढच्या अंकात छापली जाईल</small>` : `<button class="nw-sbtn${D.likes[g.id] ? ' on' : ''}" onclick="NW.D.likes['${jsq(g.id)}']=!NW.D.likes['${jsq(g.id)}'];NW.save();NW.render()">${I('b_heart', 18)}${D.likes[g.id] ? 'शुभेच्छा दिल्या' : 'शुभेच्छा द्या'} • ${MR(n)}</button>`}</div>`;
+    };
+    const s = IS.p4 && IS.p4.shok;
+    const rip = !NW.S.gt || NW.S.gt === 'श्रद्धांजली' ? card({ type: 'श्रद्धांजली', av: s.photo, name: s.name, sub: `वय ${s.age} वर्षे`, msg: s.text, from: s.from }) : '';
+    return NW.head('शुभेच्छा व श्रद्धांजली', 'टिटवी • पान ४', '', '') + mhead('शुभेच्छा', 'वाढदिवस • अभिनंदन • श्रद्धांजली') + `<div class="nw-chips">${NW.chip(null, 'सर्व', !NW.S.gt, "NW.S.gt='';NW.render()")}${types.map((t, i) => NW.chip(['n_cake', 'n_rings', 'm_trophy', 'm_diya'][i], t, NW.S.gt === t, `NW.S.gt='${t}';NW.render()`)).join('')}</div>` + list.filter((g) => g.type !== 'श्रद्धांजली' || g.mine).map(card).join('') + rip + NW.bar(NW.cta('शुभेच्छा / श्रद्धांजली छापा', 'b_edit', 'NW.newGreet()'));
+  };
+  NW.newGreet = () => NW.sheet('शुभेच्छा छापा', `<label class="nw-fl">प्रकार<select id="nwGt" class="nw-in"><option>वाढदिवस</option><option>लग्नाचा वाढदिवस</option><option>अभिनंदन</option><option>श्रद्धांजली</option></select></label><label class="nw-fl">कोणासाठी (नाव)<input id="nwGn" class="nw-in" maxlength="40"></label><label class="nw-fl">थोडक्यात (उदा. ५ वा वाढदिवस)<input id="nwGs" class="nw-in" maxlength="40"></label><label class="nw-fl">संदेश<textarea id="nwGm" class="nw-in" rows="3" maxlength="160"></textarea></label><label class="nw-fl">कोणाकडून<input id="nwGf" class="nw-in" maxlength="50"></label><div class="nw-hint">मुलांचे फोटो पालकांच्या परवानगीनेच. संपादक पुढच्या अंकात छापतील.</div><button class="nw-cta" onclick="NW.saveGreet()">${I('g_send', 22)}पाठवा</button>`);
+  NW.saveGreet = () => {
+    const type = val('nwGt'), name = val('nwGn'), msg = val('nwGm');
+    if (!name || !msg) { toast('नाव आणि संदेश लिहा'); return; }
+    D.myGreet.unshift({ id: 'mg' + Date.now(), type, ic: { 'वाढदिवस': 'n_cake', 'लग्नाचा वाढदिवस': 'n_rings', 'अभिनंदन': 'm_trophy', 'श्रद्धांजली': 'm_diya' }[type], name, sub: val('nwGs'), msg, from: val('nwGf'), at: Date.now() });
+    NW.save(); NW.closeSheet(); toast('संपादकाकडे पाठवलं'); NW.render();
+  };
+
+  // ---------- तुम्हीही पत्रकार ----------
+  NW.S.rep = { photos: [], src: 'स्वतः पाहिलं' };
+  V.reporter = () => {
+    const R = NW.S.rep;
+    const phs = R.photos.map((p, i) => `<span class="nw-rph"><img data-nwimg="${esc(p)}" src="${PH('l_photo')}" alt=""><button aria-label="काढा" onclick="NW.S.rep.photos.splice(${i},1);NW.render()">${I('b_close', 14)}</button></span>`).join('');
+    const seg = ['स्वतः पाहिलं', 'कोणी सांगितलं', 'सूचना फलक'].map((t) => `<button class="${R.src === t ? 'on' : ''}" onclick="NW.S.rep.src='${t}';NW.keepRep();NW.render()">${t}</button>`).join('');
+    const form = `<div class="nw-card"><div class="nw-rphs">${phs}${R.photos.length < 3 ? `<button class="nw-rph add" onclick="document.getElementById('nwRepIn').click()">${I('l_photo', 30)}<span>फोटो</span></button>` : ''}</div>
+      <label class="nw-fl">बातमीचं शीर्षक<input id="nwRt" class="nw-in" maxlength="70" value="${esc(R.t || '')}" placeholder="उदा. मुख्य रस्त्यावरचा खड्डा अखेर बुजवला"></label>
+      <label class="nw-fl">काय घडलं? (थोडक्यात)<textarea id="nwRx" class="nw-in" rows="4" maxlength="600" placeholder="कुठे, कधी, कोणासोबत…">${esc(R.x || '')}</textarea></label>
+      <div class="nw-f2"><label class="nw-fl">कुठे?<input id="nwRw" class="nw-in" maxlength="40" value="${esc(R.w || '')}" placeholder="गाव/जागा"></label><label class="nw-fl">कधी?<input id="nwRd" class="nw-in" maxlength="30" value="${esc(R.d || '')}" placeholder="आज सकाळी"></label></div>
+      <div class="nw-fl">तुम्हाला कसं कळलं?<div class="nw-seg">${seg}</div></div>
+      <label class="nw-ck"><input type="checkbox" id="nwRok"> फोटोतील लोकांची परवानगी घेतली आहे; ही बातमी खरी आहे</label></div>
+      <input type="file" id="nwRepIn" accept="image/*" hidden onchange="NW.repPhoto(this)">`;
+    const st = (s) => { const k = { 'पाठवली': 1, 'तपासणी': 2, 'छापली': 3 }[s.status] || 1; return `<div class="nw-rs"><div class="nw-trow"><b>${esc(s.t)}</b><small>${when(s.at)}</small></div><div class="nw-steps">${['पाठवली', 'तपासणी', 'छापली'].map((x, i) => `<span class="${i < k ? 'd' : i === k ? 'a' : ''}"><i></i>${x}</span>`).join('')}</div><small class="nw-hint">संपादक बातमी तपासतील. छापली की इथे दिसेल.</small></div>`; };
+    const mine = `<div class="nw-card"><div class="nw-trow">${I('n_press', 32)}<b>माझ्या बातम्या</b>${NW.tag(MR(D.myNews.length) + ' पाठवल्या')}</div>${D.myNews.length ? D.myNews.map(st).join('') : '<div class="nw-hint">अजून बातमी पाठवली नाही. पाठवल्यावर “पाठवली → तपासणी → छापली” असा प्रवास इथे दिसेल.</div>'}</div>`;
+    const rules = `<div class="nw-note">${I('m_shield', 26)}<span>अफवा नको • मुलांचे फोटो पालकांच्या परवानगीनेच • अपघात-हिंसेचे भीतीदायक फोटो नकोत • प्रत्येक बातमी संपादक तपासतात</span></div>`;
+    return NW.head('तुम्हीही पत्रकार', 'गावात काय घडलं? टिटवीला कळवा', 'n_press') + form + mine + rules + NW.bar(NW.cta('संपादकाकडे पाठवा', 'g_send', 'NW.sendNews()'));
+  };
+  NW.after.reporter = NW.hydrate;
+  NW.keepRep = () => { const R = NW.S.rep; R.t = val('nwRt'); R.x = val('nwRx'); R.w = val('nwRw'); R.d = val('nwRd'); };
+  NW.repPhoto = async (inp) => {
+    const f = inp.files && inp.files[0]; inp.value = ''; if (!f || !window.TitviMedia) return;
+    NW.keepRep(); try { NW.S.rep.photos.push(await window.TitviMedia.put(f)); } catch (e) { toast('फोटो जोडता आला नाही'); } NW.render();
+  };
+  NW.sendNews = () => {
+    NW.keepRep(); const R = NW.S.rep;
+    if (!R.t || !R.x) { toast('शीर्षक आणि काय घडलं ते लिहा'); return; }
+    if (!document.getElementById('nwRok').checked) { toast('आधी खूण करा'); return; }
+    D.myNews.unshift({ t: R.t, x: R.x, w: R.w, d: R.d, src: R.src, photos: R.photos.slice(), status: 'पाठवली', at: Date.now() });
+    NW.S.rep = { photos: [], src: 'स्वतः पाहिलं' }; NW.save(); toast('बातमी संपादकाकडे पाठवली'); NW.render();
+  };
+
+  // ---------- रोजचं पान ----------
+  V.daily = () => {
+    const d = new Date(); const k = NW.pad(d.getMonth() + 1) + '-' + NW.pad(d.getDate());
+    const dv = (DATA.dinvishesh || {})[k];
+    const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+    const sv = DATA.suvichar[doy % DATA.suvichar.length], w = DATA.words[doy % DATA.words.length];
+    const c1 = `<div class="nw-card">${NW.sec('cal', `दिनविशेष — ${MR(d.getDate())} ${MONTHS[d.getMonth()]}`)}${dv ? dv.map(([y, t]) => `<div class="nw-dv"><b>${y}</b><span>${esc(t)}</span></div>`).join('') : '<div class="nw-hint">आजची विशेष नोंद टिटवीच्या पुढच्या आवृत्तीत.</div>'}</div>`;
+    const q = `<div class="nw-quote">${I('n_quote', 44)}<small>आजचा सुविचार</small><b>“${esc(sv)}”</b><span>${NW.chip('b_share', 'शेअर', false, `NW.share('“${jsq(sv)}” — टिटवी')`)}</span></div>`;
+    const mk = `<div class="nw-card">${NW.sec('g_rupee', 'बाजारभाव', NW.tag('नमुना दर'))}<small class="nw-hint">${esc(IS.place)} बाजार समिती • प्रति क्विंटल</small>${DATA.mandi.map((r) => `<div class="nw-mk">${I(r[4], 28)}<b>${r[0]}</b><span>${NW.rs(r[3])}</span><small>${NW.rs(r[1])}–${MR(r[2].toLocaleString('en-IN'))}</small></div>`).join('')}<div class="nw-hint">खरे दर रोज बाजार समितीच्या सूचनेवरून भरले जातील.</div></div>`;
+    const wx = `<button class="nw-card nw-wx" onclick="NW.openUrl('https://mausam.imd.gov.in')">${I('v_sun', 48)}<span><b>आजचं हवामान</b><small>भारतीय हवामान विभागाचा (IMD) अधिकृत अंदाज उघडा</small></span>${I('b_link', 22)}</button>`;
+    const wd = `<div class="nw-card"><div class="nw-trow">${I('n_dict', 46)}<span><small class="g">आजचा शब्द</small><b class="nw-big">${esc(w[0])}</b><small>${esc(w[1])}</small></span><button class="nw-rb" aria-label="ऐका" onclick="NW.say('${jsq(w[0])}. ${jsq(w[1])}')">${I('n_audio', 26)}</button></div></div>`;
+    return NW.head('रोजचं पान', NW.mrDate(d), 'v_sun') + c1 + q + mk + wx + wd + NW.nav('home');
+  };
+
+  // ---------- कोडी ----------
+  NW.S.pz = 'cross';
+  const seg = (w) => (window.Intl && Intl.Segmenter ? [...new Intl.Segmenter('mr', { granularity: 'grapheme' }).segment(w)].map((x) => x.segment) : [...w]);
+  const pzReset = () => { if (D.puz.date !== today()) { D.puz.date = today(); D.puz.cross = {}; D.puz.sud = []; NW.save(); } };
+  V.puzzle = () => {
+    pzReset();
+    const tabs = `<div class="nw-chips">${NW.chip('n_cross', 'शब्दकोडं', NW.S.pz === 'cross', "NW.S.pz='cross';NW.render()")}${NW.chip('n_sudoku', 'सुडोकू', NW.S.pz === 'sud', "NW.S.pz='sud';NW.render()")}${NW.chip('b_search', 'ओळखा पाहू', NW.S.pz === 'rid', "NW.S.pz='rid';NW.render()")}</div>`;
+    let body = '';
+    if (NW.S.pz === 'cross') {
+      const solved = DATA.cross.filter((c, i) => D.puz.cross[i]).length;
+      body = `<div class="nw-card"><div class="nw-trow"><b>${MR(solved)} / ${MR(DATA.cross.length)} सुटले</b><small>उत्तर लिहा आणि “तपासा” दाबा</small></div>${DATA.cross.map(([clue, ans], i) => {
+        const g = seg(ans), ok = D.puz.cross[i];
+        return `<div class="nw-cl${ok ? ' ok' : ''}"><div><b>${MR(i + 1)}.</b> ${esc(clue)} <small>(${MR(g.length)} अक्षरं)</small></div><div class="nw-cells">${g.map((ch) => `<span>${ok ? esc(ch) : ''}</span>`).join('')}</div>${ok ? `<small class="g">${I('b_check', 14)}बरोबर!</small>` : `<div class="nw-clin"><input class="nw-in" id="nwCx${i}" placeholder="उत्तर" aria-label="उत्तर ${i + 1}"><button class="nw-sbtn" onclick="NW.checkCross(${i})">तपासा</button><button class="nw-sbtn lite" onclick="NW.hint(${i})">मदत</button></div>`}</div>`;
+      }).join('')}</div>`;
+    } else if (NW.S.pz === 'sud') {
+      const q = DATA.sudoku.q, a = DATA.sudoku.a; const u = D.puz.sud.length ? D.puz.sud : q.slice();
+      const done = u.every((v, i) => v === a[i]);
+      body = `<div class="nw-card"><div class="nw-trow"><b>सोपा सुडोकू (४×४)</b><small>रिकाम्या घरावर बोट ठेवा — १ ते ४</small></div><div class="nw-sud">${u.map((v, i) => `<button class="${q[i] ? 'fx' : ''}${(i % 4) === 1 ? ' br' : ''}${Math.floor(i / 4) === 1 ? ' bb' : ''}" ${q[i] ? 'disabled' : `onclick="NW.sudTap(${i})"`}>${v ? MR(v) : ''}</button>`).join('')}</div>${done ? `<div class="nw-win">${I('m_trophy', 40)}<b>शाब्बास! सुडोकू सुटला.</b></div>` : '<div class="nw-hint">प्रत्येक ओळीत, स्तंभात आणि २×२ चौकोनात १, २, ३, ४ एकदाच.</div>'}<button class="nw-ghost" onclick="NW.D.puz.sud=[];NW.save();NW.render()">पुन्हा सुरू करा</button></div>`;
+    } else {
+      body = `<div class="nw-card">${DATA.riddles.map(([q, a], i) => `<div class="nw-rid"><b>${MR(i + 1)}. ${esc(q)}</b><details><summary>उत्तर पहा</summary><span>${esc(a)}</span></details></div>`).join('')}</div>`;
+    }
+    const st = `<div class="nw-stats"><div>${I('flame', 30)}<b>${MR(D.puz.streak.last === today() || D.puz.streak.last === ymd(new Date(Date.now() - 864e5)) ? D.puz.streak.n : 0)} दिवस</b><small>सलग सोडवलं</small></div><div>${I('n_cross', 30)}<b>${MR(Object.keys(D.puz.cross).length)}</b><small>आज सुटलेले</small></div></div>`;
+    return NW.head('कोडी', 'टिटवी • रोज नवं कोडं', 'n_cross') + `<div class="nw-mh"><b>शब्दकोडं क्र. ${IS.no}</b><small>उत्तरं उद्याच्या अंकात</small></div>` + tabs + body + st + NW.nav('home');
+  };
+  const pzWin = () => { const t = today(); if (D.puz.streak.last !== t) { const y = ymd(new Date(Date.now() - 864e5)); D.puz.streak.n = D.puz.streak.last === y ? D.puz.streak.n + 1 : 1; D.puz.streak.last = t; } };
+  NW.checkCross = (i) => {
+    const v = val('nwCx' + i).replace(/\s/g, ''); const ans = DATA.cross[i][1];
+    if (!v) return; if (v === ans) { D.puz.cross[i] = 1; pzWin(); NW.save(); toast('बरोबर!'); NW.render(); } else toast('थोडं चुकलं — पुन्हा प्रयत्न करा');
+  };
+  NW.hint = (i) => toast('पहिलं अक्षर: ' + seg(DATA.cross[i][1])[0]);
+  NW.sudTap = (i) => { if (!D.puz.sud.length) D.puz.sud = DATA.sudoku.q.slice(); D.puz.sud[i] = (D.puz.sud[i] % 4) + 1; if (D.puz.sud.every((v, k) => v === DATA.sudoku.a[k])) pzWin(); NW.save(); NW.render(); };
+
+  // ---------- वाचकांची पत्रं ----------
+  V.letters = () => {
+    const all = D.myLetters.map((l) => Object.assign({ mine: 1 }, l)).concat(DATA.letters);
+    const card = (l) => `<div class="nw-let"><b class="nw-lt">${esc(l.title)}</b><p>${esc(l.text)}</p><div class="nw-sig">— ${esc(l.by)}</div>${l.mine ? `<small class="nw-st">${I('b_clock', 14)}ग्रामपंचायतीकडे पाठवलं • ${when(l.at)}</small>` : `<button class="nw-sbtn${D.likes[l.id] ? ' on' : ''}" onclick="NW.D.likes['${jsq(l.id)}']=!NW.D.likes['${jsq(l.id)}'];NW.save();NW.render()">${I('v_like', 18)}मलाही हेच वाटतं • ${MR((l.n || 0) + (D.likes[l.id] ? 1 : 0))}</button>`}${l.reply ? `<div class="nw-rep"><div>${I('n_gov', 22)}<b>ग्रामपंचायतीचं उत्तर</b><em>${esc(l.status)}</em></div><p>${esc(l.reply)}</p><small>— ग्रामसेवक, ग्रामपंचायत ${esc(IS.place)}</small></div>` : !l.mine ? `<small class="nw-st">${I('b_clock', 14)}ग्रामपंचायतीच्या उत्तराची वाट</small>` : ''}</div>`;
+    return NW.head('वाचकांची पत्रं', 'तुमचं म्हणणं • ग्रामपंचायतीचं थेट उत्तर', 'n_letter') + `<div class="nw-mh"><b>संपादकांना पत्रं</b><small>टिटवी • पान ४</small></div>` + all.map(card).join('') + NW.bar(NW.cta('पत्र लिहा', 'b_edit', 'NW.newLetter()'));
+  };
+  NW.newLetter = () => NW.sheet('पत्र लिहा', `<label class="nw-fl">विषय<input id="nwLt" class="nw-in" maxlength="60" placeholder="उदा. गल्लीतले पथदिवे बंद"></label><label class="nw-fl">पत्र (१५० शब्दांत)<textarea id="nwLx" class="nw-in" rows="5" maxlength="900"></textarea></label><label class="nw-fl">तुमचं नाव, गाव<input id="nwLb" class="nw-in" maxlength="50"></label><div class="nw-hint">निवडक पत्रं छापली जातील आणि ग्रामपंचायतीकडे उत्तरासाठी पाठवली जातील.</div><button class="nw-cta" onclick="NW.saveLetter()">${I('g_send', 22)}पाठवा</button>`);
+  NW.saveLetter = () => { const title = val('nwLt'), text = val('nwLx'); if (!title || !text) { toast('विषय आणि पत्र लिहा'); return; } D.myLetters.unshift({ id: 'ml' + Date.now(), title, text, by: val('nwLb') || 'तुम्ही', at: Date.now() }); NW.save(); NW.closeSheet(); toast('पत्र पाठवलं'); NW.render(); };
+
+  // ---------- जुने अंक ----------
+  NW.S.am = null;
+  V.archive = () => {
+    const now = new Date(); const m = NW.S.am || [now.getFullYear(), now.getMonth()];
+    const first = new Date(m[0], m[1], 1), days = new Date(m[0], m[1] + 1, 0).getDate();
+    const lead = (first.getDay() + 6) % 7;
+    let cells = WDS.slice(1).concat(WDS[0]).map((w) => `<b>${w}</b>`).join('') + '<span></span>'.repeat(lead);
+    for (let d = 1; d <= days; d++) {
+      const dt = new Date(m[0], m[1], d); const k = ymd(dt); const isIss = dt.getDay() === 2 && k <= today();
+      cells += `<button class="${isIss ? 'iss' : ''}${k === today() ? ' td' : ''}" ${isIss ? `onclick="NW.go('p1')"` : 'disabled'}>${MR(d)}${isIss ? '<i></i>' : ''}</button>`;
+    }
+    const hl = [['पान १', IS.p1.lead.title.split(';')[0], 'p1'], ['पान २', IS.p2.lead.title, 'p2'], ['पान ३', IS.p3.krida.title.split(',')[0], 'p3']];
+    const iss = `<button class="nw-iss" onclick="NW.go('p1')"><div class="nw-issh">${NW.np.name('sm')}<small>${esc(IS.date)} • अंक ${IS.no}</small></div>${hl.map(([p, t]) => `<div><b>${p}</b><span>${esc(t)}</span></div>`).join('')}<em>हा अंक उघडा →</em></button>`;
+    const srch = `<label class="nw-srch">${I('b_search', 22)}<input type="search" placeholder="जुन्या अंकात शोधा: “पाणी”" oninput="NW.arcSearch(this.value)" aria-label="जुन्या अंकात शोधा"></label><div id="nwArcRes"></div>`;
+    return NW.head('जुने अंक', 'दर मंगळवारचा टिटवी, सगळे एका जागी', 'n_archive') + srch + `<div class="nw-calh">${NW.rb('b_back', 'मागचा महिना', `NW.S.am=[${m[1] ? m[0] : m[0] - 1},${m[1] ? m[1] - 1 : 11}];NW.render()`, 18)}<b>${MONTHS[m[1]]} ${MR(m[0])}</b><button class="nw-rb" aria-label="पुढचा महिना" onclick="NW.S.am=[${m[1] < 11 ? m[0] : m[0] + 1},${m[1] < 11 ? m[1] + 1 : 0}];NW.render()">${I('b_back', 18, 'transform:scaleX(-1)')}</button></div><div class="nw-card"><div class="nw-cal">${cells}</div><div class="nw-hint">ठिपका असलेल्या मंगळवारी अंक आला.</div></div>` + iss + NW.nav('titvi');
+  };
+  NW.arcSearch = (q) => {
+    q = q.trim(); const box = document.getElementById('nwArcRes'); if (!box) return;
+    if (!q) { box.innerHTML = ''; return; }
+    const items = [[IS.p1.lead.title, 'p1'], [IS.p1.sheti.title, 'p1'], [IS.p1.jatra.title, 'p1'], [IS.p2.lead.title, 'p2'], [IS.p2.pani.title, 'p2'], [IS.p2.rasta.title, 'p2'], [IS.p3.lead.title, 'p3'], [IS.p3.krida.title, 'p3'], [IS.story.title, 'story']].filter(([t]) => t.includes(q));
+    box.innerHTML = items.length ? `<div class="nw-card">${items.map(([t, v]) => `<button class="nw-mi" onclick="NW.go('${v}')">${I('n_paper', 28)}<span><b>${esc(t)}</b><small>अंक ${IS.no}</small></span></button>`).join('')}</div>` : `<div class="nw-hint" style="padding:0 16px">“${esc(q)}” सापडलं नाही.</div>`;
+  };
+
+  // ---------- बालगाथा ----------
+  V.kids = () => {
+    const K = DATA.kids, a = D.kidsAns;
+    const dr = K.drawings.map(([n, t, b], i) => `<div class="nk-d" style="transform:rotate(${[-2, 2, -1][i % 3]}deg)"><img src="${PH(n)}" alt=""><b>${esc(t)}</b><small>${esc(b)}</small></div>`).join('');
+    const opts = K.quiz.opts.map((o, i) => `<button class="${a == null ? '' : i === K.quiz.a ? 'ok' : i === a ? 'no' : ''}" onclick="NW.D.kidsAns=${i};NW.save();NW.render()">${a != null && i === K.quiz.a ? I('b_check', 18) : ''}${esc(o)}</button>`).join('');
+    return `<div class="nw-top">${NW.rb('b_back', 'मागे', 'NW.back()||NW.home()')}<div class="nw-tt"><b class="nk-t">बालगाथा</b><small>मुलांचं पान • दर रविवारी</small></div>${I('t_kids', 48, 'border-radius:12px;object-fit:cover')}</div>
+      ${NW.sec(null, 'गावातल्या मुलांची चित्रं')}<div class="nk-ds">${dr}</div>
+      <div class="nw-card nk-s"><div class="nw-trow">${I('logo', 54)}<span><small class="r">छोटी गोष्ट</small><b class="nw-big">${esc(K.story.title)}</b></span></div><p class="nk-p">${esc(K.story.text)}</p><button class="nw-cta sm" onclick="NW.T.on?NW.hush():NW.say(NW.DATA.kids.story.title+'. '+NW.DATA.kids.story.text,{rate:0.9})">${I('b_playw', 22)}ऐका / थांबवा</button></div>
+      <div class="nw-card nk-q"><div class="nw-trow">${I('v_q', 34)}<small class="r">आजचा प्रश्न</small></div><b class="nw-big">${esc(K.quiz.q)}</b><div class="nk-opts">${opts}</div>${a != null ? `<div class="${a === K.quiz.a ? 'g' : 'r'} nk-why">${a === K.quiz.a ? 'बरोबर! ' : 'अरे! बरोबर उत्तर: ' + esc(K.quiz.opts[K.quiz.a]) + '. '}${esc(K.quiz.why)}</div>` : ''}</div>
+      <div class="nw-note">${I('m_shield', 26)}<span>मुलांचे फोटो नाहीत, फक्त चित्रं आणि पहिलं नाव. पालकांच्या परवानगीनेच छापतात.</span></div>
+      <input type="file" id="nwKidIn" accept="image/*" hidden onchange="NW.kidDraw(this)">` + NW.bar(NW.cta('तुमचं चित्र पाठवा', 'l_photo', "document.getElementById('nwKidIn').click()"));
+  };
+  NW.kidDraw = async (inp) => { const f = inp.files && inp.files[0]; inp.value = ''; if (!f || !window.TitviMedia) return; try { const id = await window.TitviMedia.put(f); D.myPhotos.unshift({ id: 'k' + Date.now(), mediaId: id, cap: 'मुलाचं चित्र (बालगाथा)', at: Date.now() }); NW.save(); toast('चित्र संपादकाकडे पाठवलं — पालकांच्या परवानगीने छापलं जाईल'); } catch (e) { toast('चित्र जतन करता आलं नाही'); } };
+
+  // ---------- सरकारी बातमीपत्र ----------
+  NW.S.gs = '';
+  V.gov = () => {
+    const list = DATA.gov.filter((g) => !NW.S.gs || g.src === NW.S.gs);
+    const srcs = [...new Set(DATA.gov.map((g) => g.src))];
+    const card = (g, i) => `<div class="nw-card nw-gv"><div class="nw-trow">${I('n_gov', 34)}<span><b>${esc(g.src)}</b><small>${esc(g.dept)}</small></span>${NW.tag('अधिकृत स्रोत', 'g')}</div><b class="nw-gt">${esc(g.title)}</b><p><b class="r">सोप्या मराठीत:</b> ${esc(g.sum)}</p><div class="nw-trow"><small class="nw-hint">${esc(NW.host(g.url))}</small><button class="nw-sbtn" onclick="NW.openUrl('${jsq(g.url)}')">${I('l_pdf', 20)}मूळ साइट</button><button class="nw-rb${D.govRem[i] ? ' on' : ''}" aria-label="आठवण" onclick="NW.D.govRem[${i}]=!NW.D.govRem[${i}];NW.save();NW.render();NW.toast(NW.D.govRem[${i}]?'आठवण लावली':'आठवण काढली')">${I('b_bell', 20)}</button></div></div>`;
+    const note = `<div class="nw-note">${I('m_shield', 26)}<span>टिटवी सरकारी बातमी स्वतः लिहित नाही. प्रत्येक बातमीसोबत <b>मूळ अधिकृत साइटची लिंक</b>. सारांश आणि मूळ पत्रकात फरक दिसला तर मूळ पत्रकच खरं.</span></div>`;
+    return NW.head('सरकारी बातमीपत्र', 'फक्त अधिकृत स्रोत • सोप्या मराठीत', 'n_gov') + `<div class="nw-chips">${NW.chip('n_gov', 'सर्व अधिकृत', !NW.S.gs, "NW.S.gs='';NW.render()")}${srcs.map((s) => NW.chip(null, esc(s), NW.S.gs === s, `NW.S.gs='${jsq(s)}';NW.render()`)).join('')}</div>` + list.map((g) => card(g, DATA.gov.indexOf(g))).join('') + note + NW.nav('home');
+  };
+
+  // ---------- घरपोच पेपर ----------
+  V.delivery = () => {
+    const L = D.dlv, v = L.vendor; const now = new Date(); const ym = ymd(now).slice(0, 7);
+    const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    let paused = 0;
+    if (L.pause && L.pause[0] && L.pause[1]) { for (let d = 1; d <= dim; d++) { const k = ym + '-' + NW.pad(d); if (k >= L.pause[0] && k <= L.pause[1]) paused++; } }
+    const got = dim - paused; const total = L.subs.reduce((s, x) => s + (+x.price || 0) * (x.daily ? got / dim : 1), 0);
+    const vend = `<div class="nw-card"><div class="nw-trow">${I('n_cycle', 60)}<span><small class="r">माझा पेपरवाला</small><b class="nw-big">${esc(v.name || 'पेपरवाला जोडा')}</b><small>${esc(v.phone ? v.phone + ' • ' : '')}${esc(v.time)}</small></span><button class="nw-sbtn" onclick="NW.editVendor()">${v.name ? 'बदला' : 'जोडा'}</button></div>${v.phone ? `<div class="nw-btns">${tel(v.phone)}<button class="nw-sbtn" onclick="NW.toast('आजचा पेपर आला — नोंद केली')">${I('b_check', 18)}आज आला</button></div>` : ''}</div>`;
+    const subs = `<div class="nw-card">${NW.sec('n_paper', 'घरी येणारे पेपर', `<button class="nw-sbtn" onclick="NW.addSub()">+ जोडा</button>`)}${L.subs.length ? L.subs.map((s, i) => `<div class="nw-row">${NW.ptile(NW.paper(s.id) || { s: (s.name || '?').slice(0, 1) }, 40)}<span><b>${esc((NW.paper(s.id) || {}).name || s.name)}</b><small>${s.daily ? 'रोज' : 'महिन्यातून एकदा'}</small></span><b>${NW.rs(s.price)}</b><button class="nw-x" aria-label="काढा" onclick="NW.D.dlv.subs.splice(${i},1);NW.save();NW.render()">${I('b_close', 16)}</button></div>`).join('') : '<div class="nw-hint">घरी येणारे पेपर आणि त्यांचं महिन्याचं बिल जोडा.</div>'}</div>`;
+    const pause = `<div class="nw-card">${NW.sec('cal', 'गावाला जाताय? पेपर थांबवा')}<div class="nw-f2"><label class="nw-fl">पासून<input type="date" class="nw-in" value="${esc((L.pause || [])[0] || '')}" onchange="NW.setPause(0,this.value)"></label><label class="nw-fl">पर्यंत<input type="date" class="nw-in" value="${esc((L.pause || [])[1] || '')}" onchange="NW.setPause(1,this.value)"></label></div>${paused ? `<div class="nw-red">या महिन्यात ${MR(paused)} दिवस थांबवले</div>` : ''}${L.pause ? `<button class="nw-sbtn lite" onclick="NW.D.dlv.pause=null;NW.save();NW.render()">थांबवणं रद्द करा</button>` : ''}</div>`;
+    const paid = L.paid[ym];
+    const bill = `<div class="nw-card">${NW.sec('g_rupee', MONTHS[now.getMonth()] + 'चं बिल', NW.tag(paid ? 'दिले' : 'बाकी', paid ? 'g' : ''))}<div class="nw-bl"><span>पेपर आले</span><b>${MR(got)} दिवस</b></div><div class="nw-bl"><span>थांबवले</span><b>${MR(paused)} दिवस</b></div><div class="nw-bl t"><span>एकूण (अंदाजे)</span><b>${NW.rs(total)}</b></div><button class="nw-cta sm" onclick="NW.D.dlv.paid['${ym}']=!NW.D.dlv.paid['${ym}'];NW.save();NW.render()">${I('b_check', 22)}${paid ? 'न दिलेलं म्हणून ठेवा' : 'पैसे दिले'}</button></div>`;
+    return NW.head('घरपोच पेपर', 'पेपरवाला, थांबवणं, महिन्याचा हिशोब', 'n_cycle') + vend + subs + pause + (L.subs.length ? bill : '') + NW.nav('home');
+  };
+  NW.setPause = (i, v) => { D.dlv.pause = D.dlv.pause || ['', '']; D.dlv.pause[i] = v; NW.save(); NW.render(); };
+  NW.editVendor = () => { const v = D.dlv.vendor; NW.sheet('माझा पेपरवाला', `<label class="nw-fl">नाव<input id="nwVn" class="nw-in" maxlength="40" value="${esc(v.name)}"></label><label class="nw-fl">फोन<input id="nwVp" class="nw-in" type="tel" maxlength="14" value="${esc(v.phone)}"></label><label class="nw-fl">पेपर येण्याची वेळ<input id="nwVt" class="nw-in" maxlength="30" value="${esc(v.time)}"></label><button class="nw-cta" onclick="NW.D.dlv.vendor={name:document.getElementById('nwVn').value.trim(),phone:document.getElementById('nwVp').value.trim(),time:document.getElementById('nwVt').value.trim()};NW.save();NW.closeSheet();NW.render()">${I('b_check', 22)}जतन करा</button>`); };
+  NW.addSub = () => NW.sheet('पेपर जोडा', `<label class="nw-fl">पेपर<select id="nwSp" class="nw-in">${NW.papers().map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}<option value="other">इतर (मासिक वगैरे)</option></select></label><label class="nw-fl">इतर असल्यास नाव<input id="nwSn" class="nw-in" maxlength="30"></label><label class="nw-fl">महिन्याचे पैसे (₹)<input id="nwSr" class="nw-in" type="number" min="0" inputmode="numeric"></label><label class="nw-ck"><input type="checkbox" id="nwSd" checked> रोज येतो</label><button class="nw-cta" onclick="NW.saveSub()">${I('b_check', 22)}जोडा</button>`);
+  NW.saveSub = () => { const id = val('nwSp'), price = +val('nwSr'); if (!price) { toast('महिन्याचे पैसे लिहा'); return; } D.dlv.subs.push({ id: id === 'other' ? '' : id, name: id === 'other' ? val('nwSn') || 'इतर' : '', price, daily: document.getElementById('nwSd').checked }); NW.save(); NW.closeSheet(); NW.render(); };
+
+  // ---------- कात्रणं ----------
+  NW.S.ct = '';
+  V.clips = () => {
+    const tags = [...new Set(D.clips.map((c) => c.tag))];
+    const list = D.clips.filter((c) => !NW.S.ct || c.tag === NW.S.ct);
+    const clip = (c, i) => `<div class="nw-clip" style="transform:rotate(${[-1.2, 1, -0.6, 1.4][i % 4]}deg)"><i class="tape"></i>${c.photo ? `<img src="${PH(c.photo)}" alt="">` : ''}<b>${esc(c.title)}</b><small>${esc(c.src)} • ${when(c.at)}</small><span class="nw-clr">${NW.tag(esc(c.tag))}<button aria-label="काढा" onclick="NW.delClip('${jsq(c.id)}')">${I('b_trash', 16)}</button></span></div>`;
+    const half = Math.ceil(list.length / 2);
+    const grid = list.length ? `<div class="nw-clips"><div>${list.slice(0, half).map(clip).join('')}</div><div style="padding-top:16px">${list.slice(half).map((c, i) => clip(c, i + 1)).join('')}</div></div>` : NW.empty('m_trim', 'अजून कात्रण नाही', 'बातमी पानावर “कात्रण” दाबा — बातमी इथे जपून राहील');
+    const notes = `<div class="nw-card">${NW.sec('l_note', 'चालू घडामोडी वही', `<button class="nw-sbtn" onclick="NW.shareNotes()">${I('b_share', 18)}शेअर</button>`)}${D.notes.map((n, i) => `<div class="nw-nt"><b>${MR(i + 1)}.</b><span>${esc(n)}</span><button aria-label="काढा" onclick="NW.D.notes.splice(${i},1);NW.save();NW.render()">${I('b_close', 14)}</button></div>`).join('')}<div class="nw-clin"><input id="nwNote" class="nw-in" maxlength="120" placeholder="नवा मुद्दा लिहा…" aria-label="नवा मुद्दा"><button class="nw-sbtn" onclick="NW.addNote()">जोडा</button></div><div class="nw-hint">स्पर्धा परीक्षेसाठी मुद्दे लिहून ठेवा.</div></div>`;
+    return NW.head('कात्रणं', 'आवडलेल्या बातम्या कापून ठेवा', 'm_trim') + (tags.length > 1 ? `<div class="nw-chips">${NW.chip(null, 'सर्व ' + MR(D.clips.length), !NW.S.ct, "NW.S.ct='';NW.render()")}${tags.map((t) => NW.chip(null, esc(t), NW.S.ct === t, `NW.S.ct='${jsq(t)}';NW.render()`)).join('')}</div>` : '') + grid + notes + NW.nav('clips');
+  };
+  NW.delClip = (id) => { D.clips = D.clips.filter((c) => c.id !== id); NW.save(); NW.render(); };
+  NW.addNote = () => { const t = val('nwNote'); if (!t) return; D.notes.push(t); NW.save(); NW.render(); };
+  NW.shareNotes = () => { if (!D.notes.length) { toast('वहीत अजून मुद्दा नाही'); return; } NW.share('चालू घडामोडी वही\n' + D.notes.map((n, i) => `${i + 1}. ${n}`).join('\n')); };
+
+  // ---------- खरं की खोटं? ----------
+  V.fact = () => {
+    const col = { 'खरं': 'g', 'खोटं': 'r', 'दिशाभूल': 'o' };
+    const res = (f) => `<div class="nw-card nw-fc"><div class="nw-trow"><span><small>फॉरवर्ड मेसेज • ${MR(f.n)} जणांनी विचारलं</small><b>“${esc(f.msg)}”</b></span><em class="nw-stamp ${col[f.v]}">${f.v}</em></div><p class="${col[f.v]}"><b>का?</b> ${esc(f.why)}</p><small class="nw-hint">${I('b_link', 14)}स्रोत: ${esc(f.src)}</small></div>`;
+    const mine = D.fc.map((f) => `<div class="nw-card nw-fc"><div class="nw-trow"><span><small>तुम्ही विचारलं • ${when(f.at)}</small><b>“${esc(f.msg)}”</b></span><em class="nw-stamp w">तपासणी</em></div><small class="nw-hint">संपादक तपासून उत्तर देतील. तोपर्यंत हा मेसेज पुढे पाठवू नका.</small></div>`).join('');
+    const inp = `<div class="nw-card"><b>फॉरवर्ड आलेला मेसेज खरा आहे का?</b><textarea id="nwFc" class="nw-in" rows="3" maxlength="600" placeholder="मेसेज इथे पेस्ट करा…"></textarea><div class="nw-btns"><button class="nw-sbtn" onclick="NW.pasteFc()">${I('l_dup', 18)}पेस्ट</button><span style="flex:1"></span><button class="nw-cta sm" onclick="NW.sendFc()">तपासा</button></div></div>`;
+    return NW.head('खरं की खोटं?', 'अफवा थांबवा • संपादक तपासतात', 'n_check') + inp + (mine ? `<div class="nw-lbl">मी विचारलेले</div>${mine}` : '') + `<div class="nw-lbl">नुकतेच तपासलेले (नमुना)</div>` + DATA.fact.map(res).join('') + NW.nav('home');
+  };
+  NW.pasteFc = async () => { try { const t = await navigator.clipboard.readText(); document.getElementById('nwFc').value = t; } catch (e) { toast('पेस्ट करता आलं नाही — लांब दाबून पेस्ट करा'); } };
+  NW.sendFc = () => { const t = val('nwFc'); if (!t) { toast('आधी मेसेज टाका'); return; } D.fc.unshift({ msg: t.slice(0, 300), at: Date.now() }); NW.save(); toast('संपादकाकडे तपासणीसाठी पाठवला'); NW.render(); };
+})();
+
+;
 /* ===== games.js ===== */
 const GAMES_STORAGE_KEY = 'titvi_games_state_v1';
 
@@ -10244,6 +11173,7 @@ window.renderTopHubModule = function renderTopHubModule(tabName) {
     const rm = q('.media-full') || q('.lyrics-view');
     if (rm) { rm.remove(); return true; }
     if (q('#libReader')) { window.libClose && window.libClose(); return true; }
+    if (window.nwHandleBack && window.nwHandleBack()) return true;
     if (window.vdHandleBack && window.vdHandleBack()) return true;
     if (window.chnHandleBack && window.chnHandleBack()) return true;
     if (window.grpHandleBack && window.grpHandleBack()) return true;
@@ -10324,7 +11254,7 @@ const TAB_RENDERERS = {
   games: () => callRenderer('renderGamesModule'),
   ai: () => callRenderer('renderAiModule'),
   // The top hub's function is named renderTopHubModule in tophub.js.
-  news: () => callRenderer('renderTopHubModule', 'news'),
+  news: () => callRenderer('renderNewsModule') || callRenderer('renderTopHubModule', 'news'),
   channel: () => callRenderer('renderVideoModule') || callRenderer('renderChannelsModule'),
   reel: () => callRenderer('renderTopHubModule', 'reel'),
   gems: () => callRenderer('renderTopHubModule', 'gems')
@@ -10333,6 +11263,7 @@ const TAB_RENDERERS = {
 window.openTab = function openTab(tabName) {
   const safeTab = TAB_RENDERERS[tabName] ? tabName : 'chats';
   try { window.vdOnTab && window.vdOnTab(safeTab); } catch {}
+  try { window.nwOnTab && window.nwOnTab(safeTab); } catch {}
   try {
     localStorage.setItem('titvi_active_tab_v1', safeTab);
   } catch {}
@@ -10341,7 +11272,7 @@ window.openTab = function openTab(tabName) {
     el.classList.toggle('active', el.dataset.tab === safeTab);
   });
 
-  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full');
+  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full');
   const view = document.getElementById('mainView');
   if (!view) return;
 
