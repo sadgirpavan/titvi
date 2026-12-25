@@ -882,6 +882,10 @@ body:has(.chats-header-row, .chats-home) .chat-row-card [style*="background:#0f1
   cursor: pointer;
 }
 #mainView .search-filter-btn2 { border-left: 1px solid #d1d5db !important; border-radius: 0; padding-left: 6px; width: 38px; }
+#mainView .search-close-btn { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: none !important; background: rgba(124,58,237,.1) !important; color: #6d28d9 !important; padding: 0; border-radius: 50% !important; cursor: pointer; margin-left: 4px; }
+body.theme-dark #mainView .search-close-btn { background: rgba(255,255,255,.1) !important; color: #e9d5ff !important; }
+.search-pill-box.search-open { animation: searchDrop .2s ease-out; }
+@keyframes searchDrop { from { opacity: 0; transform: translateY(-8px); } }
 
 /* गोल लिहा बटन */
 .fab-compose { display: grid !important; place-items: center !important; }

@@ -1401,6 +1401,7 @@ window.translateText = async function translateText(text, lang) {
   let folder = 'all';
   window.setChatFolder = (f) => { folder = f; window.renderChatsModule(); };
   let searchText = '';
+  let searchOpen = false; // होमवर सर्च पट्टी लपलेली; वरच्या 🔍 ने उघडते
   let selectedMsgIndex = null;
 
   function loadChats() {
@@ -1657,8 +1658,20 @@ window.translateText = async function translateText(text, lang) {
 
   // वरच्या 🔍 बटणाने: Chats उघडून सर्च बारवर कर्सर
   window.focusChatSearch = () => {
+    if (searchOpen && document.getElementById('chatSearchBox')) { window.closeChatSearch(); return; }
+    searchOpen = true;
     window.openTab('chats');
-    setTimeout(() => document.getElementById('chatSearchBox')?.focus(), 50);
+    if (document.getElementById('chatSearchBox') == null) window.renderChatsModule();
+    setTimeout(() => document.getElementById('chatSearchBox')?.focus(), 60);
+  };
+  // ✕ / मागे: सर्च बंद, शोधलेलं व फिल्टर साफ
+  window.closeChatSearch = () => {
+    searchOpen = false; searchText = ''; filterMode = 'all';
+    if (document.getElementById('chatSearchBox')) window.renderChatsModule();
+  };
+  window.chatSearchBack = () => {
+    if (!searchOpen || !document.getElementById('chatSearchBox')) return false;
+    window.closeChatSearch(); return true;
   };
 
   // फिल्टर बटण: All → Unread → Starred
@@ -1733,12 +1746,13 @@ window.translateText = async function translateText(text, lang) {
     }).join('');
 
     view.innerHTML = `
-      <div class="search-pill-box chats-home">
+      ${searchOpen || searchText ? `      <div class="search-pill-box chats-home search-open">
         <span class="search-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
         <input id="chatSearchBox" value="${esc(searchText)}" placeholder="संवाद किंवा व्यक्ती शोधा... (Search chats...)" style="flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:13px;" />
         <button class="search-mic-btn" type="button" onclick="window.voiceChatSearch()" title="बोलून शोधा"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
         <button class="search-filter-btn2" type="button" onclick="window.cycleChatFilter()" title="फिल्टर"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-      </div>
+        <button class="search-close-btn" type="button" onclick="window.closeChatSearch()" title="सर्च बंद करा" aria-label="सर्च बंद करा"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>` : ''}
       <div class="folder-chips">${FOLDERS.map(([f, t]) => `<button class="pill-btn ${folder === f ? 'active' : ''}" onclick="window.setChatFolder('${f}')">${t}${f !== 'all' ? ` <small>${chats.filter((c) => c.folder === f).length}</small>` : ''}</button>`).join('')}</div>
       ${rows || `<div class="shell-card" style="text-align:center;color:#6b7280;">${folder !== 'all' ? 'या फोल्डरमध्ये अजून चॅट नाही.<br>चॅट उघडा → ⋮ → "फोल्डरमध्ये टाका"' : 'कोणतेही संवाद सापडले नाहीत.'}</div>`}
       <button class="fab-compose" onclick="window.createNewChat()" title="नवीन चॅट"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8l-3.8.9.9-3.8z"/></svg></button>
@@ -12520,6 +12534,7 @@ window.renderTopHubModule = function renderTopHubModule(tabName) {
     const rm = q('.media-full') || q('.lyrics-view');
     if (rm) { rm.remove(); return true; }
     if (q('#libReader')) { window.libClose && window.libClose(); return true; }
+    if (window.chatSearchBack && window.chatSearchBack()) return true;
     if (window.psHandleBack && window.psHandleBack()) return true;
     if (window.gmHandleBack && window.gmHandleBack()) return true;
     if (window.nwHandleBack && window.nwHandleBack()) return true;

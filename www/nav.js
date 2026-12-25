@@ -6,6 +6,7 @@
     const rm = q('.media-full') || q('.lyrics-view');
     if (rm) { rm.remove(); return true; }
     if (q('#libReader')) { window.libClose && window.libClose(); return true; }
+    if (window.chatSearchBack && window.chatSearchBack()) return true;
     if (window.psHandleBack && window.psHandleBack()) return true;
     if (window.gmHandleBack && window.gmHandleBack()) return true;
     if (window.nwHandleBack && window.nwHandleBack()) return true;
