@@ -600,7 +600,7 @@
       X('feedback', 'अभिप्राय पाठवा', ''),
       X('terms', 'प्रायव्हसी पॉलिसी', ''),
       X('terms', 'नियम व अटी', ''),
-      H(`<div class="set-row"><span><b>ॲप आवृत्ती</b><small>Titvi 2.2 • लाइव्ह अपडेट चालू</small></span></div>`, ''),
+      H(`<div class="set-row"><span><b>ॲप आवृत्ती</b><small>Titvi 2.2 • ${window.titviVersion ? 'आवृत्ती ' + window.titviVersion.slice(0, 7) : 'लाइव्ह अपडेट चालू'}</small></span><button class="cb" style="padding:8px 14px;border-radius:999px;background:var(--accent,#7c3aed);color:#fff;font-weight:700;border:none" onclick="window.titviCheckUpdate ? window.titviCheckUpdate() : location.reload()">अपडेट तपासा</button></div>`, ''),
       SOON('ॲपला रेटिंग द्या ⭐', 'Play Store वर आल्यावर'),
       X('invite', 'ॲप शेअर करा', '')
     ] }

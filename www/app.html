@@ -116,19 +116,30 @@
       var cur = ((document.baseURI || '').match(/@([0-9a-f]{40})\//) || [])[1] || '';
       var busy = false, shown = '';
       function isSha(x) { return /^[0-9a-f]{40}$/.test((x || '').trim()); }
+      function tfetch(u, o, ms) { var c = new AbortController(); setTimeout(function () { c.abort(); }, ms || 6000); o = o || {}; o.signal = c.signal; return fetch(u, o); }
       function getSha() {
-        return fetch('https://api.github.com/repos/sadgirpavan/titvi/commits/titvi-new', { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store' })
+        // १. GitHub  २. live.txt  ३. jsDelivr (GitHub ची मर्यादा संपली तरी चालतं)
+        return tfetch('https://api.github.com/repos/sadgirpavan/titvi/commits/titvi-new', { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store' })
           .then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
           .then(function (sha) {
             if (isSha(sha)) return sha.trim();
-            return fetch('https://raw.githubusercontent.com/sadgirpavan/titvi/titvi-live/live.txt?t=' + Date.now(), { cache: 'no-store' })
+            return tfetch('https://raw.githubusercontent.com/sadgirpavan/titvi/titvi-live/live.txt?t=' + Date.now(), { cache: 'no-store' })
               .then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { return (t || '').trim(); }).catch(function () { return ''; });
+          })
+          .then(function (sha) {
+            if (isSha(sha)) return sha;
+            return tfetch('https://data.jsdelivr.com/v1/package/resolve/gh/sadgirpavan/titvi@titvi-new', { cache: 'no-store' })
+              .then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return (j && j.version) || ''; }).catch(function () { return ''; });
           });
       }
-      function check() {
-        if (busy) return; busy = true;
+      function say(m) { if (window.titviToast) window.titviToast(m); }
+      function check(manual) {
+        if (busy) { if (manual) say('तपासत आहे…'); return; } busy = true;
+        if (manual) say('नवीन अपडेट तपासत आहे…');
         getSha().then(function (sha) {
-          if (!isSha(sha) || sha === cur || sha === shown) { busy = false; return; }
+          if (!isSha(sha)) { if (manual) say('अपडेट तपासता आलं नाही — इंटरनेट तपासून पुन्हा प्रयत्न करा'); busy = false; return; }
+          if (sha === cur) { if (manual) say('तुमच्याकडे सगळ्यात नवीन आवृत्ती आहे ✓'); busy = false; return; }
+          if (sha === shown) { if (manual) location.reload(); busy = false; return; }
           var base = 'https://cdn.jsdelivr.net/gh/sadgirpavan/titvi@' + sha + '/www/';
           return Promise.all(['app.html', 'style.css', 'titvi.bundle.js'].map(function (f) { return fetch(base + f + (f === 'app.html' ? '' : '?v=' + sha.slice(0, 10))).then(function (r) { if (!r.ok) throw 0; }); }))
             .then(function () {
@@ -140,9 +151,12 @@
               t.innerHTML = '✨ टिटवीचं नवीन अपडेट तयार आहे <button>आत्ता पाहा</button>';
               t.querySelector('button').onclick = function () { location.reload(); };
               document.body.appendChild(t);
-            });
+              if (manual) location.reload();
+            }, function () { if (manual) say('नवीन आवृत्ती अजून तयार होत आहे — थोड्या वेळाने पुन्हा तपासा'); });
         }).catch(function () {}).then(function () { busy = false; });
       }
+      window.titviVersion = cur;
+      window.titviCheckUpdate = function () { check(true); };
       setTimeout(check, 2500);
       setInterval(check, 120000);
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
