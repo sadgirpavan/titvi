@@ -4840,3 +4840,71 @@ body.theme-dark .gm-2048 > i { background: rgba(255,255,255,.07); }
 .gm-chess span.w, .gm-caps span.w { color: #fff; text-shadow: 0 0 2px #1e1433, 0 0 2px #1e1433, 0 1px 3px rgba(0,0,0,.5); } .gm-chess span.b, .gm-caps span.b { color: #1e1433; text-shadow: 0 1px 2px rgba(255,255,255,.5); }
 .gm-caps { min-height: 26px; display: flex; flex-wrap: wrap; gap: 2px; margin: 6px 0; } .gm-caps span { font-size: 20px; }
 /* ===== /टिटवी गेम्स ===== */
+
+/* ===== टिटवी सूचना केंद्र ===== */
+#ntPanel { --ink: #1e1433; --sub: #6b5b8a; --card: #fff; --soft: #f6f2ff; --line: #efe8fc; --bd: rgba(124,58,237,.16); --acc: var(--accent, #7c3aed); --acc2: var(--accent2, #db2777); --grad: linear-gradient(135deg, var(--acc), var(--acc2)); --sh: 76,29,149; }
+body.theme-dark #ntPanel { --ink: #f1ecff; --sub: #b9b0d8; --card: #171d32; --soft: #0f1426; --line: rgba(255,255,255,.08); --bd: rgba(255,255,255,.14); --sh: 0,0,0; }
+#ntPanel, #ntPanel * { box-sizing: border-box; -webkit-text-fill-color: currentcolor; }
+#ntPanel { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; color: var(--ink); background: var(--soft);
+  background-image: radial-gradient(circle at 10% 0%, rgba(var(--accent-l-rgb, 192,132,252), .18), transparent 45%), radial-gradient(circle at 95% 10%, rgba(34,211,238,.12), transparent 40%);
+  opacity: 0; transform: translateY(14px); transition: opacity .18s ease, transform .2s ease; font-family: inherit; }
+#ntPanel.in { opacity: 1; transform: none; }
+#ntPanel.out { opacity: 0; transform: translateY(10px); }
+body.nt-open { overflow: hidden; }
+#ntPanel button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#ntPanel .nt-ic { display: block; flex: none; object-fit: contain; pointer-events: none; }
+#ntPanel .nt-head { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; background: var(--card); border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px rgba(var(--sh), .08); }
+#ntPanel .nt-hb { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 1px solid var(--bd); background: var(--soft); border-radius: 14px; padding: 0; transition: transform .12s; }
+#ntPanel .nt-hb:active, #ntPanel .nt-chip:active, #ntPanel .nt-item:active { transform: scale(.97); }
+#ntPanel .nt-hic { width: 38px; height: 38px; object-fit: contain; flex: none; }
+#ntPanel .nt-ht { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+#ntPanel .nt-ht b { font-size: 20px; font-weight: 800; }
+#ntPanel .nt-ht small { font-size: 12px; color: var(--sub); font-weight: 600; }
+#ntPanel .nt-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 12px calc(24px + env(safe-area-inset-bottom, 0px)); }
+#ntPanel .nt-chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 6px; scrollbar-width: none; position: sticky; top: 0; z-index: 2; background: linear-gradient(var(--soft) 80%, transparent); margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
+#ntPanel .nt-chips::-webkit-scrollbar { display: none; }
+#ntPanel .nt-chip { flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 8px; border-radius: 999px; border: 1px solid var(--bd); background: var(--card); font-size: 13.5px; font-weight: 700; color: var(--ink); transition: transform .12s; }
+#ntPanel .nt-chip em { font-style: normal; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 11px; display: grid; place-items: center; }
+#ntPanel .nt-chip.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(var(--accent-rgb, 124,58,237), .32); }
+#ntPanel .nt-chip.on em { background: #fff; color: #be123c; }
+#ntPanel .nt-sec { display: flex; align-items: center; gap: 8px; margin: 14px 2px 8px; }
+#ntPanel .nt-sec b { font-size: 15px; font-weight: 800; }
+#ntPanel .nt-sec em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--acc); background: rgba(var(--accent-rgb, 124,58,237), .12); padding: 2px 8px; border-radius: 999px; }
+#ntPanel .nt-sec button { margin-left: auto; display: flex; align-items: center; gap: 5px; border: none; background: none; color: var(--acc); font-size: 13px; font-weight: 700; padding: 6px 4px; }
+#ntPanel .nt-item { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 40px 12px 12px; margin-bottom: 8px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(var(--sh), .06); cursor: pointer; transition: transform .12s, opacity .16s, max-height .16s; }
+#ntPanel .nt-item.new { border-color: rgba(var(--accent-rgb, 124,58,237), .35); background: linear-gradient(90deg, rgba(var(--accent-rgb, 124,58,237), .08), transparent 60%), var(--card); }
+#ntPanel .nt-item.bye { opacity: 0; transform: translateX(40px); }
+#ntPanel .nt-av { position: relative; width: 50px; height: 50px; flex: none; }
+#ntPanel .nt-avimg { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; display: block; background: var(--soft); }
+#ntPanel .nt-avimg.ic { border-radius: 14px; object-fit: contain; padding: 4px; }
+#ntPanel .nt-avl { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; font-weight: 800; color: #fff; background: var(--grad); }
+#ntPanel .nt-src { position: absolute; right: -6px; bottom: -4px; width: 26px; height: 26px; padding: 2px; border-radius: 50%; background: var(--card); box-shadow: 0 2px 6px rgba(0,0,0,.18); object-fit: contain; }
+#ntPanel .nt-tx { flex: 1; min-width: 0; }
+#ntPanel .nt-t1 { display: flex; align-items: center; gap: 6px; }
+#ntPanel .nt-t1 b { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ntPanel .nt-t1 em { font-style: normal; flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+#ntPanel .nt-tx p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--ink); opacity: .86; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+#ntPanel .nt-meta { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 12px; color: var(--sub); font-weight: 600; }
+#ntPanel .nt-meta i { font-style: normal; opacity: .6; }
+#ntPanel .nt-act { display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; height: 34px; padding: 0 14px 0 8px; border-radius: 999px; border: none; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 4px 12px rgba(5,150,105,.3); }
+#ntPanel .nt-thumb { width: 64px; height: 44px; border-radius: 10px; object-fit: cover; flex: none; align-self: center; }
+#ntPanel .nt-dot { position: absolute; top: 16px; right: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 124,58,237), .18); }
+#ntPanel .nt-x { position: absolute; right: 4px; bottom: 6px; width: 34px; height: 34px; border: none; background: none; display: grid; place-items: center; opacity: .55; padding: 0; }
+#ntPanel .nt-x:active { opacity: 1; }
+#ntPanel .nt-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 56px 20px 30px; }
+#ntPanel .nt-empty b { font-size: 18px; font-weight: 800; }
+#ntPanel .nt-empty small { font-size: 13.5px; color: var(--sub); max-width: 260px; line-height: 1.45; }
+#ntPanel .nt-off { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; margin-top: 14px; padding: 12px; border-radius: 16px; border: 1px dashed var(--bd); background: transparent; }
+#ntPanel .nt-off span { display: flex; flex-direction: column; gap: 2px; }
+#ntPanel .nt-off b { font-size: 13.5px; }
+#ntPanel .nt-off small { font-size: 12px; color: var(--sub); }
+body.reduce-motion #ntPanel, body.reduce-motion #ntPanel * { transition: none !important; }
+/* ===== /टिटवी सूचना केंद्र ===== */
+#ntPanel .nt-stack { position: relative; display: block; width: 50px; height: 50px; }
+#ntPanel .nt-stack > * { position: absolute; width: 34px !important; height: 34px !important; font-size: 14px; border: 2px solid var(--card); }
+#ntPanel .nt-stack .s0 { left: 0; top: 0; z-index: 3; }
+#ntPanel .nt-stack .s1 { right: 0; top: 6px; z-index: 2; }
+#ntPanel .nt-stack .s2 { left: 9px; bottom: 0; z-index: 1; }
+
+/* वेग: नेहमी दिसणाऱ्या पट्ट्या व कार्डांवरचा blur काढला — पार्श्वभूमी आधीच भरीव आहे, फोनवर स्क्रोल हलका होतो */
+.bottom-nav, .sys-bar, .shell-card, .nw-nav, .ns-bar, .ps-nav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

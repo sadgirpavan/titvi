@@ -93,7 +93,7 @@
     const lang = window.getAppLang ? window.getAppLang() : 'mr';
     const i = IDX[lang];
     // चॅनल (व्हिडिओ), म्युझिक व लायब्ररी पूर्ण मराठीत आहेत — तिथे एखादाच शब्द बदलू नका (मिश्र भाषा होते)
-    const SKIP = '.bottom-nav, .hub-card, .gm-wrap, .ps-wrap, #psSheet, #psRx, #psView, .nw-wrap, #nwSheet, .vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet, .lb-wrap, #lbSheet';
+    const SKIP = '.bottom-nav, .hub-card, #ntPanel, .gm-wrap, .ps-wrap, #psSheet, #psRx, #psView, .nw-wrap, #nwSheet, .vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet, .lb-wrap, #lbSheet';
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -120,9 +120,29 @@
     if (busy) return; busy = true;
     try { tr(document.body); } finally { busy = false; }
   };
+  // वेग: प्रत्येक बदलावर पूर्ण पान न तपासता फक्त नवीन आलेला भाग तपासा (एका फ्रेममध्ये एकदाच)
+  const lang = () => (window.getAppLang ? window.getAppLang() : 'mr');
+  let lastLang = null, queued = null;
+  const flush = () => {
+    const q = queued; queued = null;
+    if (!q) return;
+    if (lang() !== lastLang) { lastLang = lang(); window.titviTranslateScreen(); return; }
+    busy = true;
+    try {
+      const roots = [...q].filter((n) => n.isConnected && !(n.parentElement && q.has(n.parentElement)));
+      roots.forEach((n) => tr(n));
+    } finally { busy = false; }
+  };
   document.addEventListener('DOMContentLoaded', () => {
+    lastLang = lang();
     window.titviTranslateScreen();
-    new MutationObserver(() => { if (!busy) requestAnimationFrame(window.titviTranslateScreen); })
-      .observe(document.body, { childList: true, subtree: true });
+    new MutationObserver((recs) => {
+      if (busy) return;
+      if (!queued) { queued = new Set(); requestAnimationFrame(flush); }
+      for (const r of recs) for (const n of r.addedNodes) {
+        const el = n.nodeType === 1 ? n : n.parentElement;
+        if (el && el.closest && !el.closest('#liveDateTime, #netSpeed')) queued.add(el);
+      }
+    }).observe(document.body, { childList: true, subtree: true });
   });
 })();

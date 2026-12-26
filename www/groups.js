@@ -642,6 +642,18 @@
 
   // ---------- नेव्हिगेशन ----------
   window.grpGo = (v) => { stopSpeak(); if (S.view !== v) S.stack.push(S.view); S.view = v; render(); };
+  // सूचना केंद्रासाठी: फॉलो केलेल्या ग्रुप्समधील गेल्या ३ दिवसांच्या पोस्ट्स
+  window.titviGroupNotifs = () => {
+    const out = [], lim = Date.now() - 3 * 864e5;
+    channels.filter((c) => c.following && !c.mine && c.safe.notif !== false).forEach((c) => {
+      c.posts.filter((p) => (p.time || 0) > lim && !p.sched).slice(-2).forEach((p) => {
+        const txt = p.type === 'quiz' ? '✅ नवीन क्विझ: ' + (p.question || '') : p.type === 'poll' ? '📊 मतदान: ' + (p.question || '') : p.type === 'product' ? '🛍️ ' + (p.title || '') + (p.price ? ' — ₹' + p.price : '') : p.type === 'rate' ? '📈 ' + (p.title || 'आजचे भाव') : (p.text || p.title || p.caption || 'नवीन पोस्ट');
+        out.push({ id: 'grp:' + c.id + ':' + p.id, src: 'group', tab: 'groups', letter: (c.name || '?').trim().charAt(0), hue: hue(c.name), title: c.name, body: txt, t: p.time, go: `window.grpOpen('${c.id}')` });
+      });
+    });
+    return out;
+  };
+
   window.grpOpen = (id) => {
     stopSpeak(); const c = find(id); if (!c) return;
     S.stack.push(S.view); S.ch = id; S.view = 'feed'; S.tab = 'all';

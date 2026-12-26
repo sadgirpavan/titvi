@@ -165,7 +165,8 @@ function nameInitials(name, len = 2) {
   document.addEventListener('DOMContentLoaded', () => {
     apply();
     const view = document.getElementById('mainView');
-    if (view) new MutationObserver(() => apply()).observe(view, { childList: true, subtree: true });
+    let q = 0; // एका फ्रेममध्ये एकदाच
+    if (view) new MutationObserver(() => { if (!q) { q = 1; requestAnimationFrame(() => { q = 0; apply(); }); } }).observe(view, { childList: true, subtree: true });
   });
 })();
 
@@ -266,7 +267,7 @@ function nameInitials(name, len = 2) {
     const lang = window.getAppLang ? window.getAppLang() : 'mr';
     const i = IDX[lang];
     // चॅनल (व्हिडिओ), म्युझिक व लायब्ररी पूर्ण मराठीत आहेत — तिथे एखादाच शब्द बदलू नका (मिश्र भाषा होते)
-    const SKIP = '.bottom-nav, .hub-card, .gm-wrap, .ps-wrap, #psSheet, #psRx, #psView, .nw-wrap, #nwSheet, .vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet, .lb-wrap, #lbSheet';
+    const SKIP = '.bottom-nav, .hub-card, #ntPanel, .gm-wrap, .ps-wrap, #psSheet, #psRx, #psView, .nw-wrap, #nwSheet, .vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet, .lb-wrap, #lbSheet';
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -293,10 +294,30 @@ function nameInitials(name, len = 2) {
     if (busy) return; busy = true;
     try { tr(document.body); } finally { busy = false; }
   };
+  // वेग: प्रत्येक बदलावर पूर्ण पान न तपासता फक्त नवीन आलेला भाग तपासा (एका फ्रेममध्ये एकदाच)
+  const lang = () => (window.getAppLang ? window.getAppLang() : 'mr');
+  let lastLang = null, queued = null;
+  const flush = () => {
+    const q = queued; queued = null;
+    if (!q) return;
+    if (lang() !== lastLang) { lastLang = lang(); window.titviTranslateScreen(); return; }
+    busy = true;
+    try {
+      const roots = [...q].filter((n) => n.isConnected && !(n.parentElement && q.has(n.parentElement)));
+      roots.forEach((n) => tr(n));
+    } finally { busy = false; }
+  };
   document.addEventListener('DOMContentLoaded', () => {
+    lastLang = lang();
     window.titviTranslateScreen();
-    new MutationObserver(() => { if (!busy) requestAnimationFrame(window.titviTranslateScreen); })
-      .observe(document.body, { childList: true, subtree: true });
+    new MutationObserver((recs) => {
+      if (busy) return;
+      if (!queued) { queued = new Set(); requestAnimationFrame(flush); }
+      for (const r of recs) for (const n of r.addedNodes) {
+        const el = n.nodeType === 1 ? n : n.parentElement;
+        if (el && el.closest && !el.closest('#liveDateTime, #netSpeed')) queued.add(el);
+      }
+    }).observe(document.body, { childList: true, subtree: true });
   });
 })();
 
@@ -934,6 +955,7 @@ function nameInitials(name, len = 2) {
   const plain = (s) => String(s || '').replace(/<[^>]+>/g, '').toLowerCase();
 
   window.titviSettingsHTML = () => {
+    if (openSection && !SECTIONS.some((x) => x.id === openSection)) openSection = null; // चुकीचं नाव आलं तर मुख्य यादी
     if (openSection) {
       const sec = SECTIONS.find((x) => x.id === openSection);
       return `
@@ -1532,6 +1554,15 @@ window.translateText = async function translateText(text, lang) {
   }
   setInterval(deliverScheduled, 20000);
   setTimeout(deliverScheduled, 1500);
+
+  // सूचना केंद्रासाठी: न वाचलेले चॅट्स (लॉक चॅटचं नाव/मजकूर लपवून)
+  window.titviChatNotifs = () => chats.filter((c) => c.unread > 0).map((c) => {
+    const last = [...c.messages].reverse().find((m) => m.from !== 'me') || c.messages[c.messages.length - 1] || {};
+    const prev = window.titviMsgPreview ? window.titviMsgPreview(last) : last.text;
+    return { id: `chat:${c.id}:${last.id || ''}`, src: 'chat', tab: 'chats', img: c.locked ? '' : (c.avatar || ''), letter: c.locked ? '🔒' : (c.initials || c.name || '?').charAt(0),
+      title: c.locked ? 'लॉक केलेला संवाद' : c.name, body: c.locked ? 'नवीन मेसेज आला आहे' : (prev || 'नवीन मेसेज'), priv: !c.locked,
+      count: c.unread, t: last.at || 0, tl: last.time || c.time || '', go: `window.openChatThread('${c.id}')` };
+  });
 
   // पोस्ट विभागातून चॅटमध्ये पाठवणं
   window.titviChatList = () => chats.filter((c) => !c.locked).map((c) => ({ id: c.id, name: c.name, avatar: c.avatar || '', initials: c.initials || '' }));
@@ -2500,6 +2531,18 @@ window.translateText = async function translateText(text, lang) {
 
   // ---------- नेव्हिगेशन ----------
   window.grpGo = (v) => { stopSpeak(); if (S.view !== v) S.stack.push(S.view); S.view = v; render(); };
+  // सूचना केंद्रासाठी: फॉलो केलेल्या ग्रुप्समधील गेल्या ३ दिवसांच्या पोस्ट्स
+  window.titviGroupNotifs = () => {
+    const out = [], lim = Date.now() - 3 * 864e5;
+    channels.filter((c) => c.following && !c.mine && c.safe.notif !== false).forEach((c) => {
+      c.posts.filter((p) => (p.time || 0) > lim && !p.sched).slice(-2).forEach((p) => {
+        const txt = p.type === 'quiz' ? '✅ नवीन क्विझ: ' + (p.question || '') : p.type === 'poll' ? '📊 मतदान: ' + (p.question || '') : p.type === 'product' ? '🛍️ ' + (p.title || '') + (p.price ? ' — ₹' + p.price : '') : p.type === 'rate' ? '📈 ' + (p.title || 'आजचे भाव') : (p.text || p.title || p.caption || 'नवीन पोस्ट');
+        out.push({ id: 'grp:' + c.id + ':' + p.id, src: 'group', tab: 'groups', letter: (c.name || '?').trim().charAt(0), hue: hue(c.name), title: c.name, body: txt, t: p.time, go: `window.grpOpen('${c.id}')` });
+      });
+    });
+    return out;
+  };
+
   window.grpOpen = (id) => {
     stopSpeak(); const c = find(id); if (!c) return;
     S.stack.push(S.view); S.ch = id; S.view = 'feed'; S.tab = 'all';
@@ -3456,6 +3499,18 @@ window.translateText = async function translateText(text, lang) {
     if (S.view !== 'viewer') S.stack.push(S.view === 'upload' ? 'home' : S.view);
     S.view = 'viewer'; render();
   }
+  // सूचना केंद्रासाठी: न पाहिलेले स्टेटस (म्यूट केलेले वगळून)
+  window.titviStatusNotifs = () => {
+    const mut = (n) => SET.muted.includes(n) || (SET.snooze && SET.snooze[n] > Date.now());
+    const byA = {}; live().filter((s) => !s.mine && !mut(s.author)).forEach((s) => { (byA[s.author] = byA[s.author] || []).push(s); });
+    return Object.keys(byA).map((a) => {
+      const arr = byA[a].sort((x, y) => x.time - y.time), un = arr.filter((s) => !seen.includes(s.id)); if (!un.length) return null;
+      const p = person(a), last = un[un.length - 1];
+      return { id: 'st:' + last.id, src: 'status', tab: 'status', img: p.a ? IMG + p.a : '', letter: a.charAt(0), title: a,
+        body: un.length > 1 ? `${un.length} नवीन स्टेटस टाकले` : 'नवीन स्टेटस टाकलं', t: last.time || 0, go: `window.stOpenAuthor(${JSON.stringify(a)})` };
+    }).filter(Boolean);
+  };
+
   window.stOpenAuthor = (a) => {
     const arr = authorList(a); const st = arr.find((s) => !seen.includes(s.id)) || arr[0];
     if (st && st.once && seen.includes(st.id) && !st.mine) { toast('हा स्टेटस एकदाच पाहता येतो — तुम्ही पाहिला आहे'); return; }
@@ -3769,6 +3824,12 @@ window.translateText = async function translateText(text, lang) {
     const total = Math.max(1, Math.round(ms / 1000));
     return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
   }
+
+  // सूचना केंद्रासाठी: मिस्ड कॉल्स
+  window.titviCallNotifs = () => calls.filter((c) => c.status === 'missed').slice(0, 10).map((c) => ({
+    id: 'call:' + c.id, src: 'call', tab: 'calls', name: c.name, title: c.name, body: c.type === 'video' ? 'मिस्ड व्हिडिओ कॉल' : 'मिस्ड कॉल',
+    t: c.at || c.startedAt || 0, tl: c.time || '', act: { ic: 'nt/n_call', t: 'परत कॉल', go: `window.callBackTitvi && window.callBackTitvi('${c.type === 'video' ? 'video' : 'audio'}','${c.id}')` },
+    go: "window.setCallFilter && window.setCallFilter('missed')" }));
 
   window.setCallFilter = (mode) => {
     filter = mode;
@@ -5148,6 +5209,21 @@ ${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हा�
     return out.sort((a, b) => b.t - a.t);
   }
   PS.unread = () => notifs().filter((n) => n.t > (D.notifRead || 0)).length;
+  // सूचना केंद्रासाठी: पोस्ट विभागातल्या सूचना (आधी वाचलेल्या वगळून)
+  PS.notifItems = () => notifs().filter((n) => n.t > (D.notifRead || 0)).map((n) => {
+    const nm = (u) => PS.user(u).name, base = { src: 'post', tab: 'post', t: n.t };
+    const av = (u) => (u === 'me' ? './img/av-me.png' : PS.PH(PS.user(u).av));
+    const isIc = (u) => { const a = u === 'me' ? '' : PS.user(u).av || ''; return a && !a.startsWith('av-') && !/\/a_|\/a2_/.test(a) ? 1 : 0; };
+    const p = n.post ? PS.get(n.post) : null;
+    if (n.k === 'mention' && p) return Object.assign(base, { id: 'ps:men:' + n.post, img: av(p.u), icon: isIc(p.u), title: nm(p.u), body: 'ने तुमचा पोस्टमध्ये उल्लेख केला: ' + String(p.text || '').slice(0, 70), go: `PS.go('post','${n.post}')`, badge: 'ps/p_at' });
+    if (n.k === 'chav') { const r = DATA.rooms.find((x) => x.id === n.room) || {}; return Object.assign(base, { id: 'ps:chav:' + n.room, img: av(r.host), icon: isIc(r.host), title: nm(r.host), body: 'चावडीवर थेट आहेत — ' + (r.title || ''), go: `PS.go('room','${n.room}')`, badge: 'ps/p_chavadi' }); }
+    if (n.k === 'follow') return Object.assign(base, { id: 'ps:fol:' + n.us.join(','), img: av(n.us[0]), icon: isIc(n.us[0]), title: nm(n.us[0]), body: n.us.length > 1 ? `व ${MR(n.us.length - 1)} जणांनी तुम्हाला फॉलो केलं` : 'ने तुम्हाला फॉलो केलं', go: `PS.go('profile','${n.us[0]}')`, badge: 'ps/p_follow' });
+    if (n.k === 'help' && p) return Object.assign(base, { id: 'ps:help:' + n.post, img: av(p.u), icon: isIc(p.u), title: PS.mine(p) ? 'मदत मिळते आहे' : nm(p.u), body: PS.mine(p) ? 'तुमच्या "मदत हवी" पोस्टवर लोक प्रतिसाद देत आहेत' : 'यांना मदत हवी आहे: ' + String(p.text || '').slice(0, 60), go: `PS.go('post','${n.post}')`, badge: 'ps/r_namaste' });
+    if (n.k === 'note') return Object.assign(base, { id: 'ps:note:' + n.post, img: './img/ps/p_note.webp', icon: 1, title: 'गावकऱ्यांची टीप', body: 'एका पोस्टवर गावकऱ्यांनी खुलासा जोडला — तपासा', go: `PS.go('post','${n.post}')` });
+    if (n.k === 'mynote') return Object.assign(base, { id: 'ps:my:' + n.post + ':' + n.t, img: './img/ps/p_note.webp', icon: 1, title: 'तुमची टीप', body: 'तुमची टीप तपासणीत आहे', go: `PS.go('post','${n.post}')` });
+    if (n.k === 'sched') return Object.assign(base, { id: 'ps:sch:' + n.t, img: './img/av-me.png', title: 'तुमची पोस्ट', body: 'ठरवलेली पोस्ट प्रसिद्ध झाली: ' + String(n.txt || '').slice(0, 60), go: "PS.go('profile','me')" });
+    return null;
+  }).filter(Boolean);
   PS.setNt = (t) => { S.nt = t; PS.render(); };
   V.noti = () => {
     const nt = S.nt || 'all';
@@ -9667,6 +9743,12 @@ window.VD_DATA = {"channels":[{"id":"sai","name":"साई अकॅडमी �
       try { if (window.Notification && Notification.permission === 'granted') new Notification('टिटवी चॅनल — लाईव्ह', { body: L.title }); } catch (e) {}
     }
   }, 60000);
+  // सूचना केंद्रासाठी: सबस्क्राइब केलेल्या चॅनलचे नवीन व्हिडिओ (गेले ३ दिवस)
+  VD.notifItems = () => VD.list((v) => D.subs[v.ch] && (v.ago || 0) < 72).sort((a, b) => a.ago - b.ago).slice(0, 8).map((v) => {
+    const c = VD.ch(v.ch);
+    return { id: 'vd:' + v.id, src: 'channel', tab: 'channel', img: c.av && !String(c.av).startsWith('idb:') ? c.av : '', letter: (c.short || c.name || '?').charAt(0), title: c.short || c.name, body: (v.live ? '🔴 थेट: ' : 'नवीन व्हिडिओ: ') + v.title, t: Date.now() - (v.ago || 0) * 36e5, thumb: VD.thumbOf(v), go: `VD.open('${String(v.id).replace(/'/g, "\\'")}')` };
+  });
+
   VD.notifs = () => {
     const list = VD.list((v) => D.subs[v.ch] && v.ago < 24 * 7).sort((a, b) => a.ago - b.ago).slice(0, 15);
     VD.sheet('सूचना', list.length ? `<div class="vd-menu">${list.map((v) => `<button class="vd-mi" onclick="VD.closeSheet();VD.open('${jsq(v.id)}')">${VD.avatar(VD.ch(v.ch), 36)}<span><b>${esc(VD.ch(v.ch).short)}: ${esc(v.title)}</b><small>${ago(v.ago)} • ${D.hist[v.id] ? 'पाहिलेला' : 'नवीन'}</small></span></button>`).join('')}</div>` : VD.empty('b_bell', 'नवीन सूचना नाहीत', 'चॅनलच्या 🔔 बटणाने सूचना चालू करा'), 'तुमच्या सदस्य चॅनलचे नवीन व्हिडिओ');
@@ -12531,6 +12613,7 @@ window.renderTopHubModule = function renderTopHubModule(tabName) {
   function closeTop() {
     const q = (s) => document.querySelector(s);
     if (q('.app-lock')) return true;                       // लॉक स्क्रीनवर बॅकने काही नाही
+    if (window.ntHandleBack && window.ntHandleBack()) return true; // सूचना पॅनल
     const rm = q('.media-full') || q('.lyrics-view');
     if (rm) { rm.remove(); return true; }
     if (q('#libReader')) { window.libClose && window.libClose(); return true; }
@@ -12584,18 +12667,18 @@ function updateClock() {
     minute: '2-digit'
   });
   const el = document.getElementById('liveDateTime');
-  if (el) el.textContent = `${dateStr} • ${timeStr}`;
+  const txt = `${dateStr} • ${timeStr}`;
+  if (el && el.textContent !== txt) el.textContent = txt; // बदललं तरच लिहा — दर सेकंदाचं काम वाचतं
 }
 
 function updateSpeed() {
   const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const el = document.getElementById('netSpeed');
   if (!el) return;
-  if (conn && typeof conn.downlink === 'number') {
-    el.textContent = `↓ ${conn.downlink.toFixed(1)} Mbps • ${conn.effectiveType.toUpperCase()}`;
-  } else {
-    el.textContent = navigator.onLine ? '↓ ऑनलाइन' : 'ऑफलाइन';
-  }
+  const txt = conn && typeof conn.downlink === 'number'
+    ? `↓ ${conn.downlink.toFixed(1)} Mbps • ${String(conn.effectiveType || '').toUpperCase()}`
+    : (navigator.onLine ? '↓ ऑनलाइन' : 'ऑफलाइन');
+  if (el.textContent !== txt) el.textContent = txt;
 }
 
 // Calls a module's render function if it exists. Returns true when something was drawn.
@@ -12667,5 +12750,278 @@ try {
   lastTab = 'chats'; // ॲप नेहमी Chats वर उघडेल
 } catch {}
 openTab(lastTab);
+
+;
+/* ===== notify.js ===== */
+// टिटवी — सूचना केंद्र (वरच्या कोपऱ्यातील 🔔 बटण)
+// प्रत्येक विभाग स्वतःच्या सूचना देतो: चॅट्स, कॉल्स, ग्रुप्स, स्टेटस, पोस्ट, चॅनल, बातम्या.
+(() => {
+  const KEY = 'titvi_notif_v1';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const MRD = '०१२३४५६७८९';
+  const MR = (n) => String(n).replace(/\d/g, (d) => MRD[d]);
+  const IMG = (n) => (n.startsWith('./') ? n : n.includes('/') ? `./img/${n}.webp` : `./img/${n}.png`);
+  const ic = (n, s, cls) => `<img class="${cls || 'nt-ic'}" src="${IMG(n)}" alt="" width="${s}" height="${s}" draggable="false">`;
+
+  const SRC = {
+    chat: ['mu/chat', 'चॅट्स', 'nMsg'],
+    group: ['mu/group', 'ग्रुप्स', 'nGroup'],
+    call: ['nt/n_call', 'कॉल्स', 'nCall'],
+    status: ['nt/n_status', 'स्टेटस', 'nStatus'],
+    post: ['hex-post', 'पोस्ट', 'post'],
+    channel: ['vd/v_subs', 'चॅनल', 'channelNotif'],
+    news: ['nw/n_epaper', 'बातम्या', '']
+  };
+
+  let D = { read: {}, gone: {}, f: 'all' };
+  try { D = Object.assign(D, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+
+  const sett = () => { try { return JSON.parse(localStorage.getItem('titvi_settings_v1') || '{}'); } catch (e) { return {}; } };
+  const on = (S, k) => S[k] !== false;
+  const srcOn = (S, src) => {
+    const k = SRC[src] && SRC[src][2];
+    if (!k) return true;
+    if (k === 'post') return S.nReel === true || on(S, 'nLikes') || on(S, 'nMentions');
+    return on(S, k);
+  };
+
+  // "10:08 PM", "22:08", "Yesterday", "काल" → वेळ (आजची; पुढची असेल तर कालची)
+  function fromLabel(tl) {
+    const s = String(tl || '').trim();
+    if (!s) return 0;
+    if (/yesterday|काल/i.test(s)) return Date.now() - 864e5;
+    const m = s.match(/(\d{1,2})[:.](\d{2})\s*(am|pm|AM|PM|सकाळी|दुपारी|संध्याकाळी|रात्री)?/);
+    if (!m) return 0;
+    let h = +m[1]; const mi = +m[2]; const ap = (m[3] || '').toLowerCase();
+    if (ap === 'pm' && h < 12) h += 12;
+    if (ap === 'am' && h === 12) h = 0;
+    const d = new Date(); d.setHours(h, mi, 0, 0);
+    let t = d.getTime();
+    if (t > Date.now() + 6e4) t -= 864e5;
+    return t;
+  }
+
+  const ago = (t) => {
+    const s = Math.max(0, (Date.now() - t) / 1000);
+    if (s < 60) return 'आत्ताच';
+    if (s < 3600) return `${MR(Math.floor(s / 60))} मिनिटांपूर्वी`;
+    if (s < 86400) return `${MR(Math.floor(s / 3600))} तासांपूर्वी`;
+    if (s < 172800) return 'काल';
+    return `${MR(Math.floor(s / 86400))} दिवसांपूर्वी`;
+  };
+
+  function newsItem() {
+    const d = new Date();
+    if (d.getHours() < 6) return null;
+    const k = d.toISOString().slice(0, 10);
+    const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 6, 0, 0).getTime();
+    return { id: 'news:' + k, src: 'news', tab: 'news', img: './img/nw/n_epaper.webp', icon: 1, title: 'आजचा टिटवी पेपर', body: 'आजच्या ठळक बातम्या, बाजारभाव व हवामान तयार आहे — वाचा', t };
+  }
+
+  function collect() {
+    const S = sett();
+    const lists = [];
+    const take = (src, fn) => { if (!srcOn(S, src)) return; try { const r = fn(); if (Array.isArray(r)) lists.push(...r); } catch (e) { console.warn('titvi notif', src, e); } };
+    take('chat', () => window.titviChatNotifs && window.titviChatNotifs());
+    take('call', () => window.titviCallNotifs && window.titviCallNotifs());
+    take('group', () => window.titviGroupNotifs && window.titviGroupNotifs());
+    take('status', () => window.titviStatusNotifs && window.titviStatusNotifs());
+    take('post', () => window.PS && PS.notifItems && PS.notifItems());
+    take('channel', () => window.VD && VD.notifItems && VD.notifItems());
+    take('news', () => [newsItem()].filter(Boolean));
+    // नाव असलेल्या सूचनांना चॅटमधला फोटो
+    let ppl = [];
+    try { ppl = (window.titviChatList && window.titviChatList()) || []; } catch (e) {}
+    const seen = {};
+    const out = [];
+    lists.forEach((n) => {
+      if (!n || !n.id || seen[n.id] || D.gone[n.id]) return;
+      seen[n.id] = 1;
+      if (!n.t) n.t = fromLabel(n.tl) || Date.now() - 36e5;
+      if (!n.img && n.name) { const p = ppl.find((x) => x.name === n.name); if (p && p.avatar) n.img = p.avatar; }
+      if (!n.letter) n.letter = String(n.title || '?').trim().charAt(0);
+      if (S.preview === false && n.priv) n.body = 'नवीन मेसेज';
+      n.unread = !D.read[n.id];
+      out.push(n);
+    });
+    // अनेक स्टेटस असतील तर एकच सूचना
+    const sts = out.filter((n) => n.src === 'status');
+    if (sts.length > 1) {
+      sts.sort((a, b) => b.t - a.t);
+      const id = 'stall:' + hash(sts.map((n) => n.id).sort().join(','));
+      const nm = sts.map((n) => n.title);
+      const g = { id, src: 'status', tab: 'status', avs: sts.slice(0, 3).map((n) => ({ img: n.img, letter: n.letter })), letter: nm[0].charAt(0),
+        title: nm.length > 2 ? `${nm[0]}, ${nm[1]} व ${MR(nm.length - 2)} जण` : `${nm[0]} व ${nm[1]}`, body: `${MR(nm.length)} जणांनी नवीन स्टेटस टाकले — पाहा`, t: sts[0].t };
+      if (!D.gone[id]) { g.unread = !D.read[id]; out.splice(0, out.length, ...out.filter((n) => n.src !== 'status'), g); }
+      else out.splice(0, out.length, ...out.filter((n) => n.src !== 'status'));
+    }
+    return out.sort((a, b) => (b.unread - a.unread) || (b.t - a.t));
+  }
+  function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+
+  // जुन्या (३० दिवसांपूर्वीच्या) नोंदी काढून टाका
+  (function prune() {
+    const lim = Date.now() - 30 * 864e5;
+    let ch = 0;
+    ['read', 'gone'].forEach((k) => Object.keys(D[k]).forEach((id) => { if (D[k][id] < lim) { delete D[k][id]; ch = 1; } }));
+    if (ch) save();
+  })();
+
+  // ---------- बॅज ----------
+  let cache = [];
+  function badge() {
+    try {
+      cache = collect();
+      const n = cache.filter((x) => x.unread).length;
+      const b = document.querySelector('.notif-badge');
+      const showCount = sett().badge !== false;
+      if (b) {
+        b.textContent = n > 9 ? '9+' : String(n);
+        b.style.display = n && showCount ? '' : 'none';
+      }
+      const btn = document.querySelector('.notif-wrap .icon-btn');
+      if (btn) btn.setAttribute('aria-label', n ? `सूचना — ${n} नवीन` : 'सूचना');
+      return n;
+    } catch (e) { return 0; }
+  }
+
+  // ---------- पॅनल ----------
+  const panel = () => document.getElementById('ntPanel');
+
+  function itemHtml(n) {
+    const sic = (SRC[n.src] || SRC.news)[0];
+    const one = (img, letter, cls) => img ? `<img class="nt-avimg ${cls || ''}" src="${esc(img)}" alt="" loading="lazy">` : `<b class="nt-avl ${cls || ''}">${esc(letter || '?')}</b>`;
+    const av = n.avs ? `<span class="nt-stack">${n.avs.map((a, i) => one(a.img, a.letter, 's' + i)).join('')}</span>` : n.img
+      ? `<img class="nt-avimg ${n.icon ? 'ic' : ''}" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'nt-avl',textContent:${esc(JSON.stringify(n.letter))}}))">`
+      : `<b class="nt-avl" style="${n.hue != null ? `background:linear-gradient(135deg,hsl(${n.hue},72%,58%),hsl(${(n.hue + 50) % 360},70%,52%))` : ''}">${esc(n.letter)}</b>`;
+    const act = n.act ? `<button type="button" class="nt-act" onclick="event.stopPropagation();NT.act(this.closest('.nt-item').dataset.id)">${ic(n.act.ic, 18)}${esc(n.act.t)}</button>` : '';
+    const thumb = n.thumb ? `<img class="nt-thumb" src="${esc(n.thumb)}" alt="" loading="lazy">` : '';
+    return `<div class="nt-item ${n.unread ? 'new' : ''}" role="button" tabindex="0" data-id="${esc(n.id)}" onclick="NT.tap(this.dataset.id)">
+      <span class="nt-av">${av}${ic(n.badge || sic, 22, 'nt-src')}</span>
+      <div class="nt-tx"><div class="nt-t1"><b>${esc(n.title)}</b>${n.count > 1 ? `<em>${MR(n.count)}</em>` : ''}</div>
+        <p>${esc(n.body)}</p><div class="nt-meta">${ic(sic, 14)}<span>${esc((SRC[n.src] || SRC.news)[1])}</span><i>•</i><time>${ago(n.t)}</time></div>${act}</div>
+      ${thumb}${n.unread ? '<span class="nt-dot"></span>' : ''}
+      <button type="button" class="nt-x" aria-label="ही सूचना काढा" onclick="event.stopPropagation();NT.gone(this.closest('.nt-item').dataset.id)">${ic('nw/b_close', 20)}</button>
+    </div>`;
+  }
+
+  let sig = '';
+  function render(soft) {
+    const el = panel(); if (!el) return;
+    const all = collect(); cache = all;
+    const nsig = D.f + '|' + all.map((n) => n.id + (n.unread ? 1 : 0)).join(',');
+    if (soft && nsig === sig) return;
+    sig = nsig;
+    const f = SRC[D.f] ? D.f : 'all';
+    const list = f === 'all' ? all : all.filter((n) => n.src === f);
+    const un = all.filter((n) => n.unread).length;
+    const cnt = (s) => all.filter((n) => n.unread && (s === 'all' || n.src === s)).length;
+    const chip = (k, icn, t) => { const c = cnt(k); return `<button type="button" class="nt-chip ${f === k ? 'on' : ''}" onclick="NT.f('${k}')">${ic(icn, 22)}<span>${t}</span>${c ? `<em>${MR(c)}</em>` : ''}</button>`; };
+    const fresh = list.filter((n) => n.unread), old = list.filter((n) => !n.unread);
+    const S = sett();
+    const offSrc = Object.keys(SRC).filter((k) => !srcOn(S, k));
+    const empty = `<div class="nt-empty">${ic('nt/n_done', 110)}<b>${f === 'all' ? 'सगळं वाचून झालं!' : (SRC[f] ? SRC[f][1] : '') + ' — नवीन काही नाही'}</b><small>नवीन मेसेज, कॉल, पोस्ट किंवा व्हिडिओ आले की इथे दिसतील.</small></div>`;
+    el.querySelector('.nt-body').innerHTML = `
+      <div class="nt-chips">${chip('all', 'mu/b_bell', 'सगळ्या')}${Object.keys(SRC).filter((k) => srcOn(S, k)).map((k) => chip(k, SRC[k][0], SRC[k][1])).join('')}</div>
+      ${!list.length ? empty : ''}
+      ${fresh.length ? `<div class="nt-sec"><b>नवीन</b><em>${MR(fresh.length)}</em><button type="button" onclick="NT.readAll()">${ic('mu/b_check', 18)}सगळ्या वाचल्या</button></div>${fresh.map(itemHtml).join('')}` : ''}
+      ${old.length ? `<div class="nt-sec"><b>आधीच्या</b><button type="button" onclick="NT.clearRead()">${ic('mu/b_trash', 18)}काढून टाका</button></div>${old.map(itemHtml).join('')}` : ''}
+      ${offSrc.length ? `<button type="button" class="nt-off" onclick="NT.settings()">${ic('nt/n_tune', 26)}<span><b>${MR(offSrc.length)} प्रकारच्या सूचना बंद आहेत</b><small>${offSrc.map((k) => SRC[k][1]).join(', ')} — सेटिंगमध्ये चालू करा</small></span></button>` : ''}`;
+    el.querySelector('.nt-sub').textContent = un ? `${MR(un)} नवीन` : 'सगळं वाचलं';
+    badge();
+  }
+
+  function open() {
+    if (panel()) { close(); return; }
+    document.querySelector('.thread-menu.open')?.classList.remove('open');
+    const el = document.createElement('div');
+    el.id = 'ntPanel';
+    el.className = 'nt-panel';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'सूचना');
+    el.innerHTML = `<div class="nt-head">
+        <button type="button" class="nt-hb" onclick="titviNotifClose()" aria-label="मागे">${ic('mu/b_back', 26)}</button>
+        ${ic('mu/b_bell', 38, 'nt-hic')}
+        <div class="nt-ht"><b>सूचना</b><small class="nt-sub"></small></div>
+        <button type="button" class="nt-hb" onclick="NT.readAll()" title="सगळ्या वाचल्या" aria-label="सगळ्या वाचल्या">${ic('nt/n_done', 30)}</button>
+        <button type="button" class="nt-hb" onclick="NT.settings()" title="सूचना सेटिंग" aria-label="सूचना सेटिंग">${ic('nt/n_tune', 28)}</button>
+      </div><div class="nt-body"></div>`;
+    document.body.appendChild(el);
+    document.body.classList.add('nt-open');
+    render();
+    requestAnimationFrame(() => el.classList.add('in'));
+  }
+
+  function close() {
+    const el = panel(); if (!el) return false;
+    document.body.classList.remove('nt-open');
+    el.classList.remove('in');
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 180);
+    badge();
+    return true;
+  }
+
+  function run(n, js) {
+    if (n.tab && window.openTab) window.openTab(n.tab);
+    if (js) setTimeout(() => { try { new Function(js)(); } catch (e) { console.warn('titvi notif go', e); } badge(); }, 40);
+  }
+
+  window.NT = {
+    f(k) { D.f = k; save(); render(); panel()?.querySelector('.nt-body')?.scrollTo(0, 0); },
+    tap(id) {
+      const n = cache.find((x) => x.id === id) || collect().find((x) => x.id === id);
+      if (!n) return;
+      D.read[id] = Date.now(); save();
+      const el = panel(); if (el) { el.remove(); document.body.classList.remove('nt-open'); }
+      run(n, n.go);
+    },
+    act(id) {
+      const n = cache.find((x) => x.id === id); if (!n || !n.act) return;
+      D.read[id] = Date.now(); save();
+      close();
+      run(n, n.act.go);
+    },
+    gone(id) {
+      D.gone[id] = Date.now(); delete D.read[id]; save();
+      const row = panel()?.querySelector(`.nt-item[data-id="${CSS.escape(id)}"]`);
+      if (row) { row.classList.add('bye'); setTimeout(render, 170); } else render();
+    },
+    readAll() {
+      const t = Date.now();
+      collect().forEach((n) => { if (n.unread) D.read[n.id] = t; });
+      save(); render();
+      window.titviToast && window.titviToast('सगळ्या सूचना वाचल्या');
+    },
+    clearRead() {
+      const t = Date.now();
+      collect().forEach((n) => { if (!n.unread) D.gone[n.id] = t; });
+      save(); render();
+    },
+    settings() {
+      close();
+      window.openTab && window.openTab('profile');
+      setTimeout(() => window.titviOpenSection && window.titviOpenSection('notif'), 30);
+    },
+    badge,
+    collect
+  };
+  window.titviNotifOpen = open;
+  window.titviNotifClose = close;
+  window.ntHandleBack = () => (panel() ? close() : false);
+
+  // टॅब बदलला की बॅज ताजा करा
+  const origOpen = window.openTab;
+  if (typeof origOpen === 'function' && !origOpen.__nt) {
+    const wrapped = function () { const r = origOpen.apply(this, arguments); setTimeout(badge, 80); return r; };
+    wrapped.__nt = 1;
+    window.openTab = wrapped;
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) badge(); });
+  window.addEventListener('storage', badge);
+  setInterval(() => { if (!document.hidden) { if (panel()) render(true); else badge(); } }, 15000);
+  setTimeout(badge, 300);
+})();
 
 ;

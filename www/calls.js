@@ -43,6 +43,12 @@
     return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
   }
 
+  // सूचना केंद्रासाठी: मिस्ड कॉल्स
+  window.titviCallNotifs = () => calls.filter((c) => c.status === 'missed').slice(0, 10).map((c) => ({
+    id: 'call:' + c.id, src: 'call', tab: 'calls', name: c.name, title: c.name, body: c.type === 'video' ? 'मिस्ड व्हिडिओ कॉल' : 'मिस्ड कॉल',
+    t: c.at || c.startedAt || 0, tl: c.time || '', act: { ic: 'nt/n_call', t: 'परत कॉल', go: `window.callBackTitvi && window.callBackTitvi('${c.type === 'video' ? 'video' : 'audio'}','${c.id}')` },
+    go: "window.setCallFilter && window.setCallFilter('missed')" }));
+
   window.setCallFilter = (mode) => {
     filter = mode;
     window.renderCallsModule();

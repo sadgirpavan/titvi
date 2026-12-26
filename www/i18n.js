@@ -127,6 +127,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     apply();
     const view = document.getElementById('mainView');
-    if (view) new MutationObserver(() => apply()).observe(view, { childList: true, subtree: true });
+    let q = 0; // एका फ्रेममध्ये एकदाच
+    if (view) new MutationObserver(() => { if (!q) { q = 1; requestAnimationFrame(() => { q = 0; apply(); }); } }).observe(view, { childList: true, subtree: true });
   });
 })();

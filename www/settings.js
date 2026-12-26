@@ -630,6 +630,7 @@
   const plain = (s) => String(s || '').replace(/<[^>]+>/g, '').toLowerCase();
 
   window.titviSettingsHTML = () => {
+    if (openSection && !SECTIONS.some((x) => x.id === openSection)) openSection = null; // चुकीचं नाव आलं तर मुख्य यादी
     if (openSection) {
       const sec = SECTIONS.find((x) => x.id === openSection);
       return `

@@ -150,6 +150,21 @@ ${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हा�
     return out.sort((a, b) => b.t - a.t);
   }
   PS.unread = () => notifs().filter((n) => n.t > (D.notifRead || 0)).length;
+  // सूचना केंद्रासाठी: पोस्ट विभागातल्या सूचना (आधी वाचलेल्या वगळून)
+  PS.notifItems = () => notifs().filter((n) => n.t > (D.notifRead || 0)).map((n) => {
+    const nm = (u) => PS.user(u).name, base = { src: 'post', tab: 'post', t: n.t };
+    const av = (u) => (u === 'me' ? './img/av-me.png' : PS.PH(PS.user(u).av));
+    const isIc = (u) => { const a = u === 'me' ? '' : PS.user(u).av || ''; return a && !a.startsWith('av-') && !/\/a_|\/a2_/.test(a) ? 1 : 0; };
+    const p = n.post ? PS.get(n.post) : null;
+    if (n.k === 'mention' && p) return Object.assign(base, { id: 'ps:men:' + n.post, img: av(p.u), icon: isIc(p.u), title: nm(p.u), body: 'ने तुमचा पोस्टमध्ये उल्लेख केला: ' + String(p.text || '').slice(0, 70), go: `PS.go('post','${n.post}')`, badge: 'ps/p_at' });
+    if (n.k === 'chav') { const r = DATA.rooms.find((x) => x.id === n.room) || {}; return Object.assign(base, { id: 'ps:chav:' + n.room, img: av(r.host), icon: isIc(r.host), title: nm(r.host), body: 'चावडीवर थेट आहेत — ' + (r.title || ''), go: `PS.go('room','${n.room}')`, badge: 'ps/p_chavadi' }); }
+    if (n.k === 'follow') return Object.assign(base, { id: 'ps:fol:' + n.us.join(','), img: av(n.us[0]), icon: isIc(n.us[0]), title: nm(n.us[0]), body: n.us.length > 1 ? `व ${MR(n.us.length - 1)} जणांनी तुम्हाला फॉलो केलं` : 'ने तुम्हाला फॉलो केलं', go: `PS.go('profile','${n.us[0]}')`, badge: 'ps/p_follow' });
+    if (n.k === 'help' && p) return Object.assign(base, { id: 'ps:help:' + n.post, img: av(p.u), icon: isIc(p.u), title: PS.mine(p) ? 'मदत मिळते आहे' : nm(p.u), body: PS.mine(p) ? 'तुमच्या "मदत हवी" पोस्टवर लोक प्रतिसाद देत आहेत' : 'यांना मदत हवी आहे: ' + String(p.text || '').slice(0, 60), go: `PS.go('post','${n.post}')`, badge: 'ps/r_namaste' });
+    if (n.k === 'note') return Object.assign(base, { id: 'ps:note:' + n.post, img: './img/ps/p_note.webp', icon: 1, title: 'गावकऱ्यांची टीप', body: 'एका पोस्टवर गावकऱ्यांनी खुलासा जोडला — तपासा', go: `PS.go('post','${n.post}')` });
+    if (n.k === 'mynote') return Object.assign(base, { id: 'ps:my:' + n.post + ':' + n.t, img: './img/ps/p_note.webp', icon: 1, title: 'तुमची टीप', body: 'तुमची टीप तपासणीत आहे', go: `PS.go('post','${n.post}')` });
+    if (n.k === 'sched') return Object.assign(base, { id: 'ps:sch:' + n.t, img: './img/av-me.png', title: 'तुमची पोस्ट', body: 'ठरवलेली पोस्ट प्रसिद्ध झाली: ' + String(n.txt || '').slice(0, 60), go: "PS.go('profile','me')" });
+    return null;
+  }).filter(Boolean);
   PS.setNt = (t) => { S.nt = t; PS.render(); };
   V.noti = () => {
     const nt = S.nt || 'all';

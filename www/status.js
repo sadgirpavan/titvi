@@ -649,6 +649,18 @@
     if (S.view !== 'viewer') S.stack.push(S.view === 'upload' ? 'home' : S.view);
     S.view = 'viewer'; render();
   }
+  // सूचना केंद्रासाठी: न पाहिलेले स्टेटस (म्यूट केलेले वगळून)
+  window.titviStatusNotifs = () => {
+    const mut = (n) => SET.muted.includes(n) || (SET.snooze && SET.snooze[n] > Date.now());
+    const byA = {}; live().filter((s) => !s.mine && !mut(s.author)).forEach((s) => { (byA[s.author] = byA[s.author] || []).push(s); });
+    return Object.keys(byA).map((a) => {
+      const arr = byA[a].sort((x, y) => x.time - y.time), un = arr.filter((s) => !seen.includes(s.id)); if (!un.length) return null;
+      const p = person(a), last = un[un.length - 1];
+      return { id: 'st:' + last.id, src: 'status', tab: 'status', img: p.a ? IMG + p.a : '', letter: a.charAt(0), title: a,
+        body: un.length > 1 ? `${un.length} नवीन स्टेटस टाकले` : 'नवीन स्टेटस टाकलं', t: last.time || 0, go: `window.stOpenAuthor(${JSON.stringify(a)})` };
+    }).filter(Boolean);
+  };
+
   window.stOpenAuthor = (a) => {
     const arr = authorList(a); const st = arr.find((s) => !seen.includes(s.id)) || arr[0];
     if (st && st.once && seen.includes(st.id) && !st.mine) { toast('हा स्टेटस एकदाच पाहता येतो — तुम्ही पाहिला आहे'); return; }

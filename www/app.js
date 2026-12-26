@@ -10,18 +10,18 @@ function updateClock() {
     minute: '2-digit'
   });
   const el = document.getElementById('liveDateTime');
-  if (el) el.textContent = `${dateStr} • ${timeStr}`;
+  const txt = `${dateStr} • ${timeStr}`;
+  if (el && el.textContent !== txt) el.textContent = txt; // बदललं तरच लिहा — दर सेकंदाचं काम वाचतं
 }
 
 function updateSpeed() {
   const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const el = document.getElementById('netSpeed');
   if (!el) return;
-  if (conn && typeof conn.downlink === 'number') {
-    el.textContent = `↓ ${conn.downlink.toFixed(1)} Mbps • ${conn.effectiveType.toUpperCase()}`;
-  } else {
-    el.textContent = navigator.onLine ? '↓ ऑनलाइन' : 'ऑफलाइन';
-  }
+  const txt = conn && typeof conn.downlink === 'number'
+    ? `↓ ${conn.downlink.toFixed(1)} Mbps • ${String(conn.effectiveType || '').toUpperCase()}`
+    : (navigator.onLine ? '↓ ऑनलाइन' : 'ऑफलाइन');
+  if (el.textContent !== txt) el.textContent = txt;
 }
 
 // Calls a module's render function if it exists. Returns true when something was drawn.

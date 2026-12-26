@@ -607,6 +607,12 @@
       try { if (window.Notification && Notification.permission === 'granted') new Notification('टिटवी चॅनल — लाईव्ह', { body: L.title }); } catch (e) {}
     }
   }, 60000);
+  // सूचना केंद्रासाठी: सबस्क्राइब केलेल्या चॅनलचे नवीन व्हिडिओ (गेले ३ दिवस)
+  VD.notifItems = () => VD.list((v) => D.subs[v.ch] && (v.ago || 0) < 72).sort((a, b) => a.ago - b.ago).slice(0, 8).map((v) => {
+    const c = VD.ch(v.ch);
+    return { id: 'vd:' + v.id, src: 'channel', tab: 'channel', img: c.av && !String(c.av).startsWith('idb:') ? c.av : '', letter: (c.short || c.name || '?').charAt(0), title: c.short || c.name, body: (v.live ? '🔴 थेट: ' : 'नवीन व्हिडिओ: ') + v.title, t: Date.now() - (v.ago || 0) * 36e5, thumb: VD.thumbOf(v), go: `VD.open('${String(v.id).replace(/'/g, "\\'")}')` };
+  });
+
   VD.notifs = () => {
     const list = VD.list((v) => D.subs[v.ch] && v.ago < 24 * 7).sort((a, b) => a.ago - b.ago).slice(0, 15);
     VD.sheet('सूचना', list.length ? `<div class="vd-menu">${list.map((v) => `<button class="vd-mi" onclick="VD.closeSheet();VD.open('${jsq(v.id)}')">${VD.avatar(VD.ch(v.ch), 36)}<span><b>${esc(VD.ch(v.ch).short)}: ${esc(v.title)}</b><small>${ago(v.ago)} • ${D.hist[v.id] ? 'पाहिलेला' : 'नवीन'}</small></span></button>`).join('')}</div>` : VD.empty('b_bell', 'नवीन सूचना नाहीत', 'चॅनलच्या 🔔 बटणाने सूचना चालू करा'), 'तुमच्या सदस्य चॅनलचे नवीन व्हिडिओ');

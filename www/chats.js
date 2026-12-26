@@ -204,6 +204,15 @@
   setInterval(deliverScheduled, 20000);
   setTimeout(deliverScheduled, 1500);
 
+  // सूचना केंद्रासाठी: न वाचलेले चॅट्स (लॉक चॅटचं नाव/मजकूर लपवून)
+  window.titviChatNotifs = () => chats.filter((c) => c.unread > 0).map((c) => {
+    const last = [...c.messages].reverse().find((m) => m.from !== 'me') || c.messages[c.messages.length - 1] || {};
+    const prev = window.titviMsgPreview ? window.titviMsgPreview(last) : last.text;
+    return { id: `chat:${c.id}:${last.id || ''}`, src: 'chat', tab: 'chats', img: c.locked ? '' : (c.avatar || ''), letter: c.locked ? '🔒' : (c.initials || c.name || '?').charAt(0),
+      title: c.locked ? 'लॉक केलेला संवाद' : c.name, body: c.locked ? 'नवीन मेसेज आला आहे' : (prev || 'नवीन मेसेज'), priv: !c.locked,
+      count: c.unread, t: last.at || 0, tl: last.time || c.time || '', go: `window.openChatThread('${c.id}')` };
+  });
+
   // पोस्ट विभागातून चॅटमध्ये पाठवणं
   window.titviChatList = () => chats.filter((c) => !c.locked).map((c) => ({ id: c.id, name: c.name, avatar: c.avatar || '', initials: c.initials || '' }));
   window.titviSendToChat = (id, text) => {
