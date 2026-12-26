@@ -30,7 +30,6 @@
     wood: { t: 'सागवानी', price: 300, fr: ['#dba268', '#8f5729'], rim: '#6b3d1c', in: '#b77d45', cell: '#fdf3df', line: '#e3c99b', e: ['#c08548', '#8a5222', '#553010'] },
     royal: { t: 'राजवाडा', price: 500, fr: ['#a51d48', '#560c25'], rim: '#e8b84a', in: '#f0cf7a', cell: '#fffaf0', line: '#ecd8a6', e: ['#93173d', '#5e0d27', '#360712'] }
   };
-  const DAILY = [50, 75, 100, 125, 150, 200, 300];
   // फाशांचे प्रकार (दुकान)
   const DICE = {
     classic: { t: 'साधा', price: 0, f: ['#ffffff', '#e9e4f2'], p: ['#6b5b8a', '#1e1433'], p1: ['#fca5a5', '#dc2626'], b: '#d6cfe6' },
@@ -43,16 +42,14 @@
     paithani: { t: 'पैठणी', price: 600, f: ['#e0349a', '#760e60'], p: ['#fff1b8', '#d4a017'], p1: ['#fff1b8', '#d4a017'], b: '#f2c14e', g: '#f9a8d4' }
   };
   // सोंगट्यांचे प्रकार (दुकान)
-  const PAWNS = { stand: { t: 'उभी सोंगटी', price: 0, s: 'P' }, pin: { t: 'पिन टोकन', price: 250, s: 'N' }, coin: { t: 'नाणे', price: 250, s: 'O' }, king: { t: 'राजा', price: 500, s: 'K' } };
-  // फिरते चाक
-  const WHEEL = [[50, 20], [100, 14], [25, 22], [200, 8], [75, 16], [500, 2], [30, 18], [150, 10]];
-  const WCOL = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#06b6d4', '#f97316'];
+  const PAWNS = { stand: { t: 'उभी सोंगटी', price: 0, s: 'P' }, pin: { t: 'पिन टोकन', price: 250, s: 'N' }, coin: { t: 'चकती', price: 250, s: 'O' }, king: { t: 'राजा', price: 500, s: 'K' } };
   // रोजची कामे
-  const MISS = [{ k: 'play', n: 3, t: '३ डाव खेळा', r: 50, ic: 'b_dice' }, { k: 'win', n: 2, t: '२ डाव जिंका', r: 100, ic: 'b_trophy' }, { k: 'cap', n: 5, t: '५ सोंगट्या मारा', r: 75, ic: 'b_vs' }, { k: 'six', n: 8, t: '८ वेळा ६ टाका', r: 50, ic: 'b_star' }];
+  const MISS = [{ k: 'play', n: 3, t: '३ डाव खेळा', r: 30, ic: 'b_dice' }, { k: 'win', n: 2, t: '२ डाव जिंका', r: 50, ic: 'b_trophy' }, { k: 'cap', n: 5, t: '५ सोंगट्या मारा', r: 40, ic: 'b_vs' }, { k: 'six', n: 8, t: '८ वेळा ६ टाका', r: 30, ic: 'b_star' }];
   // स्पर्धा
   const TBOTS = ['टिटवी', 'मैना', 'पोपट', 'कोकिळा', 'मोर', 'बगळा', 'खंड्या', 'सुगरण', 'चंडोल', 'साळुंकी'];
   const TROUND = ['उपांत्यपूर्व फेरी', 'उपांत्य फेरी', 'अंतिम फेरी'];
-  const TPRIZE = 500;
+  const TXP = 300;
+  const RXP = [100, 60, 40, 20, 20, 20];
 
   // ---------- बोर्डची भूमिती (बोर्ड-एककात, मध्य = ०,०) ----------
   const TRACK4 = [[6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6], [0, 7], [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
@@ -129,19 +126,17 @@
   const myName = () => { try { return (localStorage.getItem('titvi_profile_name_v1') || '').trim() || 'तुम्ही'; } catch (e) { return 'तुम्ही'; } };
   const modeOf = (s) => (s.h <= 1 ? 'bot' : s.h >= s.n ? 'pass' : 'mix');
   const TT = () => THEMES[ST.set.theme] || THEMES.classic;
-  const coins = () => (window.GM && GM.D && GM.D.coins) || 0;
-  const addCoins = (n) => { try { if (window.GM && GM.D) { GM.D.coins = Math.max(0, (GM.D.coins || 0) + n); if (GM.save) GM.save(); } } catch (e) {} };
+
   const levelOf = (xp) => { let lv = 1, need = 150, base = 0; while (xp >= base + need) { base += need; lv++; need = 150 * lv; } return { lv, cur: xp - base, need }; };
   const dstr = (t) => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const today = () => dstr(Date.now());
-  const canDaily = () => ST.prof.day !== today();
-  const canSpin = () => ST.prof.spin !== today();
+
   const mDay = () => { const P = ST.prof; if (P.md !== today()) { P.md = today(); P.mp = { play: 0, win: 0, cap: 0, six: 0 }; P.mc = []; } return P; };
   const mAdd = (k, n = 1) => { if (!n) return; const P = mDay(); P.mp[k] = (P.mp[k] || 0) + n; };
   const mReady = () => { const P = mDay(); return MISS.some((m) => (P.mp[m.k] || 0) >= m.n && !P.mc.includes(m.k)); };
-  const giftDot = () => canDaily() || canSpin() || mReady();
+  // XP दिला की स्तर वाढला का ते परत करतो
+  const addXp = (n) => { const P = ST.prof; const a = levelOf(P.xp).lv; P.xp += n; const b = levelOf(P.xp).lv; return b > a ? b : 0; };
   const hashN = (t) => { let h = 7; for (const ch of String(t)) h = (h * 31 + ch.charCodeAt(0)) % 9973; return h; };
-  const streakNow = () => (ST.prof.day === dstr(Date.now() - 86400000) ? ST.prof.dst + 1 : ST.prof.day === today() ? ST.prof.dst : 1);
 
   // ---------- आवाज ----------
   let AC = null;
@@ -588,7 +583,7 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
 
   function paintTheme() {
     if (!root) return; const T = TT();
-    root.className = 'ld th-' + ST.set.theme;
+    root.className = 'ld th-' + ST.set.theme + (view === 'lobby' ? ' v-lobby' : '');
     root.style.setProperty('--e1', T.e[0]); root.style.setProperty('--e2', T.e[1]); root.style.setProperty('--e3', T.e[2]);
   }
   function render() {
@@ -604,13 +599,13 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
       const rw = g().rw;
       if (rw && !rw.shown) {
         rw.shown = true; save();
-        later(() => toast(`⭐ +${MR(rw.xp)} XP${rw.coin ? ` • 🪙 +${MR(rw.coin)} नाणी` : ''}`), 900);
+        later(() => toast(`⭐ +${MR(rw.xp)} XP${rw.tour === 'won' ? ' • 🏆 टिटवी चषक!' : ''}`), 900);
         if (rw.up) later(() => { banner(`🎉 स्तर ${MR(rw.up)} गाठला!`, '#7c3aed'); SND.home(); }, 2200);
       }
     } else if (view === 'setup') {
       root.innerHTML = shell(setupHtml());
     } else {
-      view = 'lobby'; root.innerHTML = shell(lobbyHtml()); hookAvatar();
+      view = 'lobby'; paintTheme(); root.innerHTML = shell(lobbyHtml()); hookAvatar();
     }
   }
   function redrawGame() {
@@ -627,57 +622,39 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
 
   // ---------- लॉबी ----------
   const meAv = () => `<span class="ld-av me"><img data-me="1" src="./img/av-me.png" alt=""></span>`;
-  let tab = 'home', shopCat = 'dice', bagCat = 'dice';
-  const CATS = { dice: { t: 'फासे', L: DICE, own: 'ownD', key: 'dice' }, pawn: { t: 'सोंगट्या', L: PAWNS, own: 'ownP', key: 'pawn' }, board: { t: 'बोर्ड', L: THEMES, own: 'own', key: 'theme' } };
-  const NAV = [['gifts', 'b_gift', 'बक्षिसे'], ['tour', 'b_crown', 'स्पर्धा'], ['home', 'b_home', 'घर'], ['bag', 'b_bag', 'संग्रह'], ['shop', 'b_shop', 'दुकान']];
+  let tab = 'home', decorCat = 'dice';
+  const CATS = { dice: { t: 'फासे', L: DICE, key: 'dice', ic: 'b_dice' }, pawn: { t: 'सोंगट्या', L: PAWNS, key: 'pawn', ic: 'b_pin' }, board: { t: 'बोर्ड', L: THEMES, key: 'theme', ic: 'b_paint' } };
+  const NAV = [['tasks', 'b_mission', 'कामे'], ['tour', 'b_crown', 'स्पर्धा'], ['home', 'b_home', 'घर'], ['decor', 'b_paint', 'सजावट'], ['me', 'b_stats', 'माहिती']];
+  const VIVID = [['#f472b6', '#db2777'], ['#60a5fa', '#2563eb'], ['#34d399', '#059669'], ['#fbbf24', '#ea580c'], ['#a78bfa', '#7c3aed'], ['#22d3ee', '#0891b2'], ['#fb7185', '#e11d48'], ['#a3e635', '#65a30d']];
   function lobbyHtml() {
-    const body = tab === 'gifts' ? giftsHtml() : tab === 'tour' ? tourHtml() : tab === 'shop' ? shopHtml() : tab === 'bag' ? bagHtml() : homeHtml();
-    const nav = NAV.map(([k, ic, t]) => `<button class="${tab === k ? 'on' : ''}${k === 'home' ? ' hm' : ''}" onclick="LD.tab('${k}')" aria-label="${t}"><span class="ni">${I(ic, k === 'home' ? 40 : 32)}${k === 'gifts' && giftDot() ? '<i class="dot"></i>' : ''}</span><b>${t}</b></button>`).join('');
+    const body = tab === 'tasks' ? tasksHtml() : tab === 'tour' ? tourHtml() : tab === 'decor' ? decorHtml() : tab === 'me' ? meHtml() : homeHtml();
+    const nav = NAV.map(([k, ic, t]) => `<button class="n-${k}${tab === k ? ' on' : ''}${k === 'home' ? ' hm' : ''}" onclick="LD.tab('${k}')" aria-label="${t}"><span class="ni">${I(ic, k === 'home' ? 40 : 32)}${k === 'tasks' && mReady() ? '<i class="dot"></i>' : ''}</span><b>${t}</b></button>`).join('');
     return `<div class="ld-lobby t-${tab}">${body}</div><nav class="ld-nav">${nav}</nav>`;
   }
-  const profBar = () => { const L0 = levelOf(ST.prof.xp); return `<div class="ld-prof"><button class="ld-mebtn" onclick="LD.stats()" aria-label="माझी आकडेवारी">${meAv()}<span class="nm"><b>${esc(myName())}</b><span class="lv"><em>★ स्तर ${MR(L0.lv)}</em><span class="bar"><i style="width:${Math.round(L0.cur / L0.need * 100)}%"></i></span></span></span></button>
-<button class="coins" onclick="LD.tab('gifts')" aria-label="नाणी">${I('b_coin', 28)}<b id="ldCoins">${MR(coins())}</b><i>+</i></button></div>`; };
-  const secHead = (ic, t, sub) => `<div class="ld-sech">${I(ic, 40)}<div><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
+  const profBar = () => { const L0 = levelOf(ST.prof.xp); return `<div class="ld-prof"><button class="ld-mebtn" onclick="LD.tab('me')" aria-label="माझी माहिती">${meAv()}<span class="nm"><b>${esc(myName())}</b><span class="lv"><em>★ स्तर ${MR(L0.lv)}</em><span class="bar"><i style="width:${Math.round(L0.cur / L0.need * 100)}%"></i></span></span></span></button>
+<button class="cups" onclick="LD.tab('tour')" aria-label="जिंकलेले चषक">${I('b_trophy', 30)}<b>${MR(ST.prof.tw)}</b></button></div>`; };
+  const secHead = (ic, t, sub) => `<div class="ld-sech">${I(ic, 46)}<div><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
   function homeHtml() {
     const G = ST.game;
     const resumeB = G && G.phase !== 'over' ? `<button class="ld-resume" onclick="LD.cont()">${I('mu/b_play', 34)}<span><b>चालू डाव पुढे खेळा</b><small>${G.tour !== undefined ? 'टिटवी चषक • ' + TROUND[G.tour] : esc(KINDS[kindOf(G)].t)} • ${G.players.map((p) => esc(p.name)).join(', ')}</small></span><em>›</em></button>` : '';
     const tile = (k, ic, t, sub, cls, soon) => `<button class="ld-tile ${cls}${soon ? ' soon' : ''}" onclick="LD.mode('${k}')"><span class="art">${I(ic, 74)}</span><b>${t}</b><small>${sub}</small>${soon ? '<em>लवकरच</em>' : ''}</button>`;
-    const chip = (fn, ic, t, dot) => `<button class="ld-chip" onclick="${fn}"><span class="ci">${I(ic, 42)}${dot ? '<i class="dot"></i>' : ''}</span><b>${t}</b></button>`;
+    const chip = (fn, ic, t, cls, dot) => `<button class="ld-chip ${cls}" onclick="${fn}"><span class="ci">${I(ic, 42)}${dot ? '<i class="dot"></i>' : ''}</span><b>${t}</b></button>`;
     return `${profBar()}
 <div class="ld-logo"><span class="lg">${I('g_ludo', 92)}</span><div><b>टिटवी लुडो</b><small>घरचा खेळ • नवा थाट</small></div></div>
 ${resumeB}
 <div class="ld-tiles">${tile('bot', 'b_robot', 'टिटवी सोबत', 'संगणकाशी खेळा', 'pu')}${tile('pass', 'b_pass', 'घरच्यांसोबत', 'एकाच फोनवर २–६ जण', 'or')}${tile('online', 'b_online', 'ऑनलाइन', 'दूरच्या खेळाडूंसोबत', 'bl', true)}${tile('room', 'b_key', 'मित्रांची खोली', 'कोड देऊन मित्र बोलवा', 'gr', true)}</div>
-<button class="ld-cup" onclick="LD.tab('tour')"><span class="ci">${I('b_trophy', 58)}</span><span><b>टिटवी चषक</b><small>८ खेळाडू • ३ फेऱ्या • विजेत्याला 🪙 ${MR(TPRIZE)}</small></span><em>›</em></button>
-<div class="ld-chips">${chip("LD.tab('gifts')", 'b_wheel', 'फिरते चाक', canSpin())}${chip("LD.tab('gifts')", 'b_mission', 'रोजची कामे', mReady())}${chip('LD.snake()', 'g_snake', 'सापशिडी')}${chip('LD.rules()', 'b_rules', 'नियम')}</div>
+<button class="ld-cup" onclick="LD.tab('tour')"><span class="ci">${I('b_trophy', 58)}</span><span><b>टिटवी चषक</b><small>८ खेळाडू • ३ फेऱ्या • विजेत्याला चषक + ${MR(TXP)} XP</small></span><em>›</em></button>
+<div class="ld-chips">${chip("LD.tab('tasks')", 'b_mission', 'रोजची कामे', 'c1', mReady())}${chip("LD.tab('decor')", 'b_paint', 'सजावट', 'c2')}${chip('LD.snake()', 'g_snake', 'सापशिडी', 'c3')}${chip('LD.rules()', 'b_rules', 'नियम', 'c4')}</div>
 <p class="ld-foot">सगळं फोनमध्येच चालतं — इंटरनेट लागत नाही</p>`;
   }
-  // ----- बक्षिसे: रोजचं बक्षीस, चाक, कामे
-  function dailyHtml() {
-    const can = canDaily(); const st = Math.max(1, streakNow()); const idx = (st - 1) % 7;
-    const days = DAILY.map((v, i) => { const got = can ? i < idx : i <= idx; const now = can && i === idx; return `<div class="ld-day${got ? ' got' : ''}${now ? ' now' : ''}${i === 6 ? ' big' : ''}"><small>दिवस ${MR(i + 1)}</small>${I(i === 6 ? 'b_chest' : 'b_coin', i === 6 ? 46 : 30)}<b>${MR(v)}</b>${got ? '<i>✓</i>' : ''}</div>`; }).join('');
-    return `<div class="ld-days">${days}</div>${can ? `<button class="ld-cb or big" onclick="LD.claim()">${I('b_gift', 34)}<span>आजचं बक्षीस घ्या • 🪙 ${MR(DAILY[idx])}</span></button>` : `<p class="ld-dsub done">✅ आजचं बक्षीस घेतलं — उद्या पुन्हा या!</p>`}`;
-  }
-  function wheelSvg() {
-    const n = WHEEL.length, R = 100, seg = 360 / n;
-    const pt = (a, r) => [(Math.cos(a * Math.PI / 180) * r).toFixed(2), (Math.sin(a * Math.PI / 180) * r).toFixed(2)];
-    let sv = '';
-    WHEEL.forEach(([v], i) => {
-      const a0 = -90 - seg / 2 + i * seg, a1 = a0 + seg; const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R); const [tx, ty] = pt(a0 + seg / 2, 66);
-      sv += `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}z" fill="${WCOL[i]}" stroke="#fff" stroke-width="2"/><g transform="translate(${tx} ${ty}) rotate(${(a0 + seg / 2 + 90).toFixed(1)})"><text y="6" text-anchor="middle" font-size="${v >= 500 ? 21 : 19}" font-weight="800" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="3" paint-order="stroke">${MR(v)}</text><circle cy="-22" r="7" fill="#fde047" stroke="#b45309" stroke-width="1.5"/></g>`;
-    });
-    const dots = Array.from({ length: 16 }, (_, i) => { const [x, y] = pt(i * 22.5, 108); return `<circle cx="${x}" cy="${y}" r="3.6" fill="#fff"/>`; }).join('');
-    return `<div class="ld-wheel"><svg class="ring" viewBox="-118 -118 236 236"><circle r="114" fill="#b45309"/><circle r="110" fill="url(#ldGold)"/>${dots}</svg><svg class="wh" id="ldWheel" viewBox="-104 -104 208 208" style="transform:rotate(${wheelRot}deg)">${sv}<circle r="20" fill="url(#ldGold)" stroke="#fff" stroke-width="3"/>${star(0, 0, 10, 4.5, '#b45309')}</svg><span class="ptr"></span></div>`;
-  }
-  function missHtml() {
-    const P = mDay();
-    return MISS.map((m) => { const v = Math.min(m.n, P.mp[m.k] || 0); const done = v >= m.n, got = P.mc.includes(m.k);
-      return `<div class="ld-mis${got ? ' got' : done ? ' done' : ''}">${I(m.ic, 38)}<div class="mt"><b>${m.t}</b><span class="bar"><i style="width:${Math.round(v / m.n * 100)}%"></i></span><small>${MR(v)}/${MR(m.n)}</small></div>${got ? '<em class="ok">✓ घेतलं</em>' : done ? `<button onclick="LD.mclaim('${m.k}')">🪙 ${MR(m.r)} घ्या</button>` : `<em>🪙 ${MR(m.r)}</em>`}</div>`; }).join('');
-  }
-  function giftsHtml() {
-    return `${profBar()}
-<div class="ld-panel">${secHead('b_gift', 'रोजचं बक्षीस', 'रोज उघडा, सलग दिवस वाढवा — ७व्या दिवशी खजिना!')}${dailyHtml()}</div>
-<div class="ld-panel">${secHead('b_wheel', 'फिरते चाक', canSpin() ? 'आज एक फेरी फुकट!' : 'उद्या पुन्हा फिरवा')}${wheelSvg()}<button class="ld-cb ${canSpin() ? 'pu' : 'gray'} big" id="ldSpinB" onclick="LD.spin()">${I('b_wheel', 34)}<span>${canSpin() ? 'चाक फिरवा!' : 'आजची फेरी झाली'}</span></button></div>
-<div class="ld-panel">${secHead('b_mission', 'रोजची कामे', 'आज पूर्ण करा, नाणी घ्या')}${missHtml()}</div>`;
+  // ----- रोजची कामे
+  function tasksHtml() {
+    const P = mDay(); const doneN = MISS.filter((m) => P.mc.includes(m.k)).length;
+    const rows = MISS.map((m, i) => { const v = Math.min(m.n, P.mp[m.k] || 0); const done = v >= m.n, got = P.mc.includes(m.k);
+      return `<div class="ld-mis m${i}${got ? ' got' : done ? ' done' : ''}"><span class="mi">${I(m.ic, 38)}</span><div class="mt"><b>${m.t}</b><span class="bar"><i style="width:${Math.round(v / m.n * 100)}%"></i></span><small>${MR(v)}/${MR(m.n)}</small></div>${got ? '<em class="ok">✓ मिळालं</em>' : done ? `<button onclick="LD.mclaim('${m.k}')">★ +${MR(m.r)} घ्या</button>` : `<em>★ ${MR(m.r)} XP</em>`}</div>`; }).join('');
+    return `${profBar()}<div class="ld-panel c-pink">${secHead('b_mission', 'रोजची कामे', 'आज पूर्ण करा, XP मिळवा, स्तर वाढवा')}
+<div class="ld-tprog"><span>आज पूर्ण</span><b>${MR(doneN)}/${MR(MISS.length)}</b><span class="bar"><i style="width:${Math.round(doneN / MISS.length * 100)}%"></i></span></div>${rows}
+<p class="ld-dsub">रोज रात्री १२ नंतर नवी कामे मिळतात</p></div>`;
   }
   // ----- स्पर्धा
   function tourOpp(T) { return T.round === 0 ? 1 : T.round === 1 ? T.r1[1] : T.r2[1]; }
@@ -694,19 +671,19 @@ ${resumeB}
       const card = (a, b, w, cur) => `<div class="ld-mt${cur ? ' cur' : ''}">${a >= 0 ? nm(a, w === a, w >= 0 && w !== a) : '<span class="q">?</span>'}<i>वि.</i>${b >= 0 ? nm(b, w === b, w >= 0 && w !== b) : '<span class="q">?</span>'}</div>`;
       const fa = meW1 ? 0 : r1done ? T.r1[1] : -1, fb = r1done ? T.r2[1] : -1;
       const fw = T.won ? 0 : r2done ? T.r2[1] : -1;
-      bracket = `<div class="ld-br"><b class="rh">${TROUND[0]}</b><div class="g4">${m1.map(([a, b, w], i) => card(a, b, w, i === 0 && active && T.round === 0)).join('')}</div>
-<b class="rh">${TROUND[1]}</b><div class="g2">${card(s1a, s1b, r1done ? (meW1 ? 0 : T.r1[1]) : -1, active && T.round === 1)}${card(s2a, s2b, r1done ? T.r2[1] : -1, false)}</div>
-<b class="rh">${TROUND[2]}</b><div class="g1">${card(fa, fb, fw, active && T.round === 2)}</div>
-<div class="ld-champ">${I('b_trophy', 46)}<span>${fw >= 0 ? `<b>${esc(T.names[fw])}</b><small>टिटवी चषक विजेता</small>` : '<b>?</b><small>विजेता कोण?</small>'}</span></div></div>`;
+      bracket = `<div class="ld-br"><b class="rh r0">${TROUND[0]}</b><div class="g4">${m1.map(([a, b, w], i) => card(a, b, w, i === 0 && active && T.round === 0)).join('')}</div>
+<b class="rh r1">${TROUND[1]}</b><div class="g2">${card(s1a, s1b, r1done ? (meW1 ? 0 : T.r1[1]) : -1, active && T.round === 1)}${card(s2a, s2b, r1done ? T.r2[1] : -1, false)}</div>
+<b class="rh r2">${TROUND[2]}</b><div class="g1">${card(fa, fb, fw, active && T.round === 2)}</div>
+<div class="ld-champ">${I('b_trophy', 52)}<span>${fw >= 0 ? `<b>${esc(T.names[fw])}</b><small>टिटवी चषक विजेता</small>` : '<b>?</b><small>विजेता कोण?</small>'}</span></div></div>`;
     }
     const btn = active ? `<button class="ld-cb gr big" onclick="LD.tourPlay()">${I('mu/b_play', 34)}<span>${TROUND[T.round]} खेळा<small>विरुद्ध ${esc(T.names[tourOpp(T)])} • ${['सोपं', 'मध्यम', 'कठीण'][T.round]}</small></span></button>`
       : `<button class="ld-cb or big" onclick="LD.tourNew()">${I('b_crown', 34)}<span>${T ? 'नवी स्पर्धा सुरू करा' : 'स्पर्धा सुरू करा'}</span></button>`;
-    const state = !T ? '' : T.won ? `<p class="ld-tst won">🏆 तुम्ही टिटवी चषक जिंकलात! +${MR(TPRIZE)} नाणी</p>` : T.out ? `<p class="ld-tst out">या वेळी बाहेर पडलात — पुन्हा प्रयत्न करा!</p>` : '';
-    return `${profBar()}<div class="ld-panel cup">${secHead('b_trophy', 'टिटवी चषक', '८ खेळाडू • ३ फेऱ्या • प्रत्येक डाव झटपट')}
-<div class="ld-tinfo"><span>${I('b_coin', 22)} विजेत्याला <b>${MR(TPRIZE)}</b></span><span>${I('b_crown', 22)} जिंकल्या <b>${MR(P.tw)}</b>/${MR(P.tp)}</span></div>${state}${btn}</div>
-${T ? `<div class="ld-panel">${bracket}</div>` : `<div class="ld-panel"><div class="ld-rules"><b>कसं चालतं?</b><ul><li>तुम्ही आणि ७ टिटवी-खेळाडू — एकूण ८ जण.</li><li>प्रत्येक फेरी एकास-एक झटपट डाव: दोन सोंगट्या घरी नेणारा पुढे.</li><li>फेरीगणिक टिटवी अधिक हुशार खेळते.</li><li>तिन्ही फेऱ्या जिंका आणि 🪙 ${MR(TPRIZE)} नाणी मिळवा!</li></ul></div></div>`}`;
+    const state = !T ? '' : T.won ? `<p class="ld-tst won">🏆 तुम्ही टिटवी चषक जिंकलात! +${MR(TXP)} XP</p>` : T.out ? `<p class="ld-tst out">या वेळी बाहेर पडलात — पुन्हा प्रयत्न करा!</p>` : '';
+    return `${profBar()}<div class="ld-panel c-gold">${secHead('b_trophy', 'टिटवी चषक', '८ खेळाडू • ३ फेऱ्या • प्रत्येक डाव झटपट')}
+<div class="ld-tinfo"><span class="t1">${I('b_star', 24)} विजेत्याला <b>${MR(TXP)} XP</b></span><span class="t2">${I('b_crown', 24)} जिंकल्या <b>${MR(P.tw)}</b>/${MR(P.tp)}</span></div>${state}${btn}</div>
+${T ? `<div class="ld-panel c-purple">${bracket}</div>` : `<div class="ld-panel c-purple"><div class="ld-rules"><b>कसं चालतं?</b><ul><li>तुम्ही आणि ७ टिटवी-खेळाडू — एकूण ८ जण.</li><li>प्रत्येक फेरी एकास-एक झटपट डाव: दोन सोंगट्या घरी नेणारा पुढे.</li><li>फेरीगणिक टिटवी अधिक हुशार खेळते.</li><li>तिन्ही फेऱ्या जिंका — चषक आणि ★ ${MR(TXP)} XP!</li></ul></div></div>`}`;
   }
-  // ----- दुकान व संग्रह
+  // ----- सजावट: फासे, सोंगट्या, बोर्ड (सगळं मोफत)
   function diceThumb(k) {
     const D = DICE[k] || DICE.classic; const pp = [[24, 24], [56, 24], [40, 40], [24, 56], [56, 56]];
     return `<svg class="ld-dthumb" viewBox="0 0 80 80" width="60" height="60"><defs><linearGradient id="ldDg_${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${D.f[0]}"/><stop offset="1" stop-color="${D.f[1]}"/></linearGradient><radialGradient id="ldDp_${k}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${D.p[0]}"/><stop offset="1" stop-color="${D.p[1]}"/></radialGradient></defs>
@@ -714,23 +691,24 @@ ${T ? `<div class="ld-panel">${bracket}</div>` : `<div class="ld-panel"><div cla
   }
   const pawnThumb = (k) => `<svg class="ld-pthumb" viewBox="0 0 88 64" width="80" height="58"><svg x="0" y="4" width="40" height="60" viewBox="0 0 40 64"><use href="#ld${PAWNS[k].s}r"/></svg><svg x="24" y="0" width="40" height="60" viewBox="0 0 40 64"><use href="#ld${PAWNS[k].s}b"/></svg><svg x="48" y="4" width="40" height="60" viewBox="0 0 40 64"><use href="#ld${PAWNS[k].s}y"/></svg></svg>`;
   const preview = (cat, k) => (cat === 'dice' ? diceThumb(k) : cat === 'pawn' ? pawnThumb(k) : thumb(k));
-  function itemCard(cat, k) {
-    const C = CATS[cat]; const it = C.L[k]; const own = ST.set[C.own].includes(k); const on = ST.set[C.key] === k; const pend = pendingBuy === cat + ':' + k;
-    const st = on ? '<small class="ok">✓ वापरात</small>' : own ? '<small>वापरा</small>' : pend ? `<small class="pr">पुन्हा टॅप करा — 🪙 ${MR(it.price)}</small>` : `<small class="pr">${I('b_coin', 16)} ${MR(it.price)}</small>`;
-    return `<button class="ld-th${on ? ' on' : ''}${pend ? ' pend' : ''}" onclick="LD.item('${cat}','${k}')">${preview(cat, k)}<b>${it.t}</b>${st}</button>`;
+  function itemCard(cat, k, i) {
+    const C = CATS[cat]; const it = C.L[k]; const on = ST.set[C.key] === k; const [a, b] = VIVID[i % VIVID.length];
+    return `<button class="ld-th${on ? ' on' : ''}" onclick="LD.item('${cat}','${k}')" style="--a:${a};--b:${b}"><span class="pv">${preview(cat, k)}</span><b>${it.t}</b><small>${on ? '✓ वापरात' : 'निवडा'}</small></button>`;
   }
-  const catSeg = (cur, fn) => `<div class="ld-cats">${Object.entries(CATS).map(([k, c]) => `<button class="${cur === k ? 'on' : ''}" onclick="${fn}('${k}')">${I(k === 'dice' ? 'b_dice' : k === 'pawn' ? 'b_pin' : 'b_paint', 24)}<b>${c.t}</b></button>`).join('')}</div>`;
-  const coinRow = () => `<div class="ld-coinrow">${I('b_coin', 24)}<b>${MR(coins())}</b> नाणी <span>• जिंकून, चाक फिरवून आणि रोजच्या बक्षिसातून</span></div>`;
-  function shopHtml() {
-    const C = CATS[shopCat];
-    return `${profBar()}<div class="ld-panel">${secHead('b_shop', 'दुकान', 'नाण्यांनी नवे फासे, सोंगट्या आणि बोर्ड घ्या')}${coinRow()}${catSeg(shopCat, 'LD.shopCat')}<div class="ld-thgrid">${Object.keys(C.L).map((k) => itemCard(shopCat, k)).join('')}</div></div>`;
+  const catSeg = (cur, fn) => `<div class="ld-cats">${Object.entries(CATS).map(([k, c]) => `<button class="k-${k}${cur === k ? ' on' : ''}" onclick="${fn}('${k}')">${I(c.ic, 26)}<b>${c.t}</b></button>`).join('')}</div>`;
+  function decorHtml() {
+    const C = CATS[decorCat];
+    const eq = (cat, i) => `<button class="ld-eq e${i}" onclick="LD.decorCat('${cat}')">${preview(cat, ST.set[CATS[cat].key])}<small>${CATS[cat].t}</small><b>${CATS[cat].L[ST.set[CATS[cat].key]].t}</b></button>`;
+    return `${profBar()}<div class="ld-panel c-green">${secHead('b_paint', 'सजावट', 'आवडेल ते फासे, सोंगट्या आणि बोर्ड निवडा — सगळं मोफत')}<div class="ld-eqs">${eq('dice', 0)}${eq('pawn', 1)}${eq('board', 2)}</div></div>
+<div class="ld-panel c-blue">${catSeg(decorCat, 'LD.decorCat')}<div class="ld-thgrid">${Object.keys(C.L).map((k, i) => itemCard(decorCat, k, i)).join('')}</div></div>`;
   }
-  function bagHtml() {
-    const C = CATS[bagCat]; const own = Object.keys(C.L).filter((k) => ST.set[C.own].includes(k));
-    const eq = (cat) => `<div class="ld-eq">${preview(cat, ST.set[CATS[cat].key])}<small>${CATS[cat].t}</small><b>${CATS[cat].L[ST.set[CATS[cat].key]].t}</b></div>`;
-    const more = Object.keys(C.L).length - own.length;
-    return `${profBar()}<div class="ld-panel">${secHead('b_bag', 'माझा संग्रह', 'आत्ता वापरात असलेले')}<div class="ld-eqs">${eq('dice')}${eq('pawn')}${eq('board')}</div></div>
-<div class="ld-panel">${catSeg(bagCat, 'LD.bagCat')}<div class="ld-thgrid">${own.map((k) => itemCard(bagCat, k)).join('')}</div>${more ? `<button class="ld-cb bl" onclick="LD.shopCat('${bagCat}')">${I('b_shop', 30)}<span>आणखी ${MR(more)} ${C.t} दुकानात</span></button>` : '<p class="ld-dsub done">सगळे घेतले! 🎉</p>'}</div>`;
+  // ----- माझी माहिती
+  function meHtml() {
+    const P = ST.prof; const L0 = levelOf(P.xp); const pct = P.games ? Math.round(P.wins / P.games * 100) : 0;
+    const box = (ic, v, t, c) => `<div class="ld-st ${c}">${I(ic, 36)}<b>${v}</b><small>${t}</small></div>`;
+    return `<div class="ld-mecard">${meAv()}<div><b>${esc(myName())}</b><span class="lv"><em>★ स्तर ${MR(L0.lv)}</em><small>${MR(L0.cur)}/${MR(L0.need)} XP</small></span><span class="bar"><i style="width:${Math.round(L0.cur / L0.need * 100)}%"></i></span><small class="nx">पुढच्या स्तरासाठी ${MR(L0.need - L0.cur)} XP</small></div></div>
+<div class="ld-panel c-purple">${secHead('b_stats', 'माझी आकडेवारी', 'आतापर्यंतचे सगळे डाव')}<div class="ld-stg">${box('b_dice', MR(P.games), 'डाव खेळले', 's1')}${box('b_trophy', MR(P.wins), 'जिंकले', 's2')}${box('b_star', MR(pct) + '%', 'जिंकण्याचं प्रमाण', 's3')}${box('b_vs', MR(P.caps), 'सोंगट्या मारल्या', 's4')}${box('b_fire', MR(P.best), 'सलग विजय (सर्वोत्तम)', 's5')}${box('b_crown', MR(P.tw), 'चषक जिंकले', 's6')}${box('b_dice', MR(P.sixes), 'पडलेले ६', 's7')}${box('b_bolt', MR(P.streak), 'आत्ताचे सलग विजय', 's8')}${box('b_mission', MR(MISS.filter((m) => mDay().mc.includes(m.k)).length) + '/' + MR(MISS.length), 'आजची कामे', 's9')}</div></div>
+<div class="ld-panel c-orange">${secHead('b_rules', 'खेळाबद्दल', 'नियम आणि सेटिंग')}<button class="ld-cb bl" onclick="LD.rules()">${I('b_rules', 30)}<span>नियम वाचा</span></button><button class="ld-cb pu" onclick="LD.menu()">${I('mu/b_gear', 30)}<span>सेटिंग<small>वेळ, आवाज, ३D बोर्ड</small></span></button></div>`;
   }
 
   // ---------- डावाची तयारी ----------
@@ -786,21 +764,7 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
   }
   LD.closeSheet = () => { const sh = document.getElementById('ldSheet'); if (sh) sh.remove(); };
   LD.rules = () => sheet(`<div class="ld-rh">लुडो • नियम</div>${rulesHtml()}${okBtn()}`);
-  LD.stats = () => {
-    const P = ST.prof; const L0 = levelOf(P.xp); const pct = P.games ? Math.round(P.wins / P.games * 100) : 0;
-    const box = (ic, v, t) => `<div class="ld-st">${I(ic, 34)}<b>${v}</b><small>${t}</small></div>`;
-    sheet(`<div class="ld-rh">माझी आकडेवारी</div><div class="ld-sme">${meAv()}<div><b>${esc(myName())}</b><span class="lv"><em>★ स्तर ${MR(L0.lv)}</em><small>${MR(L0.cur)}/${MR(L0.need)} XP</small></span><span class="bar"><i style="width:${Math.round(L0.cur / L0.need * 100)}%"></i></span></div></div>
-<div class="ld-stg">${box('b_dice', MR(P.games), 'डाव खेळले')}${box('b_trophy', MR(P.wins), 'जिंकले')}${box('b_star', MR(pct) + '%', 'जिंकण्याचं प्रमाण')}${box('b_vs', MR(P.caps), 'सोंगट्या मारल्या')}${box('b_fire', MR(P.best), 'सलग विजय (सर्वोत्तम)')}${box('b_coin', MR(coins()), 'नाणी')}</div>${okBtn()}`);
-    hookAvatar();
-  };
-  LD.daily = () => sheet(`<div class="ld-rh">रोजचं बक्षीस</div><p class="ld-dsub">रोज उघडा, सलग दिवस वाढवा — ७व्या दिवशी खजिन्याची पेटी!</p>${dailyHtml()}${canDaily() ? '' : okBtn()}`);
-  LD.claim = () => {
-    if (!canDaily()) return; const st = Math.max(1, streakNow()); const amt = DAILY[(st - 1) % 7];
-    ST.prof.dst = st; ST.prof.day = today(); save(); addCoins(amt); ac(); SND.home();
-    toast(`🪙 +${MR(amt)} नाणी मिळाली!`);
-    const box = document.querySelector('#ldSheet .ld-sbox'); if (box) { const r = box.getBoundingClientRect(), rr = root.getBoundingClientRect(); const fxb = document.createElement('div'); fxb.className = 'ld-fx'; fxb.id = 'ldFxS'; root.appendChild(fxb); for (let k = 0; k < 22; k++) { const p = document.createElement('i'); p.className = 'ld-cf'; const a = Math.random() * Math.PI * 2, rad = 50 + Math.random() * 90; p.style.cssText = `left:${(r.left - rr.left + r.width / 2).toFixed(0)}px;top:${(r.top - rr.top + r.height / 2).toFixed(0)}px;background:${['#fde047', '#f59e0b', '#fff', '#f472b6'][k % 4]};--dx:${(Math.cos(a) * rad).toFixed(0)}px;--dy:${(Math.sin(a) * rad - 30).toFixed(0)}px;--rt:${Math.floor(Math.random() * 540)}deg`; fxb.appendChild(p); } setTimeout(() => fxb.remove(), 1200); }
-    if (document.getElementById('ldSheet')) LD.daily(); else if (view === 'lobby') refreshLobby();
-  };
+  LD.stats = () => LD.tab('me');
   function refreshLobby() { if (!root || view !== 'lobby') return; const sc = root.querySelector('.ld-lobby'); const top = sc ? sc.scrollTop : 0; render(); const n = root.querySelector('.ld-lobby'); if (n) n.scrollTop = top; }
   function coinFx(el) {
     if (!root || !el) return; const r = el.getBoundingClientRect(), rr = root.getBoundingClientRect(); const fxb = document.createElement('div'); fxb.className = 'ld-fx'; root.appendChild(fxb);
@@ -808,29 +772,12 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     setTimeout(() => fxb.remove(), 1200);
   }
   LD.tab = (k) => { if (!NAV.some((n) => n[0] === k)) return; tab = k; if (view !== 'lobby') view = 'lobby'; render(); const sc = root && root.querySelector('.ld-lobby'); if (sc) sc.scrollTop = 0; };
-  LD.shopCat = (c) => { if (!CATS[c]) return; shopCat = c; pendingBuy = ''; tab = 'shop'; render(); };
-  LD.bagCat = (c) => { if (!CATS[c]) return; bagCat = c; pendingBuy = ''; render(); };
-  let spinning = false, wheelRot = 0;
-  LD.spin = () => {
-    if (spinning) return;
-    if (!canSpin()) { toast('आजची फेरी झाली — उद्या पुन्हा फिरवा'); return; }
-    const tot = WHEEL.reduce((a, w) => a + w[1], 0); let r = Math.random() * tot, idx = 0;
-    for (let i = 0; i < WHEEL.length; i++) { r -= WHEEL[i][1]; if (r < 0) { idx = i; break; } }
-    ST.prof.spin = today(); save(); spinning = true; ac();
-    const wh = root && root.querySelector('#ldWheel'); const btn = root && root.querySelector('#ldSpinB'); if (btn) btn.disabled = true;
-    const target = (360 - idx * (360 / WHEEL.length)) % 360; const from = wheelRot;
-    const to = from + 360 * 6 + (((target - from) % 360) + 360) % 360; wheelRot = target;
-    if (wh) { wh.style.transition = 'none'; wh.style.transform = `rotate(${from}deg)`; void wh.getBoundingClientRect(); wh.style.transition = 'transform 4.2s cubic-bezier(.15,.7,.15,1)'; wh.style.transform = `rotate(${to}deg)`; }
-    let tk = 0; const tick = setInterval(() => { if (++tk > 24) clearInterval(tick); tone(900 - tk * 20, 0.03, 'triangle', 0.05); }, 150);
-    setTimeout(() => {
-      spinning = false; const v = WHEEL[idx][0]; addCoins(v); SND.home(); toast(`🎡 ${MR(v)} नाणी मिळाली!`);
-      coinFx(root && root.querySelector('.ld-wheel')); later(refreshLobby, 900);
-    }, wh ? 4300 : 50);
-  };
+  LD.decorCat = (c) => { if (!CATS[c]) return; const same = tab === 'decor'; decorCat = c; tab = 'decor'; if (same) refreshLobby(); else render(); };
   LD.mclaim = (k) => {
     const P = mDay(); const m = MISS.find((x) => x.k === k); if (!m || P.mc.includes(k) || (P.mp[k] || 0) < m.n) return;
-    P.mc.push(k); save(); addCoins(m.r); SND.home(); toast(`✅ ${m.t} — 🪙 +${MR(m.r)}`);
-    coinFx(root && root.querySelector(`.ld-mis button[onclick*="'${k}'"]`)); refreshLobby();
+    coinFx(root && root.querySelector(`.ld-mis button[onclick*="'${k}'"]`));
+    P.mc.push(k); const up = addXp(m.r); save(); SND.home(); toast(`✅ ${m.t} — ★ +${MR(m.r)} XP`);
+    later(() => { refreshLobby(); if (up) banner(`🎉 स्तर ${MR(up)} गाठला!`, '#7c3aed'); }, 350);
   };
   LD.tourNew = () => {
     const pool = TBOTS.slice().sort(() => Math.random() - 0.5).slice(0, 7);
@@ -845,27 +792,19 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
   };
   LD.toTour = () => { if (ST.game && ST.game.phase === 'over') ST.game = null; save(); tab = 'tour'; view = 'lobby'; render(); };
 
-  let pendingBuy = '';
   let sheetCat = 'board';
-  LD.shopSheet = (cat, keep) => {
-    if (keep !== true) pendingBuy = ''; if (CATS[cat]) sheetCat = cat; const C = CATS[sheetCat];
-    sheet(`<div class="ld-rh">दुकान • ${C.t}</div>${coinRow()}${catSeg(sheetCat, 'LD.shopSheet')}<div class="ld-thgrid">${Object.keys(C.L).map((k) => itemCard(sheetCat, k)).join('')}</div>${okBtn()}`);
+  LD.shopSheet = (cat) => {
+    if (CATS[cat]) sheetCat = cat; const C = CATS[sheetCat];
+    sheet(`<div class="ld-rh">सजावट • ${C.t}</div>${catSeg(sheetCat, 'LD.shopSheet')}<div class="ld-thgrid">${Object.keys(C.L).map((k, i) => itemCard(sheetCat, k, i)).join('')}</div>${okBtn()}`);
   };
-  LD.themes = (keep) => LD.shopSheet('board', keep);
+  LD.themes = () => LD.shopSheet('board');
   LD.item = (cat, k) => {
     const C = CATS[cat]; const it = C && C.L[k]; if (!it) return;
     const inSheet = !!document.getElementById('ldSheet');
-    const again = () => { if (inSheet) LD.shopSheet(cat, true); else if (view === 'lobby') refreshLobby(); };
     if (ST.set[C.key] === k) { toast(`${it.t} आधीच वापरात आहे`); return; }
-    if (!ST.set[C.own].includes(k)) {
-      if (pendingBuy !== cat + ':' + k) { pendingBuy = cat + ':' + k; again(); return; }
-      pendingBuy = '';
-      if (coins() < it.price) { toast(`नाणी कमी आहेत — अजून 🪙 ${MR(it.price - coins())} लागतील. खेळून, चाक फिरवून किंवा रोजच्या बक्षिसातून मिळवा`); again(); return; }
-      addCoins(-it.price); ST.set[C.own].push(k); toast(`🎉 ${it.t} घेतलं!`); ac(); SND.home();
-    } else toast(`${it.t} वापरात`);
-    pendingBuy = ''; ST.set[C.key] = k; save();
-    if (view === 'game') redrawGame(); else if (view === 'setup' && inSheet) { rerenderSetup(); }
-    if (inSheet) LD.shopSheet(cat, true); else again();
+    ST.set[C.key] = k; save(); toast(`✓ ${it.t}`); tone(880, 0.06, 'triangle', 0.06);
+    if (view === 'game') redrawGame(); else if (view === 'setup' && inSheet) rerenderSetup();
+    if (inSheet) LD.shopSheet(cat); else if (view === 'lobby') refreshLobby();
   };
   LD.theme = (k) => LD.item('board', k);
   LD.tog = (k) => {
@@ -880,7 +819,7 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
 
   // ---------- निकाल ----------
   const COINC = { gold: ['#fff3b0', '#fbbf24', '#b45309'], silver: ['#ffffff', '#b6c2d3', '#5b6b82'], bronze: ['#fed7aa', '#ea580c', '#7c2d12'] };
-  const coinSvg = (k) => { const [a, m, d] = COINC[k]; return `<svg viewBox="0 0 40 40" width="30" height="30"><circle cx="20" cy="21" r="17" fill="${d}"/><circle cx="20" cy="19" r="17" fill="${m}"/><circle cx="20" cy="19" r="12.5" fill="${a}" stroke="${d}" stroke-opacity=".4" stroke-width="2"/>${star(20, 19.5, 8, 3.5, m)}</svg>`; };
+  const starSvg = (k) => { const [a, m, d] = COINC[k]; return `<svg viewBox="0 0 40 40" width="30" height="30"><path d="M20 3l5 10.6 11.6 1.5-8.5 8 2.2 11.5L20 29l-10.3 5.6 2.2-11.5-8.5-8L15 13.6z" fill="${d}" transform="translate(0 1.5)"/><path d="M20 3l5 10.6 11.6 1.5-8.5 8 2.2 11.5L20 29l-10.3 5.6 2.2-11.5-8.5-8L15 13.6z" fill="${m}" stroke="${a}" stroke-width="2" stroke-linejoin="round"/><path d="M15 15l3-6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/></svg>`; };
   const cupSvg = (k) => { const [a, m, d] = COINC[k]; return `<svg viewBox="0 0 40 40" width="34" height="34"><path d="M11 6h18v10a9 9 0 0 1-18 0z" fill="${m}" stroke="${d}" stroke-width="1.5"/><path d="M11 9H6c0 6 3 9 6 9.5M29 9h5c0 6-3 9-6 9.5" fill="none" stroke="${m}" stroke-width="2.5" stroke-linecap="round"/><rect x="18" y="24" width="4" height="5" fill="${d}"/><path d="M12 29h16l2 6H10z" fill="${m}" stroke="${d}" stroke-width="1.2"/>${star(20, 14, 4.5, 2, a)}</svg>`; };
   const ICO = {
     home: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 11.5L12 4l9 7.5" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h4.5v-5h4v5h4.5V10" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linejoin="round"/></svg>',
@@ -891,17 +830,17 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
   const warli = (flip) => `<svg viewBox="0 0 60 40" width="60" height="40" style="${flip ? 'transform:scaleX(-1)' : ''}"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"><circle cx="12" cy="8" r="3.5" fill="#fff"/><path d="M12 12l-5 9h10zM12 21l-5 10h10zM7 16l-5 4M17 16l6-3"/><circle cx="34" cy="8" r="3.5" fill="#fff"/><path d="M34 12l-5 9h10zM34 21l-5 10h10zM29 16l-6-3M39 16l5 4"/><path d="M48 31l6-18 4 18"/></g></svg>`;
   function resultHtml() {
     const G = g(); const R = G.rank; const timed = kindOf(G) === 'timed';
-    const coin = [100, 50, 25, 10, 5, 0]; const med = ['gold', 'silver', 'bronze', 'plain', 'plain', 'plain'];
+    const coin = RXP; const med = ['gold', 'silver', 'bronze', 'plain', 'plain', 'plain'];
     const winner = G.players.find((p) => p.c === R[0]);
     const iWon = winner && winner.me;
     const many = R.length > 4;
     const rows = R.map((c, i) => {
       const pl = G.players.find((p) => p.c === c); const k = med[i];
       const ck = k === 'plain' ? 'bronze' : k;
-      return `<div class="ld-rk r${i} ${k}${many ? ' sm' : ''}"><span class="med ${k}">${i === 0 ? '<i class="crown">👑</i>' : ''}<em>${i + 1}</em></span><span class="pin big">${pawnSvg(c)}</span><span class="nm"><b>${esc(pl.me && solo() ? 'तुम्ही' : pl.name)}</b>${timed ? `<small class="sc">${i === 0 ? 'विजेता • ' : ''}${MR(score(G, c))} गुण</small>` : i === 0 ? '<small>विजेता</small>' : ''}</span>${coin[i] ? `<span class="rw">${cupSvg(ck)}<b>+${coin[i]}</b>${coinSvg(ck)}</span>` : ''}</div>`;
+      return `<div class="ld-rk r${i} ${k}${many ? ' sm' : ''}"><span class="med ${k}">${i === 0 ? '<i class="crown">👑</i>' : ''}<em>${i + 1}</em></span><span class="pin big">${pawnSvg(c)}</span><span class="nm"><b>${esc(pl.me && solo() ? 'तुम्ही' : pl.name)}</b>${timed ? `<small class="sc">${i === 0 ? 'विजेता • ' : ''}${MR(score(G, c))} गुण</small>` : i === 0 ? '<small>विजेता</small>' : ''}</span>${pl.me || coin[i] ? `<span class="rw">${cupSvg(ck)}<b>+${coin[i]}</b>${starSvg(ck)}</span>` : ''}</div>`;
     }).join('');
     const tr = G.tour !== undefined && G.rw ? G.rw.tour : '';
-    const sub = tr === 'won' ? `🏆 टिटवी चषक जिंकलात! +${MR(TPRIZE)} नाणी` : tr === 'next' ? `${TROUND[G.tour]} जिंकलात! पुढे ${TROUND[G.tour + 1]}` : tr === 'out' ? `${esc(winner ? winner.name : '')} जिंकले — स्पर्धेतून बाहेर` :
+    const sub = tr === 'won' ? `🏆 टिटवी चषक जिंकलात! +${MR(TXP)} XP` : tr === 'next' ? `${TROUND[G.tour]} जिंकलात! पुढे ${TROUND[G.tour + 1]}` : tr === 'out' ? `${esc(winner ? winner.name : '')} जिंकले — स्पर्धेतून बाहेर` :
       solo() ? (iWon ? 'अभिनंदन! तुम्ही जिंकलात!' : `${esc(winner ? winner.name : '')} जिंकले — पुढच्या वेळी नक्की!`) : `अभिनंदन! ${esc(winner ? winner.name : '')} जिंकले!`;
     const CC = ['#fde047', '#f472b6', '#60a5fa', '#4ade80', '#fb923c', '#ffffff', '#c084fc'];
     let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
@@ -1024,9 +963,7 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     say(why === 'time' ? `⏰ वेळ संपली — ${esc(w.name)} जिंकले!` : `🏆 ${esc(w.name)} जिंकले!`);
     try {
       const me = G.players.find((p) => p.me); const myRank = me ? G.rank.indexOf(me.c) : -1;
-      const coin = [100, 50, 25, 10, 5, 0][myRank] || 0;
       if (window.GM && GM.D) {
-        GM.D.coins = (GM.D.coins || 0) + coin;
         const st = (GM.D.stats.ludo = GM.D.stats.ludo || { w: 0, l: 0, d: 0 }); if (myRank === 0) st.w++; else st.l++;
         if (GM.save) GM.save();
       }
@@ -1036,11 +973,11 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
       P.xp += xp; P.games++; P.caps += myCaps; P.sixes += me ? (G.sixCount[me.c] || 0) : 0;
       if (myRank === 0) { P.wins++; P.streak++; P.best = Math.max(P.best, P.streak); } else P.streak = 0;
       const lv1 = levelOf(P.xp).lv;
-      G.rw = { coin, xp, up: lv1 > lv0 ? lv1 : 0, shown: false };
+      G.rw = { xp, up: lv1 > lv0 ? lv1 : 0, shown: false };
       if (me) { mAdd('play'); if (myRank === 0) mAdd('win'); mAdd('cap', myCaps); }
       const T = ST.tour;
       if (G.tour !== undefined && T && !T.out && !T.won && T.round === G.tour) {
-        if (myRank === 0) { T.round++; if (T.round >= 3) { T.won = true; P.tw++; addCoins(TPRIZE); G.rw.tour = 'won'; } else G.rw.tour = 'next'; }
+        if (myRank === 0) { T.round++; if (T.round >= 3) { T.won = true; P.tw++; G.rw.xp += TXP; const up = addXp(TXP); if (up) G.rw.up = up; G.rw.tour = 'won'; } else G.rw.tour = 'next'; }
         else { T.out = true; G.rw.tour = 'out'; }
       }
     } catch (e) {}
@@ -1107,7 +1044,7 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     sheet(`<div class="ld-rh">लुडो • सेटिंग</div>
 ${view === 'game' && g() && g().tour === undefined ? `<button class="ld-cb or" onclick="LD.closeSheet();LD.again()">${I('b_restart', 30)}<span>नवीन डाव</span></button>` : ''}
 ${tgl('tmr', 'b_clock', 'चालीसाठी वेळ', 'वेळ संपली की चाल आपोआप')}${tgl('auto', 'b_dice', 'एकच चाल असेल तर आपोआप', 'सोंगटी निवडायची गरज नाही')}${tgl('v3d', 'b_view3d', '३D तिरका बोर्ड', 'बंद केल्यास सरळ बोर्ड')}${tgl('sound', 'mu/m_speaker', 'आवाज', 'फासा, चाल, विजयाचे आवाज')}
-<button class="ld-cb pu" onclick="LD.shopSheet('dice')">${I('b_shop', 30)}<span>फासे, सोंगट्या, बोर्ड<small>${esc((DICE[ST.set.dice] || DICE.classic).t)} • ${esc((PAWNS[ST.set.pawn] || PAWNS.stand).t)} • ${esc(TT().t)}</small></span></button>
+<button class="ld-cb pu" onclick="LD.shopSheet('dice')">${I('b_paint', 30)}<span>सजावट: फासे, सोंगट्या, बोर्ड<small>${esc((DICE[ST.set.dice] || DICE.classic).t)} • ${esc((PAWNS[ST.set.pawn] || PAWNS.stand).t)} • ${esc(TT().t)}</small></span></button>
 <button class="ld-cb bl" onclick="LD.rules()">${I('b_rules', 30)}<span>नियम</span></button>${okBtn()}`);
   };
   LD.auto = () => LD.tog('auto');
