@@ -5371,4 +5371,83 @@ body.reduce-motion #ldRoot *, body.reduce-motion #ldRoot *::before { animation: 
 }
 #ldRoot .ld-thumb.tilt { transform: perspective(90px) rotateX(32deg) translateY(4px); }
 #ldRoot .ld-res .ld-rk .nm small.sc { white-space: nowrap; font-size: 13px; }
+/* लुडो v6 — खालची पट्टी, दुकान, स्पर्धा, चाक, कामे, फासे */
+#ldRoot .ld-lobby { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); padding-bottom: 18px; }
+#ldRoot .ld-nav { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: flex-end; gap: 4px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, #5b21b6, #3b0764); border-top: 3px solid #a78bfa; box-shadow: 0 -8px 20px rgba(0,0,0,.35); }
+#ldRoot .ld-nav button { flex: 1; min-width: 0; height: 62px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #ddd6fe; background: rgba(255,255,255,.06); }
+#ldRoot .ld-nav .ni { position: relative; display: flex; } #ldRoot .ld-nav .dot { position: absolute; top: -3px; right: -5px; width: 13px; height: 13px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; animation: ldPulse 1.2s ease-in-out infinite; }
+#ldRoot .ld-nav b { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+#ldRoot .ld-nav button.on { color: #fff; background: linear-gradient(180deg, #a78bfa, #7c3aed); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 3px 0 #2e1065; }
+#ldRoot .ld-nav button.hm { flex: 1.25; height: 76px; margin-top: -18px; border-radius: 22px 22px 16px 16px; background: linear-gradient(180deg, #fde047, #f59e0b); color: #713f12; box-shadow: 0 -4px 12px rgba(0,0,0,.25), inset 0 3px 0 rgba(255,255,255,.5), 0 4px 0 #b45309; border: 3px solid #fff; }
+#ldRoot .ld-nav button.hm.on { background: linear-gradient(180deg, #fef08a, #facc15); }
+#ldRoot .ld-nav button:active { transform: translateY(2px); }
+#ldRoot .ld-panel { flex: none; background: linear-gradient(180deg, #ffffff, #f5efff); border-radius: 24px; padding: 14px 12px 12px; color: #1e1433; box-shadow: 0 0 0 4px rgba(255,255,255,.18), 0 14px 28px rgba(0,0,0,.3); }
+#ldRoot .ld-panel .ld-cb { margin-bottom: 0; margin-top: 8px; } #ldRoot .ld-panel .ld-cb.big { margin: 10px 0 0; }
+#ldRoot .ld-sech { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+#ldRoot .ld-sech b { display: block; font-size: 18px; font-weight: 800; color: #4c1d95; } #ldRoot .ld-sech small { display: block; font-size: 12px; font-weight: 700; color: #7a6d97; }
+#ldRoot .ld-cup { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 22px; background: linear-gradient(100deg, #fde047, #f59e0b 55%, #ea580c); color: #431407; text-align: left; border: 3px solid rgba(255,255,255,.8); box-shadow: 0 6px 0 #9a3412, 0 12px 20px rgba(0,0,0,.3); position: relative; overflow: hidden; }
+#ldRoot .ld-cup::before { content: ''; position: absolute; left: 10px; right: 10px; top: 4px; height: 38%; border-radius: 16px; background: linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,0)); pointer-events: none; }
+#ldRoot .ld-cup .ci { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.7), rgba(255,255,255,0) 70%); display: flex; align-items: center; justify-content: center; flex: none; }
+#ldRoot .ld-cup span:not(.ci) { flex: 1; min-width: 0; position: relative; } #ldRoot .ld-cup b { display: block; font-size: 20px; font-weight: 800; } #ldRoot .ld-cup small { display: block; font-size: 12px; font-weight: 800; color: #7c2d12; }
+#ldRoot .ld-cup em { font-style: normal; font-size: 30px; font-weight: 800; position: relative; }
+#ldRoot .ld-cup:active { transform: translateY(4px); }
+#ldRoot .ld-cb.gray { background: linear-gradient(180deg,#e5e7eb,#9ca3af 55%,#6b7280); box-shadow: inset 0 3px 0 rgba(255,255,255,.5), 0 6px 0 #374151; text-shadow: 0 2px 0 #374151; }
+/* चाक */
+#ldRoot .ld-wheel { position: relative; width: 236px; height: 236px; margin: 0 auto; }
+#ldRoot .ld-wheel .ring { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 12px rgba(0,0,0,.3)); }
+#ldRoot .ld-wheel .wh { position: absolute; left: 14px; top: 14px; width: 208px; height: 208px; transform: rotate(0deg); }
+#ldRoot .ld-wheel .ptr { position: absolute; left: 50%; top: -6px; width: 0; height: 0; margin-left: -15px; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #dc2626; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+#ldRoot .ld-wheel .ptr::after { content: ''; position: absolute; left: -6px; top: -27px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+/* कामे */
+#ldRoot .ld-mis { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 16px; background: #f5f1ff; border: 2px solid #ece4fb; margin-bottom: 8px; }
+#ldRoot .ld-mis .mt { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; row-gap: 4px; }
+#ldRoot .ld-mis .mt b { grid-column: 1 / 3; font-size: 14.5px; font-weight: 800; color: #2e1065; }
+#ldRoot .ld-mis .bar { background: #e4dcf5; height: 9px; } #ldRoot .ld-mis small { font-size: 11.5px; font-weight: 800; color: #6b5b8a; }
+#ldRoot .ld-mis em { font-style: normal; font-size: 13px; font-weight: 800; color: #92400e; white-space: nowrap; } #ldRoot .ld-mis em.ok { color: #15803d; }
+#ldRoot .ld-mis button { flex: none; height: 36px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(180deg,#86efac,#16a34a); box-shadow: 0 3px 0 #14532d; white-space: nowrap; animation: ldPulse 1.2s ease-in-out infinite; }
+#ldRoot .ld-mis.done { border-color: #86efac; background: #f0fdf4; } #ldRoot .ld-mis.got { opacity: .65; }
+/* स्पर्धा */
+#ldRoot .ld-panel.cup { background: linear-gradient(180deg, #fffbeb, #fef3c7); }
+#ldRoot .ld-tinfo { display: flex; gap: 8px; } #ldRoot .ld-tinfo span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 6px; border-radius: 14px; background: #fff; font-size: 13px; font-weight: 800; color: #78350f; box-shadow: 0 2px 0 #fcd34d; }
+#ldRoot .ld-tinfo b { font-size: 16px; }
+#ldRoot .ld-tst { text-align: center; font-weight: 800; font-size: 14px; margin: 10px 0 0; } #ldRoot .ld-tst.won { color: #15803d; } #ldRoot .ld-tst.out { color: #b91c1c; }
+#ldRoot .ld-cb small { text-shadow: none; }
+#ldRoot .ld-br .rh { display: block; font-size: 13.5px; font-weight: 800; color: #6d28d9; margin: 4px 2px 6px; }
+#ldRoot .ld-br .g4 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #ldRoot .ld-br .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #ldRoot .ld-br .g1 { display: grid; grid-template-columns: 1fr; padding: 0 18%; }
+#ldRoot .ld-mt { display: flex; flex-direction: column; align-items: stretch; gap: 1px; padding: 6px 8px; border-radius: 12px; background: #f5f1ff; border: 2px solid #ece4fb; }
+#ldRoot .ld-mt span { font-size: 13px; font-weight: 800; color: #4c3d6b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ldRoot .ld-mt span.me { color: #7c3aed; } #ldRoot .ld-mt span.w { color: #15803d; } #ldRoot .ld-mt span.w::after { content: ' ✓'; } #ldRoot .ld-mt span.l { color: #a8a2b8; text-decoration: line-through; } #ldRoot .ld-mt span.q { color: #c4b5fd; }
+#ldRoot .ld-mt i { font-style: normal; font-size: 10px; font-weight: 800; color: #a78bfa; }
+#ldRoot .ld-mt.cur { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 3px rgba(245,158,11,.25); }
+#ldRoot .ld-champ { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; padding: 10px; border-radius: 16px; background: linear-gradient(100deg,#fef3c7,#fde68a); }
+#ldRoot .ld-champ b { display: block; font-size: 17px; font-weight: 800; color: #78350f; } #ldRoot .ld-champ small { display: block; font-size: 11.5px; font-weight: 800; color: #92400e; }
+/* दुकान व संग्रह */
+#ldRoot .ld-cats { display: flex; gap: 6px; margin-bottom: 12px; }
+#ldRoot .ld-cats button { flex: 1; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 5px; background: #f3edff; border: 2px solid #e9e1fa; color: #4c1d95; }
+#ldRoot .ld-cats button b { font-size: 14px; font-weight: 800; }
+#ldRoot .ld-cats button.on { background: linear-gradient(180deg,#a78bfa,#7c3aed); border-color: #6d28d9; color: #fff; box-shadow: 0 3px 0 #4c1d95; }
+#ldRoot .ld-dthumb, #ldRoot .ld-pthumb { display: block; filter: drop-shadow(0 4px 5px rgba(0,0,0,.25)); }
+#ldRoot .ld-th .ld-dthumb { width: 76px; height: 76px; margin: 4px 0; } #ldRoot .ld-th .ld-pthumb { width: 96px; height: 70px; margin: 7px 0; }
+#ldRoot .ld-eqs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#ldRoot .ld-eq { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 16px; background: #f5f1ff; border: 2px solid #ece4fb; text-align: center; }
+#ldRoot .ld-eq .ld-thumb { width: 52px; height: 52px; } #ldRoot .ld-eq .ld-dthumb { width: 52px; height: 52px; } #ldRoot .ld-eq .ld-pthumb { width: 68px; height: 50px; }
+#ldRoot .ld-eq small { font-size: 11px; font-weight: 800; color: #7a6d97; } #ldRoot .ld-eq b { font-size: 12.5px; font-weight: 800; color: #2e1065; }
+/* स्तराचा बिल्ला */
+#ldRoot .ld-lvb { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); font-style: normal; font-size: 9.5px; font-weight: 800; line-height: 1; color: #3b0764; background: linear-gradient(180deg,#fef08a,#f59e0b); padding: 2px 5px; border-radius: 7px; border: 1.5px solid #fff; white-space: nowrap; z-index: 2; box-shadow: 0 2px 3px rgba(0,0,0,.3); }
+/* फाशांचे प्रकार */
+#ldRoot .ld-die .ld-f { background: linear-gradient(145deg, var(--df1, #fff), var(--df2, #e9e4f2)); box-shadow: inset 0 0 0 2px var(--db, #d6cfe6), inset 0 -3px 6px rgba(0,0,0,.14); }
+#ldRoot .ld-die .ld-f i.p { background: radial-gradient(circle at 35% 30%, var(--dp1, #6b5b8a), var(--dp2, #1e1433) 70%); }
+#ldRoot .ld-die .ld-f.f1 i.p { background: radial-gradient(circle at 35% 30%, var(--dq1, #fca5a5), var(--dq2, #dc2626) 70%); }
+#ldRoot .ld-die.glow .ld-cube { filter: drop-shadow(0 0 7px var(--dg)); }
+#ldRoot .ld-die.sk-paithani .ld-f { box-shadow: inset 0 0 0 3px #f2c14e, inset 0 0 0 5px #9d1772, inset 0 -3px 6px rgba(0,0,0,.2); }
+#ldRoot .ld-die.sk-diwali .ld-f { background: radial-gradient(circle at 20% 25%, rgba(255,224,138,.5) 0 1.5px, transparent 2px), radial-gradient(circle at 78% 70%, rgba(255,224,138,.5) 0 1.5px, transparent 2px), linear-gradient(145deg, var(--df1), var(--df2)); }
+#ldRoot .ld-die.sk-wood .ld-f { background: repeating-linear-gradient(100deg, rgba(90,48,16,.0) 0 5px, rgba(90,48,16,.18) 5px 7px), linear-gradient(145deg, var(--df1), var(--df2)); }
+#ldRoot .ld-die.sk-ice .ld-f { background: linear-gradient(135deg, rgba(255,255,255,.9) 0 18%, rgba(255,255,255,0) 30%), linear-gradient(145deg, var(--df1), var(--df2)); }
+#ldRoot .ld-die.sk-fire .ld-f i.p, #ldRoot .ld-die.sk-diwali .ld-f i.p { box-shadow: 0 0 5px var(--dp2); }
+@media (max-width: 380px) {
+  #ldRoot .ld-nav b { font-size: 10.5px; } #ldRoot .ld-wheel { transform: scale(.92); }
+  #ldRoot .ld-cup b { font-size: 18px; } #ldRoot .ld-cats button b { font-size: 12.5px; }
+}
+#ldRoot .ld-res .ld-rk .nm b { font-size: 23px; }
+#ldRoot .ld-res .ld-rk .rw { font-size: 19px; padding-left: 18px; } #ldRoot .ld-res .ld-rk .rw svg:first-child { width: 30px; height: 30px; } #ldRoot .ld-res .ld-rk .rw svg:last-child { width: 26px; height: 26px; }
 /* ===== /टिटवी लुडो ===== */
