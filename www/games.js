@@ -14,7 +14,9 @@
   const stat = (g) => (D.stats[g] = D.stats[g] || { w: 0, l: 0, d: 0 });
   const win = (g, r) => { stat(g)[r]++; save(); };
   GM.D = D;
+  GM.save = save;
   const GAMES = [
+    ['ludo', 'g_ludo', 'लुडो', 'घरच्यांसोबत किंवा टिटवी सोबत', '#fee2e2'],
     ['chess', 'g_chess', 'बुद्धिबळ', 'टिटवीसोबत किंवा दोघांत', '#ede9fe'],
     ['snake', 'g_snake', 'सापशिडी', 'फासा टाका, शिडी चढा', '#dcfce7'],
     ['cricket', 'vd/v_bat', 'हँड क्रिकेट', '१ ते ६ — बॅटिंग, बॉलिंग', '#fef3c7'],
@@ -38,14 +40,14 @@
     if (typeof hook === 'function') hook();
   }
   GM.render = render;
-  GM.open = (g) => { clearT(); S.view = g; if (NEW[g]) NEW[g](); render(); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; };
+  GM.open = (g) => { if (g === 'ludo') { if (window.LD) window.LD.open(); return; } clearT(); S.view = g; if (NEW[g]) NEW[g](); render(); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; };
   GM.hub = () => { clearT(); S.view = 'hub'; render(); };
   const head = (title, right) => `<div class="gm-top"><button class="gm-rb" aria-label="मागे" onclick="GM.hub()">${I('nw/b_back', 24)}</button><b>${title}</b>${right || '<i></i>'}</div>`;
   const again = (fn, label) => `<button class="gm-btn grad" onclick="${fn}">${I('nw/b_play', 22)}${label || 'पुन्हा खेळा'}</button>`;
 
   V.hub = () => {
     const tot = Object.values(D.stats).reduce((a, s) => a + s.w, 0);
-    const day = new Date().getDate() % GAMES.length; const f = GAMES[day];
+    const day = new Date().getDate() % GAMES.length; const f = !(D.stats.ludo && (D.stats.ludo.w || D.stats.ludo.l)) ? GAMES[0] : GAMES[day];
     const sub = (g) => {
       if (g === 'g2048') return D.best2048 ? 'सर्वोत्तम: ' + MR(D.best2048) : 'अजून खेळला नाही';
       if (g === 'memory') return D.bestMem ? 'सर्वोत्तम: ' + MR(D.bestMem) + ' चाली' : 'अजून खेळला नाही';
@@ -314,8 +316,8 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
   GM.hook = hook;
   window.renderGamesModule = function () { clearT(); S.view = 'hub'; render(); return true; };
   window.gmHandleBack = () => { if (!document.querySelector('#mainView .gm-wrap')) return false; if (S.view !== 'hub') { GM.hub(); return true; } return false; };
-  window.gmOnTab = (t) => { if (t !== 'gems' && t !== 'games') { clearT(); document.body.classList.remove('gm-full'); } };
+  window.gmOnTab = (t) => { if (t !== 'gems' && t !== 'games') { clearT(); document.body.classList.remove('gm-full'); if (window.LD) window.LD.close(); } };
   // जुन्या बटणांसाठी (Gems पान)
-  window.openMiniGame = (id) => { GM.open(id === 'ludo' ? 'snake' : 'chess'); };
+  window.openMiniGame = (id) => { GM.open(id === 'ludo' ? 'ludo' : 'chess'); };
   window.closeMiniGame = () => GM.hub();
 })();
