@@ -12166,6 +12166,21 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
   const HEX = { r: ['#ff8080', '#e5232f', '#8f0f17'], g: ['#7cf08a', '#17a84a', '#0b5d27'], b: ['#7ab8ff', '#1f63e6', '#0f2f7a'], y: ['#ffe680', '#f5b400', '#9a6a00'],
     o: ['#ffc38a', '#f97316', '#9a3412'], p: ['#e2b8ff', '#a43ff2', '#5b168a'] };
   const BOTS = ['टिटवी', 'मैना', 'पोपट', 'कोकिळा', 'मोर'];
+  // खेळाचे प्रकार
+  const KINDS = {
+    classic: { t: 'क्लासिक', ic: 'b_star', sub: '६ वर बाहेर • चारही सोंगट्या घरी', goal: 4 },
+    quick: { t: 'झटपट', ic: 'b_bolt', sub: '१ किंवा ६ वर बाहेर • दोन सोंगट्या घरी', goal: 2 },
+    timed: { t: '५ मिनिटे', ic: 'b_clock', sub: 'गुणांचा खेळ • वेळ संपली की निकाल', goal: 4 }
+  };
+  const TIMED_MS = 5 * 60 * 1000, TURN_MS = 20000;
+  // बोर्डचे रंगरूप
+  const THEMES = {
+    classic: { t: 'क्लासिक', price: 0, fr: ['#ffffff', '#ece6f6'], rim: '#d6cbeb', in: '#e9e2f5', cell: '#ffffff', line: '#d8d2e4', e: ['#efeaf8', '#cfc4e6', '#a99bd0'] },
+    night: { t: 'चांदरात', price: 300, fr: ['#454ba0', '#1d2052'], rim: '#6b72d6', in: '#15173d', cell: '#262a5e', line: '#40468f', e: ['#4d53a8', '#2c2f72', '#16183f'] },
+    wood: { t: 'सागवानी', price: 300, fr: ['#dba268', '#8f5729'], rim: '#6b3d1c', in: '#b77d45', cell: '#fdf3df', line: '#e3c99b', e: ['#c08548', '#8a5222', '#553010'] },
+    royal: { t: 'राजवाडा', price: 500, fr: ['#a51d48', '#560c25'], rim: '#e8b84a', in: '#f0cf7a', cell: '#fffaf0', line: '#ecd8a6', e: ['#93173d', '#5e0d27', '#360712'] }
+  };
+  const DAILY = [50, 75, 100, 125, 150, 200, 300];
 
   // ---------- बोर्डची भूमिती (बोर्ड-एककात, मध्य = ०,०) ----------
   const TRACK4 = [[6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6], [0, 7], [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
@@ -12217,12 +12232,18 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
   }
 
   // ---------- सेटिंग व जतन ----------
-  const DEFSET = { n: 4, h: 1, me: 'r', lvl: 'mid', names: ['', 'खेळाडू २', 'खेळाडू ३', 'खेळाडू ४', 'खेळाडू ५', 'खेळाडू ६'], sound: true, auto: true };
-  let ST = { set: Object.assign({}, DEFSET), game: null };
+  const DEFSET = { n: 4, h: 1, me: 'r', lvl: 'mid', names: ['', 'खेळाडू २', 'खेळाडू ३', 'खेळाडू ४', 'खेळाडू ५', 'खेळाडू ६'], sound: true, auto: true, kind: 'classic', tmr: true, v3d: true, theme: 'classic', own: ['classic'] };
+  const DEFPROF = { xp: 0, games: 0, wins: 0, caps: 0, sixes: 0, streak: 0, best: 0, day: '', dst: 0 };
+  let ST = { set: Object.assign({}, DEFSET), game: null, prof: Object.assign({}, DEFPROF) };
   const load = () => {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      ST = { set: Object.assign({}, DEFSET, (s && s.set) || {}), game: (s && s.game) || null };
+      ST = { set: Object.assign({}, DEFSET, (s && s.set) || {}), game: (s && s.game) || null, prof: Object.assign({}, DEFPROF, (s && s.prof) || {}) };
+      if (!Array.isArray(ST.set.own)) ST.set.own = ['classic'];
+      if (!ST.set.own.includes('classic')) ST.set.own.unshift('classic');
+      if (!THEMES[ST.set.theme] || !ST.set.own.includes(ST.set.theme)) ST.set.theme = 'classic';
+      if (!KINDS[ST.set.kind]) ST.set.kind = 'classic';
+      if (ST.game && !KINDS[ST.game.kind]) ST.game.kind = 'classic';
       if (s && s.set && s.set.mode && s.set.h === undefined) ST.set.h = s.set.mode === 'pass' ? ST.set.n : 1;
       ST.set.names = Object.assign([], DEFSET.names, ST.set.names || []);
       if (ST.game && !ST.game.N) ST.game.N = 4;
@@ -12233,6 +12254,14 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
   const myName = () => { try { return (localStorage.getItem('titvi_profile_name_v1') || '').trim() || 'तुम्ही'; } catch (e) { return 'तुम्ही'; } };
   const modeOf = (s) => (s.h <= 1 ? 'bot' : s.h >= s.n ? 'pass' : 'mix');
+  const TT = () => THEMES[ST.set.theme] || THEMES.classic;
+  const coins = () => (window.GM && GM.D && GM.D.coins) || 0;
+  const addCoins = (n) => { try { if (window.GM && GM.D) { GM.D.coins = Math.max(0, (GM.D.coins || 0) + n); if (GM.save) GM.save(); } } catch (e) {} };
+  const levelOf = (xp) => { let lv = 1, need = 150, base = 0; while (xp >= base + need) { base += need; lv++; need = 150 * lv; } return { lv, cur: xp - base, need }; };
+  const dstr = (t) => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const today = () => dstr(Date.now());
+  const canDaily = () => ST.prof.day !== today();
+  const streakNow = () => (ST.prof.day === dstr(Date.now() - 86400000) ? ST.prof.dst + 1 : ST.prof.day === today() ? ST.prof.dst : 1);
 
   // ---------- आवाज ----------
   let AC = null;
@@ -12257,13 +12286,51 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
   // ---------- टाइमर ----------
   let timers = [];
   const later = (fn, ms) => { const t = setTimeout(() => { timers = timers.filter((x) => x !== t); fn(); }, ms); timers.push(t); return t; };
-  const clearT = () => { timers.forEach(clearTimeout); timers = []; };
+  const clearT = () => { timers.forEach(clearTimeout); timers = []; stopTT(); stopClock(); };
+  // चालीसाठी वेळ (माणसांसाठी)
+  let ttT = 0, clk = 0;
+  function stopTT() { if (ttT) { clearTimeout(ttT); ttT = 0; } if (root) root.querySelectorAll('.ld-pan.tt').forEach((e) => e.classList.remove('tt')); }
+  function startTT() {
+    stopTT(); const G = g(); if (!G || !root || view !== 'game' || !ST.set.tmr || G.phase === 'over' || cur().bot) return;
+    const ms = kindOf(G) === 'timed' ? 12000 : TURN_MS;
+    const pan = root.querySelector(`.ld-pan[data-seat="${cur().c}"]`);
+    if (pan) { pan.style.setProperty('--tt', ms + 'ms'); void pan.offsetWidth; pan.classList.add('tt'); }
+    const turn = G.turn, ph = G.phase;
+    ttT = setTimeout(() => {
+      ttT = 0; const G2 = g(); if (!G2 || !root || view !== 'game' || G2.turn !== turn || G2.phase !== ph) return;
+      if (ph === 'roll') { toast('वेळ संपली — फासा आपोआप टाकला'); doRoll(); }
+      else if (ph === 'move') { const mv = legal(G2, cur().c, G2.dice); if (mv.length) { toast('वेळ संपली — चाल आपोआप खेळली'); doMove(botPick(G2, cur().c, G2.dice, mv, 'mid')); } }
+    }, ms);
+  }
+  // ५ मिनिटांचे घड्याळ
+  function stopClock() { if (clk) { clearInterval(clk); clk = 0; } }
+  function paintClock() {
+    const el = root && root.querySelector('#ldClock'); const G = g(); if (!el || !G) return;
+    const sec = Math.ceil(Math.max(0, G.left ?? TIMED_MS) / 1000);
+    el.textContent = MR(Math.floor(sec / 60)) + ':' + MR(String(sec % 60).padStart(2, '0'));
+    const box = el.closest('.ld-clk'); if (box) box.classList.toggle('low', sec <= 30);
+  }
+  function startClock() {
+    stopClock(); const G = g(); if (!G || kindOf(G) !== 'timed' || G.phase === 'over') return;
+    paintClock();
+    clk = setInterval(() => {
+      const G2 = g(); if (!G2 || !root || view !== 'game' || G2.phase === 'over') { stopClock(); return; }
+      if (document.hidden) return;
+      G2.left = Math.max(0, (G2.left ?? TIMED_MS) - 1000); paintClock();
+      if (G2.left <= 0) { if (G2.phase !== 'busy') { stopClock(); banner('⏰ वेळ संपली!', '#dc2626'); finish('time'); } }
+      else if (G2.left % 10000 === 0) save();
+      if (G2.left === 30000) { banner('⏰ ३० सेकंद बाकी!', '#ea580c'); tone(660, 0.12, 'square', 0.06); }
+    }, 1000);
+  }
 
   // ---------- नियम (शुद्ध फंक्शन्स) ----------
   const target = (p, d) => (p === -1 ? 0 : p + d);
+  const kindOf = (G) => (G && KINDS[G.kind] ? G.kind : 'classic');
+  const opens = (G, d) => d === 6 || (d === 1 && kindOf(G) !== 'classic');
+  const goalOf = (G) => KINDS[kindOf(G)].goal;
   function legal(G, c, d) {
     const B = board(G.N); const out = [];
-    G.pw[c].forEach((p, i) => { if (p === -1 ? d === 6 : p < B.FINP && p + d <= B.FINP) out.push(i); });
+    G.pw[c].forEach((p, i) => { if (p === -1 ? opens(G, d) : p < B.FINP && p + d <= B.FINP) out.push(i); });
     return out;
   }
   // एका घरावर एकाच रंगाच्या २+ सोंगट्या = जोडी, ती मारता येत नाही
@@ -12280,7 +12347,10 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
     });
     return out;
   }
-  const done = (G, c) => G.pw[c].every((p) => p === board(G.N).FINP);
+  const homeN = (G, c) => G.pw[c].filter((p) => p === board(G.N).FINP).length;
+  const done = (G, c) => homeN(G, c) >= goalOf(G);
+  // ५ मिनिटांच्या खेळातील गुण: प्रत्येक पाऊल १, घरी पोहोचली की +२५, मारली की +१५
+  const score = (G, c) => { const B = board(G.N); return G.pw[c].reduce((a, p) => a + (p < 0 ? 0 : p === B.FINP ? p + 26 : p + 1), 0) + 15 * ((G.caps && G.caps[c]) || 0); };
   const progress = (G, c) => G.pw[c].reduce((a, p) => a + Math.max(p, 0) + (p >= 0 ? 4 : 0), 0);
   function threatened(G, c, np) {
     const B = board(G.N);
@@ -12333,7 +12403,9 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
     players.sort((a, z) => order.indexOf(a.c) - order.indexOf(z.c));
     const pw = {}; players.forEach((p) => { pw[p.c] = [-1, -1, -1, -1]; });
     const first = players.findIndex((p) => p.me);
-    ST.game = { N, h, players, pw, turn: first < 0 ? 0 : first, dice: null, sixes: 0, phase: 'roll', rank: [], lvl: s.lvl, msg: '', t0: Date.now(), caps: {}, sixCount: {} };
+    const kind = KINDS[s.kind] ? s.kind : 'classic';
+    ST.game = { N, h, players, pw, kind, turn: first < 0 ? 0 : first, dice: null, sixes: 0, phase: 'roll', rank: [], lvl: s.lvl, msg: '', t0: Date.now(), caps: {}, sixCount: {} };
+    if (kind === 'timed') ST.game.left = TIMED_MS;
     save();
   }
 
@@ -12372,19 +12444,20 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
   const star = (cx, cy, R, r, fill, extra = '') => `<polygon points="${Array.from({ length: 10 }, (_, i) => { const rr = i % 2 ? r : R; const a = i * Math.PI / 5; return `${(cx + rr * Math.sin(a)).toFixed(2)},${(cy - rr * Math.cos(a)).toFixed(2)}`; }).join(' ')}" fill="${fill}" ${extra}/>`;
   const arrowAt = (x, y, ang, s, fill) => `<path transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(ang * 180 / Math.PI).toFixed(1)}) scale(${s})" d="M-.45 -.3L.15 -.3L.15 -.5L.55 0L.15 .5L.15 .3L-.45 .3z" fill="${fill}"/>`;
 
+  const frDefs = (T) => `<defs><linearGradient id="ldFrT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.fr[0]}"/><stop offset="1" stop-color="${T.fr[1]}"/></linearGradient></defs>`;
   // चौकोनी बोर्ड (२–४ जण)
   function board4Svg() {
-    const c = 40, o = 20; const X = (k) => o + k * c;
-    let s = `<svg class="ld-bsvg" viewBox="0 0 640 640" width="100%" height="100%"><rect x="1" y="1" width="638" height="638" rx="36" fill="url(#ldFr)" stroke="#d6cbeb" stroke-width="2"/>
-<rect x="9" y="9" width="622" height="622" rx="29" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/><rect x="${o - 3}" y="${o - 3}" width="606" height="606" rx="10" fill="#e9e2f5"/>
-<rect x="${o}" y="${o}" width="600" height="600" rx="8" fill="#fff"/>`;
+    const c = 40, o = 20; const X = (k) => o + k * c; const T = TT();
+    let s = `<svg class="ld-bsvg" viewBox="0 0 640 640" width="100%" height="100%">${frDefs(T)}<rect x="1" y="1" width="638" height="638" rx="36" fill="url(#ldFrT)" stroke="${T.rim}" stroke-width="2"/>
+<rect x="9" y="9" width="622" height="622" rx="29" fill="none" stroke="#fff" stroke-width="3" opacity="${ST.set.theme === 'classic' ? '.9' : '.25'}"/><rect x="${o - 3}" y="${o - 3}" width="606" height="606" rx="10" fill="${T.in}"/>
+<rect x="${o}" y="${o}" width="600" height="600" rx="8" fill="${T.cell}"/>`;
     const own = { 8: 'r', 21: 'g', 34: 'b', 47: 'y' };
     const B = board(4);
     for (let r = 0; r < 15; r++) for (let k = 0; k < 15; k++) {
       const arm = (k >= 6 && k <= 8 && (r < 6 || r > 8)) || (r >= 6 && r <= 8 && (k < 6 || k > 8)); if (!arm) continue;
-      let f = '#fff';
+      let f = T.cell;
       COL4.forEach((cc) => { if (HOME4[cc].some(([a, b]) => a === r && b === k)) f = `url(#ldQ${cc})`; const st = TRACK4[B.start[cc]]; if (st[0] === r && st[1] === k) f = `url(#ldQ${cc})`; });
-      s += `<rect x="${X(k)}" y="${X(r)}" width="${c}" height="${c}" fill="${f}" stroke="#d8d2e4" stroke-width="1.4"/>`;
+      s += `<rect x="${X(k)}" y="${X(r)}" width="${c}" height="${c}" fill="${f}" stroke="${T.line}" stroke-width="1.4"/>`;
       const ti = TRACK4.findIndex(([a, b]) => a === r && b === k);
       if (B.safe.has(ti)) {
         const isStart = Object.values(B.start).includes(ti);
@@ -12397,7 +12470,7 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
       s += `<rect x="${X(c0)}" y="${X(r0)}" width="${6 * c}" height="${6 * c}" fill="url(#ldQ${cc})"/>
 <rect x="${X(c0) + 6}" y="${X(r0) + 6}" width="${6 * c - 12}" height="${6 * c - 12}" rx="10" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
 <rect x="${X(c0) + 21}" y="${X(r0) + 21}" width="${6 * c - 42}" height="${6 * c - 42}" rx="16" fill="${d}" opacity=".35"/>
-<rect x="${X(c0) + 23}" y="${X(r0) + 23}" width="${6 * c - 46}" height="${6 * c - 46}" rx="14" fill="#fff"/>
+<rect x="${X(c0) + 23}" y="${X(r0) + 23}" width="${6 * c - 46}" height="${6 * c - 46}" rx="14" fill="${T.cell}"/>
 <rect x="${X(c0) + 23}" y="${X(r0) + 23}" width="${6 * c - 46}" height="${6 * c - 46}" rx="14" fill="none" stroke="${m}" stroke-opacity=".22" stroke-width="5"/>
 ` + SLOT4.map(([dr, dc]) => `<circle cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c + 2.5}" r="26" fill="${d}" opacity=".55"/><circle cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c}" r="26" fill="${m}"/><ellipse cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c - 9}" rx="17" ry="9" fill="#fff" opacity=".14"/>`).join('');
     });
@@ -12410,13 +12483,13 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
 
   // षटकोनी बोर्ड (५–६ जण)
   function board6Svg() {
-    const B = board(6); const S = B.span; const sc = 40; const U = (v) => (v * sc).toFixed(2);
+    const B = board(6); const S = B.span; const sc = 40; const U = (v) => (v * sc).toFixed(2); const T = TT();
     const P = (pt) => `${U(pt[0])},${U(pt[1])}`;
     const hexPts = (R) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI * i / 3; return [Math.cos(a) * R, Math.sin(a) * R]; });
     let s = `<svg class="ld-bsvg" viewBox="${-S * sc} ${-S * sc} ${2 * S * sc} ${2 * S * sc}" width="100%" height="100%">
-<polygon points="${hexPts(B.Rv + 0.32).map(P).join(' ')}" fill="#fff" stroke="#d6cbeb" stroke-width="3" stroke-linejoin="round"/>
-<polygon points="${hexPts(B.Rv).map(P).join(' ')}" fill="url(#ldFr)" stroke="#e9e2f5" stroke-width="6" stroke-linejoin="round"/>`;
-    hexPts(B.Rv - 1.5).forEach(([x, y]) => { s += `<circle cx="${U(x)}" cy="${U(y)}" r="${U(0.55)}" fill="#efe6ff"/>` + star(x * sc, y * sc, 0.5 * sc, 0.22 * sc, '#d8c8f5'); });
+${frDefs(T)}<polygon points="${hexPts(B.Rv + 0.32).map(P).join(' ')}" fill="${T.fr[0]}" stroke="${T.rim}" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="${hexPts(B.Rv).map(P).join(' ')}" fill="url(#ldFrT)" stroke="${T.in}" stroke-width="6" stroke-linejoin="round"/>`;
+    hexPts(B.Rv - 1.5).forEach(([x, y]) => { s += `<circle cx="${U(x)}" cy="${U(y)}" r="${U(0.55)}" fill="${T.in}" opacity=".6"/>` + star(x * sc, y * sc, 0.5 * sc, 0.22 * sc, T.rim); });
     const quad = (k, col, rft) => {
       const { e, n } = B.arm[B.cols[k]];
       const d = B.d0 + (5 - rft); const pts = [[d, col - 0.5], [d + 1, col - 0.5], [d + 1, col + 0.5], [d, col + 0.5]];
@@ -12424,17 +12497,17 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
     };
     B.cols.forEach((c, k) => {
       for (const col of [-1, 0, 1]) for (let r = 0; r < 6; r++) {
-        let f = '#fff';
+        let f = T.cell;
         if (col === 0 && r >= 1) f = `url(#ldQ${c})`;
         if (col === 1 && r === 1) f = `url(#ldQ${c})`;
-        s += `<polygon points="${quad(k, col, r).map(P).join(' ')}" fill="${f}" stroke="#d8d2e4" stroke-width="1.6"/>`;
+        s += `<polygon points="${quad(k, col, r).map(P).join(' ')}" fill="${f}" stroke="${T.line}" stroke-width="1.6"/>`;
         const ctr = B.cell(k, col, r);
         if (col === 1 && r === 1) s += star(ctr[0] * sc, ctr[1] * sc, 13, 5.6, '#fff');
         if (col === -1 && r === 2) { const prev = B.cols[(k + 5) % 6]; s += star(ctr[0] * sc, ctr[1] * sc, 13, 5.6, HEX[prev][1], 'opacity=".9"'); }
         if (col === 0 && r === 0) s += arrowAt(ctr[0] * sc, ctr[1] * sc, Math.atan2(-B.arm[c].e[1], -B.arm[c].e[0]), 26, HEX[c][1]);
       }
       const [bx, by] = B.baseC[c]; const [, m, d] = HEX[c];
-      s += `<circle cx="${U(bx)}" cy="${U(by)}" r="${U(B.rad)}" fill="url(#ldQ${c})" stroke="#fff" stroke-opacity=".6" stroke-width="4"/><circle cx="${U(bx)}" cy="${U(by)}" r="${U(B.rad - 0.42)}" fill="#fff" stroke="${d}" stroke-opacity=".25" stroke-width="3"/>` +
+      s += `<circle cx="${U(bx)}" cy="${U(by)}" r="${U(B.rad)}" fill="url(#ldQ${c})" stroke="#fff" stroke-opacity=".6" stroke-width="4"/><circle cx="${U(bx)}" cy="${U(by)}" r="${U(B.rad - 0.42)}" fill="${T.cell}" stroke="${d}" stroke-opacity=".25" stroke-width="3"/>` +
         star(bx * sc, by * sc, 1.25 * sc, 0.52 * sc, m, 'opacity=".15"') +
         B.base[c].map(([x, y]) => `<circle cx="${U(x)}" cy="${U(y)}" r="${U(0.46)}" fill="${m}" opacity=".9"/><circle cx="${U(x)}" cy="${U(y)}" r="${U(0.46)}" fill="none" stroke="${d}" stroke-opacity=".35" stroke-width="3"/>`).join('');
     });
@@ -12451,16 +12524,17 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
   function measure() {
     const G = g(); const B = board(G.N);
     const vw = root.clientWidth, vh = root.clientHeight;
-    const TH = (G.N === 6 ? 25 : 30) * Math.PI / 180;
+    const flat = ST.set.v3d === false;
+    const TH = flat ? 0 : (G.N === 6 ? 25 : 30) * Math.PI / 180;
     const rowsH = G.N === 6 ? 92 : 78;
     const avail = vh - 64 - rowsH * 2 - 46 - 60 - 30;
     const ratio = (B.ymax - B.ymin) / (2 * B.span);
-    let W = Math.min((vw - 12) / 1.14, avail / (ratio * 0.97), 470); W = Math.max(240, W);
-    const P = W * 2.1, T = Math.max(12, W * 0.05), unit = W / (2 * B.span);
+    let W = Math.min((vw - 12) / (flat ? 1.0 : 1.14), avail / (ratio * (flat ? 1.0 : 0.97)), 470); W = Math.max(240, W);
+    const P = W * 2.1, T = flat ? 2 : Math.max(12, W * 0.05), unit = W / (2 * B.span);
     const sin = Math.sin(TH), cos = Math.cos(TH);
     const py = (y) => { const v = y * unit; const s = P / (P - v * sin); return v * cos * s; };
     const top = -py(B.ymin), bot = py(B.ymax);
-    L = { vw, W, P, T, unit, sin, cos, TH, cx: vw / 2, cy: top + 8, stageH: top + bot + T + 18, rowsH };
+    L = { vw, W, P, T, unit, sin, cos, TH, flat, cx: vw / 2, cy: top + 8, stageH: top + bot + T + 18, rowsH };
     return L;
   }
   function proj(x, y) {
@@ -12471,8 +12545,12 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
   // ---------- मांडणी ----------
   function shell(inner, full) {
     if (full) return DEFS + BG + `<div class="ld-main full">${inner}</div>`;
+    const G = g(); const k = view === 'game' && G ? kindOf(G) : '';
+    const title = k === 'timed' ? `<div class="ld-title mid"><span class="ld-clk">${I('b_clock', 28)}<b id="ldClock">५:००</b></span></div>`
+      : k === 'quick' ? `<div class="ld-title mid"><span class="ld-kchip">${I('b_bolt', 26)}<b>झटपट</b><small>२ सोंगट्या घरी</small></span></div>`
+      : `<div class="ld-title">${I('g_ludo', 34)}<b>लुडो</b></div>`;
     return DEFS + BG + `<div class="ld-top"><button class="ld-gb" aria-label="मागे" onclick="LD.back()">${I('mu/b_back', 26)}</button>
-<div class="ld-title">${I('g_ludo', 34)}<b>लुडो</b></div>
+${title}
 <button class="ld-gb bl" aria-label="आवाज" onclick="LD.sound()">${I('mu/m_speaker', 28, ST.set.sound ? '' : 'opacity:.35;filter:grayscale(1)')}</button>
 <button class="ld-gb" aria-label="मेनू" onclick="LD.menu()">${I('mu/b_gear', 28)}</button></div><div class="ld-main">${inner}</div>`;
   }
@@ -12481,11 +12559,14 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
     if (pl.me) return `<span class="ld-av"><img data-me="1" src="./img/av-me.png" alt=""></span>`;
     return `<span class="ld-av ini" style="background:linear-gradient(135deg,${HEX[pl.c][0]},${HEX[pl.c][2]})">${esc(String(pl.name).trim().charAt(0) || '?')}</span>`;
   }
-  const status = (G, c) => { const rk = G.rank.indexOf(c); return rk >= 0 ? '🏆 ' + MR(rk + 1) + ' क्रमांक' : '🏠 ' + MR(G.pw[c].filter((p) => p === board(G.N).FINP).length) + '/४ घरी'; };
+  const status = (G, c) => {
+    if (kindOf(G) === 'timed') return '⭐ ' + MR(score(G, c)) + ' गुण';
+    const rk = G.rank.indexOf(c); return rk >= 0 ? '🏆 ' + MR(rk + 1) + ' क्रमांक' : '🏠 ' + MR(homeN(G, c)) + '/' + MR(goalOf(G)) + ' घरी';
+  };
   function panel(c, right) {
     const G = g(); const pl = G.players.find((p) => p.c === c);
     if (!pl) return `<div class="ld-pan off" data-seat="${c}"></div>`;
-    return `<div class="ld-pan${right ? ' rt' : ''}" data-seat="${c}" style="--c:${HEX[c][1]};--d:${HEX[c][2]}">${avatarHtml(pl)}<span class="ld-nm"><b>${esc(pl.name)}</b><small>${status(G, c)}</small></span><span class="ld-dslot" onclick="LD.roll('${c}')"></span></div>`;
+    return `<div class="ld-pan${right ? ' rt' : ''}" data-seat="${c}" style="--c:${HEX[c][1]};--d:${HEX[c][2]}"><span class="ld-avw">${avatarHtml(pl)}<svg class="ld-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100"/></svg></span><span class="ld-nm"><b>${esc(pl.name)}</b><small>${status(G, c)}</small></span><span class="ld-dslot" onclick="LD.roll('${c}')"></span></div>`;
   }
   function seatRows() {
     const B = board(g().N);
@@ -12500,7 +12581,8 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
   const ROT = { 1: 'rotateX(0deg) rotateY(0deg)', 6: 'rotateY(180deg)', 3: 'rotateY(-90deg)', 4: 'rotateY(90deg)', 2: 'rotateX(-90deg)', 5: 'rotateX(90deg)' };
 
   function edgeSvg() {
-    const G = g(); const b = L;
+    const G = g(); const b = L; const T = TT();
+    if (b.flat) return '';
     if (G.N === 4) {
       const p1 = proj(-8, 8), p2 = proj(8, 8); const rr = 30 / 640 * b.W * p1.s;
       return `<div class="ld-shadow" style="left:${p1.x - 6}px;width:${p2.x - p1.x + 12}px;top:${p1.y - 4}px"></div>
@@ -12511,7 +12593,7 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
     const top = v.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
     const botp = v.slice().reverse().map((q) => `${q.x.toFixed(1)},${(q.y + b.T).toFixed(1)}`).join(' ');
     return `<div class="ld-shadow" style="left:${v[3].x}px;width:${v[0].x - v[3].x}px;top:${v[1].y - 6}px"></div>
-<svg class="ld-edge6" width="${b.vw}" height="${b.stageH}" viewBox="0 0 ${b.vw} ${b.stageH}"><defs><linearGradient id="ldEg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3eefb"/><stop offset=".55" stop-color="#cfc4e6"/><stop offset="1" stop-color="#a99bd0"/></linearGradient></defs><polygon points="${top} ${botp}" fill="url(#ldEg)" stroke-linejoin="round"/></svg>`;
+<svg class="ld-edge6" width="${b.vw}" height="${b.stageH}" viewBox="0 0 ${b.vw} ${b.stageH}"><defs><linearGradient id="ldEg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.e[0]}"/><stop offset=".55" stop-color="${T.e[1]}"/><stop offset="1" stop-color="${T.e[2]}"/></linearGradient></defs><polygon points="${top} ${botp}" fill="url(#ldEg)" stroke-linejoin="round"/></svg>`;
   }
   function gameHtml() {
     measure();
@@ -12521,7 +12603,7 @@ ${M.done ? `<div class="gm-msg end">🎉 सगळ्या जोड्या �
     const row = (list) => `<div class="ld-row${three ? ' three' : ''}">${list.map((c, i) => panel(c, !three && i === 1)).join('')}</div>`;
     return `${row(top)}
 <div class="ld-stage" style="height:${b.stageH}px"><div class="ld-rays2" style="top:${b.cy}px"></div>${edgeSvg()}
-<div class="ld-board" style="left:${b.cx - b.W / 2}px;top:${b.cy - b.W / 2}px;width:${b.W}px;height:${b.W}px;transform:perspective(${b.P}px) rotateX(${(b.TH * 180 / Math.PI).toFixed(1)}deg)">${G.N === 4 ? board4Svg() : board6Svg()}</div>
+<div class="ld-board${b.flat ? ' flat' : ''}" style="left:${b.cx - b.W / 2}px;top:${b.cy - b.W / 2}px;width:${b.W}px;height:${b.W}px;transform:perspective(${b.P}px) rotateX(${(b.TH * 180 / Math.PI).toFixed(1)}deg)">${G.N === 4 ? board4Svg() : board6Svg()}</div>
 <div class="ld-pcs">${pcs.join('')}</div><div class="ld-fx" id="ldFx"></div></div>
 ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
 <div class="ld-react">${['👏', '😂', '😮', '😡', '🙏', '🎉'].map((e) => `<button class="ld-em" aria-label="प्रतिक्रिया ${e}" onclick="LD.react('${e}')">${e}</button>`).join('')}</div>${DIE}`;
@@ -12536,7 +12618,7 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
       const q = B.pos(pl.c, i, p); const k = q[0].toFixed(2) + ',' + q[1].toFixed(2); (cellMap[k] = cellMap[k] || []).push([pl.c, i]);
     }));
     const offs = { 2: [[-0.22, 0], [0.22, 0]], 3: [[-0.2, -0.18], [0.2, -0.18], [0, 0.2]], 4: [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]] };
-    const w = L.unit * (g().N === 6 ? 1.3 : 1.55), h = w * 1.6;
+    const w = L.unit * (L.flat ? (g().N === 6 ? 1.05 : 1.15) : (g().N === 6 ? 1.3 : 1.55)), h = w * 1.6;
     root.querySelectorAll('.ld-pw').forEach((el) => {
       const c = el.dataset.c, i = +el.dataset.i, p = G.pw[c][i];
       let [x, y] = B.pos(c, i, p); let sc = 1;
@@ -12608,32 +12690,68 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
   function botSay(pl, list) { if (pl && pl.bot && Math.random() < 0.7) later(() => bubble(pl.c, list[Math.floor(Math.random() * list.length)]), 350); }
   const pawnEl = (c, i) => root && root.querySelector(`.ld-pw[data-c="${c}"][data-i="${i}"]`);
 
+  function paintTheme() {
+    if (!root) return; const T = TT();
+    root.className = 'ld th-' + ST.set.theme;
+    root.style.setProperty('--e1', T.e[0]); root.style.setProperty('--e2', T.e[1]); root.style.setProperty('--e3', T.e[2]);
+  }
   function render() {
     if (!root) return;
-    clearT();
+    clearT(); paintTheme(); const sh = document.getElementById('ldSheet'); if (sh) sh.remove();
     if (view === 'game' && g()) {
       root.innerHTML = shell(gameHtml());
       layout(); refreshPanels(); say(g().msg || '');
       showDie(g().dice || 1);
-      hookAvatar(); resume();
+      hookAvatar(); resume(); startClock();
     } else if (view === 'result' && g()) {
       root.innerHTML = shell(resultHtml(), true); hookAvatar();
+      const rw = g().rw;
+      if (rw && !rw.shown) {
+        rw.shown = true; save();
+        later(() => toast(`⭐ +${MR(rw.xp)} XP${rw.coin ? ` • 🪙 +${MR(rw.coin)} नाणी` : ''}`), 900);
+        if (rw.up) later(() => { banner(`🎉 स्तर ${MR(rw.up)} गाठला!`, '#7c3aed'); SND.home(); }, 2200);
+      }
+    } else if (view === 'setup') {
+      root.innerHTML = shell(setupHtml());
     } else {
-      view = 'setup'; root.innerHTML = shell(setupHtml());
+      view = 'lobby'; root.innerHTML = shell(lobbyHtml()); hookAvatar();
     }
+  }
+  function redrawGame() {
+    if (!root || view !== 'game' || !g()) return;
+    const keep = g(); paintTheme();
+    root.querySelector('.ld-main').innerHTML = gameHtml(); layout(); refreshPanels(); say(keep.msg || ''); showDie(keep.dice || 1); hookAvatar();
+    if (keep.phase === 'move' && !cur().bot) marks(legal(keep, cur().c, keep.dice));
+    if (ttT) { const t = ttT; stopTT(); clearTimeout(t); startTT(); }
   }
   function hookAvatar() {
     const av = localStorage.getItem('titvi_avatar_media_v1');
     if (av && window.TitviMedia) window.TitviMedia.url(av).then((u) => { if (u && root) root.querySelectorAll('img[data-me="1"]').forEach((i) => { i.src = u; }); }).catch(() => {});
   }
 
-  // ---------- सेटअप ----------
+  // ---------- लॉबी ----------
+  const meAv = () => `<span class="ld-av me"><img data-me="1" src="./img/av-me.png" alt=""></span>`;
+  function lobbyHtml() {
+    const P = ST.prof; const L0 = levelOf(P.xp); const G = ST.game;
+    const resumeB = G && G.phase !== 'over' ? `<button class="ld-resume" onclick="LD.cont()">${I('mu/b_play', 34)}<span><b>चालू डाव पुढे खेळा</b><small>${esc(KINDS[kindOf(G)].t)} • ${G.players.map((p) => esc(p.name)).join(', ')}</small></span><em>›</em></button>` : '';
+    const tile = (k, ic, t, sub, cls, soon) => `<button class="ld-tile ${cls}${soon ? ' soon' : ''}" onclick="LD.mode('${k}')"><span class="art">${I(ic, 74)}</span><b>${t}</b><small>${sub}</small>${soon ? '<em>लवकरच</em>' : ''}</button>`;
+    const chip = (fn, ic, t, dot) => `<button class="ld-chip" onclick="${fn}"><span class="ci">${I(ic, 42)}${dot ? '<i class="dot"></i>' : ''}</span><b>${t}</b></button>`;
+    return `<div class="ld-lobby">
+<div class="ld-prof"><button class="ld-mebtn" onclick="LD.stats()" aria-label="माझी आकडेवारी">${meAv()}<span class="nm"><b>${esc(myName())}</b><span class="lv"><em>★ स्तर ${MR(L0.lv)}</em><span class="bar"><i style="width:${Math.round(L0.cur / L0.need * 100)}%"></i></span></span></span></button>
+<button class="coins" onclick="LD.daily()" aria-label="नाणी">${I('b_coin', 28)}<b id="ldCoins">${MR(coins())}</b><i>+</i></button></div>
+<div class="ld-logo"><span class="lg">${I('g_ludo', 92)}</span><div><b>टिटवी लुडो</b><small>घरचा खेळ • नवा थाट</small></div></div>
+${resumeB}
+<div class="ld-tiles">${tile('bot', 'b_robot', 'टिटवी सोबत', 'संगणकाशी खेळा', 'pu')}${tile('pass', 'b_pass', 'घरच्यांसोबत', 'एकाच फोनवर २–६ जण', 'or')}${tile('online', 'b_online', 'ऑनलाइन', 'दूरच्या खेळाडूंसोबत', 'bl', true)}${tile('room', 'b_key', 'मित्रांची खोली', 'कोड देऊन मित्र बोलवा', 'gr', true)}</div>
+<div class="ld-chips">${chip('LD.daily()', 'b_gift', 'रोजचं बक्षीस', canDaily())}${chip('LD.themes()', 'b_paint', 'रंगरूप')}${chip('LD.stats()', 'b_stats', 'आकडेवारी')}${chip('LD.rules()', 'b_rules', 'नियम')}</div>
+<button class="ld-more" onclick="LD.snake()">${I('g_snake', 54)}<span><b>सापशिडी</b><small>फासा टाका, शिडी चढा — आणखी एक घरचा खेळ</small></span><em>›</em></button>
+<p class="ld-foot">सगळं फोनमध्येच चालतं — इंटरनेट लागत नाही</p></div>`;
+  }
+
+  // ---------- डावाची तयारी ----------
   function setupHtml() {
-    const s = ST.set; const G = ST.game; const md = modeOf(s); const N = boardFor(s.n); const palette = board(N).cols;
+    const s = ST.set; const md = modeOf(s); const N = boardFor(s.n); const palette = board(N).cols;
     if (!palette.includes(s.me)) s.me = 'r';
     const seats = seatsFor(s.n, s.me);
-    const resumeB = G && G.phase !== 'over' ? `<button class="ld-cb or" onclick="LD.cont()">${I('mu/b_play', 30)}<span>चालू डाव पुढे खेळा<small>${G.players.map((p) => esc(p.name)).join(' • ')}</small></span></button>` : '';
-    const mode = (k, ic, t, sub, cls, lock) => `<button class="ld-cb ${cls}${md === k ? ' sel' : ''}${lock ? ' lock' : ''}" onclick="LD.preset('${k}')"><span class="ic">${I(ic, 40)}</span><span>${t}<small>${sub}</small></span>${md === k ? '<em class="ok">✓</em>' : ''}${lock ? '<em class="soon">लवकरच</em>' : ''}</button>`;
     const pins = (n) => `<span class="ld-pins">${seatsFor(n, s.me).map((c) => `<span class="pin sm">${pawnSvg(c)}</span>`).join('')}</span>`;
     const people = (k) => `<span class="ld-ppl">${'👤'.repeat(k)}</span>`;
     const list = seats.map((c, i) => {
@@ -12644,11 +12762,10 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
         : `<span class="bot">${I('b_robot', 30)}<b>${esc(nm)}</b><small>टिटवी खेळेल</small></span>`}
 <button class="ld-tg${human ? ' on' : ''}" onclick="LD.toggleSeat(${i})" aria-label="माणूस किंवा टिटवी">${human ? '👤 माणूस' : '🤖 टिटवी'}</button></div>`;
     }).join('');
-    return `<div class="ld-setup"><div class="ld-flt">${['r', 'g', 'b', 'y', 'o', 'p'].map((c, i) => `<span class="f${i}">${pawnSvg(c)}</span>`).join('')}</div><div class="ld-card"><div class="ld-rib"><svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M18 22h22v38H0l12-19z" fill="#9f1239"/><path d="M282 22h-22v38h40l-12-19z" fill="#9f1239"/><path d="M30 8h240v46H30z" fill="#e11d48"/><path d="M30 8h240v12H30z" fill="#fff" opacity=".25"/></svg><b>लुडो</b></div>
-${resumeB}<div class="ld-lbl">कसं खेळायचं?</div>
-${mode('bot', 'b_robot', 'टिटवी सोबत', 'तुम्ही एकटे • बाकी टिटवी, मैना, पोपट…', 'pu')}
-${mode('pass', 'b_pass', 'एकाच फोनवर', 'घरच्यांसोबत, फोन एकमेकांना देत', 'or')}
-${mode('online', 'b_online', 'ऑनलाइन मित्रांसोबत', 'वेगवेगळ्या फोनवरून लाईव्ह', 'bl', true)}
+    const kinds = Object.entries(KINDS).map(([k, v]) => `<button class="ld-kind${s.kind === k ? ' sel' : ''}" onclick="LD.set('kind','${k}')"><span class="ki">${I(v.ic, 44)}</span><b>${v.t}</b><small>${v.sub}</small>${s.kind === k ? '<em class="ok">✓</em>' : ''}</button>`).join('');
+    const title = md === 'bot' ? 'टिटवी सोबत' : 'घरच्यांसोबत';
+    return `<div class="ld-setup"><div class="ld-flt">${['r', 'g', 'b', 'y', 'o', 'p'].map((c, i) => `<span class="f${i}">${pawnSvg(c)}</span>`).join('')}</div><div class="ld-card"><div class="ld-rib"><svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M18 22h22v38H0l12-19z" fill="#9f1239"/><path d="M282 22h-22v38h40l-12-19z" fill="#9f1239"/><path d="M30 8h240v46H30z" fill="#e11d48"/><path d="M30 8h240v12H30z" fill="#fff" opacity=".25"/></svg><b>${title}</b></div>
+<div class="ld-lbl">खेळाचा प्रकार</div><div class="ld-kinds">${kinds}</div>
 <div class="ld-lbl">एकूण किती खेळाडू? <span class="hint">${N === 6 ? '६ रंगांचा षटकोनी बोर्ड' : 'चौकोनी बोर्ड'}</span></div>
 <div class="ld-seg six">${[2, 3, 4, 5, 6].map((n) => `<button class="ld-opt${s.n === n ? ' sel' : ''}" onclick="LD.set('n',${n})">${pins(n)}<b>${MR(n)}</b></button>`).join('')}</div>
 <div class="ld-lbl">यातले माणसं किती? <span class="hint">बाकी टिटवी खेळेल</span></div>
@@ -12656,9 +12773,81 @@ ${mode('online', 'b_online', 'ऑनलाइन मित्रांसोब�
 <div class="ld-lbl">तुमचा रंग</div><div class="ld-seg">${palette.map((c) => `<button class="ld-opt col${s.me === c ? ' sel' : ''}" style="--c:${HEX[c][1]}" onclick="LD.set('me','${c}')"><span class="pin big">${pawnSvg(c)}</span></button>`).join('')}</div>
 <div class="ld-lbl">खेळाडू</div><div class="ld-seats">${list}</div>
 ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</div><div class="ld-seg">${[['easy', 'सोपं', 1], ['mid', 'मध्यम', 2], ['hard', 'कठीण', 3]].map(([k, t, n]) => `<button class="ld-opt lv${s.lvl === k ? ' sel' : ''}" onclick="LD.set('lvl','${k}')"><span>${'⭐'.repeat(n)}</span><b>${t}</b></button>`).join('')}</div>` : ''}
+<div class="ld-lbl">बोर्ड</div><div class="ld-seg">${[[true, '३D तिरका'], [false, 'सरळ']].map(([v, t]) => `<button class="ld-opt bv${(s.v3d !== false) === v ? ' sel' : ''}" onclick="LD.set('v3d',${v})">${thumb(s.theme, v)}<b>${t}</b></button>`).join('')}<button class="ld-opt bv" onclick="LD.themes()">${I('b_paint', 40)}<b>${esc(TT().t)}</b></button></div>
 <button class="ld-cb gr big" onclick="LD.start()">${I('mu/b_play', 34)}<span>खेळा!</span></button>
 <p class="ld-foot">सगळं फोनमध्येच चालतं — इंटरनेट लागत नाही</p></div></div>`;
   }
+  // रंगरूपाचे छोटे चित्र
+  function thumb(k, tilt) {
+    const T = THEMES[k] || THEMES.classic;
+    const q = (x, y, c) => `<rect x="${x}" y="${y}" width="26" height="26" rx="4" fill="${HEX[c][1]}"/><rect x="${x + 6}" y="${y + 6}" width="14" height="14" rx="3" fill="${T.cell}"/>`;
+    return `<svg class="ld-thumb${tilt ? ' tilt' : ''}" viewBox="0 0 80 80" width="56" height="56"><g><rect x="2" y="2" width="76" height="76" rx="12" fill="${T.fr[0]}" stroke="${T.rim}" stroke-width="2"/><rect x="7" y="7" width="66" height="66" rx="5" fill="${T.cell}"/>${q(7, 7, 'r')}${q(47, 7, 'g')}${q(7, 47, 'y')}${q(47, 47, 'b')}<path d="M33 33h14v14H33z" fill="${T.line}"/>${star(40, 40, 6, 2.6, '#fff')}</g></svg>`;
+  }
+
+  // ---------- पत्रके ----------
+  function sheet(html) {
+    if (!root) return; const old = document.getElementById('ldSheet'); if (old) old.remove();
+    const sh = document.createElement('div'); sh.id = 'ldSheet'; sh.className = 'ld-sheet'; sh.onclick = (e) => { if (e.target === sh) sh.remove(); };
+    sh.innerHTML = `<div class="ld-sbox">${html}</div>`; root.appendChild(sh);
+  }
+  const okBtn = (t = 'ठीक आहे') => `<button class="ld-cb gr" onclick="LD.closeSheet()">${I('mu/b_play', 28)}<span>${t}</span></button>`;
+  const tgl = (k, ic, t, sub) => { const on = k === 'v3d' ? ST.set.v3d !== false : !!ST.set[k]; return `<button class="ld-tgl${on ? ' on' : ''}" onclick="LD.tog('${k}')"><span class="ti">${I(ic, 32)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><i class="sw"></i></button>`; };
+  function rulesHtml() {
+    return `<div class="ld-rules"><b>${I('b_star', 22)} क्लासिक</b><ul><li>सोंगटी बाहेर काढायला ६ पडावे लागतात.</li><li>६ पडले, सोंगटी मारली किंवा घरी पोहोचली की पुन्हा पाळी.</li><li>सलग तीन वेळा ६ पडले तर पाळी जाते.</li><li>⭐ घरांवर आणि एका घरावर एकाच रंगाच्या दोन सोंगट्या असतील तर त्या मारता येत नाहीत.</li><li>घरी पोहोचायला नेमका आकडा पडावा लागतो. चारही सोंगट्या आधी घरी नेणारा जिंकतो.</li></ul></div>
+<div class="ld-rules"><b>${I('b_bolt', 22)} झटपट</b><ul><li>१ किंवा ६ पडले तरी सोंगटी बाहेर येते.</li><li>ज्याच्या दोन सोंगट्या आधी घरी पोहोचतील तो जिंकतो — डाव लवकर संपतो.</li></ul></div>
+<div class="ld-rules"><b>${I('b_clock', 22)} ५ मिनिटे</b><ul><li>१ किंवा ६ वर सोंगटी बाहेर. प्रत्येक पावलाला १ गुण.</li><li>सोंगटी मारली की +१५ गुण; मारली गेलेल्या सोंगटीचे गुण जातात.</li><li>सोंगटी घरी पोहोचली की +२५ गुण.</li><li>५ मिनिटे संपल्यावर सर्वात जास्त गुण असलेला जिंकतो.</li></ul></div>
+<div class="ld-rules"><b>${I('b_clock', 22)} चालीसाठी वेळ</b><ul><li>प्रत्येक चालीसाठी २० सेकंद (५ मिनिटांच्या खेळात १२). वेळ संपली की टिटवी तुमची चाल खेळते. मेनूतून बंद करता येते.</li></ul></div>`;
+  }
+  LD.closeSheet = () => { const sh = document.getElementById('ldSheet'); if (sh) sh.remove(); };
+  LD.rules = () => sheet(`<div class="ld-rh">लुडो • नियम</div>${rulesHtml()}${okBtn()}`);
+  LD.stats = () => {
+    const P = ST.prof; const L0 = levelOf(P.xp); const pct = P.games ? Math.round(P.wins / P.games * 100) : 0;
+    const box = (ic, v, t) => `<div class="ld-st">${I(ic, 34)}<b>${v}</b><small>${t}</small></div>`;
+    sheet(`<div class="ld-rh">माझी आकडेवारी</div><div class="ld-sme">${meAv()}<div><b>${esc(myName())}</b><span class="lv"><em>★ स्तर ${MR(L0.lv)}</em><small>${MR(L0.cur)}/${MR(L0.need)} XP</small></span><span class="bar"><i style="width:${Math.round(L0.cur / L0.need * 100)}%"></i></span></div></div>
+<div class="ld-stg">${box('b_dice', MR(P.games), 'डाव खेळले')}${box('b_trophy', MR(P.wins), 'जिंकले')}${box('b_star', MR(pct) + '%', 'जिंकण्याचं प्रमाण')}${box('b_vs', MR(P.caps), 'सोंगट्या मारल्या')}${box('b_fire', MR(P.best), 'सलग विजय (सर्वोत्तम)')}${box('b_coin', MR(coins()), 'नाणी')}</div>${okBtn()}`);
+    hookAvatar();
+  };
+  LD.daily = () => {
+    const can = canDaily(); const st = Math.max(1, streakNow()); const idx = (st - 1) % 7;
+    const days = DAILY.map((v, i) => { const got = can ? i < idx : i <= idx; const now = can && i === idx; return `<div class="ld-day${got ? ' got' : ''}${now ? ' now' : ''}${i === 6 ? ' big' : ''}"><small>दिवस ${MR(i + 1)}</small>${I(i === 6 ? 'b_chest' : 'b_coin', i === 6 ? 46 : 30)}<b>${MR(v)}</b>${got ? '<i>✓</i>' : ''}</div>`; }).join('');
+    sheet(`<div class="ld-rh">रोजचं बक्षीस</div><p class="ld-dsub">रोज उघडा, सलग दिवस वाढवा — ७व्या दिवशी खजिन्याची पेटी!</p><div class="ld-days">${days}</div>
+${can ? `<button class="ld-cb or big" onclick="LD.claim()">${I('b_gift', 34)}<span>आजचं बक्षीस घ्या • 🪙 ${MR(DAILY[idx])}</span></button>` : `<p class="ld-dsub done">✅ आजचं बक्षीस घेतलं — उद्या पुन्हा या!</p>${okBtn()}`}`);
+  };
+  LD.claim = () => {
+    if (!canDaily()) return; const st = Math.max(1, streakNow()); const amt = DAILY[(st - 1) % 7];
+    ST.prof.dst = st; ST.prof.day = today(); save(); addCoins(amt); ac(); SND.home();
+    toast(`🪙 +${MR(amt)} नाणी मिळाली!`);
+    const box = document.querySelector('#ldSheet .ld-sbox'); if (box) { const r = box.getBoundingClientRect(), rr = root.getBoundingClientRect(); const fxb = document.createElement('div'); fxb.className = 'ld-fx'; fxb.id = 'ldFxS'; root.appendChild(fxb); for (let k = 0; k < 22; k++) { const p = document.createElement('i'); p.className = 'ld-cf'; const a = Math.random() * Math.PI * 2, rad = 50 + Math.random() * 90; p.style.cssText = `left:${(r.left - rr.left + r.width / 2).toFixed(0)}px;top:${(r.top - rr.top + r.height / 2).toFixed(0)}px;background:${['#fde047', '#f59e0b', '#fff', '#f472b6'][k % 4]};--dx:${(Math.cos(a) * rad).toFixed(0)}px;--dy:${(Math.sin(a) * rad - 30).toFixed(0)}px;--rt:${Math.floor(Math.random() * 540)}deg`; fxb.appendChild(p); } setTimeout(() => fxb.remove(), 1200); }
+    LD.daily(); if (view === 'lobby') { const c = root.querySelector('#ldCoins'); if (c) c.textContent = MR(coins()); const d = root.querySelector('.ld-chip .dot'); if (d) d.remove(); }
+  };
+  let pendingBuy = '';
+  LD.themes = (keep) => {
+    if (keep !== true) pendingBuy = '';
+    const card = ([k, t]) => { const own = ST.set.own.includes(k), on = ST.set.theme === k, pend = pendingBuy === k; return `<button class="ld-th${on ? ' on' : ''}${pend ? ' pend' : ''}" onclick="LD.theme('${k}')">${thumb(k)}<b>${t.t}</b>${on ? '<small class="ok">✓ वापरात</small>' : own ? '<small>वापरा</small>' : pend ? `<small class="pr">पुन्हा टॅप करा — 🪙 ${MR(t.price)}</small>` : `<small class="pr">${I('b_coin', 16)} ${MR(t.price)}</small>`}</button>`; };
+    sheet(`<div class="ld-rh">बोर्डचं रंगरूप</div><div class="ld-coinrow">${I('b_coin', 24)}<b>${MR(coins())}</b> नाणी <span>• जिंकून आणि रोजच्या बक्षिसातून मिळतात</span></div><div class="ld-thgrid">${Object.entries(THEMES).map(card).join('')}</div>${okBtn()}`);
+  };
+  LD.theme = (k) => {
+    const T = THEMES[k]; if (!T) return;
+    if (ST.set.theme === k) { toast(`${T.t} रंगरूप आधीच वापरात आहे`); return; }
+    if (!ST.set.own.includes(k)) {
+      if (pendingBuy !== k) { pendingBuy = k; LD.themes(true); return; }
+      pendingBuy = '';
+      if (coins() < T.price) { toast(`नाणी कमी आहेत — अजून 🪙 ${MR(T.price - coins())} लागतील. खेळून किंवा रोजच्या बक्षिसातून मिळवा`); LD.themes(true); return; }
+      addCoins(-T.price); ST.set.own.push(k); toast(`🎉 ${T.t} रंगरूप घेतलं!`); SND.home();
+    }
+    pendingBuy = ''; ST.set.theme = k; save();
+    if (view === 'game') redrawGame(); else { const keep = view; paintTheme(); if (keep === 'setup') rerenderSetup(); else render(); }
+    LD.themes();
+  };
+  LD.tog = (k) => {
+    if (k === 'v3d') ST.set.v3d = ST.set.v3d === false; else ST.set[k] = !ST.set[k];
+    save();
+    if (k === 'v3d' && view === 'game') redrawGame();
+    if (k === 'tmr' && view === 'game') { if (!ST.set.tmr) stopTT(); else { const G = g(); if (G && (G.phase === 'roll' || G.phase === 'move') && !cur().bot) startTT(); } }
+    if (k === 'sound') { const im = root && root.querySelector('.ld-top .bl img'); if (im) im.style.cssText += ST.set.sound ? ';opacity:1;filter:none' : ';opacity:.35;filter:grayscale(1)'; }
+    if (k === 'v3d' && view === 'setup') rerenderSetup();
+    LD.menu(true);
+  };
 
   // ---------- निकाल ----------
   const COINC = { gold: ['#fff3b0', '#fbbf24', '#b45309'], silver: ['#ffffff', '#b6c2d3', '#5b6b82'], bronze: ['#fed7aa', '#ea580c', '#7c2d12'] };
@@ -12672,7 +12861,7 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
   };
   const warli = (flip) => `<svg viewBox="0 0 60 40" width="60" height="40" style="${flip ? 'transform:scaleX(-1)' : ''}"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"><circle cx="12" cy="8" r="3.5" fill="#fff"/><path d="M12 12l-5 9h10zM12 21l-5 10h10zM7 16l-5 4M17 16l6-3"/><circle cx="34" cy="8" r="3.5" fill="#fff"/><path d="M34 12l-5 9h10zM34 21l-5 10h10zM29 16l-6-3M39 16l5 4"/><path d="M48 31l6-18 4 18"/></g></svg>`;
   function resultHtml() {
-    const G = g(); const R = G.rank;
+    const G = g(); const R = G.rank; const timed = kindOf(G) === 'timed';
     const coin = [100, 50, 25, 10, 5, 0]; const med = ['gold', 'silver', 'bronze', 'plain', 'plain', 'plain'];
     const winner = G.players.find((p) => p.c === R[0]);
     const iWon = winner && winner.me;
@@ -12680,7 +12869,7 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     const rows = R.map((c, i) => {
       const pl = G.players.find((p) => p.c === c); const k = med[i];
       const ck = k === 'plain' ? 'bronze' : k;
-      return `<div class="ld-rk r${i} ${k}${many ? ' sm' : ''}"><span class="med ${k}">${i === 0 ? '<i class="crown">👑</i>' : ''}<em>${i + 1}</em></span><span class="pin big">${pawnSvg(c)}</span><span class="nm"><b>${esc(pl.me && solo() ? 'तुम्ही' : pl.name)}</b>${i === 0 ? '<small>विजेता</small>' : ''}</span>${coin[i] ? `<span class="rw">${cupSvg(ck)}<b>+${coin[i]}</b>${coinSvg(ck)}</span>` : ''}</div>`;
+      return `<div class="ld-rk r${i} ${k}${many ? ' sm' : ''}"><span class="med ${k}">${i === 0 ? '<i class="crown">👑</i>' : ''}<em>${i + 1}</em></span><span class="pin big">${pawnSvg(c)}</span><span class="nm"><b>${esc(pl.me && solo() ? 'तुम्ही' : pl.name)}</b>${timed ? `<small class="sc">${i === 0 ? 'विजेता • ' : ''}${MR(score(G, c))} गुण</small>` : i === 0 ? '<small>विजेता</small>' : ''}</span>${coin[i] ? `<span class="rw">${cupSvg(ck)}<b>+${coin[i]}</b>${coinSvg(ck)}</span>` : ''}</div>`;
     }).join('');
     const sub = solo() ? (iWon ? 'अभिनंदन! तुम्ही जिंकलात!' : `${esc(winner ? winner.name : '')} जिंकले — पुढच्या वेळी नक्की!`) : `अभिनंदन! ${esc(winner ? winner.name : '')} जिंकले!`;
     const CC = ['#fde047', '#f472b6', '#60a5fa', '#4ade80', '#fb923c', '#ffffff', '#c084fc'];
@@ -12704,18 +12893,21 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     else turnStart(true);
   }
   function turnStart(quiet) {
-    const G = g(); G.phase = 'roll'; G.dice = null; refreshPanels(); marks([]);
+    const G = g(); if (!G || G.phase === 'over') return;
+    if (kindOf(G) === 'timed' && (G.left ?? TIMED_MS) <= 0) { finish('time'); return; }
+    G.phase = 'roll'; G.dice = null; refreshPanels(); marks([]);
     const pl = cur();
     if (pl.bot) { say(`${of(pl)} पाळी…`); later(() => doRoll(), 600); }
     else {
       say(solo() ? 'तुमची पाळी — फासा टॅप करा 🎲' : `<b style="color:${HEX[pl.c][0]}">${esc(pl.name)}</b> — तुमची पाळी, फासा टॅप करा 🎲`);
       if (!quiet) { banner(solo() ? 'तुमची पाळी!' : `${esc(pl.name)}ची पाळी!`, HEX[pl.c][1]); SND.turn(); }
+      startTT();
     }
     save();
   }
   function doRoll() {
     const G = g(); if (!G || G.phase !== 'roll') return;
-    G.phase = 'busy'; refreshPanels();
+    stopTT(); G.phase = 'busy'; refreshPanels();
     const d = 1 + Math.floor(Math.random() * 6);
     SND.roll(); showDie(0, true);
     later(() => { showDie(d); G.dice = d; afterRoll(d); }, 620);
@@ -12737,13 +12929,13 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     marks(mv);
     const same = mv.every((i) => G.pw[pl.c][i] === G.pw[pl.c][mv[0]]);
     if (ST.set.auto && (mv.length === 1 || (same && G.pw[pl.c][mv[0]] === -1))) { say(d === 6 ? 'सहा! 🎉' : `फासा: ${MR(d)}`); later(() => doMove(mv[0]), 420); }
-    else say(d === 6 ? 'सहा! 🎉 चमकणारी सोंगटी निवडा' : `फासा: ${MR(d)} — चमकणारी सोंगटी निवडा`);
+    else { say(d === 6 ? 'सहा! 🎉 चमकणारी सोंगटी निवडा' : `फासा: ${MR(d)} — चमकणारी सोंगटी निवडा`); startTT(); }
   }
   function doMove(i) {
     const G = g(); if (!G || G.phase !== 'move') return;
     const pl = cur(), c = pl.c, d = G.dice, from = G.pw[c][i];
     if (!legal(G, c, d).includes(i)) return;
-    G.phase = 'busy'; marks([]);
+    stopTT(); G.phase = 'busy'; marks([]);
     const path = from === -1 ? [0] : Array.from({ length: d }, (_, k) => from + k + 1);
     const el = pawnEl(c, i);
     const step = (k) => {
@@ -12783,26 +12975,40 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     }, wait);
   }
   function checkOver() {
-    const G = g();
+    const G = g(); if (!G || G.phase === 'over') return true;
+    const k = kindOf(G);
+    if (k !== 'classic') { if (G.rank.length) { finish(); return true; } return false; }
     const left = G.players.filter((p) => !G.rank.includes(p.c));
     const humansLeft = G.players.filter((p) => !p.bot && !G.rank.includes(p.c)).length;
-    if (left.length <= 1 || humansLeft === 0) {
-      left.sort((a, b) => progress(G, b.c) - progress(G, a.c)).forEach((p) => G.rank.push(p.c));
-      G.phase = 'over'; save(); refreshPanels();
-      const w = G.players.find((p) => p.c === G.rank[0]);
-      say(`🏆 ${esc(w.name)} जिंकले!`);
-      try {
-        const me = G.players.find((p) => p.me); const myRank = me ? G.rank.indexOf(me.c) : -1;
-        if (window.GM && GM.D) {
-          GM.D.coins = (GM.D.coins || 0) + ([100, 50, 25, 10, 5, 0][myRank] || 0);
-          const s = (GM.D.stats.ludo = GM.D.stats.ludo || { w: 0, l: 0, d: 0 }); if (myRank === 0) s.w++; else s.l++;
-          if (GM.save) GM.save();
-        }
-      } catch (e) {}
-      later(() => { SND.win(); view = 'result'; render(); }, 1300);
-      return true;
-    }
+    if (left.length <= 1 || humansLeft === 0) { finish(); return true; }
     return false;
+  }
+  function finish(why) {
+    const G = g(); if (!G || G.phase === 'over') return;
+    clearT();
+    if (kindOf(G) === 'timed') G.rank = G.players.slice().sort((a, b) => score(G, b.c) - score(G, a.c)).map((p) => p.c);
+    else G.players.filter((p) => !G.rank.includes(p.c)).sort((a, b) => progress(G, b.c) - progress(G, a.c)).forEach((p) => G.rank.push(p.c));
+    G.phase = 'over';
+    const w = G.players.find((p) => p.c === G.rank[0]);
+    say(why === 'time' ? `⏰ वेळ संपली — ${esc(w.name)} जिंकले!` : `🏆 ${esc(w.name)} जिंकले!`);
+    try {
+      const me = G.players.find((p) => p.me); const myRank = me ? G.rank.indexOf(me.c) : -1;
+      const coin = [100, 50, 25, 10, 5, 0][myRank] || 0;
+      if (window.GM && GM.D) {
+        GM.D.coins = (GM.D.coins || 0) + coin;
+        const st = (GM.D.stats.ludo = GM.D.stats.ludo || { w: 0, l: 0, d: 0 }); if (myRank === 0) st.w++; else st.l++;
+        if (GM.save) GM.save();
+      }
+      const P = ST.prof; const lv0 = levelOf(P.xp).lv;
+      const myCaps = me ? (G.caps[me.c] || 0) : 0;
+      const xp = me ? ([100, 60, 40][myRank] || 20) + 5 * myCaps : 0;
+      P.xp += xp; P.games++; P.caps += myCaps; P.sixes += me ? (G.sixCount[me.c] || 0) : 0;
+      if (myRank === 0) { P.wins++; P.streak++; P.best = Math.max(P.best, P.streak); } else P.streak = 0;
+      const lv1 = levelOf(P.xp).lv;
+      G.rw = { coin, xp, up: lv1 > lv0 ? lv1 : 0, shown: false };
+    } catch (e) {}
+    save(); refreshPanels();
+    later(() => { SND.win(); view = 'result'; render(); }, why === 'time' ? 1100 : 1300);
   }
   function nextTurn() {
     const G = g(); if (!G || G.phase === 'over') return;
@@ -12821,14 +13027,15 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     window.addEventListener('resize', onResize);
   }
   let rzT = 0;
-  function onResize() { clearTimeout(rzT); rzT = setTimeout(() => { if (root && view === 'game' && g()) { const keep = g(); root.querySelector('.ld-main').innerHTML = gameHtml(); layout(); refreshPanels(); say(keep.msg || ''); showDie(keep.dice || 1); hookAvatar(); } }, 150); }
+  function onResize() { clearTimeout(rzT); rzT = setTimeout(redrawGame, 150); }
   const rerenderSetup = () => { const sc = root.querySelector('.ld-setup'); const top = sc ? sc.scrollTop : 0; render(); const n = root.querySelector('.ld-setup'); if (n) n.scrollTop = top; };
-  LD.open = () => { if (!root) load(); mount(); view = 'setup'; render(); };
+  LD.open = () => { if (!root) load(); mount(); view = 'lobby'; render(); };
   LD.close = () => { clearT(); if (!root) return false; window.removeEventListener('resize', onResize); root.remove(); root = null; document.body.classList.remove('ld-open'); save(); if (window.GM && GM.render && GM.S && GM.S.view === 'hub') GM.render(); return true; };
   LD.back = () => {
     if (!root) return false;
     if (document.getElementById('ldSheet')) { document.getElementById('ldSheet').remove(); return true; }
-    if (view === 'game') { clearT(); save(); view = 'setup'; render(); toast('डाव जतन केला — नंतर पुढे खेळा'); return true; }
+    if (view === 'game') { clearT(); save(); view = 'lobby'; render(); toast('डाव जतन केला — नंतर पुढे खेळा'); return true; }
+    if (view === 'setup' || view === 'result') { if (view === 'result') ST.game = null; save(); view = 'lobby'; render(); return true; }
     return LD.close();
   };
   LD.set = (k, v) => {
@@ -12839,31 +13046,33 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     if (k === 'n' && !board(boardFor(s.n)).cols.includes(s.me)) s.me = 'r';
     save(); rerenderSetup();
   };
-  LD.preset = (m) => {
-    if (m === 'online') { toast('ऑनलाइन खेळ सर्व्हर जोडल्यावर सुरू होईल — तोपर्यंत टिटवी सोबत किंवा एकाच फोनवर खेळा'); return; }
-    const s = ST.set; s.h = m === 'bot' ? 1 : s.n; save(); rerenderSetup();
+  LD.mode = (m) => {
+    if (m === 'online') { toast('ऑनलाइन खेळ सर्व्हर जोडल्यावर सुरू होईल — तोपर्यंत टिटवी सोबत किंवा घरच्यांसोबत खेळा'); return; }
+    if (m === 'room') { toast('मित्रांची खोली लवकरच — कोड पाठवून मित्रांना बोलवता येईल'); return; }
+    const s = ST.set; if (m === 'bot') s.h = 1; else { if (s.n < 2) s.n = 2; s.h = s.n; }
+    save(); view = 'setup'; render(); const sc = root.querySelector('.ld-setup'); if (sc) sc.scrollTop = 0;
   };
+  LD.preset = (m) => LD.mode(m);
+  LD.snake = () => { LD.close(); if (window.GM && GM.open) GM.open('snake'); };
   LD.toggleSeat = (i) => { const s = ST.set; if (i === 0) { toast('पहिला खेळाडू नेहमी माणूस'); return; } s.h = i < s.h ? i : i + 1; if (s.h < 1) s.h = 1; save(); rerenderSetup(); };
   LD.name = (i, v) => { ST.set.names[i] = String(v).slice(0, 14); save(); };
   LD.start = () => { ac(); newGame(); view = 'game'; render(); later(() => turnStart(), 60); };
   LD.cont = () => { ac(); view = 'game'; render(); };
   LD.again = () => { ac(); newGame(); view = 'game'; render(); later(() => turnStart(), 60); };
-  LD.home = () => { ST.game = null; save(); LD.close(); };
+  LD.home = () => { ST.game = null; save(); view = 'lobby'; render(); };
   LD.roll = (c) => { const G = g(); if (!G || view !== 'game') return; if (G.phase !== 'roll' || cur().bot || (c && c !== cur().c)) return; ac(); doRoll(); };
   LD.pick = (c, i) => { const G = g(); if (!G || G.phase !== 'move' || cur().bot || cur().c !== c) return; if (!legal(G, c, G.dice).includes(i)) return; doMove(i); };
   LD.react = (e) => { const G = g(); if (!G || view !== 'game') return; const me = solo() ? G.players.find((p) => p.me) : cur(); if (me) bubble(me.c, e); tone(880, 0.06, 'triangle', 0.06); };
   LD.sound = () => { ST.set.sound = !ST.set.sound; save(); const im = root && root.querySelector('.ld-top .bl img'); if (im) im.style.cssText += ST.set.sound ? ';opacity:1;filter:none' : ';opacity:.35;filter:grayscale(1)'; toast(ST.set.sound ? 'आवाज चालू' : 'आवाज बंद'); };
-  LD.menu = () => {
-    if (!root) return; const old = document.getElementById('ldSheet'); if (old) { old.remove(); return; }
-    const sh = document.createElement('div'); sh.id = 'ldSheet'; sh.className = 'ld-sheet'; sh.onclick = (e) => { if (e.target === sh) sh.remove(); };
-    sh.innerHTML = `<div class="ld-sbox"><div class="ld-rh">लुडो • मेनू</div>
-${view === 'game' ? `<button class="ld-cb or" onclick="document.getElementById('ldSheet').remove();LD.again()">${I('b_restart', 30)}<span>नवीन डाव</span></button>` : ''}
-<button class="ld-cb pu" onclick="LD.auto()">${I('b_dice', 30)}<span>एकच चाल असेल तर आपोआप<small>${ST.set.auto ? 'चालू' : 'बंद'}</small></span></button>
-<div class="ld-rules"><b>नियम</b><ul><li>सोंगटी बाहेर काढायला ६ पडावे लागतात.</li><li>६ पडले, सोंगटी मारली किंवा घरी पोहोचली की पुन्हा पाळी.</li><li>सलग तीन वेळा ६ पडले तर पाळी जाते.</li><li>⭐ घरांवर आणि एका घरावर एकाच रंगाच्या दोन सोंगट्या असतील तर त्या मारता येत नाहीत.</li><li>घरी पोहोचायला नेमका आकडा पडावा लागतो. चारही सोंगट्या आधी घरी नेणारा जिंकतो.</li><li>२ ते ४ जणांसाठी चौकोनी बोर्ड, ५–६ जणांसाठी षटकोनी बोर्ड.</li></ul></div>
-<button class="ld-cb gr" onclick="document.getElementById('ldSheet').remove()">${I('mu/b_play', 28)}<span>ठीक आहे</span></button></div>`;
-    root.appendChild(sh);
+  LD.menu = (keep) => {
+    if (!root) return; const old = document.getElementById('ldSheet'); if (old && !keep) { old.remove(); return; }
+    sheet(`<div class="ld-rh">लुडो • सेटिंग</div>
+${view === 'game' ? `<button class="ld-cb or" onclick="LD.closeSheet();LD.again()">${I('b_restart', 30)}<span>नवीन डाव</span></button>` : ''}
+${tgl('tmr', 'b_clock', 'चालीसाठी वेळ', 'वेळ संपली की चाल आपोआप')}${tgl('auto', 'b_dice', 'एकच चाल असेल तर आपोआप', 'सोंगटी निवडायची गरज नाही')}${tgl('v3d', 'b_view3d', '३D तिरका बोर्ड', 'बंद केल्यास सरळ बोर्ड')}${tgl('sound', 'mu/m_speaker', 'आवाज', 'फासा, चाल, विजयाचे आवाज')}
+<button class="ld-cb pu" onclick="LD.themes()">${I('b_paint', 30)}<span>बोर्डचं रंगरूप<small>${esc(TT().t)}</small></span></button>
+<button class="ld-cb bl" onclick="LD.rules()">${I('b_rules', 30)}<span>नियम</span></button>${okBtn()}`);
   };
-  LD.auto = () => { ST.set.auto = !ST.set.auto; save(); const s = document.querySelector('#ldSheet .pu small'); if (s) s.textContent = ST.set.auto ? 'चालू' : 'बंद'; };
+  LD.auto = () => LD.tog('auto');
   LD.share = () => {
     const G = g(); if (!G) return;
     const txt = '🎲 टिटवी लुडो निकाल\n' + G.rank.map((c, i) => `${['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣'][i]} ${G.players.find((p) => p.c === c).name}`).join('\n') + '\nटिटवीवर खेळा!';
@@ -12877,11 +13086,12 @@ ${view === 'game' ? `<button class="ld-cb or" onclick="document.getElementById('
   LD._result = () => { const G = g(); if (!G) return; G.players.forEach((p) => { if (!G.rank.includes(p.c)) G.rank.push(p.c); }); G.phase = 'over'; view = 'result'; render(); };
   LD._state = () => ST;
   LD._board = board;
-  LD._sim = (n = 4, lvl = 'mid', maxT = 6000) => {
+  LD._sim = (n = 4, lvl = 'mid', maxT = 6000, kind = 'classic') => {
     const save0 = ST.game; const s0 = JSON.parse(JSON.stringify(ST.set));
-    ST.set.n = n; ST.set.h = n; newGame();
+    ST.set.n = n; ST.set.h = n; ST.set.kind = kind; newGame();
     const G = ST.game; const B = board(G.N); G.players.forEach((p) => { p.bot = true; }); let turns = 0, caps = 0, sixes3 = 0;
-    while (G.rank.length < G.players.length - 1 && turns < maxT) {
+    const over = () => (kind === 'classic' ? G.rank.length >= G.players.length - 1 : G.rank.length >= 1);
+    while (!over() && turns < maxT) {
       turns++; const pl = G.players[G.turn]; let again = true, six = 0;
       while (again) {
         again = false; const d = 1 + Math.floor(Math.random() * 6); if (d === 6) six++; else six = 0;
@@ -12889,14 +13099,16 @@ ${view === 'game' ? `<button class="ld-cb or" onclick="document.getElementById('
         const mv = legal(G, pl.c, d);
         if (!mv.length) { again = d === 6; continue; }
         const i = botPick(G, pl.c, d, mv, lvl); const np = target(G.pw[pl.c][i], d);
-        if (np > B.FINP || (G.pw[pl.c][i] === -1 && d !== 6)) throw new Error('बेकायदा चाल');
-        G.pw[pl.c][i] = np; const v = victims(G, pl.c, np); v.forEach(([oc, j]) => { G.pw[oc][j] = -1; }); caps += v.length;
+        if (np > B.FINP || (G.pw[pl.c][i] === -1 && !opens(G, d))) throw new Error('बेकायदा चाल');
+        G.pw[pl.c][i] = np; const v = victims(G, pl.c, np); v.forEach(([oc, j]) => { G.pw[oc][j] = -1; }); caps += v.length; if (v.length) G.caps[pl.c] = (G.caps[pl.c] || 0) + v.length;
         if (np === B.FINP && done(G, pl.c)) { G.rank.push(pl.c); break; }
         again = d === 6 || v.length > 0 || np === B.FINP;
       }
       let k = 0; do { G.turn = (G.turn + 1) % G.players.length; k++; } while (G.rank.includes(G.players[G.turn].c) && k < 8);
     }
-    const out = { N: G.N, turns, caps, sixes3, rank: G.rank.slice(), pw: JSON.parse(JSON.stringify(G.pw)), FINP: B.FINP };
+    const scores = {}; G.players.forEach((p) => { scores[p.c] = score(G, p.c); });
+    const homes = {}; G.players.forEach((p) => { homes[p.c] = homeN(G, p.c); });
+    const out = { N: G.N, kind, turns, caps, sixes3, rank: G.rank.slice(), pw: JSON.parse(JSON.stringify(G.pw)), FINP: B.FINP, scores, homes, goal: goalOf(G) };
     ST.game = save0; ST.set = s0; save();
     return out;
   };
