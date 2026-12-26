@@ -5025,7 +5025,7 @@ body.ld-open { overflow: hidden; }
 #ldRoot .ld-rays { position: absolute; left: 50%; top: 110px; width: 640px; height: 640px; margin-left: -320px; margin-top: -320px; background: repeating-conic-gradient(from 0deg, rgba(255,240,180,.28) 0 9deg, rgba(255,255,255,0) 9deg 22deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent); mask: radial-gradient(closest-side, #000 20%, transparent); animation: ldRot 26s linear infinite; pointer-events: none; }
 @keyframes ldRot { to { transform: rotate(360deg); } }
 #ldRoot .ld-conf { position: absolute; inset: 0; pointer-events: none; }
-#ldRoot .ld-conf i { position: absolute; border-radius: 2px; opacity: .9; animation: ldConf 3s ease-in-out infinite alternate; }
+#ldRoot .ld-conf i { position: absolute; border-radius: 2px; opacity: .9; }
 @keyframes ldConf { to { margin-top: 18px; } }
 #ldRoot .ld-fly { position: absolute; width: 56px; height: 90px; filter: drop-shadow(0 8px 8px rgba(0,0,0,.35)); pointer-events: none; }
 #ldRoot .ld-fly.f1 { left: 30px; top: 40px; transform: rotate(-24deg); } #ldRoot .ld-fly.f2 { right: 28px; top: 50px; transform: rotate(22deg); }
@@ -5067,5 +5067,55 @@ body.ld-open { overflow: hidden; }
   #ldRoot .ld-die { width: 36px; height: 36px; margin: -18px 0 0 -18px; --h: 18px; }
   #ldRoot .ld-em { width: 42px; height: 42px; font-size: 21px; }
 }
+/* लुडो २: सजावट, ६ जण */
+#ldRoot .ld-glow2 { position: absolute; left: 50%; top: 42%; width: 140vmax; height: 140vmax; margin: -70vmax 0 0 -70vmax; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.06) 0 6deg, rgba(255,255,255,0) 6deg 18deg); -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 70%); mask: radial-gradient(closest-side, #000 15%, transparent 70%); animation: ldRot 60s linear infinite; pointer-events: none; }
+#ldRoot .ld-stars { position: absolute; inset: 0; pointer-events: none; }
+#ldRoot .ld-stars i { position: absolute; width: 10px; height: 10px; transform: scale(var(--s,1)); animation: ldTw 3s ease-in-out infinite; background: radial-gradient(closest-side, #fff, rgba(255,255,255,0)); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+@keyframes ldTw { 0%, 100% { opacity: .15; } 50% { opacity: .95; } }
+#ldRoot .ld-rays2 { position: absolute; left: 50%; width: 520px; height: 520px; margin: -260px 0 0 -260px; background: radial-gradient(closest-side, rgba(253,224,71,.35), rgba(253,224,71,0)); pointer-events: none; z-index: 0; }
+#ldRoot .ld-edge6 { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+#ldRoot .ld-row.three { gap: 6px; padding: 0 6px; height: 92px; }
+#ldRoot .ld-row.three .ld-pan { width: calc(33.33% - 4px); height: 86px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 4px; text-align: center; border-radius: 18px; }
+#ldRoot .ld-row.three .ld-pan .ld-av { position: absolute; left: 6px; top: 6px; width: 38px; height: 38px; border-width: 2.5px; }
+#ldRoot .ld-row.three .ld-pan .ld-av.bot .ld-i { width: 30px !important; height: 30px !important; }
+#ldRoot .ld-row.three .ld-pan .ld-dslot { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; border-radius: 12px; }
+#ldRoot .ld-row.three .ld-pan .ld-nm { position: absolute; left: 4px; right: 4px; bottom: 5px; }
+#ldRoot .ld-row.three .ld-pan .ld-nm b { font-size: 12.5px; } #ldRoot .ld-row.three .ld-pan .ld-nm small { font-size: 10.5px; }
+#ldRoot .ld-row.three ~ .ld-die, #ldRoot .ld-main:has(.ld-row.three) .ld-die { width: 34px; height: 34px; margin: -17px 0 0 -17px; --h: 17px; }
+#ldRoot .ld-pan.fin { opacity: .75; }
+#ldRoot .ld-pw.hop svg { animation: ldHop .17s ease-out; }
+@keyframes ldHop { 0% { transform: translateY(0); } 50% { transform: translateY(-34%) scale(1.04, .96); } 100% { transform: translateY(0); } }
+#ldRoot .ld-pw.ko svg { animation: ldKo .42s ease-in forwards; }
+@keyframes ldKo { to { transform: translateY(-60%) rotate(540deg) scale(.2); opacity: 0; } }
+#ldRoot .ld-pop.six { color: #86efac; font-size: 44px; text-shadow: 0 2px 0 #14532d, 2px 0 0 #14532d, -2px 0 0 #14532d, 0 -2px 0 #14532d, 0 6px 14px rgba(0,0,0,.55); }
+#ldRoot .ld-cf { position: absolute; width: 8px; height: 12px; border-radius: 2px; margin: -6px 0 0 -4px; animation: ldCf 1s ease-out forwards; }
+@keyframes ldCf { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(var(--rt)); opacity: 0; } }
+#ldRoot .ld-ban { position: absolute; left: 50%; top: 44%; z-index: 55; transform: translate(-50%,-50%); padding: 12px 30px; border-radius: 22px; font-size: 30px; font-weight: 800; white-space: nowrap; color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.25), rgba(255,255,255,0) 50%), var(--c); box-shadow: 0 0 0 4px rgba(255,255,255,.55), 0 14px 30px rgba(0,0,0,.45); text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 3px 8px rgba(0,0,0,.35); animation: ldBan 1.3s ease forwards; pointer-events: none; }
+@keyframes ldBan { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.5); } 15% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); } 25% { transform: translate(-50%,-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-62%) scale(.96); } }
+#ldRoot .ld-lbl .hint { font-size: 11.5px; font-weight: 700; color: #8b7fa8; margin-left: 6px; }
+#ldRoot .ld-seg.six { gap: 6px; }
+#ldRoot .ld-seg.six .ld-opt { min-height: 62px; padding: 2px; }
+#ldRoot .ld-seg.six .ld-opt b { font-size: 17px; }
+#ldRoot .ld-opt.dis { opacity: .45; }
+#ldRoot .pin.sm { width: 11px; height: 18px; margin: 0 -1px; }
+#ldRoot .ld-ppl { font-size: 13px; letter-spacing: -3px; }
+#ldRoot .ld-seats { display: flex; flex-direction: column; gap: 8px; }
+#ldRoot .ld-seat { display: flex; align-items: center; gap: 8px; background: #fff; border: 2px solid #efe8fc; border-left: 6px solid var(--c); border-radius: 16px; padding: 6px 8px; }
+#ldRoot .ld-seat .pin { width: 22px; height: 36px; flex: none; }
+#ldRoot .ld-seat input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 2px solid #e9e1fa; padding: 0 10px; font: inherit; font-size: 15px; font-weight: 800; color: #1e1433; background: #faf7ff; outline: none; -webkit-user-select: text; user-select: text; }
+#ldRoot .ld-seat input:focus { border-color: var(--c); background: #fff; }
+#ldRoot .ld-seat .bot { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+#ldRoot .ld-seat .bot b { font-size: 15px; font-weight: 800; } #ldRoot .ld-seat .bot small { font-size: 11.5px; color: #8b7fa8; font-weight: 700; }
+#ldRoot .ld-tg { flex: none; height: 36px; padding: 0 10px; border-radius: 12px; font-size: 12.5px; font-weight: 800; background: #f3edff; color: #6d28d9; box-shadow: 0 3px 0 #d9cff0; }
+#ldRoot .ld-tg.on { background: linear-gradient(180deg,#86efac,#22c55e); color: #fff; box-shadow: 0 3px 0 #15803d; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+#ldRoot .ld-flt { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#ldRoot .ld-flt span { position: absolute; width: 40px; height: 64px; opacity: .9; filter: drop-shadow(0 6px 6px rgba(0,0,0,.3)); animation: ldFloat 4s ease-in-out infinite; }
+#ldRoot .ld-flt .f0 { left: 4px; top: 8px; transform: rotate(-18deg); } #ldRoot .ld-flt .f1 { right: 6px; top: 4px; transform: rotate(16deg); animation-delay: -1s; }
+#ldRoot .ld-flt .f2 { left: -6px; top: 46%; transform: rotate(-8deg); animation-delay: -2s; } #ldRoot .ld-flt .f3 { right: -4px; top: 52%; transform: rotate(12deg); animation-delay: -3s; }
+#ldRoot .ld-flt .f4 { left: 10px; bottom: 6%; transform: rotate(10deg); animation-delay: -1.5s; } #ldRoot .ld-flt .f5 { right: 12px; bottom: 4%; transform: rotate(-14deg); animation-delay: -2.5s; }
+@keyframes ldFloat { 50% { margin-top: -12px; } }
+#ldRoot .ld-rk.sm { height: 50px; margin-bottom: 7px; } #ldRoot .ld-rk.sm .nm b { font-size: 17px; } #ldRoot .ld-rk.sm .med { width: 34px; height: 34px; font-size: 16px; } #ldRoot .ld-rk.sm .pin.big { width: 24px; height: 38px; }
+#ldRoot .ld-conf i { animation-name: ldFall; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes ldFall { from { transform: translateY(0) rotate(0); } to { transform: translateY(130vh) rotate(720deg); } }
 body.reduce-motion #ldRoot *, body.reduce-motion #ldRoot *::before { animation: none !important; transition: none !important; }
 /* ===== /टिटवी लुडो ===== */
