@@ -4,7 +4,8 @@
     const q = (s) => document.querySelector(s);
     if (q('.app-lock')) return true;                       // लॉक स्क्रीनवर बॅकने काही नाही
     if (window.ntHandleBack && window.ntHandleBack()) return true; // सूचना पॅनल
-    if (window.ldHandleBack && window.ldHandleBack()) return true; // लुडो
+    if (window.ldHandleBack && window.ldHandleBack()) return true; // लुडो (नंतर)
+    if (window.rlHandleBack && window.rlHandleBack()) return true; // रील्स
     const rm = q('.media-full') || q('.lyrics-view');
     if (rm) { rm.remove(); return true; }
     if (q('#libReader')) { window.libClose && window.libClose(); return true; }
