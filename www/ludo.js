@@ -200,11 +200,7 @@
 <path d="M300 640h90v204h-90z"/><path d="M318 640c0-40 12-70 27-96 15 26 27 56 27 96z"/><path d="M336 548c0-14 4-24 9-34 5 10 9 20 9 34z"/><rect x="343" y="500" width="4" height="16"/><path d="M347 500l16 5-16 6z" fill="#fb923c" opacity="1"/>
 <path d="M280 700c0-18 6-30 14-42 8 12 14 24 14 42z"/></g>
 <path d="M0 760q100-40 200-10t190-20v114H0z" fill="#2e1065" opacity=".55"/></svg>
-<svg class="ld-sil top" viewBox="0 0 390 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff" opacity=".13">
-<path d="M0 150h18v-16h10v16h14v-26h8l5-8 5 8h8v26h14v-16h10v16h16v-34h7v-12h7v12h7v34h14v50H0z"/><rect x="64" y="70" width="3" height="34"/>
-<path d="M300 200v-40h10v-22c0-22 8-40 20-58 12 18 20 36 20 58v22h10v40z"/><path d="M322 82c0-10 3-18 8-26 5 8 8 16 8 26z"/><rect x="328" y="30" width="3" height="26"/>
-<path d="M356 200v-26c0-12 4-22 10-30 6 8 10 18 10 30v26z"/><circle cx="40" cy="232" r="22"/><circle cx="18" cy="246" r="18"/></g>
-<path d="M67 70l22 7-22 8z" fill="#fb923c" opacity=".85"/><path d="M331 30l18 6-18 6z" fill="#fb923c" opacity=".85"/></svg>
+<img class="ld-fort" src="./img/gm/ld_fort.webp" alt="" aria-hidden="true"><img class="ld-temple" src="./img/gm/ld_temple.webp" alt="" aria-hidden="true">
 <div class="ld-stars">${Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;top:${(i * 53 + 7) % 96}%;animation-delay:-${(i * 0.37 % 3).toFixed(2)}s;--s:${(0.5 + (i % 4) * 0.25).toFixed(2)}"></i>`).join('')}</div>`;
 
   const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>` + Object.keys(HEX).map((c) => {
@@ -250,10 +246,10 @@
       const [r0, c0] = BASE4[cc]; const [, m, d] = HEX[cc];
       s += `<rect x="${X(c0)}" y="${X(r0)}" width="${6 * c}" height="${6 * c}" fill="url(#ldQ${cc})"/>
 <rect x="${X(c0) + 6}" y="${X(r0) + 6}" width="${6 * c - 12}" height="${6 * c - 12}" rx="10" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
-<rect x="${X(c0) + 22}" y="${X(r0) + 22}" width="${6 * c - 44}" height="${6 * c - 44}" rx="28" fill="#fffdfd" stroke="${d}" stroke-opacity=".28" stroke-width="5"/>
-<rect x="${X(c0) + 30}" y="${X(r0) + 30}" width="${6 * c - 60}" height="${6 * c - 60}" rx="22" fill="none" stroke="${m}" stroke-opacity=".18" stroke-width="3"/>
-` + star(X(c0) + 3 * c, X(r0) + 3 * c + 3, 56, 24, m, 'stroke="' + d + '" stroke-opacity=".25" stroke-width="3" stroke-linejoin="round"') + star(X(c0) + 3 * c, X(r0) + 3 * c + 4, 26, 11, '#fff', 'opacity=".95"') +
-        SLOT4.map(([dr, dc]) => `<circle cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c}" r="17" fill="${m}" opacity=".16"/><circle cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c}" r="17" fill="none" stroke="${m}" stroke-opacity=".45" stroke-width="2.5" stroke-dasharray="5 4"/>`).join('');
+<rect x="${X(c0) + 21}" y="${X(r0) + 21}" width="${6 * c - 42}" height="${6 * c - 42}" rx="16" fill="${d}" opacity=".35"/>
+<rect x="${X(c0) + 23}" y="${X(r0) + 23}" width="${6 * c - 46}" height="${6 * c - 46}" rx="14" fill="#fff"/>
+<rect x="${X(c0) + 23}" y="${X(r0) + 23}" width="${6 * c - 46}" height="${6 * c - 46}" rx="14" fill="none" stroke="${m}" stroke-opacity=".22" stroke-width="5"/>
+` + SLOT4.map(([dr, dc]) => `<circle cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c + 2.5}" r="26" fill="${d}" opacity=".55"/><circle cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c}" r="26" fill="${m}"/><ellipse cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c - 9}" rx="17" ry="9" fill="#fff" opacity=".14"/>`).join('');
     });
     const m = o + 7.5 * c, a6 = X(6), a9 = X(9);
     s += `<polygon points="${a6},${a6} ${a6},${a9} ${m},${m}" fill="url(#ldQr)"/><polygon points="${a6},${a6} ${a9},${a6} ${m},${m}" fill="url(#ldQg)"/>
@@ -323,7 +319,8 @@
   }
 
   // ---------- मांडणी ----------
-  function shell(inner) {
+  function shell(inner, full) {
+    if (full) return DEFS + BG + `<div class="ld-main full">${inner}</div>`;
     return DEFS + BG + `<div class="ld-top"><button class="ld-gb" aria-label="मागे" onclick="LD.back()">${I('mu/b_back', 26)}</button>
 <div class="ld-title">${I('g_ludo', 34)}<b>लुडो</b></div>
 <button class="ld-gb bl" aria-label="आवाज" onclick="LD.sound()">${I('mu/m_speaker', 28, ST.set.sound ? '' : 'opacity:.35;filter:grayscale(1)')}</button>
@@ -470,7 +467,7 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
       showDie(g().dice || 1);
       hookAvatar(); resume();
     } else if (view === 'result' && g()) {
-      root.innerHTML = shell(resultHtml()); hookAvatar();
+      root.innerHTML = shell(resultHtml(), true); hookAvatar();
     } else {
       view = 'setup'; root.innerHTML = shell(setupHtml());
     }
@@ -514,15 +511,6 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
   }
 
   // ---------- निकाल ----------
-  function trophySvg() {
-    return `<svg viewBox="0 0 240 230" width="210" height="200" class="ld-tro"><defs><linearGradient id="ldTg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".4" stop-color="#fcd34d"/><stop offset=".75" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient>
-<linearGradient id="ldTb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></linearGradient><radialGradient id="ldTs" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffbeb"/><stop offset="1" stop-color="#fbbf24"/></radialGradient></defs>
-<path d="M70 26h100v58a50 50 0 0 1-100 0z" fill="url(#ldTg)" stroke="#d97706" stroke-width="2"/><path d="M70 40H40c0 34 14 54 36 58M170 40h30c0 34-14 54-36 58" fill="none" stroke="url(#ldTg)" stroke-width="12" stroke-linecap="round"/>
-<rect x="108" y="132" width="24" height="26" fill="#d97706"/><path d="M84 156h72l10 18H74z" fill="url(#ldTg)"/>
-<path d="M58 174h124l8 22H50z" fill="url(#ldTb)"/><rect x="40" y="194" width="160" height="22" rx="8" fill="#92400e"/><rect x="40" y="194" width="160" height="7" rx="3.5" fill="#d97706"/>
-<circle cx="120" cy="70" r="27" fill="url(#ldTs)" stroke="#fde68a" stroke-width="4"/>${star(120, 71, 18, 7.8, '#f59e0b')}${star(120, 166, 13, 5.5, '#fde047', 'stroke="#b45309" stroke-width="1.5"')}
-<path d="M84 36c-2 24 0 40 10 54" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/></svg>`;
-  }
   const COINC = { gold: ['#fff3b0', '#fbbf24', '#b45309'], silver: ['#ffffff', '#b6c2d3', '#5b6b82'], bronze: ['#fed7aa', '#ea580c', '#7c2d12'] };
   const coinSvg = (k) => { const [a, m, d] = COINC[k]; return `<svg viewBox="0 0 40 40" width="30" height="30"><circle cx="20" cy="21" r="17" fill="${d}"/><circle cx="20" cy="19" r="17" fill="${m}"/><circle cx="20" cy="19" r="12.5" fill="${a}" stroke="${d}" stroke-opacity=".4" stroke-width="2"/>${star(20, 19.5, 8, 3.5, m)}</svg>`; };
   const cupSvg = (k) => { const [a, m, d] = COINC[k]; return `<svg viewBox="0 0 40 40" width="34" height="34"><path d="M11 6h18v10a9 9 0 0 1-18 0z" fill="${m}" stroke="${d}" stroke-width="1.5"/><path d="M11 9H6c0 6 3 9 6 9.5M29 9h5c0 6-3 9-6 9.5" fill="none" stroke="${m}" stroke-width="2.5" stroke-linecap="round"/><rect x="18" y="24" width="4" height="5" fill="${d}"/><path d="M12 29h16l2 6H10z" fill="${m}" stroke="${d}" stroke-width="1.2"/>${star(20, 14, 4.5, 2, a)}</svg>`; };
@@ -542,25 +530,16 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     const rows = R.map((c, i) => {
       const pl = G.players.find((p) => p.c === c); const k = med[i];
       const ck = k === 'plain' ? 'bronze' : k;
-      return `<div class="ld-rk r${i} ${k}${many ? ' sm' : ''}"><span class="med ${k}">${i === 0 ? '<i class="crown">👑</i>' : ''}${i + 1}</span><span class="pin big">${pawnSvg(c)}</span><span class="nm"><b>${esc(pl.me && solo() ? 'तुम्ही' : pl.name)}</b>${i === 0 ? '<small>विजेता</small>' : ''}</span>${coin[i] ? `<span class="rw">${cupSvg(ck)}<b>+${coin[i]}</b>${coinSvg(ck)}</span>` : ''}</div>`;
+      return `<div class="ld-rk r${i} ${k}${many ? ' sm' : ''}"><span class="med ${k}">${i === 0 ? '<i class="crown">👑</i>' : ''}<em>${i + 1}</em></span><span class="pin big">${pawnSvg(c)}</span><span class="nm"><b>${esc(pl.me && solo() ? 'तुम्ही' : pl.name)}</b>${i === 0 ? '<small>विजेता</small>' : ''}</span>${coin[i] ? `<span class="rw">${cupSvg(ck)}<b>+${coin[i]}</b>${coinSvg(ck)}</span>` : ''}</div>`;
     }).join('');
     const sub = solo() ? (iWon ? 'अभिनंदन! तुम्ही जिंकलात!' : `${esc(winner ? winner.name : '')} जिंकले — पुढच्या वेळी नक्की!`) : `अभिनंदन! ${esc(winner ? winner.name : '')} जिंकले!`;
     const CC = ['#fde047', '#f472b6', '#60a5fa', '#4ade80', '#fb923c', '#ffffff', '#c084fc'];
     let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     const conf = Array.from({ length: 46 }, () => `<i style="left:${(rnd() * 100).toFixed(1)}%;top:${(-10 - rnd() * 60).toFixed(1)}%;background:${CC[Math.floor(rnd() * CC.length)]};width:${6 + Math.floor(rnd() * 6)}px;height:${10 + Math.floor(rnd() * 10)}px;animation-duration:${(3 + rnd() * 3).toFixed(2)}s;animation-delay:-${(rnd() * 5).toFixed(2)}s"></i>`).join('');
-    return `<div class="ld-res">
-<svg class="ld-rsil" viewBox="0 0 390 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff" opacity=".16">
-<path d="M0 150h18v-16h10v16h14v-26h8l5-8 5 8h8v26h14v-16h10v16h16v-34h7v-12h7v12h7v34h14v60H0z"/><rect x="64" y="70" width="3" height="34"/>
-<path d="M300 210v-50h10v-22c0-22 8-40 20-58 12 18 20 36 20 58v22h10v50z"/><path d="M322 82c0-10 3-18 8-26 5 8 8 16 8 26z"/><rect x="328" y="30" width="3" height="26"/><path d="M356 210v-26c0-12 4-22 10-30 6 8 10 18 10 30v26z"/></g>
-<path d="M67 70l22 7-22 8z" fill="#fb923c"/><path d="M331 30l18 6-18 6z" fill="#fb923c"/></svg>
-<div class="ld-burst"></div><div class="ld-rays"></div><div class="ld-conf">${conf}</div>
-<svg class="ld-ribs" viewBox="0 0 390 260" aria-hidden="true"><path d="M30 210c40-40 70-90 120-120" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" opacity=".8"/><path d="M360 200c-30-50-80-80-120-110" fill="none" stroke="#f472b6" stroke-width="10" stroke-linecap="round" opacity=".75"/><path d="M70 120c20-20 40-30 60-30" fill="none" stroke="#fde68a" stroke-width="6" stroke-linecap="round" opacity=".7"/></svg>
-<div class="ld-fly f1">${pawnSvg('r')}</div><div class="ld-fly f2">${pawnSvg('g')}</div><div class="ld-fly f3">${pawnSvg('y')}</div><div class="ld-fly f4">${pawnSvg('b')}</div>
-${trophySvg()}
-<div class="ld-wwrap"><svg class="ld-warc" viewBox="0 0 340 60" aria-hidden="true"><path d="M10 40q160-46 320 0l-10 16q-150-38-300 0z" fill="#f59e0b"/><path d="M10 40q160-46 320 0" fill="none" stroke="#fde68a" stroke-width="3"/></svg>
-<span class="ld-wst l">★</span><div class="ld-win">${iWon || !solo() ? 'विजेता!' : 'डाव संपला!'}</div><span class="ld-wst r">★</span></div>
+    return `<div class="ld-res"><div class="ld-conf">${conf}</div>
+<div class="ld-hero"><img src="./img/gm/ld_hero.webp" alt="विजेता!" draggable="false"></div>
 <div class="ld-sub">★ ${sub} ★</div>
-<div class="ld-rank"><div class="ld-rh"><span class="sp">✦</span>${ICO.ppl}<b>रँकिंग</b>${ICO.ppl}<span class="sp">✦</span></div>${rows}</div>
+<div class="ld-rank"><div class="ld-rh"><span class="dl"></span><span class="sp">✦</span>${ICO.ppl}<b><i>✦</i>रँकिंग<i>✦</i></b>${ICO.ppl}<span class="sp">✦</span><span class="dl"></span></div>${rows}</div>
 <div class="ld-btns"><button class="ld-bb gr" onclick="LD.home()"><span class="ci">${ICO.home}</span><span>मुख्यपृष्ठ</span></button><button class="ld-bb or" onclick="LD.again()"><span class="ci">${ICO.again}</span><span>पुन्हा खेळा</span></button></div>
 <button class="ld-share" onclick="LD.share()">${ICO.share}<span>निकाल शेअर करा</span><i>✦</i></button>
 <div class="ld-rfoot"><span class="w">${warli(false)}</span><span class="dots"><i style="background:#f97316"></i><i style="background:#fff"></i><i style="background:#22c55e"></i></span>v1.0 | Made for Maharashtra<span class="dots"><i style="background:#f97316"></i><i style="background:#fff"></i><i style="background:#22c55e"></i></span><span class="w">${warli(true)}</span></div>
