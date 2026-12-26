@@ -5118,4 +5118,78 @@ body.ld-open { overflow: hidden; }
 #ldRoot .ld-conf i { animation-name: ldFall; animation-timing-function: linear; animation-iteration-count: infinite; }
 @keyframes ldFall { from { transform: translateY(0) rotate(0); } to { transform: translateY(130vh) rotate(720deg); } }
 body.reduce-motion #ldRoot *, body.reduce-motion #ldRoot *::before { animation: none !important; transition: none !important; }
+/* लुडो v3 — वापरकर्त्याच्या चित्रासारखे */
+#ldRoot .ld-sil.top { top: 0; bottom: auto; height: 300px; }
+#ldRoot .ld-res { background: linear-gradient(180deg,#5b21b6 0%,#7e22ce 16%,#c026d3 34%,#ec4899 50%,#f97316 72%,#fbbf24 90%,#fde047 100%); padding-top: 0; }
+#ldRoot .ld-rsil { position: absolute; left: 0; top: 0; width: 100%; height: 300px; pointer-events: none; }
+#ldRoot .ld-burst { position: absolute; left: 50%; top: 118px; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,251,200,.95) 0%, rgba(253,224,71,.75) 22%, rgba(251,191,36,.35) 45%, rgba(251,191,36,0) 70%); pointer-events: none; }
+#ldRoot .ld-res .ld-rays { top: 118px; background: repeating-conic-gradient(from 0deg, rgba(255,236,150,.5) 0 8deg, rgba(255,255,255,0) 8deg 20deg); }
+#ldRoot .ld-ribs { position: absolute; left: 0; top: 10px; width: 100%; height: 260px; pointer-events: none; }
+#ldRoot .ld-res .ld-tro { margin-top: 18px; width: 220px; height: 210px; }
+#ldRoot .ld-res .ld-fly { width: 64px; height: 102px; z-index: 1; animation: ldFloat 4s ease-in-out infinite; }
+#ldRoot .ld-res .ld-fly.f1 { left: 26px; top: 38px; } #ldRoot .ld-res .ld-fly.f2 { right: 22px; top: 44px; animation-delay: -1.2s; }
+#ldRoot .ld-res .ld-fly.f3 { left: 6px; top: 196px; width: 54px; height: 86px; animation-delay: -2s; } #ldRoot .ld-res .ld-fly.f4 { right: 4px; top: 200px; width: 56px; height: 90px; animation-delay: -2.8s; }
+#ldRoot .ld-res .ld-fly.f5 { left: -8px; top: auto; bottom: 150px; width: 50px; height: 80px; transform: rotate(-18deg); } #ldRoot .ld-res .ld-fly.f6 { right: -6px; top: auto; bottom: 170px; width: 48px; height: 78px; transform: rotate(16deg); animation-delay: -1.6s; }
+#ldRoot .ld-wwrap { position: relative; display: flex; align-items: center; justify-content: center; margin-top: -8px; z-index: 2; }
+#ldRoot .ld-warc { position: absolute; left: 50%; top: 32px; width: 300px; height: 54px; margin-left: -150px; opacity: .9; }
+#ldRoot .ld-res .ld-win { font-size: 58px; margin: 0 4px; letter-spacing: 1px; text-shadow: 0 4px 0 #6d28d9, 4px 0 0 #6d28d9, -4px 0 0 #6d28d9, 0 -4px 0 #6d28d9, 3px 3px 0 #6d28d9, -3px 3px 0 #6d28d9, 3px -3px 0 #6d28d9, -3px -3px 0 #6d28d9, 0 8px 0 #4c1d95, 0 9px 0 #4c1d95, 0 14px 18px rgba(0,0,0,.4); }
+#ldRoot .ld-wst { position: relative; font-size: 34px; color: #fde047; text-shadow: 0 3px 0 #b45309, 0 0 12px rgba(253,224,71,.9); }
+#ldRoot .ld-wst.l { transform: rotate(-14deg) translateY(10px); } #ldRoot .ld-wst.r { transform: rotate(14deg) translateY(10px); }
+#ldRoot .ld-res .ld-sub { font-size: 18px; margin-top: 10px; text-shadow: 0 2px 0 #6d28d9, 0 3px 8px rgba(76,29,149,.8); z-index: 2; }
+#ldRoot .ld-res .ld-rank { margin: 34px 12px 18px; background: rgba(255,255,255,.72); border: 3px solid rgba(255,255,255,.9); border-radius: 28px; padding: 34px 10px 4px; box-shadow: 0 14px 30px rgba(76,29,149,.35), inset 0 0 22px rgba(255,255,255,.6); z-index: 2; }
+#ldRoot .ld-res .ld-rank .ld-rh { top: -20px; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 16px; background: rgba(255,255,255,.95); box-shadow: 0 6px 14px rgba(76,29,149,.25); white-space: nowrap; }
+#ldRoot .ld-res .ld-rank .ld-rh b { display: inline-block; font-size: 19px; color: #fff; background: linear-gradient(180deg,#a78bfa,#7c3aed); padding: 4px 22px; border-radius: 12px; box-shadow: 0 3px 0 #4c1d95; }
+#ldRoot .ld-rh .sp { color: #a78bfa; font-size: 14px; }
+#ldRoot .ld-res .ld-rk { position: relative; overflow: visible; height: 66px; border-radius: 20px; padding: 0 0 0 10px; margin-bottom: 11px; gap: 8px; border: 3px solid #fff; }
+#ldRoot .ld-res .ld-rk::after { content: ''; position: absolute; left: 8px; right: 8px; top: 3px; height: 38%; border-radius: 16px; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,0)); pointer-events: none; }
+#ldRoot .ld-res .ld-rk.gold { background: linear-gradient(90deg,#fff3a3,#fcd34d 45%,#f59e0b); box-shadow: 0 5px 0 #c2410c, 0 10px 18px rgba(180,83,9,.3); }
+#ldRoot .ld-res .ld-rk.silver { background: linear-gradient(90deg,#f8fafc,#dbe4f0 45%,#a9b8cf); box-shadow: 0 5px 0 #7286a3, 0 10px 18px rgba(71,85,105,.25); }
+#ldRoot .ld-res .ld-rk.bronze { background: linear-gradient(90deg,#fbe8ff,#e9c6fb 45%,#c79af0); box-shadow: 0 5px 0 #9a5cd6, 0 10px 18px rgba(126,34,206,.25); }
+#ldRoot .ld-res .ld-rk.plain { background: linear-gradient(90deg,#f5f3ff,#e4dcfb); box-shadow: 0 4px 0 #b9a7ec; }
+#ldRoot .ld-res .ld-rk .med { width: 46px; height: 46px; font-size: 24px; border: 3px solid #fff; z-index: 1; }
+#ldRoot .ld-res .med.bronze { background: radial-gradient(circle at 35% 30%,#fed7aa,#ea580c 60%,#7c2d12); }
+#ldRoot .ld-res .med .crown { top: -22px; font-size: 22px; }
+#ldRoot .ld-res .ld-rk .pin.big { width: 32px; height: 52px; flex: none; z-index: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+#ldRoot .ld-res .ld-rk .nm { z-index: 1; }
+#ldRoot .ld-res .ld-rk .nm b { font-size: 24px; color: #2e1065; }
+#ldRoot .ld-res .ld-rk .nm small { font-size: 14px; color: #b91c1c; }
+#ldRoot .ld-res .ld-rk .rw { align-self: stretch; z-index: 1; gap: 2px; padding: 0 8px 0 22px; margin-left: auto; font-size: 19px; color: #2e1065; border-radius: 0 17px 17px 0; clip-path: polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%); background: rgba(255,255,255,.28); }
+#ldRoot .ld-res .ld-rk.gold .rw { background: linear-gradient(90deg,rgba(255,255,255,.15),rgba(217,119,6,.35)); }
+#ldRoot .ld-res .ld-rk.silver .rw { background: linear-gradient(90deg,rgba(255,255,255,.15),rgba(100,116,139,.3)); }
+#ldRoot .ld-res .ld-rk.bronze .rw { background: linear-gradient(90deg,rgba(255,255,255,.15),rgba(147,51,234,.25)); }
+#ldRoot .ld-res .ld-rk .rw b { font-weight: 800; }
+#ldRoot .ld-res .ld-rk.sm { height: 54px; } #ldRoot .ld-res .ld-rk.sm .nm b { font-size: 19px; } #ldRoot .ld-res .ld-rk.sm .med { width: 38px; height: 38px; font-size: 19px; } #ldRoot .ld-res .ld-rk.sm .pin.big { width: 26px; height: 42px; }
+#ldRoot .ld-res .ld-rk.sm .rw svg { width: 26px; height: 26px; }
+#ldRoot .ld-res .ld-btns { gap: 12px; padding: 0 14px; z-index: 2; }
+#ldRoot .ld-bb { position: relative; flex: 1; min-width: 0; height: 66px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; border-radius: 22px; font-weight: 800; font-size: 20px; color: #fff; border: 3px solid rgba(255,255,255,.75); white-space: nowrap; }
+#ldRoot .ld-bb::before { content: ''; position: absolute; left: 10px; right: 10px; top: 4px; height: 40%; border-radius: 16px; background: linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,0)); pointer-events: none; }
+#ldRoot .ld-bb .ci { position: relative; width: 44px; height: 44px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+#ldRoot .ld-bb > span:last-child { position: relative; }
+#ldRoot .ld-bb.gr { background: linear-gradient(180deg,#86efac,#22c55e 55%,#16a34a); box-shadow: 0 6px 0 #166534, 0 12px 18px rgba(0,0,0,.25); text-shadow: 0 2px 0 #166534, 1.5px 0 0 #166534, -1.5px 0 0 #166534; }
+#ldRoot .ld-bb.or { background: linear-gradient(180deg,#fdba74,#f97316 55%,#ea580c); box-shadow: 0 6px 0 #9a3412, 0 12px 18px rgba(0,0,0,.25); text-shadow: 0 2px 0 #9a3412, 1.5px 0 0 #9a3412, -1.5px 0 0 #9a3412; }
+#ldRoot .ld-bb:active, #ldRoot .ld-share:active { transform: translateY(4px); }
+#ldRoot .ld-share { position: relative; display: inline-flex; align-items: center; gap: 10px; height: 56px; margin-top: 18px; padding: 0 30px; border-radius: 30px; font-weight: 800; font-size: 19px; color: #fff; border: 3px solid rgba(255,255,255,.75); background: linear-gradient(180deg,#a5b4fc,#7c3aed 55%,#5b21b6); box-shadow: 0 5px 0 #3b0764, 0 12px 18px rgba(0,0,0,.25); text-shadow: 0 2px 0 #3b0764; z-index: 2; }
+#ldRoot .ld-share i { position: absolute; right: -6px; top: -10px; font-style: normal; color: #fff; font-size: 18px; text-shadow: 0 0 8px #fff; }
+#ldRoot .ld-rfoot { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 18px; font-size: 13px; font-weight: 800; color: #6b2104; z-index: 2; }
+#ldRoot .ld-rfoot .dots { display: inline-flex; gap: 3px; } #ldRoot .ld-rfoot .dots i { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+#ldRoot .ld-rfoot .w svg g { stroke: #7c2d12; } #ldRoot .ld-rfoot .w svg circle { fill: #7c2d12; }
+@media (max-width: 380px) {
+  #ldRoot .ld-res .ld-win { font-size: 48px; } #ldRoot .ld-res .ld-sub { font-size: 15.5px; }
+  #ldRoot .ld-res .ld-rk .nm b { font-size: 20px; } #ldRoot .ld-res .ld-rk .rw { font-size: 16px; padding-left: 18px; } #ldRoot .ld-res .ld-rk .rw svg { width: 26px; height: 26px; }
+  #ldRoot .ld-bb { font-size: 17px; gap: 6px; } #ldRoot .ld-bb .ci { width: 38px; height: 38px; } #ldRoot .ld-rfoot .w { display: none; }
+}
+#ldRoot .ld-main:has(.ld-row.three) .ld-tap { top: auto; bottom: 100%; transform: translate(-50%, -3px); font-size: 10px; padding: 1px 6px; }
+#ldRoot .ld-res { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+#ldRoot .ld-res .ld-tro { margin-top: 4px; width: 240px; height: 220px; }
+#ldRoot .ld-res .ld-wwrap { margin-top: -50px; }
+#ldRoot .ld-res .ld-win { line-height: 1.05; }
+#ldRoot .ld-res .ld-sub { margin-top: 6px; }
+#ldRoot .ld-res .ld-rank { margin: 30px 12px 14px; padding-top: 30px; }
+#ldRoot .ld-res .ld-rk { height: 58px; margin-bottom: 9px; }
+#ldRoot .ld-res .ld-rk .pin.big { width: 34px; height: 54px; }
+#ldRoot .ld-res .ld-bb { height: 62px; font-size: 21px; }
+#ldRoot .ld-res .ld-share { margin-top: 14px; }
+#ldRoot .ld-res .ld-rfoot { margin-top: 10px; }
+#ldRoot .ld-res .ld-burst, #ldRoot .ld-res .ld-rays { top: 100px; }
+#ldRoot .ld-res .ld-conf { overflow: hidden; }
 /* ===== /टिटवी लुडो ===== */

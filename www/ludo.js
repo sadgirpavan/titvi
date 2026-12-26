@@ -200,6 +200,11 @@
 <path d="M300 640h90v204h-90z"/><path d="M318 640c0-40 12-70 27-96 15 26 27 56 27 96z"/><path d="M336 548c0-14 4-24 9-34 5 10 9 20 9 34z"/><rect x="343" y="500" width="4" height="16"/><path d="M347 500l16 5-16 6z" fill="#fb923c" opacity="1"/>
 <path d="M280 700c0-18 6-30 14-42 8 12 14 24 14 42z"/></g>
 <path d="M0 760q100-40 200-10t190-20v114H0z" fill="#2e1065" opacity=".55"/></svg>
+<svg class="ld-sil top" viewBox="0 0 390 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff" opacity=".13">
+<path d="M0 150h18v-16h10v16h14v-26h8l5-8 5 8h8v26h14v-16h10v16h16v-34h7v-12h7v12h7v34h14v50H0z"/><rect x="64" y="70" width="3" height="34"/>
+<path d="M300 200v-40h10v-22c0-22 8-40 20-58 12 18 20 36 20 58v22h10v40z"/><path d="M322 82c0-10 3-18 8-26 5 8 8 16 8 26z"/><rect x="328" y="30" width="3" height="26"/>
+<path d="M356 200v-26c0-12 4-22 10-30 6 8 10 18 10 30v26z"/><circle cx="40" cy="232" r="22"/><circle cx="18" cy="246" r="18"/></g>
+<path d="M67 70l22 7-22 8z" fill="#fb923c" opacity=".85"/><path d="M331 30l18 6-18 6z" fill="#fb923c" opacity=".85"/></svg>
 <div class="ld-stars">${Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;top:${(i * 53 + 7) % 96}%;animation-delay:-${(i * 0.37 % 3).toFixed(2)}s;--s:${(0.5 + (i % 4) * 0.25).toFixed(2)}"></i>`).join('')}</div>`;
 
   const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>` + Object.keys(HEX).map((c) => {
@@ -207,9 +212,12 @@
     return `<linearGradient id="ldL${c}" x1="0" x2="1"><stop offset="0" stop-color="${d}"/><stop offset=".3" stop-color="${a}"/><stop offset=".62" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></linearGradient>
 <radialGradient id="ldR${c}" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="${a}"/><stop offset=".68" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient>
 <linearGradient id="ldQ${c}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${m}"/></linearGradient>
-<symbol id="ldP${c}" viewBox="0 0 40 64"><ellipse cx="20" cy="59" rx="15" ry="4.2" fill="#000" opacity=".32"/><path d="M5.5 50h29v5.5a14.5 5 0 0 1-29 0z" fill="url(#ldL${c})"/>
-<path d="M8.5 50C9.5 39 15 33 16 26.5h8c1 6.5 6.5 12.5 7.5 23.5z" fill="url(#ldL${c})"/><ellipse cx="20" cy="50" rx="13.5" ry="4.4" fill="${a}" opacity=".9"/>
-<ellipse cx="20" cy="26.5" rx="8" ry="2.8" fill="${d}"/><circle cx="20" cy="16.5" r="9.6" fill="url(#ldR${c})"/><ellipse cx="16.3" cy="12.4" rx="3.6" ry="2.5" fill="#fff" opacity=".85"/><path d="M12.5 46c1-8 4-12 6-16" stroke="#fff" stroke-width="1.6" fill="none" opacity=".45" stroke-linecap="round"/></symbol>`;
+<symbol id="ldP${c}" viewBox="0 0 40 64"><ellipse cx="20" cy="59.5" rx="17" ry="4.4" fill="#000" opacity=".3"/>
+<path d="M3 51.5h34v3.6a17 5.4 0 0 1-34 0z" fill="url(#ldL${c})"/><ellipse cx="20" cy="51.5" rx="17" ry="5.2" fill="${m}"/><ellipse cx="20" cy="51" rx="14.5" ry="4" fill="${a}" opacity=".55"/>
+<path d="M7.5 51.5C8.5 42 14 36.5 14.8 30h10.4c.8 6.5 6.3 12 7.3 21.5z" fill="url(#ldL${c})"/>
+<ellipse cx="20" cy="30" rx="10.8" ry="3.6" fill="${d}"/><ellipse cx="20" cy="29" rx="10.8" ry="3.4" fill="url(#ldL${c})"/>
+<circle cx="20" cy="17" r="11.2" fill="url(#ldR${c})"/><ellipse cx="15.8" cy="12" rx="4.3" ry="3" fill="#fff" opacity=".9"/><circle cx="24.5" cy="22" r="2" fill="#fff" opacity=".25"/>
+<path d="M11.5 48c1-7 4-11.5 6-15.5" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/></symbol>`;
   }).join('') + `<linearGradient id="ldFr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece6f6"/></linearGradient>
 <linearGradient id="ldGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient>
 <linearGradient id="ldShine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>`;
@@ -221,8 +229,9 @@
   // चौकोनी बोर्ड (२–४ जण)
   function board4Svg() {
     const c = 40, o = 20; const X = (k) => o + k * c;
-    let s = `<svg class="ld-bsvg" viewBox="0 0 640 640" width="100%" height="100%"><rect x="1" y="1" width="638" height="638" rx="30" fill="url(#ldGold)"/><rect x="7" y="7" width="626" height="626" rx="25" fill="url(#ldFr)"/>
-<rect x="${o}" y="${o}" width="600" height="600" rx="6" fill="#fff"/>`;
+    let s = `<svg class="ld-bsvg" viewBox="0 0 640 640" width="100%" height="100%"><rect x="1" y="1" width="638" height="638" rx="36" fill="url(#ldFr)" stroke="#d6cbeb" stroke-width="2"/>
+<rect x="9" y="9" width="622" height="622" rx="29" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/><rect x="${o - 3}" y="${o - 3}" width="606" height="606" rx="10" fill="#e9e2f5"/>
+<rect x="${o}" y="${o}" width="600" height="600" rx="8" fill="#fff"/>`;
     const own = { 8: 'r', 21: 'g', 34: 'b', 47: 'y' };
     const B = board(4);
     for (let r = 0; r < 15; r++) for (let k = 0; k < 15; k++) {
@@ -241,15 +250,16 @@
       const [r0, c0] = BASE4[cc]; const [, m, d] = HEX[cc];
       s += `<rect x="${X(c0)}" y="${X(r0)}" width="${6 * c}" height="${6 * c}" fill="url(#ldQ${cc})"/>
 <rect x="${X(c0) + 6}" y="${X(r0) + 6}" width="${6 * c - 12}" height="${6 * c - 12}" rx="10" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
-<rect x="${X(c0) + 36}" y="${X(r0) + 36}" width="${6 * c - 72}" height="${6 * c - 72}" rx="22" fill="#fff" stroke="${d}" stroke-opacity=".25" stroke-width="3"/>` +
-        star(X(c0) + 3 * c, X(r0) + 3 * c, 52, 22, m, 'opacity=".16"') +
-        SLOT4.map(([dr, dc]) => `<circle cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c}" r="17" fill="${m}" opacity=".9"/><circle cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c}" r="17" fill="none" stroke="${d}" stroke-opacity=".35" stroke-width="3"/>`).join('');
+<rect x="${X(c0) + 22}" y="${X(r0) + 22}" width="${6 * c - 44}" height="${6 * c - 44}" rx="28" fill="#fffdfd" stroke="${d}" stroke-opacity=".28" stroke-width="5"/>
+<rect x="${X(c0) + 30}" y="${X(r0) + 30}" width="${6 * c - 60}" height="${6 * c - 60}" rx="22" fill="none" stroke="${m}" stroke-opacity=".18" stroke-width="3"/>
+` + star(X(c0) + 3 * c, X(r0) + 3 * c + 3, 56, 24, m, 'stroke="' + d + '" stroke-opacity=".25" stroke-width="3" stroke-linejoin="round"') + star(X(c0) + 3 * c, X(r0) + 3 * c + 4, 26, 11, '#fff', 'opacity=".95"') +
+        SLOT4.map(([dr, dc]) => `<circle cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c}" r="17" fill="${m}" opacity=".16"/><circle cx="${X(c0) + dc * c}" cy="${X(r0) + dr * c}" r="17" fill="none" stroke="${m}" stroke-opacity=".45" stroke-width="2.5" stroke-dasharray="5 4"/>`).join('');
     });
     const m = o + 7.5 * c, a6 = X(6), a9 = X(9);
     s += `<polygon points="${a6},${a6} ${a6},${a9} ${m},${m}" fill="url(#ldQr)"/><polygon points="${a6},${a6} ${a9},${a6} ${m},${m}" fill="url(#ldQg)"/>
 <polygon points="${a9},${a6} ${a9},${a9} ${m},${m}" fill="url(#ldQb)"/><polygon points="${a6},${a9} ${a9},${a9} ${m},${m}" fill="url(#ldQy)"/>` +
       `<circle cx="${m}" cy="${m}" r="30" fill="#fff" opacity=".25"/>` + star(m, m, 26, 11, '#fff', 'stroke="#e8e0f5" stroke-width="2"');
-    return s + `<rect x="7" y="7" width="626" height="626" rx="25" fill="url(#ldShine)" pointer-events="none"/></svg>`;
+    return s + `<rect x="1" y="1" width="638" height="638" rx="36" fill="url(#ldShine)" pointer-events="none"/></svg>`;
   }
 
   // षटकोनी बोर्ड (५–६ जण)
@@ -258,8 +268,8 @@
     const P = (pt) => `${U(pt[0])},${U(pt[1])}`;
     const hexPts = (R) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI * i / 3; return [Math.cos(a) * R, Math.sin(a) * R]; });
     let s = `<svg class="ld-bsvg" viewBox="${-S * sc} ${-S * sc} ${2 * S * sc} ${2 * S * sc}" width="100%" height="100%">
-<polygon points="${hexPts(B.Rv + 0.32).map(P).join(' ')}" fill="url(#ldGold)" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
-<polygon points="${hexPts(B.Rv).map(P).join(' ')}" fill="url(#ldFr)" stroke-linejoin="round"/>`;
+<polygon points="${hexPts(B.Rv + 0.32).map(P).join(' ')}" fill="#fff" stroke="#d6cbeb" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="${hexPts(B.Rv).map(P).join(' ')}" fill="url(#ldFr)" stroke="#e9e2f5" stroke-width="6" stroke-linejoin="round"/>`;
     hexPts(B.Rv - 1.5).forEach(([x, y]) => { s += `<circle cx="${U(x)}" cy="${U(y)}" r="${U(0.55)}" fill="#efe6ff"/>` + star(x * sc, y * sc, 0.5 * sc, 0.22 * sc, '#d8c8f5'); });
     const quad = (k, col, rft) => {
       const { e, n } = B.arm[B.cols[k]];
@@ -295,12 +305,12 @@
   function measure() {
     const G = g(); const B = board(G.N);
     const vw = root.clientWidth, vh = root.clientHeight;
-    const TH = (G.N === 6 ? 22 : 26) * Math.PI / 180;
+    const TH = (G.N === 6 ? 25 : 30) * Math.PI / 180;
     const rowsH = G.N === 6 ? 92 : 78;
     const avail = vh - 64 - rowsH * 2 - 46 - 60 - 30;
     const ratio = (B.ymax - B.ymin) / (2 * B.span);
-    let W = Math.min((vw - 12) / 1.09, avail / (ratio * 0.98), 470); W = Math.max(240, W);
-    const P = W * 2.4, T = Math.max(10, W * 0.038), unit = W / (2 * B.span);
+    let W = Math.min((vw - 12) / 1.14, avail / (ratio * 0.97), 470); W = Math.max(240, W);
+    const P = W * 2.1, T = Math.max(12, W * 0.05), unit = W / (2 * B.span);
     const sin = Math.sin(TH), cos = Math.cos(TH);
     const py = (y) => { const v = y * unit; const s = P / (P - v * sin); return v * cos * s; };
     const top = -py(B.ymin), bot = py(B.ymax);
@@ -354,7 +364,7 @@
     const top = v.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
     const botp = v.slice().reverse().map((q) => `${q.x.toFixed(1)},${(q.y + b.T).toFixed(1)}`).join(' ');
     return `<div class="ld-shadow" style="left:${v[3].x}px;width:${v[0].x - v[3].x}px;top:${v[1].y - 6}px"></div>
-<svg class="ld-edge6" width="${b.vw}" height="${b.stageH}" viewBox="0 0 ${b.vw} ${b.stageH}"><defs><linearGradient id="ldEg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#7c2d12"/></linearGradient></defs><polygon points="${top} ${botp}" fill="url(#ldEg)" stroke-linejoin="round"/></svg>`;
+<svg class="ld-edge6" width="${b.vw}" height="${b.stageH}" viewBox="0 0 ${b.vw} ${b.stageH}"><defs><linearGradient id="ldEg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3eefb"/><stop offset=".55" stop-color="#cfc4e6"/><stop offset="1" stop-color="#a99bd0"/></linearGradient></defs><polygon points="${top} ${botp}" fill="url(#ldEg)" stroke-linejoin="round"/></svg>`;
   }
   function gameHtml() {
     measure();
@@ -379,7 +389,7 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
       const q = B.pos(pl.c, i, p); const k = q[0].toFixed(2) + ',' + q[1].toFixed(2); (cellMap[k] = cellMap[k] || []).push([pl.c, i]);
     }));
     const offs = { 2: [[-0.22, 0], [0.22, 0]], 3: [[-0.2, -0.18], [0.2, -0.18], [0, 0.2]], 4: [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]] };
-    const w = L.unit * 1.08, h = w * 1.6;
+    const w = L.unit * (g().N === 6 ? 1.3 : 1.55), h = w * 1.6;
     root.querySelectorAll('.ld-pw').forEach((el) => {
       const c = el.dataset.c, i = +el.dataset.i, p = G.pw[c][i];
       let [x, y] = B.pos(c, i, p); let sc = 1;
@@ -505,12 +515,24 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
 
   // ---------- निकाल ----------
   function trophySvg() {
-    return `<svg viewBox="0 0 200 200" width="160" height="160" class="ld-tro"><defs><linearGradient id="ldTg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient>
-<linearGradient id="ldTb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d97706"/><stop offset="1" stop-color="#7c2d12"/></linearGradient><radialGradient id="ldTs" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffbeb"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs>
-<path d="M58 32h84v46a42 42 0 0 1-84 0z" fill="url(#ldTg)"/><path d="M58 44H34c0 30 12 46 30 50M142 44h24c0 30-12 46-30 50" fill="none" stroke="url(#ldTg)" stroke-width="10" stroke-linecap="round"/>
-<rect x="90" y="118" width="20" height="24" fill="#d97706"/><path d="M70 140h60l8 16H62z" fill="url(#ldTg)"/><rect x="56" y="156" width="88" height="22" rx="6" fill="url(#ldTb)"/>
-<circle cx="100" cy="70" r="22" fill="url(#ldTs)" stroke="#fde68a" stroke-width="3"/>${star(100, 70, 15, 6.5, '#f59e0b')}<path d="M70 42c-2 20 0 34 8 46" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".55"/></svg>`;
+    return `<svg viewBox="0 0 240 230" width="210" height="200" class="ld-tro"><defs><linearGradient id="ldTg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".4" stop-color="#fcd34d"/><stop offset=".75" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+<linearGradient id="ldTb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></linearGradient><radialGradient id="ldTs" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffbeb"/><stop offset="1" stop-color="#fbbf24"/></radialGradient></defs>
+<path d="M70 26h100v58a50 50 0 0 1-100 0z" fill="url(#ldTg)" stroke="#d97706" stroke-width="2"/><path d="M70 40H40c0 34 14 54 36 58M170 40h30c0 34-14 54-36 58" fill="none" stroke="url(#ldTg)" stroke-width="12" stroke-linecap="round"/>
+<rect x="108" y="132" width="24" height="26" fill="#d97706"/><path d="M84 156h72l10 18H74z" fill="url(#ldTg)"/>
+<path d="M58 174h124l8 22H50z" fill="url(#ldTb)"/><rect x="40" y="194" width="160" height="22" rx="8" fill="#92400e"/><rect x="40" y="194" width="160" height="7" rx="3.5" fill="#d97706"/>
+<circle cx="120" cy="70" r="27" fill="url(#ldTs)" stroke="#fde68a" stroke-width="4"/>${star(120, 71, 18, 7.8, '#f59e0b')}${star(120, 166, 13, 5.5, '#fde047', 'stroke="#b45309" stroke-width="1.5"')}
+<path d="M84 36c-2 24 0 40 10 54" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/></svg>`;
   }
+  const COINC = { gold: ['#fff3b0', '#fbbf24', '#b45309'], silver: ['#ffffff', '#b6c2d3', '#5b6b82'], bronze: ['#fed7aa', '#ea580c', '#7c2d12'] };
+  const coinSvg = (k) => { const [a, m, d] = COINC[k]; return `<svg viewBox="0 0 40 40" width="30" height="30"><circle cx="20" cy="21" r="17" fill="${d}"/><circle cx="20" cy="19" r="17" fill="${m}"/><circle cx="20" cy="19" r="12.5" fill="${a}" stroke="${d}" stroke-opacity=".4" stroke-width="2"/>${star(20, 19.5, 8, 3.5, m)}</svg>`; };
+  const cupSvg = (k) => { const [a, m, d] = COINC[k]; return `<svg viewBox="0 0 40 40" width="34" height="34"><path d="M11 6h18v10a9 9 0 0 1-18 0z" fill="${m}" stroke="${d}" stroke-width="1.5"/><path d="M11 9H6c0 6 3 9 6 9.5M29 9h5c0 6-3 9-6 9.5" fill="none" stroke="${m}" stroke-width="2.5" stroke-linecap="round"/><rect x="18" y="24" width="4" height="5" fill="${d}"/><path d="M12 29h16l2 6H10z" fill="${m}" stroke="${d}" stroke-width="1.2"/>${star(20, 14, 4.5, 2, a)}</svg>`; };
+  const ICO = {
+    home: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 11.5L12 4l9 7.5" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h4.5v-5h4v5h4.5V10" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+    again: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M19 8.5A7.5 7.5 0 0 0 5.2 9M5 15.5A7.5 7.5 0 0 0 18.8 15" fill="none" stroke="#f97316" stroke-width="2.6" stroke-linecap="round"/><path d="M19.5 3.5v5.2h-5.2M4.5 20.5v-5.2h5.2" fill="none" stroke="#f97316" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    share: '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="18" cy="5.5" r="3" fill="#fff"/><circle cx="6" cy="12" r="3" fill="#fff"/><circle cx="18" cy="18.5" r="3" fill="#fff"/><path d="M8.6 10.6l6.8-3.7M8.6 13.4l6.8 3.7" stroke="#fff" stroke-width="2.2"/></svg>',
+    ppl: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8" r="4" fill="#a78bfa"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#a78bfa"/></svg>'
+  };
+  const warli = (flip) => `<svg viewBox="0 0 60 40" width="60" height="40" style="${flip ? 'transform:scaleX(-1)' : ''}"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"><circle cx="12" cy="8" r="3.5" fill="#fff"/><path d="M12 12l-5 9h10zM12 21l-5 10h10zM7 16l-5 4M17 16l6-3"/><circle cx="34" cy="8" r="3.5" fill="#fff"/><path d="M34 12l-5 9h10zM34 21l-5 10h10zM29 16l-6-3M39 16l5 4"/><path d="M48 31l6-18 4 18"/></g></svg>`;
   function resultHtml() {
     const G = g(); const R = G.rank;
     const coin = [100, 50, 25, 10, 5, 0]; const med = ['gold', 'silver', 'bronze', 'plain', 'plain', 'plain'];
@@ -518,20 +540,31 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     const iWon = winner && winner.me;
     const many = R.length > 4;
     const rows = R.map((c, i) => {
-      const pl = G.players.find((p) => p.c === c);
-      return `<div class="ld-rk r${i}${many ? ' sm' : ''}"><span class="med ${med[i]}">${i === 0 ? '<i class="crown">👑</i>' : ''}${MR(i + 1)}</span><span class="pin big">${pawnSvg(c)}</span><span class="nm"><b>${esc(pl.name)}${pl.bot ? ' 🤖' : ''}</b>${i === 0 ? '<small>विजेता</small>' : ''}</span>${coin[i] ? `<span class="rw">${I('b_trophy', 26)}+${MR(coin[i])}${I('b_coin', 22)}</span>` : ''}</div>`;
+      const pl = G.players.find((p) => p.c === c); const k = med[i];
+      const ck = k === 'plain' ? 'bronze' : k;
+      return `<div class="ld-rk r${i} ${k}${many ? ' sm' : ''}"><span class="med ${k}">${i === 0 ? '<i class="crown">👑</i>' : ''}${i + 1}</span><span class="pin big">${pawnSvg(c)}</span><span class="nm"><b>${esc(pl.me && solo() ? 'तुम्ही' : pl.name)}</b>${i === 0 ? '<small>विजेता</small>' : ''}</span>${coin[i] ? `<span class="rw">${cupSvg(ck)}<b>+${coin[i]}</b>${coinSvg(ck)}</span>` : ''}</div>`;
     }).join('');
-    const sub = solo() ? (iWon ? 'अभिनंदन! तुम्ही जिंकलात!' : `${esc(winner ? winner.name : '')} जिंकले — पुढच्या वेळी नक्की!`) : `अभिनंदन ${esc(winner ? winner.name : '')}!`;
+    const sub = solo() ? (iWon ? 'अभिनंदन! तुम्ही जिंकलात!' : `${esc(winner ? winner.name : '')} जिंकले — पुढच्या वेळी नक्की!`) : `अभिनंदन! ${esc(winner ? winner.name : '')} जिंकले!`;
     const CC = ['#fde047', '#f472b6', '#60a5fa', '#4ade80', '#fb923c', '#ffffff', '#c084fc'];
     let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     const conf = Array.from({ length: 46 }, () => `<i style="left:${(rnd() * 100).toFixed(1)}%;top:${(-10 - rnd() * 60).toFixed(1)}%;background:${CC[Math.floor(rnd() * CC.length)]};width:${6 + Math.floor(rnd() * 6)}px;height:${10 + Math.floor(rnd() * 10)}px;animation-duration:${(3 + rnd() * 3).toFixed(2)}s;animation-delay:-${(rnd() * 5).toFixed(2)}s"></i>`).join('');
-    return `<div class="ld-res"><div class="ld-rays"></div><div class="ld-conf">${conf}</div>
+    return `<div class="ld-res">
+<svg class="ld-rsil" viewBox="0 0 390 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff" opacity=".16">
+<path d="M0 150h18v-16h10v16h14v-26h8l5-8 5 8h8v26h14v-16h10v16h16v-34h7v-12h7v12h7v34h14v60H0z"/><rect x="64" y="70" width="3" height="34"/>
+<path d="M300 210v-50h10v-22c0-22 8-40 20-58 12 18 20 36 20 58v22h10v50z"/><path d="M322 82c0-10 3-18 8-26 5 8 8 16 8 26z"/><rect x="328" y="30" width="3" height="26"/><path d="M356 210v-26c0-12 4-22 10-30 6 8 10 18 10 30v26z"/></g>
+<path d="M67 70l22 7-22 8z" fill="#fb923c"/><path d="M331 30l18 6-18 6z" fill="#fb923c"/></svg>
+<div class="ld-burst"></div><div class="ld-rays"></div><div class="ld-conf">${conf}</div>
+<svg class="ld-ribs" viewBox="0 0 390 260" aria-hidden="true"><path d="M30 210c40-40 70-90 120-120" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" opacity=".8"/><path d="M360 200c-30-50-80-80-120-110" fill="none" stroke="#f472b6" stroke-width="10" stroke-linecap="round" opacity=".75"/><path d="M70 120c20-20 40-30 60-30" fill="none" stroke="#fde68a" stroke-width="6" stroke-linecap="round" opacity=".7"/></svg>
 <div class="ld-fly f1">${pawnSvg('r')}</div><div class="ld-fly f2">${pawnSvg('g')}</div><div class="ld-fly f3">${pawnSvg('y')}</div><div class="ld-fly f4">${pawnSvg('b')}</div>
-${trophySvg()}<div class="ld-win">${iWon || !solo() ? 'विजेता!' : 'डाव संपला!'}</div><div class="ld-sub">★ ${sub} ★</div>
-<div class="ld-rank"><div class="ld-rh">क्रमवारी</div>${rows}</div>
-<div class="ld-btns"><button class="ld-cb gr" onclick="LD.home()">${I('nw/n_house', 30)}<span>मुख्यपृष्ठ</span></button><button class="ld-cb or" onclick="LD.again()">${I('b_restart', 30)}<span>पुन्हा खेळा</span></button></div>
-<button class="ld-cb pu share" onclick="LD.share()">${I('mu/b_share', 26)}<span>निकाल शेअर करा</span></button>
-<p class="ld-foot">टिटवी गेम्स • महाराष्ट्रासाठी</p></div>`;
+${trophySvg()}
+<div class="ld-wwrap"><svg class="ld-warc" viewBox="0 0 340 60" aria-hidden="true"><path d="M10 40q160-46 320 0l-10 16q-150-38-300 0z" fill="#f59e0b"/><path d="M10 40q160-46 320 0" fill="none" stroke="#fde68a" stroke-width="3"/></svg>
+<span class="ld-wst l">★</span><div class="ld-win">${iWon || !solo() ? 'विजेता!' : 'डाव संपला!'}</div><span class="ld-wst r">★</span></div>
+<div class="ld-sub">★ ${sub} ★</div>
+<div class="ld-rank"><div class="ld-rh"><span class="sp">✦</span>${ICO.ppl}<b>रँकिंग</b>${ICO.ppl}<span class="sp">✦</span></div>${rows}</div>
+<div class="ld-btns"><button class="ld-bb gr" onclick="LD.home()"><span class="ci">${ICO.home}</span><span>मुख्यपृष्ठ</span></button><button class="ld-bb or" onclick="LD.again()"><span class="ci">${ICO.again}</span><span>पुन्हा खेळा</span></button></div>
+<button class="ld-share" onclick="LD.share()">${ICO.share}<span>निकाल शेअर करा</span><i>✦</i></button>
+<div class="ld-rfoot"><span class="w">${warli(false)}</span><span class="dots"><i style="background:#f97316"></i><i style="background:#fff"></i><i style="background:#22c55e"></i></span>v1.0 | Made for Maharashtra<span class="dots"><i style="background:#f97316"></i><i style="background:#fff"></i><i style="background:#22c55e"></i></span><span class="w">${warli(true)}</span></div>
+<div class="ld-fly f5">${pawnSvg('y')}</div><div class="ld-fly f6">${pawnSvg('b')}</div></div>`;
   }
 
   // ---------- खेळाचा प्रवाह ----------
