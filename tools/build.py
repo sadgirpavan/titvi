@@ -3,8 +3,9 @@
 प्रत्येक बदलानंतर push करण्याआधी चालवा: python3 tools/build.py"""
 import os, hashlib
 W = os.path.join(os.path.dirname(__file__), '..', 'www')
+# टिटवी लुडो सध्या ॲपमधून काढला आहे — नंतर जोडताना: 'ludo.js' (www/later/) 'games.js' नंतर टाका व www/later/ludo.css style.css मध्ये जोडा
 FILES = ['utils.js', 'i18n.js', 'i18n-dict.js', 'settings.js', 'attach.js', 'translate.js', 'chats.js', 'groups.js', 'status.js',
-         'calls.js', 'profile.js', 'posts-data.js', 'posts.js', 'posts-make.js', 'posts-more.js', 'music.js', 'music-views.js', 'music-more.js', 'library.js', 'lib-reader.js', 'lib-study.js', 'lib-audio.js', 'channels.js', 'video-data.js', 'video.js', 'video-learn.js', 'video-more.js', 'video-ent.js', 'news-data.js', 'news.js', 'news-paper.js', 'news-more.js', 'games.js', 'ludo.js', 'ai.js', 'tophub.js', 'nav.js', 'app.js', 'notify.js']
+         'calls.js', 'profile.js', 'posts-data.js', 'posts.js', 'posts-make.js', 'posts-more.js', 'music.js', 'music-views.js', 'music-more.js', 'library.js', 'lib-reader.js', 'lib-study.js', 'lib-audio.js', 'channels.js', 'video-data.js', 'video.js', 'video-learn.js', 'video-more.js', 'video-ent.js', 'news-data.js', 'news.js', 'news-paper.js', 'news-more.js', 'games.js', 'ai.js', 'tophub.js', 'nav.js', 'app.js', 'notify.js']
 parts = []
 for f in FILES:
     src = open(os.path.join(W, f), encoding='utf-8').read()
