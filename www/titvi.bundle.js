@@ -1512,6 +1512,9 @@ window.translateText = async function translateText(text, lang) {
   window.setChatFolderOf = (id, f) => {
     const c = chats.find((x) => x.id === id); if (!c) return;
     c.folder = f || ''; saveChats();
+    const nm = (FOLDERS.find(([k]) => k === f) || [])[1];
+    if (window.titviToast) window.titviToast(f ? `"${c.name}" ${nm || f} फोल्डरमध्ये टाकला` : 'फोल्डरमधून काढला');
+    document.getElementById('threadMenu')?.classList.remove('open');
   };
 
   // ⏰ शेड्यूल मेसेज: ठरलेल्या वेळी आपोआप जातो (ॲप उघडं असताना / पुढच्या वेळी उघडल्यावर)
@@ -1764,7 +1767,7 @@ window.translateText = async function translateText(text, lang) {
               <span class="row-name">${esc(c.name)}</span>
               ${c.starred ? '<span style="color:#f59e0b;">★</span>' : ''}
               ${c.locked ? '<span>🔒</span>' : ''}
-              <span class="row-time">${esc(c.time)}</span>
+              <span class="row-time">${esc(/^yesterday$/i.test(c.time || '') ? 'काल' : c.time)}</span>
             </div>
             <div class="row-bottom">
               <span class="row-last">${ticks}${esc(lastMsg)}</span>
@@ -4506,7 +4509,7 @@ ${PS.mine(p) ? `<button class="ps-row-btn" onclick="PS.go('insights','${id}')">$
   PS.replyTo = null;
   PS.replyAt = (pid, parent, name, h) => { PS.replyTo = { pid, parent, name }; const i = document.getElementById('psReplyIn'); if (i) { i.placeholder = name + ' यांना उत्तर द्या…'; if (!i.value) i.value = '@' + h + ' '; i.focus(); } };
   PS.sendReply = (pid) => {
-    const i = document.getElementById('psReplyIn'); const text = (i && i.value || '').trim(); if (!text) return;
+    const i = document.getElementById('psReplyIn'); const text = (i && i.value || '').trim(); if (!text) { toast('आधी उत्तर लिहा ✍️'); if (i) i.focus(); return; }
     const p = PS.get(pid);
     if (p && p.reply === 'people' && !PS.mine(p) && !D.follows.includes(p.u)) { toast('या पोस्टवर फक्त लेखकाने जोडलेले लोक उत्तर देऊ शकतात'); return; }
     if (p && p.reply === 'none' && !PS.mine(p)) { toast('लेखकाने उत्तरं बंद केली आहेत'); return; }
@@ -5749,15 +5752,25 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
   }
   M.play = play;
   M.playList = (list, i, shuffle) => { if (!list || !list.length) return; if (shuffle) { D.set.shuffle = true; save(); i = Math.floor(Math.random() * list.length); } play(list[i || 0], list); };
+  // काहीच वाजत नसताना ▶ / ⏭ दाबलं तर: अलीकडचं, आवडलेलं किंवा ऑफलाइन गाणं सुरू करा
+  function startSomething() {
+    const off = Object.values(D.offline || {}).map((x) => x && x.t).filter(Boolean);
+    const pool = [D.recent || [], Object.values(D.liked || {}), off].find((l) => l && l.filter(Boolean).length);
+    if (pool) { M.playList(pool.filter(Boolean), 0); return true; }
+    toast('आधी एखादं गाणं निवडा 🎵');
+    if (window.MU && MU.go) MU.go('search');
+    return false;
+  }
   M.toggle = () => {
-    if (!cur) return;
+    if (!cur) { startSomething(); return; }
     if (el.paused) { userPaused = false; if (G && G.ctx.state === 'suspended') G.ctx.resume(); el.volume = baseVol(); el.play().catch(() => toast('वाजवता आलं नाही')); }
     else { userPaused = true; el.pause(); }
   };
   function stop() { el.pause(); flushStat(); cur = null; Q.list = []; Q.idx = -1; renderMini(); render(); session(); }
   M.stop = stop;
   M.next = (dir = 1, auto) => {
-    if (!cur || !Q.list.length) return;
+    if (!cur) { if (!auto) startSomething(); return; }
+    if (!Q.list.length) return;
     if (auto && D.set.repeat === 'one') { el.currentTime = 0; el.play().catch(() => {}); return; }
     if (auto && M.sleep && M.sleep.mode === 'song') { M.sleepEnd(); return; }
     let i;

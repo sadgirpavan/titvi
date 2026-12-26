@@ -341,15 +341,25 @@
   }
   M.play = play;
   M.playList = (list, i, shuffle) => { if (!list || !list.length) return; if (shuffle) { D.set.shuffle = true; save(); i = Math.floor(Math.random() * list.length); } play(list[i || 0], list); };
+  // काहीच वाजत नसताना ▶ / ⏭ दाबलं तर: अलीकडचं, आवडलेलं किंवा ऑफलाइन गाणं सुरू करा
+  function startSomething() {
+    const off = Object.values(D.offline || {}).map((x) => x && x.t).filter(Boolean);
+    const pool = [D.recent || [], Object.values(D.liked || {}), off].find((l) => l && l.filter(Boolean).length);
+    if (pool) { M.playList(pool.filter(Boolean), 0); return true; }
+    toast('आधी एखादं गाणं निवडा 🎵');
+    if (window.MU && MU.go) MU.go('search');
+    return false;
+  }
   M.toggle = () => {
-    if (!cur) return;
+    if (!cur) { startSomething(); return; }
     if (el.paused) { userPaused = false; if (G && G.ctx.state === 'suspended') G.ctx.resume(); el.volume = baseVol(); el.play().catch(() => toast('वाजवता आलं नाही')); }
     else { userPaused = true; el.pause(); }
   };
   function stop() { el.pause(); flushStat(); cur = null; Q.list = []; Q.idx = -1; renderMini(); render(); session(); }
   M.stop = stop;
   M.next = (dir = 1, auto) => {
-    if (!cur || !Q.list.length) return;
+    if (!cur) { if (!auto) startSomething(); return; }
+    if (!Q.list.length) return;
     if (auto && D.set.repeat === 'one') { el.currentTime = 0; el.play().catch(() => {}); return; }
     if (auto && M.sleep && M.sleep.mode === 'song') { M.sleepEnd(); return; }
     let i;

@@ -390,7 +390,7 @@ ${PS.mine(p) ? `<button class="ps-row-btn" onclick="PS.go('insights','${id}')">$
   PS.replyTo = null;
   PS.replyAt = (pid, parent, name, h) => { PS.replyTo = { pid, parent, name }; const i = document.getElementById('psReplyIn'); if (i) { i.placeholder = name + ' यांना उत्तर द्या…'; if (!i.value) i.value = '@' + h + ' '; i.focus(); } };
   PS.sendReply = (pid) => {
-    const i = document.getElementById('psReplyIn'); const text = (i && i.value || '').trim(); if (!text) return;
+    const i = document.getElementById('psReplyIn'); const text = (i && i.value || '').trim(); if (!text) { toast('आधी उत्तर लिहा ✍️'); if (i) i.focus(); return; }
     const p = PS.get(pid);
     if (p && p.reply === 'people' && !PS.mine(p) && !D.follows.includes(p.u)) { toast('या पोस्टवर फक्त लेखकाने जोडलेले लोक उत्तर देऊ शकतात'); return; }
     if (p && p.reply === 'none' && !PS.mine(p)) { toast('लेखकाने उत्तरं बंद केली आहेत'); return; }

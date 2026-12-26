@@ -161,6 +161,9 @@
   window.setChatFolderOf = (id, f) => {
     const c = chats.find((x) => x.id === id); if (!c) return;
     c.folder = f || ''; saveChats();
+    const nm = (FOLDERS.find(([k]) => k === f) || [])[1];
+    if (window.titviToast) window.titviToast(f ? `"${c.name}" ${nm || f} फोल्डरमध्ये टाकला` : 'फोल्डरमधून काढला');
+    document.getElementById('threadMenu')?.classList.remove('open');
   };
 
   // ⏰ शेड्यूल मेसेज: ठरलेल्या वेळी आपोआप जातो (ॲप उघडं असताना / पुढच्या वेळी उघडल्यावर)
@@ -413,7 +416,7 @@
               <span class="row-name">${esc(c.name)}</span>
               ${c.starred ? '<span style="color:#f59e0b;">★</span>' : ''}
               ${c.locked ? '<span>🔒</span>' : ''}
-              <span class="row-time">${esc(c.time)}</span>
+              <span class="row-time">${esc(/^yesterday$/i.test(c.time || '') ? 'काल' : c.time)}</span>
             </div>
             <div class="row-bottom">
               <span class="row-last">${ticks}${esc(lastMsg)}</span>
