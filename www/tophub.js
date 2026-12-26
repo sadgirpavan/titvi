@@ -113,10 +113,6 @@ window.playGemGame = function playGemGame(gameName, cost) {
     window.openMiniGame('ludo');
     return;
   }
-  if (gameName.includes('बुद्धिबळ') && typeof window.openMiniGame === 'function') {
-    window.openMiniGame('chess');
-    return;
-  }
   window.renderTopHubModule('gems');
 };
 
@@ -192,10 +188,7 @@ window.renderTopHubModule = function renderTopHubModule(tabName) {
   }
 
   const games = [
-    { name: '🎲 लुडो', cost: 10 },
-    { name: '♟ बुद्धिबळ', cost: 15 },
-    { name: '🪜 सापशिडी', cost: 5 },
-    { name: '🏏 क्रिकेट', cost: 10 }
+    { name: '🎲 लुडो', cost: 10 }
   ];
 
   container.innerHTML = `

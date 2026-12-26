@@ -48,7 +48,7 @@ function buildOfflineReply(promptText) {
   if (has('धन्यवाद', 'thank', 'थँक')) return 'आपलं स्वागत आहे! 🙏';
   if (has('वेळ', 'time', 'किती वाजले')) return `आत्ता ${new Date().toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit' })} वाजले आहेत.`;
   if (has('तारीख', 'date', 'आज कोणता', 'वार')) return `आज ${new Date().toLocaleDateString('mr-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`;
-  if (has('लुडो', 'बुद्धिबळ', 'गेम', 'game', 'gem')) return 'खाली 🎮 Games दाबा — लुडो, बुद्धिबळ, सापशिडी, क्रिकेट खेळता येतात.';
+  if (has('लुडो', 'बुद्धिबळ', 'गेम', 'game', 'gem')) return 'खाली 🎮 Games दाबा — टिटवी लुडो खेळा: टिटवी सोबत, घरच्यांसोबत किंवा टिटवी चषक स्पर्धा.';
   if (has('pin', 'लॉक', 'lock')) return 'वरचा प्रोफाइल फोटो → सेटिंग्स → 🛡️ सुरक्षा → "PIN बदला". तिथेच ॲप लॉक व फिंगरप्रिंटही चालू करता येतं.';
   if (has('गाणी', 'गाणं', 'music', 'song')) return 'वरचा 🎵 Music षटकोन दाबा: मूड व प्रकार निवडा, गाणी शोधा (बोलूनही), फोनमधली गाणी जोडा, लिरिक्स व क्लिप बनवा.';
   if (has('पुस्तक', 'book', 'library', 'pdf')) return 'वरचा 📚 Library षटकोन दाबा: फोनमधली PDF जोडा, अभ्यासाच्या गटांत ठेवा किंवा मोफत पुस्तकं शोधा.';

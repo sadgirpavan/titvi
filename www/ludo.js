@@ -644,7 +644,7 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
 ${resumeB}
 <div class="ld-tiles">${tile('bot', 'b_robot', 'टिटवी सोबत', 'संगणकाशी खेळा', 'pu')}${tile('pass', 'b_pass', 'घरच्यांसोबत', 'एकाच फोनवर २–६ जण', 'or')}${tile('online', 'b_online', 'ऑनलाइन', 'दूरच्या खेळाडूंसोबत', 'bl', true)}${tile('room', 'b_key', 'मित्रांची खोली', 'कोड देऊन मित्र बोलवा', 'gr', true)}</div>
 <button class="ld-cup" onclick="LD.tab('tour')"><span class="ci">${I('b_trophy', 58)}</span><span><b>टिटवी चषक</b><small>८ खेळाडू • ३ फेऱ्या • विजेत्याला चषक + ${MR(TXP)} XP</small></span><em>›</em></button>
-<div class="ld-chips">${chip("LD.tab('tasks')", 'b_mission', 'रोजची कामे', 'c1', mReady())}${chip("LD.tab('decor')", 'b_paint', 'सजावट', 'c2')}${chip('LD.snake()', 'g_snake', 'सापशिडी', 'c3')}${chip('LD.rules()', 'b_rules', 'नियम', 'c4')}</div>
+<div class="ld-chips">${chip("LD.tab('tasks')", 'b_mission', 'रोजची कामे', 'c1', mReady())}${chip("LD.tab('decor')", 'b_paint', 'सजावट', 'c2')}${chip("LD.tab('me')", 'b_stats', 'माझी माहिती', 'c3')}${chip('LD.rules()', 'b_rules', 'नियम', 'c4')}</div>
 <p class="ld-foot">सगळं फोनमध्येच चालतं — इंटरनेट लागत नाही</p>`;
   }
   // ----- रोजची कामे
@@ -1003,8 +1003,8 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
   let rzT = 0;
   function onResize() { clearTimeout(rzT); rzT = setTimeout(redrawGame, 150); }
   const rerenderSetup = () => { const sc = root.querySelector('.ld-setup'); const top = sc ? sc.scrollTop : 0; render(); const n = root.querySelector('.ld-setup'); if (n) n.scrollTop = top; };
-  LD.open = () => { if (!root) load(); mount(); view = 'lobby'; render(); };
-  LD.close = () => { clearT(); if (!root) return false; window.removeEventListener('resize', onResize); root.remove(); root = null; document.body.classList.remove('ld-open'); save(); if (window.GM && GM.render && GM.S && GM.S.view === 'hub') GM.render(); return true; };
+  LD.open = () => { if (!root) load(); mount(); view = 'lobby'; tab = 'home'; render(); };
+  LD.close = () => { clearT(); if (!root) return false; window.removeEventListener('resize', onResize); root.remove(); root = null; document.body.classList.remove('ld-open'); save(); if (window.GM && GM.render && document.querySelector('#mainView .gh-wrap')) GM.render(); return true; };
   LD.back = () => {
     if (!root) return false;
     if (document.getElementById('ldSheet')) { document.getElementById('ldSheet').remove(); return true; }
@@ -1028,7 +1028,6 @@ ${s.h < s.n ? `<div class="ld-lbl">टिटवीचा अवघडपणा</
     save(); view = 'setup'; render(); const sc = root.querySelector('.ld-setup'); if (sc) sc.scrollTop = 0;
   };
   LD.preset = (m) => LD.mode(m);
-  LD.snake = () => { LD.close(); if (window.GM && GM.open) GM.open('snake'); };
   LD.toggleSeat = (i) => { const s = ST.set; if (i === 0) { toast('पहिला खेळाडू नेहमी माणूस'); return; } s.h = i < s.h ? i : i + 1; if (s.h < 1) s.h = 1; save(); rerenderSetup(); };
   LD.name = (i, v) => { ST.set.names[i] = String(v).slice(0, 14); save(); };
   LD.start = () => { ac(); newGame(); view = 'game'; render(); later(() => turnStart(), 60); };
