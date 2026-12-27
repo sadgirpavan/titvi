@@ -117,7 +117,7 @@
       const f = FONTS[L.font] || FONTS.bold; const neon = L.font === 'neon';
       const sh = L.shadow ? 'text-shadow:0 2px 10px rgba(0,0,0,.5);' : '';
       const box = L.box ? `background:${L.box};padding:6px 12px;border-radius:12px;` : '';
-      return `<div ${common}><div class="st-txt" style="font-family:${f};font-size:${L.size || 26}px;color:${L.color || '#fff'};${sh}${box}${neon ? `text-shadow:0 0 6px ${L.color},0 0 16px ${L.color};` : ''}">${esc(L.text).replace(/\n/g, '<br>')}</div></div>`;
+      return `<div ${common}><div class="st-txt" style="font-family:${f};font-size:${L.size || 26}px;text-align:${L.align || 'center'};color:${L.color || '#fff'};${sh}${box}${neon ? `text-shadow:0 0 6px ${L.color},0 0 16px ${L.color};` : ''}">${esc(L.text).replace(/\n/g, '<br>')}</div></div>`;
     }
     if (L.t === 'sticker') { const c = STK[L.style] || null; return `<div ${common}><div class="st-stk" style="font-size:${L.size || 30}px;${c ? `color:${c[1]};-webkit-text-stroke:1.2px ${c[0]};text-shadow:3px 3px 0 ${c[0]}` : ''}">${U(L.text)}</div></div>`; }
     if (L.t === 'emoji') return `<div ${common}><div style="font-size:${L.size || 44}px">${U(L.text)}</div></div>`;
@@ -138,7 +138,7 @@
     if (L.t === 'ask') return `<div ${common}><div class="st-ask"><b>${U(L.q)}</b>${edit ? '<span>इथे उत्तर लिहा…</span>' : st && st.mine ? `<span>${MR((L.answers || []).length)} उत्तरे आली</span>` : `<button onclick="event.stopPropagation();stAsk(${i})">उत्तर लिहा…</button>`}</div></div>`;
     return '';
   }
-  const FILTERS = { none: 'none', gold: 'saturate(1.2) sepia(.18) contrast(1.05)', fresh: 'saturate(1.5) brightness(1.05)', cool: 'hue-rotate(-12deg) brightness(1.08)', bw: 'grayscale(1)', fade: 'contrast(.85) brightness(1.12) saturate(.7)', drama: 'contrast(1.35) brightness(.92)' };
+  const FILTERS = { none: 'brightness(100%)', gold: 'saturate(1.2) sepia(.18) contrast(1.05)', fresh: 'saturate(1.5) brightness(1.05)', cool: 'hue-rotate(-12deg) brightness(1.08)', bw: 'grayscale(1)', fade: 'contrast(.85) brightness(1.12) saturate(.7)', drama: 'contrast(1.35) brightness(.92)' };
   const FNAME = { none: 'मूळ', gold: 'सोनेरी', fresh: 'ताजे', cool: 'थंड', bw: 'काळा-पांढरा', fade: 'फिकट', drama: 'नाट्यमय' };
   function strokesSvg(strokes) {
     if (!strokes || !strokes.length) return '';
@@ -148,7 +148,8 @@
   function stageHtml(st, edit) {
     let bg = '';
     const flipCss = st.flip ? 'transform:scaleX(-1);' : '';
-    if (st.kind === 'photo') bg = st.mediaId ? `<img class="st-bgimg" data-media="${esc(st.mediaId)}" style="filter:${FILTERS[st.filter || 'none']};${flipCss}" alt="">` : `<img class="st-bgimg" src="${esc(mediaSrc(st))}" style="filter:${FILTERS[st.filter || 'none']};${flipCss}" alt="">`;
+    const adj = st.adj || {}; const adjCss = `brightness(${adj.b || 100}%) contrast(${adj.c || 100}%) saturate(${adj.s || 100}%)`;
+    if (st.kind === 'photo') bg = st.mediaId ? `<img class="st-bgimg" data-media="${esc(st.mediaId)}" style="filter:${FILTERS[st.filter || 'none']} ${adjCss};${flipCss}" alt="">` : `<img class="st-bgimg" src="${esc(mediaSrc(st))}" style="filter:${FILTERS[st.filter || 'none']} ${adjCss};${flipCss}" alt="">`;
     if (st.kind === 'video') bg = `<video class="st-bgimg" id="stVid" playsinline ${edit ? 'muted' : ''} data-mid="${esc(st.mediaId || '')}" style="filter:${FILTERS[st.filter || 'none']}"></video>`;
     let center = '';
     if (st.kind === 'voice') {
@@ -333,12 +334,13 @@
       <button class="st-done" onclick="stDraw()">${I('check', 16)} ड्रॉइंग झालं</button>`;
     else if (L && L.t === 'text') bottom = `<div class="st-fonts">${[['bold', 'ठळक'], ['pretty', 'सुंदर'], ['hand', 'हाताक्षरी'], ['neon', 'निऑन'], ['classic', 'क्लासिक']].map(([k, l]) => `<button class="${L.font === k ? 'on' : ''}" style="font-family:${FONTS[k]}" onclick="stLayerSet('font','${k}')">${l}</button>`).join('')}</div>
       <div class="st-colors">${COLORS.map((c) => `<button class="${L.color === c ? 'on' : ''}" style="background:${c}" onclick="stLayerSet('color','${c}')" aria-label="रंग"></button>`).join('')}</div>
+      <div class="st-row">${[['left', 'डावीकडे'], ['center', 'मध्ये'], ['right', 'उजवीकडे']].map(([a, l]) => `<button class="st-pill ${(L.align || 'center') === a ? 'on' : ''}" onclick="stAlign('${a}')">${l}</button>`).join('')}</div>
       <div class="st-row"><button class="st-pill ${L.shadow ? 'on' : ''}" onclick="stLayerSet('shadow',${L.shadow ? 0 : 1})">सावली</button><button class="st-pill ${L.box ? 'on' : ''}" onclick="stLayerSet('box','${L.box ? '' : 'rgba(255,255,255,.88)'}')">हायलाइट बॉक्स</button>
         <div class="st-mini"><small>आकार</small><input type="range" min="14" max="56" value="${L.size || 26}" oninput="stLayerSet('size',+this.value,1)" aria-label="अक्षरांचा आकार"></div>
         <button class="st-pill" onclick="stEditText(${E.sel})">बदला</button><button class="st-pill" onclick="stDupLayer()">कॉपी</button><button class="st-pill red" onclick="stDelLayer()">${I('trash', 14)}</button></div>`;
     else if (L) bottom = `<div class="st-row"><span class="st-hint">ओढून हलवा</span><div class="st-mini"><small>आकार</small><input type="range" min="0.6" max="1.8" step="0.05" value="${L.scale || 1}" oninput="stLayerSet('scale',+this.value,1)" aria-label="आकार"></div>${['poll', 'quiz', 'ask', 'count', 'loc', 'link'].includes(L.t) ? `<button class="st-pill" onclick="stEditSticker(${E.sel})">बदला</button>` : ''}<button class="st-pill red" onclick="stDelLayer()">${I('trash', 14)} काढा</button><button class="st-pill" onclick="stSel(null)">${I('check', 14)}</button></div>`;
     else {
-      if (st.kind === 'photo') bottom = `<div class="st-row"><button class="st-pill ${st.flip ? 'on' : ''}" onclick="stFlip()">आरसा फ्लिप</button></div><div class="st-filters">${Object.keys(FILTERS).map((k) => `<button class="${(st.filter || 'none') === k ? 'on' : ''}" onclick="stFilter('${k}')"><img src="${st.localUrl || st.img || ''}" ${!st.localUrl && st.mediaId ? `data-media="${esc(st.mediaId)}"` : ''} style="filter:${FILTERS[k]}" alt=""><span>${FNAME[k]}</span></button>`).join('')}</div>`;
+      if (st.kind === 'photo') bottom = `<div class="st-row"><button class="st-pill ${st.flip ? 'on' : ''}" onclick="stFlip()">आरसा फ्लिप</button></div><div class="st-row">${[['b', 'चमक'], ['c', 'कॉन्ट्रास्ट'], ['s', 'रंगत']].map(([k, l]) => `<div class="st-mini"><small>${l}</small><input type="range" min="50" max="150" value="${(st.adj || {})[k] || 100}" oninput="stAdj('${k}',+this.value)" aria-label="${l}"></div>`).join('')}</div><div class="st-filters">${Object.keys(FILTERS).map((k) => `<button class="${(st.filter || 'none') === k ? 'on' : ''}" onclick="stFilter('${k}')"><img src="${st.localUrl || st.img || ''}" ${!st.localUrl && st.mediaId ? `data-media="${esc(st.mediaId)}"` : ''} style="filter:${FILTERS[k]}" alt=""><span>${FNAME[k]}</span></button>`).join('')}</div>`;
       if (st.kind === 'video') bottom = videoTools(st);
       if (st.kind === 'text') bottom = `<div class="st-bgs">${TBG.map((g) => `<button class="${st.bg === g ? 'on' : ''}" style="background:${g}" onclick="stBg('${g}')" aria-label="पार्श्वभूमी"></button>`).join('')}<button class="st-bgimgb" onclick="stAI('bg')">${I('spark', 16)}</button></div>`;
       if (st.kind === 'rate') bottom = `<button class="st-done" onclick="stTplRate(1)">${I('trend', 16)} दर बदला</button>`;
@@ -393,6 +395,10 @@
   window.stDupLayer = () => { const st = ED(); const L = st.layers[S.ed.sel]; if (!L) return; const c = JSON.parse(JSON.stringify(L)); c.x = Math.min(90, (c.x || 50) + 6); c.y = Math.min(90, (c.y || 50) + 6); st.layers.push(c); S.ed.sel = st.layers.length - 1; render(); };
   // फोटो आडवा फ्लिप (आरसा)
   window.stFlip = () => { const st = ED(); st.flip = !st.flip; render(); };
+  // फोटोची चमक / कॉन्ट्रास्ट / रंगत (५०–१५०%)
+  window.stAdj = (k, v) => { const st = ED(); st.adj = st.adj || {}; st.adj[k] = v; const img = document.querySelector('#stStage .st-bgimg'); if (img) { const a = st.adj; img.style.filter = `${FILTERS[st.filter || 'none']} brightness(${a.b || 100}%) contrast(${a.c || 100}%) saturate(${a.s || 100}%)`; } };
+  // मजकूर डावीकडे / मध्ये / उजवीकडे
+  window.stAlign = (a) => { const L = ED().layers[S.ed.sel]; if (!L) return; L.align = a; render(); };
   window.stFilter = (k) => { ED().filter = k; render(); };
   window.stBg = (g) => { const st = ED(); st.bg = g; st.dark = g === TBG[0] || g === TBG[7]; st.layers.forEach((l) => { if (l.t === 'text' && (l.color === '#24124a' || l.color === '#ffffff')) l.color = st.dark ? '#24124a' : '#ffffff'; }); render(); };
   window.stTrim = (k, v) => { const st = ED(); st.trim[k] = v; if (st.trim[1] - st.trim[0] > 30) { if (k === 0) st.trim[1] = st.trim[0] + 30; else st.trim[0] = st.trim[1] - 30; } if (st.trim[1] <= st.trim[0]) st.trim[k === 0 ? 1 : 0] = k === 0 ? v + 1 : Math.max(0, v - 1); const sp = document.querySelector('.st-trim .th span'); if (sp) sp.textContent = `${MR(Math.round(st.trim[1] - st.trim[0]))} सेकंद (${MR(st.trim[0].toFixed(0))} – ${MR(st.trim[1].toFixed(0))})`; const v2 = document.getElementById('stVid'); if (v2) v2.currentTime = st.trim[0]; };
