@@ -3032,6 +3032,10 @@ window.translateText = async function translateText(text, lang) {
   const getJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const setJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('फोनमध्ये जागा कमी आहे'); return false; } };
   const toast = (m) => (window.titviToast ? window.titviToast(m) : alert(m));
+  // चूक झाली तर नक्की काय झालं ते सांगा (फोनवर कारण कळावं म्हणून)
+  const stErr = (what, e) => { const m = e && (e.name === 'QuotaExceededError' ? 'फोनमध्ये जागा कमी आहे' : e.message || String(e)); alert(what + (m ? '\n\nकारण: ' + m : '')); };
+  // फाइल निवड: input पानात जोडून उघडा (काही Android फोनवर नाहीतर निवड उघडत नाही)
+  const filePick = (inp) => { inp.style.display = 'none'; document.body.appendChild(inp); inp.addEventListener('change', () => setTimeout(() => inp.remove(), 1500)); inp.click(); };
   const ago = (t) => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? MR(m) + ' मि.पूर्वी' : MR(Math.round(m / 60)) + ' तासांपूर्वी'; };
   const left = (t) => { const h = Math.max(0, Math.ceil((t + DAY - Date.now()) / 36e5)); return MR(h) + ' तास शिल्लक'; };
 
@@ -3274,7 +3278,7 @@ window.translateText = async function translateText(text, lang) {
   window.stPick = (kind) => {
     const inp = document.createElement('input'); inp.type = 'file';
     inp.accept = kind === 'video' ? 'video/*' : 'image/*'; if (kind === 'camera') inp.capture = 'environment'; if (kind === 'image') inp.multiple = true;
-    inp.onchange = async () => {
+    inp.onchange = async () => { try {
       const fs = [...(inp.files || [])].slice(0, 10); if (!fs.length) return;
       if (kind === 'video') {
         const f = fs[0]; if (f.size > 60 * 1048576) { alert('व्हिडिओ ६० MB पेक्षा लहान हवा.'); return; }
@@ -3284,14 +3288,17 @@ window.translateText = async function translateText(text, lang) {
       }
       toast('फोटो तयार होत आहेत…');
       pickedQueue = [];
-      for (const f of fs) { const blob = await shrink(f); const id = await window.TitviMedia.put(blob); pickedQueue.push({ kind: 'photo', mediaId: id, localUrl: URL.createObjectURL(blob), filter: 'none', layers: [], strokes: [] }); }
+      let bad = 0;
+      for (const f of fs) { const blob = await shrink(f); if (!blob) { bad++; continue; } const id = await window.TitviMedia.put(blob); pickedQueue.push({ kind: 'photo', mediaId: id, localUrl: URL.createObjectURL(blob), filter: 'none', layers: [], strokes: [] }); }
+      if (!pickedQueue.length) { alert('हा फोटो उघडता आला नाही. तो HEIC प्रकारचा असेल — दुसरा फोटो निवडा, किंवा फोनच्या कॅमेरा सेटिंगमध्ये फोटो प्रकार JPEG ठेवा.'); return; }
+      if (bad) toast(MR(bad) + ' फोटो उघडता आले नाहीत — बाकी जोडले');
       if (pickedQueue.length > 1) { S.stack.push(S.view); S.view = 'picked'; render(); } else startEditor(pickedQueue[0], []);
-    };
-    inp.click();
+    } catch (e) { stErr(kind === 'video' ? 'व्हिडिओ जोडता आला नाही' : 'फोटो जोडता आला नाही', e); } };
+    filePick(inp);
   };
   function shrink(f) {
     const max = SET.dataLimit ? 720 : 1280, q = SET.dataLimit ? 0.62 : 0.84;
-    return new Promise((res) => { const img = new Image(); const u = URL.createObjectURL(f); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b) => res(b || f), 'image/jpeg', q); }; img.onerror = () => res(f); img.src = u; });
+    return new Promise((res) => { const img = new Image(); const u = URL.createObjectURL(f); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b) => res(b || f), 'image/jpeg', q); }; img.onerror = () => { URL.revokeObjectURL(u); res(null); }; img.src = u; });
   }
   function pickedView() {
     return `<div class="st-lt">
@@ -3488,7 +3495,7 @@ window.translateText = async function translateText(text, lang) {
   window.stMusicPick = () => {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/*';
     inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 25 * 1048576) { alert('गाणं २५ MB पेक्षा लहान हवं'); return; } const id = await window.TitviMedia.put(f); const url = URL.createObjectURL(f); const dur = await new Promise((r) => { const a = new Audio(); a.onloadedmetadata = () => r(a.duration || 60); a.onerror = () => r(60); a.src = url; }); ED().music = { name: f.name.replace(/\.[^.]+$/, '').slice(0, 40), id, start: 0, len: 15, vol: 0.8, dur }; closeSheet(); render(); stMusic(); };
-    inp.click();
+    filePick(inp);
   };
   window.stMusicSet = (k, v, re) => { const m = ED().music; m[k] = v; if (k === 'start') document.getElementById('mS').textContent = MR(v); if (k === 'vol') document.getElementById('mV').textContent = MR(Math.round(v * 100)) + '%'; if (re) stMusic(); };
   window.stMusicDel = () => { delete ED().music; closeSheet(); render(); };
@@ -3575,7 +3582,7 @@ window.translateText = async function translateText(text, lang) {
     if (voiceDraft.state === 'rec') { stopRec(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) { alert('या फोनमध्ये रेकॉर्डिंग चालत नाही. ऑडिओ फाइल निवडा.'); return; }
     try { recStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch (e) { alert('मायक्रोफोनची परवानगी मिळाली नाही. फोन सेटिंग्जमध्ये टिटवीला मायक्रोफोन परवानगी द्या, किंवा ऑडिओ फाइल निवडा.'); return; }
+    catch (e) { sheet('मायक्रोफोन चालू झाला नाही', '<p style="margin:0 4px 6px;line-height:1.55">या फोनवर टिटवीला मायक्रोफोनची परवानगी मिळाली नाही. आवाज रेकॉर्ड करण्यासाठी टिटवीचं नवीन ॲप (APK) एकदा इन्स्टॉल करा आणि परवानगी विचारल्यावर “परवानगी द्या” दाबा.<br><br>तोपर्यंत फोनमधली ऑडिओ फाइल निवडून व्हॉईस स्टेटस टाकता येईल.</p>', () => stVoiceFile(), 'ऑडिओ फाइल निवडा'); return; }
     recChunks = []; rec = new MediaRecorder(recStream); rec.ondataavailable = (e) => e.data.size && recChunks.push(e.data);
     rec.onstop = async () => { const blob = new Blob(recChunks, { type: rec.mimeType || 'audio/webm' }); recStream.getTracks().forEach((t) => t.stop()); voiceDraft.blob = blob; voiceDraft.dur = (Date.now() - recStart) / 1000; voiceDraft.state = 'done'; render(); };
     try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaStreamSource(recStream); analyser = ac.createAnalyser(); analyser.fftSize = 64; src.connect(analyser); } catch (e) { analyser = null; }
@@ -3589,8 +3596,8 @@ window.translateText = async function translateText(text, lang) {
   function stopRec() { clearInterval(recTimer); try { rec && rec.state !== 'inactive' && rec.stop(); } catch (e) {} }
   window.stVoiceReset = () => { stopRec(); voiceDraft = { state: 'idle', bg: (voiceDraft || {}).bg || TBG[1], caption: (voiceDraft || {}).caption || '' }; render(); };
   window.stVoiceClose = () => { stopRec(); if (recStream) recStream.getTracks().forEach((t) => t.stop()); voiceDraft = null; stBack(); };
-  window.stVoiceFile = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/*'; inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; const url = URL.createObjectURL(f); const dur = await new Promise((r) => { const a = new Audio(); a.onloadedmetadata = () => r(Math.min(a.duration || 30, 60)); a.onerror = () => r(30); a.src = url; }); voiceDraft = Object.assign(voiceDraft || { bg: TBG[1], caption: '' }, { blob: f, dur, state: 'done' }); render(); }; inp.click(); };
-  window.stVoiceDone = async () => { if (!voiceDraft || !voiceDraft.blob) return; const id = await window.TitviMedia.put(voiceDraft.blob); const v = voiceDraft; voiceDraft = null; S.view = S.stack.pop() || 'home'; startEditor({ kind: 'voice', bg: v.bg, voice: { id, dur: v.dur, caption: v.caption }, tag: 'व्हॉईस स्टेटस', layers: [], strokes: [] }); };
+  window.stVoiceFile = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/*'; inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; const url = URL.createObjectURL(f); const dur = await new Promise((r) => { const a = new Audio(); a.onloadedmetadata = () => r(Math.min(a.duration || 30, 60)); a.onerror = () => r(30); a.src = url; }); voiceDraft = Object.assign(voiceDraft || { bg: TBG[1], caption: '' }, { blob: f, dur, state: 'done' }); render(); }; filePick(inp); };
+  window.stVoiceDone = async () => { if (!voiceDraft || !voiceDraft.blob) return; let id; try { id = await window.TitviMedia.put(voiceDraft.blob); } catch (e) { stErr('आवाज जतन करता आला नाही', e); return; } const v = voiceDraft; voiceDraft = null; S.view = S.stack.pop() || 'home'; startEditor({ kind: 'voice', bg: v.bg, voice: { id, dur: v.dur, caption: v.caption }, tag: 'व्हॉईस स्टेटस', layers: [], strokes: [] }); };
 
   // ---------- ६. कॅप्शन व प्रायव्हसी ----------
   window.stShareGo = () => {
@@ -3631,32 +3638,43 @@ window.translateText = async function translateText(text, lang) {
   };
 
   // ---------- ७. अपलोड ----------
-  window.stPost = async () => {
-    const E = S.ed, sh = S.share; const list = E.queue.length > 1 ? E.queue : [E.st];
+  // स्टेटस जतन — जागा कमी असेल तर जुने (इतरांचे, संपलेले) स्टेटस काढून पुन्हा प्रयत्न
+  function saveRoom() {
+    try { localStorage.setItem(KEY, JSON.stringify(items)); return true; } catch (e) {}
+    const nowT = Date.now();
+    items = items.filter((x) => x.mine || (x.schedAt || x.time) > nowT - DAY);
+    items.forEach((x) => { if (!x.mine) { x.viewers = []; x.replies = (x.replies || []).slice(-5); } });
+    try { localStorage.setItem(KEY, JSON.stringify(items)); return true; } catch (e) { return false; }
+  }
+  window.stPost = async () => { try { await postNow(); } catch (e) { stopMedia(); S.view = S.share ? 'share' : 'home'; render(); stErr('स्टेटस पोस्ट करता आला नाही', e); } };
+  async function postNow() {
+    const E = S.ed, sh = S.share; if (!E || !sh) { S.view = 'home'; render(); return; }
+    const list = E.queue.length > 1 ? E.queue : [E.st];
     const schedAt = sh.sched ? new Date(sh.schedAt || Date.now() + 36e5).getTime() : 0;
     if (sh.sched && schedAt <= Date.now()) { alert('पुढची वेळ निवडा'); return; }
     S.upload = { pct: 0, title: (list[0].layers || []).find((l) => l.t === 'text')?.text || sh.caption || 'तुमचा स्टेटस', n: list.length, thumb: list[0].localUrl || list[0].img || '', bg: list[0].bg, cancel: false };
     S.view = 'upload'; render();
     // प्रगती (फोनमध्ये जतन होत आहे)
     for (let p = 0; p <= 100; p += 5) { if (S.upload.cancel) { S.view = 'share'; render(); return; } S.upload.pct = p; const el = document.getElementById('stUpPct'); if (el) { el.textContent = MR(p) + '%'; document.getElementById('stUpRing').setAttribute('stroke-dasharray', `${(p / 100 * 591).toFixed(0)} 591`); document.getElementById('stUpBar').style.width = p + '%'; } await new Promise((r) => setTimeout(r, 40)); }
-    const nowT = Date.now(); let last = null;
+    const nowT = Date.now(); let last = null; const added = [];
     list.forEach((st, k) => {
       const s = Object.assign({}, st); delete s.localUrl;
       Object.assign(s, { id: 'm' + nowT + k, author: ME.n, mine: true, time: schedAt || nowT + k, schedAt: schedAt || 0, caption: sh.caption, aud: sh.aud, hide: sh.hide, once: sh.once, blur: sh.blur, noReply: sh.noReply, views: 0, reacts: {}, replies: [], viewers: [] });
-      items.push(s); last = s;
+      items.push(s); added.push(s); last = s;
     });
-    save(); stopMedia(); pickedQueue = [];
+    if (!saveRoom()) { items = items.filter((x) => !added.includes(x)); S.view = 'share'; render(); alert('स्टेटस जतन करता आला नाही — फोनमध्ये जागा कमी आहे. सेटिंग्ज → स्टोरेज मधून थोडी जागा मोकळी करा आणि पुन्हा “स्टेटस पोस्ट करा” दाबा.'); return; }
+    stopMedia(); pickedQueue = [];
     S.ed = null; S.share = null; S.stack = [];
     if (schedAt) { S.view = 'home'; render(); toast('शेड्यूल झालं ✓ ' + new Date(schedAt).toLocaleString('mr-IN', { dateStyle: 'medium', timeStyle: 'short' })); return; }
     openViewer(ME.n, authorList(ME.n).length - 1, true);
-  };
+  }
   function uploadView() {
     const u = S.upload;
     return `<div class="st-lt">
       <div class="st-top"><img src="./img/logo.png" alt="" class="st-logo"><div class="st-tt"><b>टिटवी स्टेटस</b></div></div>
       <div class="st-uph"><b>अपलोड होत आहे…</b><small>थोडा वेळ थांबा</small></div>
       <div class="st-ring"><svg width="210" height="210" viewBox="0 0 220 220" role="img" aria-label="अपलोड प्रगती"><defs><linearGradient id="stug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b3dff"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><circle cx="110" cy="110" r="94" fill="none" stroke="#e9e5f5" stroke-width="18"/><circle id="stUpRing" cx="110" cy="110" r="94" fill="none" stroke="url(#stug)" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 591" transform="rotate(-90 110 110)"/></svg><div><b id="stUpPct">${MR(u.pct)}%</b><small>अपलोड…</small></div></div>
-      <div class="st-upcard">${u.thumb ? `<img src="${esc(u.thumb)}" alt="">` : `<span style="background:${u.bg}"></span>`}<div><b>${esc(u.title.slice(0, 40))}</b><small>${u.n > 1 ? MR(u.n) + ' स्टेटस • ' : ''}${AUD[S.share.aud][0]}</small></div><div class="bar"><i id="stUpBar"></i></div></div>
+      <div class="st-upcard">${u.thumb ? `<img src="${esc(u.thumb)}" alt="">` : `<span style="background:${u.bg}"></span>`}<div><b>${esc(u.title.slice(0, 40))}</b><small>${u.n > 1 ? MR(u.n) + ' स्टेटस • ' : ''}${(AUD[S.share.aud] || AUD.all)[0]}</small></div><div class="bar"><i id="stUpBar"></i></div></div>
       <div class="st-upicons"><div><span class="g">${I('lock', 20)}</span>सुरक्षित</div><div><span class="b">${I('down', 20)}</span>${SET.dataLimit ? 'डेटा बचत चालू' : 'चांगली गुणवत्ता'}</div><div><span class="p">${I('eye', 20)}</span>२४ तास</div></div>
       <div class="st-bottom"><button class="st-cancel" onclick="S_upload().cancel=true">रद्द करा</button></div></div>`;
   }
