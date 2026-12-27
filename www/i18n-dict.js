@@ -1,4 +1,6 @@
-// टिटवी — मराठी मजकूराचं हिंदी / इंग्रजी भाषांतर (स्क्रीनवरचा मजकूर आपोआप बदलतो)
+// टिटवी — पूर्ण ॲपचं भाषांतर: स्क्रीनवरचा प्रत्येक मराठी मजकूर निवडलेल्या भाषेत बदलतो.
+// English: फोनमध्येच (ऑफलाइन, TITVI_EN). इतर भाषा: पहिल्यांदा इंटरनेटवरून आपोआप भाषांतर, मग फोनमध्ये जपून ऑफलाइन.
+// मेसेज, स्वतः लिहिलेला मजकूर ([data-notr]) व भाषांची नावं बदलत नाहीत.
 (function () {
   const D = {
     // सेटिंग्स विभाग
@@ -85,64 +87,228 @@
     '⏰ शेड्यूल मेसेज (टाइम-कॅप्सूल)': ['⏰ शेड्यूल संदेश (टाइम-कैप्सूल)', '⏰ Schedule message (time capsule)'],
     '☆ Star करा': ['☆ Star करें', '☆ Star'], '★ Star काढा': ['★ Star हटाएँ', '★ Unstar']
   };
-  const IDX = { hi: 0, en: 1 };
-  const reverse = {};
-  Object.entries(D).forEach(([mr, arr]) => arr.forEach((t) => { reverse[t] = mr; }));
+  const DEV = /[\u0900-\u097F]/;
+  const RUN = /[\u0900-\u0963\u0971-\u097F]+(?:[\s\u200c\u200d]+[\u0900-\u0963\u0971-\u097F]+)*/g;
+  const DEVA_SCRIPT = new Set(['mr', 'hi', 'ne', 'sa', 'kok', 'mai', 'doi', 'brx']);
+  const GCODE = { zh: 'zh-CN', kok: 'gom', mni: 'mni-Mtei' };
+  const SKIP = '[data-notr], script, style, textarea, noscript, .notr, #liveDateTime, #netSpeed, .hub-card .sub, .bottom-nav .lbl, [data-i18n]';
+  const CORE = /^([^\u0900-\u0963\u0971-\u097F]*)([\s\S]*?[\u0900-\u0963\u0971-\u097F])([^\u0900-\u0963\u0971-\u097F]*)$/;
+  const EXTRA = { 'सगळे': 'All', 'पूर्वी': 'ago', 'ह': 'K', 'लाख व्ह्यूज': 'lakh views', 'व्ह्यूज': 'views' };
+  const ATTRS = ['placeholder', 'title', 'aria-label'];
+  const lang = () => (window.getAppLang ? window.getAppLang() : 'mr');
+  const norm = (s) => s.replace(/\s+/g, ' ').trim();
+  const digits = (s) => s.replace(/[०-९]/g, (d) => String('०१२३४५६७८९'.indexOf(d)));
 
-  function tr(root) {
-    const lang = window.getAppLang ? window.getAppLang() : 'mr';
-    const i = IDX[lang];
-    // चॅनल (व्हिडिओ), म्युझिक व लायब्ररी पूर्ण मराठीत आहेत — तिथे एखादाच शब्द बदलू नका (मिश्र भाषा होते)
-    const SKIP = '.bottom-nav, .hub-card, #ntPanel, .gm-wrap, .ps-wrap, #psSheet, #psRx, #psView, .nw-wrap, #nwSheet, .vd-wrap, .vd-sheet, .vd-ov, #vdPlayer, .vd-timer, .mu-wrap, .mu-sheet, .lb-wrap, #lbSheet';
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach((n) => {
-      const raw = n.nodeValue; const t = raw.trim();
-      if (!t || t.length > 80) return;
-      let pre = '', body = t;
-      let mr = D[body] ? body : reverse[body];
-      if (!mr) { const m = t.match(/^(\S+\s+)(.+)$/); if (m) { pre = m[1]; body = m[2]; mr = D[body] ? body : reverse[body]; } }
-      if (!mr) return;
-      const want = pre + (i === undefined ? mr : D[mr][i]);
-      if (want !== t) n.nodeValue = raw.replace(t, want);
-    });
-    root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
-      if (el.closest(SKIP)) return;
-      const t = el.placeholder; const mr = D[t] ? t : reverse[t];
-      if (!mr) return;
-      const want = i === undefined ? mr : D[mr][i];
-      if (want !== t) el.placeholder = want;
-    });
+  let L = 'mr', dict = Object.create(null), mem = Object.create(null), memFor = '', words = 0;
+  const SRC = new WeakMap(), OUT = new WeakMap(), ASRC = new WeakMap();
+
+  function setPack(l) {
+    dict = Object.create(null); words = 0;
+    if (l === 'mr') return;
+    const i = l === 'hi' ? 0 : l === 'en' ? 1 : -1;
+    if (l === 'en' && window.TITVI_EN) for (const k in window.TITVI_EN) dict[norm(k)] = window.TITVI_EN[k];
+    if (i >= 0) for (const k in D) dict[norm(k)] = D[k][i];
+    if (l === 'en') for (const k in EXTRA) if (dict[k] == null) dict[k] = EXTRA[k];
+    for (const k in dict) words = Math.max(words, k.split(' ').length);
+  }
+
+  // शब्दांचे तुकडे: सगळ्यात मोठा ओळखीचा भाग आधी (ऑफलाइन असताना वापरतो)
+  function greedy(run) {
+    const w = run.split(/\s+/);
+    if (w.length > 3) return null; // लांब वाक्याचे शब्दशः तुकडे नकोत — इंटरनेटवरून नीट भाषांतर येईल
+    const out = []; let i = 0;
+    while (i < w.length) {
+      let done = false;
+      for (let n = Math.min(words || 1, w.length - i); n > 0; n--) {
+        const k = w.slice(i, i + n).join(' '), v = dict[k] ?? mem[k];
+        if (v != null) { out.push(v); i += n; done = true; break; }
+      }
+      if (!done) return null;
+    }
+    return out.join(' ');
+  }
+
+  // एका मजकुराचं भाषांतर (मिळालं नाही तर इंटरनेटवरून मागवायला रांगेत)
+  function tx(raw) {
+    const key = norm(raw);
+    if (!key || !DEV.test(key)) return null;
+    let out = dict[key] ?? mem[key];
+    if (out == null) {
+      const m = key.match(CORE);
+      if (m && m[1] + m[3]) { const v = dict[m[2]] ?? mem[m[2]]; if (v != null) out = m[1] + v + m[3]; }
+    }
+    if (out == null) {
+      queue(key);
+      let changed = false;
+      out = key.replace(RUN, (run) => {
+        const v = dict[run] ?? mem[run] ?? greedy(run);
+        if (v != null) { changed = true; return v; }
+        return run;
+      });
+      if (!changed) out = key;
+    }
+    if (!DEVA_SCRIPT.has(L)) out = digits(out);
+    const lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
+    return lead + out + tail;
+  }
+  window.titviTr = (s) => (L === 'mr' || typeof s !== 'string') ? s : s.split('\n').map((p) => tx(p) ?? p).join('\n');
+
+  function doText(n) {
+    const p = n.parentElement; if (!p || p.closest(SKIP) || p.isContentEditable) return;
+    const cur = n.nodeValue;
+    let src = SRC.get(n);
+    if (src == null || cur !== OUT.get(n)) { if (!DEV.test(cur) && src == null) return; src = cur; SRC.set(n, src); }
+    const want = L === 'mr' ? src : (tx(src) ?? src);
+    if (want !== cur) n.nodeValue = want;
+    OUT.set(n, want);
+  }
+  function doAttrs(el) {
+    if (el.closest(SKIP)) return;
+    let m = ASRC.get(el); if (!m) { m = {}; ASRC.set(el, m); }
+    for (const a of ATTRS) {
+      const cur = el.getAttribute(a); if (cur == null) continue;
+      if (m[a] == null || cur !== m['_' + a]) { if (!DEV.test(cur) && m[a] == null) continue; m[a] = cur; }
+      const want = L === 'mr' ? m[a] : (tx(m[a]) ?? m[a]);
+      m['_' + a] = want;
+      if (want !== cur) el.setAttribute(a, want);
+    }
   }
   let busy = false;
-  window.titviTranslateScreen = () => {
-    if (busy) return; busy = true;
-    try { tr(document.body); } finally { busy = false; }
-  };
-  // वेग: प्रत्येक बदलावर पूर्ण पान न तपासता फक्त नवीन आलेला भाग तपासा (एका फ्रेममध्ये एकदाच)
-  const lang = () => (window.getAppLang ? window.getAppLang() : 'mr');
-  let lastLang = null, queued = null;
-  const flush = () => {
-    const q = queued; queued = null;
-    if (!q) return;
-    if (lang() !== lastLang) { lastLang = lang(); window.titviTranslateScreen(); return; }
+  function walk(root) {
+    if (!root) return;
     busy = true;
     try {
-      const roots = [...q].filter((n) => n.isConnected && !(n.parentElement && q.has(n.parentElement)));
-      roots.forEach((n) => tr(n));
+      if (root.nodeType === 3) { doText(root); return; }
+      const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let n; while ((n = tw.nextNode())) doText(n);
+      if (root.nodeType === 1 && root.matches('[placeholder],[title],[aria-label]')) doAttrs(root);
+      if (root.querySelectorAll) root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(doAttrs);
     } finally { busy = false; }
+  }
+
+  // ---------- इंटरनेटवरून भाषांतर (पहिल्यांदाच; मग फोनमध्ये जपलं जातं) ----------
+  const ONLINE = () => L !== 'mr';
+  const q = new Set(), pend = new Set();
+  let timer = 0, fails = 0, alt = null, failAt = 0;
+  function queue(k) {
+    if (!ONLINE() || mem[k] != null || pend.has(k) || q.has(k) || k.length > 4000) return;
+    q.add(k); if (!timer) timer = setTimeout(pump, 400);
+  }
+  function chunks(list) {
+    const out = []; let cur = [], size = 0;
+    for (const s of list) { if (cur.length && (size + s.length > 2400 || cur.length >= 50)) { out.push(cur); cur = []; size = 0; } cur.push(s); size += s.length; }
+    if (cur.length) out.push(cur); return out;
+  }
+  async function gtx(list, tl) {
+    const H = { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' };
+    const base = 'https://translate.googleapis.com/translate_a/';
+    try {
+      const r = await fetch(`${base}t?client=gtx&sl=mr&tl=${tl}&dt=t`, { method: 'POST', headers: H, body: list.map((s) => 'q=' + encodeURIComponent(s)).join('&') });
+      if (r.status === 400) { const e = new Error('lang'); e.lang = 1; throw e; }
+      if (!r.ok) throw new Error('http ' + r.status);
+      const j = await r.json();
+      const arr = list.length === 1 && !Array.isArray(j) ? [j] : list.length === 1 && Array.isArray(j) && typeof j[0] === 'string' && j.length === 2 && j[1].length < 9 ? [j[0]] : j;
+      if (Array.isArray(arr) && arr.length === list.length) return arr.map((x) => (Array.isArray(x) ? x[0] : x));
+      throw new Error('shape');
+    } catch (e) {
+      if (e.lang) throw e;
+      const r = await fetch(`${base}single?client=gtx&sl=mr&tl=${tl}&dt=t`, { method: 'POST', headers: H, body: 'q=' + encodeURIComponent(list.join('\n')) });
+      if (r.status === 400) { const e2 = new Error('lang'); e2.lang = 1; throw e2; }
+      if (!r.ok) throw new Error('http ' + r.status);
+      const j = await r.json();
+      const parts = (j[0] || []).map((s) => s[0] || '').join('').split('\n');
+      if (parts.length !== list.length) throw new Error('count');
+      return parts;
+    }
+  }
+  async function pump() {
+    timer = 0;
+    if (!q.size || !ONLINE()) return;
+    if (navigator.onLine === false) { pill('off'); return; }
+    const forL = L, list = [...q]; q.clear(); list.forEach((k) => pend.add(k));
+    const showT = Date.now() - failAt > 60000 ? setTimeout(() => pill('on'), 900) : 0;
+    for (const batch of chunks(list)) {
+      if (L !== forL) break;
+      try {
+        const res = await gtx(batch, alt || GCODE[forL] || forL);
+        if (L !== forL) break;
+        res.forEach((t, i) => { if (t && typeof t === 'string') mem[batch[i]] = t.trim(); });
+        fails = 0; saveMem(); walk(document.body);
+      } catch (e) {
+        if (e.lang && !alt && forL !== 'hi') { alt = 'hi'; batch.forEach((k) => q.add(k)); }
+        else fails++;
+      } finally { batch.forEach((k) => pend.delete(k)); }
+      if (fails >= 2) break;
+    }
+    clearTimeout(showT);
+    if (fails >= 2) { failAt = Date.now(); pill('off'); fails = 0; } else pill('');
+    if (q.size && !timer) timer = setTimeout(pump, 600);
+  }
+  window.addEventListener('online', () => { if (ONLINE()) walk(document.body); });
+
+  // भाषांतर चालू आहे / इंटरनेट नाही — छोटी सूचना
+  let pillEl = null, pillT = 0, offShown = '';
+  function pill(state) {
+    clearTimeout(pillT);
+    if (!state) { if (pillEl) pillT = setTimeout(() => pillEl && pillEl.classList.remove('show'), 500); return; }
+    if (state === 'off') { if (offShown === L) return; offShown = L; }
+    if (!pillEl) { pillEl = document.createElement('div'); pillEl.className = 'tr-pill'; pillEl.setAttribute('data-notr', ''); document.body.appendChild(pillEl); }
+    const name = ((window.TITVI_LANGS || []).find((x) => x[0] === L) || [0, L])[1];
+    pillEl.textContent = L === 'hi' ? (state === 'on' ? '🌐 हिन्दी में अनुवाद हो रहा है…' : '📶 इंटरनेट नहीं — इंटरनेट आने पर अनुवाद पूरा होगा') : (state === 'on' ? `🌐 Translating to ${name}…` : `📶 No internet — ${name} translation will finish when you're online`);
+    pillEl.classList.add('show');
+    if (state === 'off') pillT = setTimeout(() => pillEl.classList.remove('show'), 4000);
+  }
+
+  // फोनमध्ये जपलेलं भाषांतर (IndexedDB)
+  const idb = () => new Promise((res, rej) => { const r = indexedDB.open('titvi_lang_v1', 1); r.onupgradeneeded = () => r.result.createObjectStore('tr'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  async function loadMem(l) {
+    try { const db = await idb(); return await new Promise((res) => { const g = db.transaction('tr').objectStore('tr').get(l); g.onsuccess = () => res(g.result || {}); g.onerror = () => res({}); }); } catch (e) { return {}; }
+  }
+  let saveT = 0;
+  function saveMem() {
+    clearTimeout(saveT); const l = L, data = { ...mem };
+    saveT = setTimeout(async () => { try { const db = await idb(); db.transaction('tr', 'readwrite').objectStore('tr').put(data, l); } catch (e) {} }, 900);
+  }
+
+  async function setLang(l) {
+    L = l; alt = null; q.clear(); setPack(l);
+    if (memFor !== l) { mem = Object.create(null); memFor = l; if (l !== 'mr') { const m = await loadMem(l); if (L === l) { mem = Object.assign(Object.create(null), m); } } }
+    document.documentElement.setAttribute('data-applang', l);
+    walk(document.body);
+  }
+
+  window.titviTranslateScreen = () => {
+    const l = lang();
+    if (l !== L || (l !== 'mr' && memFor !== l)) { setLang(l); return; }
+    walk(document.body);
   };
+
+  // alert / confirm / prompt चे संदेशही निवडलेल्या भाषेत
+  ['alert', 'confirm', 'prompt'].forEach((fn) => {
+    const o = window[fn] && window[fn].bind(window); if (!o) return;
+    window[fn] = (m, ...a) => o(typeof m === 'string' ? window.titviTr(m) : m, ...a);
+  });
+
+  // नवीन आलेला भाग एका फ्रेममध्ये एकदाच तपासा
+  let queued = null;
+  const flush = () => {
+    const set = queued; queued = null; if (!set || L === 'mr' && !SRCused) return;
+    const roots = [...set].filter((n) => n.isConnected && !(n.parentNode && set.has(n.parentNode)));
+    roots.forEach(walk);
+  };
+  let SRCused = false;
   document.addEventListener('DOMContentLoaded', () => {
-    lastLang = lang();
-    window.titviTranslateScreen();
+    setLang(lang());
     new MutationObserver((recs) => {
       if (busy) return;
+      if (L !== 'mr') SRCused = true;
+      if (L === 'mr' && !SRCused) return;
       if (!queued) { queued = new Set(); requestAnimationFrame(flush); }
-      for (const r of recs) for (const n of r.addedNodes) {
-        const el = n.nodeType === 1 ? n : n.parentElement;
-        if (el && el.closest && !el.closest('#liveDateTime, #netSpeed')) queued.add(el);
+      for (const r of recs) {
+        if (r.type === 'characterData') { queued.add(r.target); continue; }
+        if (r.type === 'attributes') { queued.add(r.target); continue; }
+        for (const n of r.addedNodes) queued.add(n);
       }
-    }).observe(document.body, { childList: true, subtree: true });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   });
 })();

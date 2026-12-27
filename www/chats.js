@@ -474,7 +474,7 @@
         <div style="display:flex;justify-content:${isMe ? 'flex-end' : 'flex-start'};margin-bottom:8px;">
           <div onclick="window.selectChatMsg(${idx})" style="max-width:82%;padding:10px 12px;border-radius:16px;background:${isMe ? 'rgba(34,211,238,0.18)' : 'rgba(30,41,59,0.92)'};border:1px solid ${isSel ? '#c084fc' : 'rgba(255,255,255,0.12)'};cursor:pointer;">
             ${window.titviMsgMedia ? window.titviMsgMedia(m) : ''}
-            ${m.text && m.type !== 'file' && m.type !== 'contact' ? `<div style="font-size:14px;">${esc(m.text)}</div>` : ''}
+            ${m.text && m.type !== 'file' && m.type !== 'contact' ? `<div style="font-size:14px;" data-notr>${esc(m.text)}</div>` : ''}
             ${trans ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.2);font-size:12px;color:#34d399;">${esc(trans)}</div>` : ''}
             <div style="font-size:10px;color:#94a3b8;text-align:right;margin-top:4px;">${esc(m.time)}</div>
             ${isSel ? `

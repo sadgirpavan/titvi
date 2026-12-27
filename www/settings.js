@@ -522,7 +522,7 @@
       X('clearAi', 'AI इतिहास साफ करा', '', true)
     ] },
     { id: 'lang', ic: '🌐', t: 'भाषा', s: 'ॲपची भाषा (३७), तारीख', items: () => [
-      H(`<select onchange="window.setAppLang(this.value)" class="set-select">${window.appLangOptions ? window.appLangOptions() : ''}</select>`, 'ॲपची भाषा'),
+      H(`<select onchange="window.setAppLang(this.value)" class="set-select" data-notr>${window.appLangOptions ? window.appLangOptions() : ''}</select>`, 'ॲपची भाषा'),
       C('translateLang', 'भाषांतराची भाषा', [['mr', 'मराठी'], ['hi', 'हिंदी'], ['en', 'English']]),
       C('dateFmt', 'तारखेचा प्रकार', [['dmy', '22/12/2026'], ['mdy', '12/22/2026'], ['ymd', '2026-12-22']]),
       C('timeFmt', 'वेळ', [['12', '१२ तास'], ['24', '२४ तास']])

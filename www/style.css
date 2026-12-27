@@ -5073,3 +5073,7 @@ body.theme-dark .rl-new { background: linear-gradient(180deg, #0e1224, #160f26);
 .rl-sw input:checked + span::after { left: 23px; }
 .rl-post { width: 100%; border: none; border-radius: 16px; padding: 14px; font-size: 16px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--acc1), var(--acc2)); box-shadow: 0 10px 22px rgba(139,92,246,.4); }
 .rl-post:disabled { opacity: .6; }
+
+/* भाषांतर चालू असल्याची छोटी सूचना */
+.tr-pill { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 86px); transform: translate(-50%, 20px); z-index: 99999; background: rgba(30, 20, 60, .92); color: #fff; padding: 8px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; max-width: 90%; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.tr-pill.show { opacity: 1; transform: translate(-50%, 0); }
