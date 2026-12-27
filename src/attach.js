@@ -60,7 +60,18 @@
   };
 
   // मोठा फोटो लहान करा (जागा वाचवायला)
-  function shrinkImage(file, max = 1280) {
+  async function shrinkImage(file, max = 1280) {
+    try {
+      if (window.createImageBitmap) {
+        const bmp = await createImageBitmap(file, { resizeQuality: 'medium' });
+        const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        if (bmp.close) bmp.close();
+        return await new Promise((r) => c.toBlob((b) => r(b || file), 'image/jpeg', 0.85));
+      }
+    } catch (e) { /* नेहमीच्या पद्धतीकडे जा */ }
     return new Promise((res) => {
       const img = new Image();
       const u = URL.createObjectURL(file);
@@ -129,8 +140,7 @@
   }
 
   // फोटो पाठवण्याआधी पाहणे: कॅप्शन लिहा, रद्द करा किंवा पाठवा. पाठवला तर {text}, रद्द केला तर null
-  async function photoPreview(mediaId) {
-    const src = await url(mediaId);
+  async function photoPreview(src) {
     let s = document.getElementById('photoPrev');
     if (!s) { s = document.createElement('div'); s.id = 'photoPrev'; document.body.appendChild(s); }
     return new Promise((resolve) => {
@@ -158,12 +168,15 @@
       if (f.size > MAX_FILE) { alert(`"${f.name}" खूप मोठी आहे (२५ MB पेक्षा जास्त).`); continue; }
       try {
         if (kind === 'image' && f.type.startsWith('image/')) {
+          // पूर्वावलोकन लगेच दाखवा (मूळ फाइलवरून); लहान करणे व साठवणे फक्त 'पाठवा' नंतर
+          const pvUrl = URL.createObjectURL(f);
+          window.closeAttachSheet();
+          const ok = await photoPreview(pvUrl);
+          try { URL.revokeObjectURL(pvUrl); } catch (e) {}
+          if (!ok) continue;
           const blob = window.TITVI_COMPRESS === false ? f : await shrinkImage(f);
           const mediaId = await put(blob);
-          window.closeAttachSheet();
-          const ok = await photoPreview(mediaId);
-          if (ok) send({ type: 'image', mediaId, text: ok.text });
-          else await window.TitviMedia.del(mediaId);
+          send({ type: 'image', mediaId, text: ok.text });
         } else {
           send({ type: 'file', mediaId: await put(f), name: f.name, size: f.size, mime: f.type || '', text: f.name });
         }
