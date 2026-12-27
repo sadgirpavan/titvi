@@ -1724,7 +1724,14 @@ window.TITVI_EN = {"#गाव":"#village","#टॅग":"#tag","#सुचवा
   async function hydrate(root) {
     root.querySelectorAll('img[data-media]:not([src])').forEach(async (img) => {
       const u = await url(img.dataset.media);
-      if (u) img.src = u; else img.alt = 'फोटो सापडला नाही';
+      if (u) {
+        img.src = u;
+        // फोटो नंतर लोड होतो, तेव्हा उंची बदलते: चॅट खालीच असेल तर शेवटचा मेसेज पुन्हा खाली न्या
+        img.addEventListener('load', () => {
+          const v = document.getElementById('mainView');
+          if (v && document.getElementById('chatMsgInput') && v.scrollHeight - v.scrollTop - v.clientHeight < 600) v.scrollTop = v.scrollHeight;
+        }, { once: true });
+      } else img.alt = 'फोटो सापडला नाही';
     });
     root.querySelectorAll('a[data-media-link]:not([data-ready])').forEach(async (a) => {
       a.dataset.ready = '1';
