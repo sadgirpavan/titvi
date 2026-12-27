@@ -2147,7 +2147,7 @@ window.translateText = async function translateText(text, lang) {
     const chat = chats.find((c) => c.id === chatId);
     if (!chat) return;
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    chat.messages.push({ id: 'm_' + Date.now(), from: 'me', time: now, ...payload });
+    chat.messages.push({ id: 'm_' + Date.now(), from: 'me', time: now, at: Date.now(), ...payload });
     chat.time = now;
     saveChats();
   };
@@ -2538,6 +2538,15 @@ window.translateText = async function translateText(text, lang) {
     `;
   }
 
+  // चॅट उघडल्यावर / नवीन मेसेजवर खाली न्या; फोटो उशिरा लोड झाला तरी शेवटचा मेसेज टायपिंग पट्टीखाली लपू नये
+  let lastKey = '', stick = true;
+  function stickToBottom(view, chat) {
+    const key = chat.id + ':' + chat.messages.length;
+    const go = () => { view.scrollTop = view.scrollHeight; };
+    if (key !== lastKey) { lastKey = key; stick = true; requestAnimationFrame(go); setTimeout(go, 60); }
+    const f = () => { stick = view.scrollHeight - view.scrollTop - view.clientHeight < 120; }; f.chat = 1; view.onscroll = f;
+    view.querySelectorAll('img.msg-photo').forEach((img) => { if (!img.complete) img.addEventListener('load', () => { if (stick) go(); }, { once: true }); });
+  }
   window.renderChatsModule = () => {
     const view = document.getElementById('mainView');
     if (!view) return false;
@@ -2545,6 +2554,8 @@ window.translateText = async function translateText(text, lang) {
     const active = activeChatId ? chats.find((c) => c.id === activeChatId) : null;
     if (active) renderThread(view, active);
     else renderList(view);
+    if (active) stickToBottom(view, active); // नवीन/उघडलेल्या चॅटमध्ये शेवटचा मेसेज दिसावा
+    else if (view.onscroll && view.onscroll.chat) view.onscroll = null;
     // लॉक/लपवलेला चॅट उघडा असताना स्क्रीनशॉट व रीसेंट ॲप्समध्ये दिसू नये (APK)
     window.TitviPin && TitviPin.secure(!!(active && (active.locked || active.hidden)) || revealHidden, 'chat');
     return true;
