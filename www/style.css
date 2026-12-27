@@ -5538,3 +5538,6 @@ body #mainView:has(#chatMsgInput, #groupMsgInput) > form {
 #mainView .st-dk small { font-size: 11.5px; font-weight: 700; opacity: .95; }
 #mainView .st-bxc { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; padding: 0; margin-left: 4px; }
 #mainView .st-stage .st-vig { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+#mainView .st-cpick { width: 26px; height: 26px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.7); display: inline-grid; place-items: center; color: #fff; font-weight: 800; cursor: pointer; position: relative; overflow: hidden; margin-left: 4px; }
+#mainView .st-cpick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+#mainView .st-presets { flex-wrap: wrap; justify-content: center; gap: 6px; }

@@ -3881,6 +3881,11 @@ window.translateText = async function translateText(text, lang) {
 
   // ---------- ४. एडिटर ----------
   const COLORS = ['#ffffff', '#facc15', '#f97316', '#ec4899', '#a855f7', '#3b82f6', '#22c55e', '#111827'];
+  // मजकुराच्या तयार शैली (टिटवीच्या स्वतःच्या)
+  const TSTYLES = [['plain', 'साधा'], ['bold', 'ठळक'], ['tag', 'पट्टी'], ['glow', 'चमकदार'], ['outline', 'रेषा']];
+  window.stTextStyle = (k) => { const L = ED().layers[S.ed.sel]; if (!L) return; const dark = ED().dark; const base = dark ? '#24124a' : '#ffffff';
+    const set = { plain: { font: 'classic', box: '', shadow: 0, outline: 0 }, bold: { font: 'bold', box: '', shadow: 1, outline: 0 }, tag: { font: 'bold', box: 'rgba(255,255,255,.92)', shadow: 0, outline: 0, color: '#111827' }, glow: { font: 'neon', box: '', shadow: 0, outline: 0, color: '#f0abfc' }, outline: { font: 'bold', box: '', shadow: 0, outline: 1 } }[k];
+    Object.assign(L, set); if (!set.color && k !== 'tag') L.color = base === '#ffffff' ? '#ffffff' : '#24124a'; render(); };
   const TBG = [W('#fff4e3', '#efe7ff'), W('#8b3dff', '#ec4899'), W('#f59e0b', '#dc2626'), W('#14b8a6', '#0f766e'), W('#60a5fa', '#4338ca'), W('#1e1b4b', '#4338ca'), W('#111827', '#374151'), W('#fecdd3', '#c4b5fd')];
   function startEditor(base, queue) {
     S.ed = Object.assign({ mode: 'move', sel: null, color: '#ffffff', brush: 6, tool: null, queue: queue || [], qi: queue ? Math.max(0, queue.indexOf(base)) : 0 }, { st: base });
@@ -3908,8 +3913,8 @@ window.translateText = async function translateText(text, lang) {
     if (E.mode === 'draw') bottom = `<div class="st-colors">${COLORS.map((c) => `<button class="${E.color === c ? 'on' : ''}" style="background:${c}" onclick="stColor('${c}')" aria-label="रंग"></button>`).join('')}</div>
       <div class="st-slider"><span style="width:6px;height:6px"></span><input type="range" min="2" max="24" value="${E.brush}" oninput="stBrush(this.value)" aria-label="ब्रश साईज"><span style="width:16px;height:16px"></span><small>ब्रश ${MR(E.brush)}px</small></div>
       <button class="st-done" onclick="stDraw()">${I('check', 16)} ड्रॉइंग झालं</button>`;
-    else if (L && L.t === 'text') bottom = `<div class="st-fonts">${[['bold', 'ठळक'], ['pretty', 'सुंदर'], ['hand', 'हाताक्षरी'], ['neon', 'निऑन'], ['classic', 'क्लासिक']].map(([k, l]) => `<button class="${L.font === k ? 'on' : ''}" style="font-family:${FONTS[k]}" onclick="stLayerSet('font','${k}')">${l}</button>`).join('')}</div>
-      <div class="st-colors">${COLORS.map((c) => `<button class="${L.color === c ? 'on' : ''}" style="background:${c}" onclick="stLayerSet('color','${c}')" aria-label="रंग"></button>`).join('')}</div>
+    else if (L && L.t === 'text') bottom = `<div class="st-row st-presets">${TSTYLES.map(([k, l]) => `<button class="st-pill" onclick="stTextStyle('${k}')">${l}</button>`).join('')}</div><div class="st-fonts">${[['bold', 'ठळक'], ['pretty', 'सुंदर'], ['hand', 'हाताक्षरी'], ['neon', 'निऑन'], ['classic', 'क्लासिक']].map(([k, l]) => `<button class="${L.font === k ? 'on' : ''}" style="font-family:${FONTS[k]}" onclick="stLayerSet('font','${k}')">${l}</button>`).join('')}</div>
+      <div class="st-colors">${[...COLORS, ...getJ('titvi_st_colors_v1', [])].filter((c, i, a) => a.indexOf(c) === i).map((c) => `<button class="${L.color === c ? 'on' : ''}" style="background:${c}" onclick="stLayerSet('color','${c}')" aria-label="रंग"></button>`).join('')}<label class="st-cpick" title="स्वतःचा रंग">+<input type="color" value="${L.color || '#ffffff'}" onchange="stSaveColor(this.value)" aria-label="स्वतःचा रंग"></label></div>
       <div class="st-row">${[['left', 'डावीकडे'], ['center', 'मध्ये'], ['right', 'उजवीकडे']].map(([a, l]) => `<button class="st-pill ${(L.align || 'center') === a ? 'on' : ''}" onclick="stAlign('${a}')">${l}</button>`).join('')}</div>
       <div class="st-row"><button class="st-pill ${L.shadow ? 'on' : ''}" onclick="stLayerSet('shadow',${L.shadow ? 0 : 1})">सावली</button><button class="st-pill ${L.outline ? 'on' : ''}" onclick="stLayerSet('outline',${L.outline ? 0 : 1})">बाह्यरेषा</button><button class="st-pill ${L.box ? 'on' : ''}" onclick="stLayerSet('box','${L.box ? '' : 'rgba(255,255,255,.88)'}')">हायलाइट बॉक्स</button>${L.box ? [['rgba(255,255,255,.88)', '#fff'], ['rgba(17,24,39,.78)', '#111827'], ['linear-gradient(90deg,#7c3aed,#ec4899)', '#fff']].map(([bg, c]) => `<button class="st-bxc" style="background:${bg}" onclick="stBoxStyle('${bg}','${c}')" aria-label="बॉक्सचा रंग"></button>`).join('') : ''}
         <div class="st-mini"><small>आकार</small><input type="range" min="14" max="56" value="${L.size || 26}" oninput="stLayerSet('size',+this.value,1)" aria-label="अक्षरांचा आकार"></div>
@@ -3980,6 +3985,8 @@ window.translateText = async function translateText(text, lang) {
   // फोटोची चमक / कॉन्ट्रास्ट / रंगत (५०–१५०%)
   window.stAdj = (k, v) => { const st = ED(); st.adj = st.adj || {}; st.adj[k] = v; if (k === 'v') { let vg = document.querySelector('#stStage .st-vig'); if (!vg && v) { vg = document.createElement('div'); vg.className = 'st-vig'; const sg = document.getElementById('stStage'); if (sg) sg.insertBefore(vg, sg.children[1] || null); } if (vg) vg.style.background = v ? `radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,${(v / 100 * 0.75).toFixed(2)}) 100%)` : 'none'; return; } const img = document.querySelector('#stStage .st-bgimg'); if (img) { const a = st.adj; img.style.filter = `${FILTERS[st.filter || 'none']} brightness(${a.b || 100}%) contrast(${a.c || 100}%) saturate(${a.s || 100}%) blur(${a.z || 0}px)`; } };
   // मजकूर डावीकडे / मध्ये / उजवीकडे
+  // स्वतःचा रंग जपून ठेवा आणि लगेच लेयरला लावा
+  window.stSaveColor = (c) => { const L = ED().layers[S.ed.sel]; if (L) L.color = c; const list = getJ('titvi_st_colors_v1', []); if (!list.includes(c)) { list.unshift(c); setJ('titvi_st_colors_v1', list.slice(0, 12)); } render(); };
   window.stAlign = (a) => { const L = ED().layers[S.ed.sel]; if (!L) return; L.align = a; render(); };
   window.stFilter = (k) => { ED().filter = k; render(); };
   window.stBg = (g) => { const st = ED(); st.bg = g; st.dark = g === TBG[0] || g === TBG[7]; st.layers.forEach((l) => { if (l.t === 'text' && (l.color === '#24124a' || l.color === '#ffffff')) l.color = st.dark ? '#24124a' : '#ffffff'; }); render(); };
