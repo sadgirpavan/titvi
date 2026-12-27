@@ -81,7 +81,8 @@
   const KIND = { audio: 'आवाज कॉल', video: 'व्हिडिओ', group: 'ग्रुप', sim: 'फोन (SIM)' };
 
   // ---------- मुख्य पान ----------
-  function tile(ic, t, s, fn) { return `<button class="tc-tile" onclick="${fn}"><img src="${IC(ic)}" alt="" /><b>${t}</b><small>${s}</small></button>`; }
+  // गोल, लहान 3D बटणे (एका ओळीत सहा)
+  function tile(ic, t, s, fn, tint) { return `<button class="tc-tile" style="--tt:${tint}" onclick="${fn}" title="${s}" aria-label="${s}"><span class="tc-tc"><img src="${IC(ic)}" alt="" /></span><b>${t}</b></button>`; }
   function homeHtml() {
     const missedNew = D.log.filter((c) => c.dir === 'missed' && c.at > D.seenAt).length;
     const up = upcoming();
@@ -99,7 +100,7 @@
       list += `<div class="tc-row ${c.dir === 'missed' ? 'miss' : ''}" onclick="TC.who('${esc(c.id)}')">
         ${c.kind === 'group' ? groupAv(c.members || [], 46) : avatar(c.name, 46)}
         <div class="tc-rmain"><b>${esc(c.name)}${c.n > 1 ? ` <em>(${MR(c.n)})</em>` : ''}</b>
-          <span><i class="tc-dir ${d[2]}">${d[1]}</i>${d[0]} • ${KIND[c.kind] || ''}${c.failed ? ' • जोडला नाही' : c.dur ? ' • ' + dur(c.dur) : ''}</span></div>
+          <span><i class="tc-dir ${d[2]}">${d[1]}</i><em>${d[0]}</em> • <em>${KIND[c.kind] || ''}</em>${c.failed ? ' • <em>जोडला नाही</em>' : c.dur ? ' • ' + dur(c.dur) : ''}</span></div>
         <small class="tc-time">${clock(c.at)}</small>
         <button class="tc-mini" onclick="event.stopPropagation();TC.redo('${esc(c.id)}')" aria-label="पुन्हा कॉल"><img src="${IC(c.kind === 'video' ? 'video' : c.kind === 'group' ? 'group' : c.kind === 'sim' ? 'sim' : 'phone')}" alt="" /></button>
       </div>`;
@@ -112,8 +113,7 @@
         <button class="tc-hb" onclick="TC.search()" aria-label="शोधा"><img src="${IC('mu/b_search')}" alt="" /></button></div>
       ${searching ? `<div class="tc-search"><input id="tcQ" value="${esc(q)}" placeholder="नाव शोधा…" oninput="TC.q(this.value)" autocomplete="off" /></div>` : ''}
       <div class="tc-tiles">
-        ${tile('phone', 'नवीन कॉल', 'फक्त आवाज', "TC.pick('audio')")}${tile('video', 'व्हिडिओ कॉल', 'समोरासमोर', "TC.pick('video')")}${tile('group', 'ग्रुप कॉल', 'अनेक जण', 'TC.pickGroup()')}
-        ${tile('keypad', 'कीपॅड', 'फोन (SIM) कॉल', "TC.go('keypad')")}${tile('sched', 'कॉल ठरवा', 'निमंत्रण पाठवा', 'TC.schedSheet()')}${tile('flip', 'कॅमेरा तपासा', 'कॉलआधी तयारी', "TC.go('lobby')")}
+        ${tile('phone', 'कॉल', 'नवीन आवाज कॉल', "TC.pick('audio')", '#dcfce7')}${tile('video', 'व्हिडिओ', 'व्हिडिओ कॉल', "TC.pick('video')", '#ede9fe')}${tile('group', 'ग्रुप', 'ग्रुप कॉल', 'TC.pickGroup()', '#fce7f3')}${tile('keypad', 'कीपॅड', 'फोन (SIM) कॉल', "TC.go('keypad')", '#dbeafe')}${tile('sched', 'ठरवा', 'कॉल ठरवा व निमंत्रण', 'TC.schedSheet()', '#fef3c7')}${tile('flip', 'कॅमेरा', 'कॉलआधी कॅमेरा तपासा', "TC.go('lobby')", '#f3e8ff')}
       </div>
       ${missedNew ? `<div class="tc-miss" onclick="TC.filter('missed')"><img src="${IC('missed')}" alt="" /><div><b>${MR(missedNew)} मिस्ड कॉल</b><small>टॅप करून पाहा आणि परत कॉल करा</small></div><span>पाहा ›</span></div>` : ''}
       ${up.length ? `<div class="tc-sec"><b>पुढचे कॉल आणि आठवणी</b></div><div class="tc-ups">${up.map(upHtml).join('')}</div>` : ''}
@@ -162,7 +162,7 @@
       ${notes.length ? `<div class="tc-notes">${notes.slice(-4).reverse().map((n, i) => `<div><p>${esc(n.t)}</p><small>${dayLabel(n.at)} ${clock(n.at)}</small><button onclick="TC.noteDel('${N}',${notes.length - 1 - i})">✕</button></div>`).join('')}</div>` : ''}
       ${row('bell', 'रिंगटोन', RINGS[D.ring[name] || D.defRing], `TC.ringSheet('${N}')`)}
       ${row('block', blk ? 'अनब्लॉक करा' : 'ब्लॉक करा', blk ? '' : 'यांचे कॉल येणार नाहीत', `TC.block('${N}')`, 'danger')}
-      ${mine.length ? `<div class="tc-sec2">कॉलचा इतिहास</div><div class="tc-hist">${mine.map((c) => `<div><i class="tc-dir ${DIR[c.dir][2]}">${DIR[c.dir][1]}</i><span>${DIR[c.dir][0]} ${KIND[c.kind] || ''}${c.failed ? ' • जोडला नाही' : c.dur ? ' • ' + dur(c.dur) : ''}</span><small>${dayLabel(c.at)}, ${clock(c.at)}</small></div>`).join('')}</div>
+      ${mine.length ? `<div class="tc-sec2">कॉलचा इतिहास</div><div class="tc-hist">${mine.map((c) => `<div><i class="tc-dir ${DIR[c.dir][2]}">${DIR[c.dir][1]}</i><span><em>${DIR[c.dir][0]}</em> • <em>${KIND[c.kind] || ''}</em>${c.failed ? ' • <em>जोडला नाही</em>' : c.dur ? ' • ' + dur(c.dur) : ''}</span><small>${dayLabel(c.at)}, ${clock(c.at)}</small></div>`).join('')}</div>
         ${row('rl/rl_trash', 'यांच्यासोबतचा इतिहास काढा', '', `TC.histDel('${N}')`, 'danger')}` : ''}`;
   }
 

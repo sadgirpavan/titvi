@@ -136,8 +136,9 @@
   function tx(raw) {
     const key = norm(raw);
     if (!key || !DEV.test(key)) return null;
-    let out = dict[key] ?? mem[key];
+    let out = dict[key];
     if (out == null && ONE.test(key)) return LATIN.has(L) && INIT[key[0]] ? INIT[key[0]] : null; // नावाचं पहिलं अक्षर — इंग्रजी अक्षरात, भाषांतर नको
+    if (out == null) out = mem[key];
     if (out == null) {
       const m = key.match(CORE);
       if (m && m[1] + m[3]) { const v = dict[m[2]] ?? mem[m[2]]; if (v != null) out = m[1] + v + m[3]; }

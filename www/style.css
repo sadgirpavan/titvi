@@ -5093,11 +5093,15 @@ body.tc-full-on .app-header, body.tc-full-on .top-nav, body.tc-full-on .bottom-n
 .tc-hb img { width: 30px; height: 30px; }
 .tc-hb.on { background: linear-gradient(135deg, #fde68a, #f59e0b); border-color: transparent; }
 .tc-search input, .tc-in { width: 100%; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; padding: 11px 14px; font-size: 15px; font-family: inherit; outline: none; margin-bottom: 10px; }
-.tc-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 12px; }
-.tc-tile { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 18px; padding: 10px 4px 9px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 0 6px 18px rgba(76, 29, 149, .08); }
-.tc-tile img { width: 50px; height: 50px; margin-bottom: 2px; }
-.tc-tile b { font-size: 13.5px; }
-.tc-tile small { font-size: 11px; color: var(--sub); }
+.tc-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 2px -4px 12px; }
+.tc-tile { border: none; background: none; color: var(--ink); padding: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.tc-tc { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #ffffff, var(--tt, #ede9fe) 75%); border: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 6px 14px rgba(76, 29, 149, .14), inset 0 -3px 6px rgba(76, 29, 149, .06); transition: transform .15s; }
+body.theme-dark .tc-tc { background: radial-gradient(circle at 35% 30%, #3a4266, #1d2340 75%); border-color: rgba(255, 255, 255, .12); }
+.tc-tile:active .tc-tc { transform: scale(.92); }
+.tc-tc img { width: 33px; height: 33px; }
+.tc-tile b { font-size: 11.5px; font-weight: 700; letter-spacing: -.1px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc-rmain span em { font-style: normal; }
+.tc-hist span em { font-style: normal; }
 .tc-miss { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #fff1f2, #ffe4e6); border: 1px solid #fecdd3; color: #9f1239; border-radius: 18px; padding: 10px 12px; margin-bottom: 12px; cursor: pointer; }
 body.theme-dark .tc-miss { background: linear-gradient(135deg, #3b0d1c, #4c0519); border-color: #881337; color: #fecdd3; }
 .tc-miss img { width: 42px; height: 42px; }
