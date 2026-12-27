@@ -112,7 +112,7 @@
   function layerHtml(L, i, edit, st) {
     const pos = `left:${L.x}%;top:${L.y}%;`;
     const sel = edit && S.ed && S.ed.sel === i ? ' sel' : '';
-    const common = `class="st-l st-l-${L.t}${sel}" data-i="${i}" style="${pos}"`;
+    const common = `class="st-l st-l-${L.t}${sel}" data-i="${i}" style="${pos}${(L.scale || L.rot) ? 'transform:' + tfm(L) + ';' : ''}"`;
     if (L.t === 'text') {
       const f = FONTS[L.font] || FONTS.bold; const neon = L.font === 'neon';
       const sh = L.shadow ? 'text-shadow:0 2px 10px rgba(0,0,0,.5);' : '';
@@ -383,7 +383,8 @@
     const r = new SR(); r.lang = 'mr-IN'; r.interimResults = false; r.onresult = (e) => { const t = document.getElementById(id); if (t) t.value = (t.value + ' ' + e.results[0][0].transcript).trim(); }; r.onerror = () => toast('आवाज ओळखता आला नाही'); r.start(); toast('बोला…');
   };
   window.stLayerSet = (k, v, noRender) => { const L = ED().layers[S.ed.sel]; if (!L) return; L[k] = v; if (noRender) { const el = document.querySelector(`#stStage .st-l[data-i="${S.ed.sel}"]`); if (el) { const tmp = document.createElement('div'); tmp.innerHTML = layerHtml(L, S.ed.sel, true, ED()); const n = tmp.firstChild; el.replaceWith(n); applyScale(n, L); } } else render(); };
-  function applyScale(el, L) { if (el && L.scale) el.style.transform = `translate(-50%,-50%) scale(${L.scale})`; }
+  const tfm = (L) => (L.scale || L.rot) ? `translate(-50%,-50%) scale(${L.scale || 1}) rotate(${L.rot || 0}deg)` : '';
+  function applyScale(el, L) { if (el && (L.scale || L.rot)) el.style.transform = tfm(L); }
   window.stDelLayer = () => stDelLayerI(S.ed.sel);
   function stDelLayerI(i) { ED().layers.splice(i, 1); S.ed.sel = null; render(); }
   window.stSel = (i) => { S.ed.sel = i; render(); };
@@ -416,25 +417,33 @@
     const stage = document.getElementById('stStage'); if (!stage || S.view !== 'editor') return;
     const E = S.ed, st = E.st;
     stage.querySelectorAll('.st-l').forEach((el) => applyScale(el, st.layers[+el.dataset.i]));
-    let drag = null;
+    let drag = null, pinch = null;
+    const ptrs = new Map(); const dist = (p) => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); const ang = (p) => Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]) * 180 / Math.PI;
     stage.onpointerdown = (e) => {
       if (E.mode === 'draw') return;
+      ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      if (drag && ptrs.size === 2) { const pts = [...ptrs.values()]; const L = st.layers[drag.i]; pinch = { i: drag.i, d0: dist(pts) || 1, a0: ang(pts), s0: L.scale || 1, r0: L.rot || 0 }; drag.moved = true; e.preventDefault(); return; }
       const el = e.target.closest('.st-l'); if (!el) { if (E.sel != null) { E.sel = null; render(); } return; }
       const i = +el.dataset.i; const r = stage.getBoundingClientRect();
       drag = { i, el, r, sx: e.clientX, sy: e.clientY, x0: st.layers[i].x, y0: st.layers[i].y, moved: false };
       el.setPointerCapture && el.setPointerCapture(e.pointerId); e.preventDefault();
     };
     stage.onpointermove = (e) => {
+      if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinch && ptrs.size >= 2) { const pts = [...ptrs.values()].slice(0, 2); const L = st.layers[pinch.i]; if (!L) return; L.scale = Math.max(0.5, Math.min(3, pinch.s0 * dist(pts) / pinch.d0)); L.rot = Math.round(pinch.r0 + (ang(pts) - pinch.a0)); const el = stage.querySelector(`.st-l[data-i="${pinch.i}"]`); if (el) el.style.transform = tfm(L); return; }
       if (!drag) return; const dx = (e.clientX - drag.sx) / drag.r.width * 100, dy = (e.clientY - drag.sy) / drag.r.height * 100;
       if (Math.abs(dx) + Math.abs(dy) > 0.8) drag.moved = true;
       const L = st.layers[drag.i]; L.x = Math.max(4, Math.min(96, drag.x0 + dx)); L.y = Math.max(4, Math.min(96, drag.y0 + dy));
       drag.el.style.left = L.x + '%'; drag.el.style.top = L.y + '%';
     };
-    stage.onpointerup = () => {
+    stage.onpointerup = (e) => {
+      ptrs.delete(e.pointerId);
+      if (pinch) { if (ptrs.size === 0) { pinch = null; drag = null; render(); } return; }
       if (!drag) return; const d = drag; drag = null;
       if (!d.moved) { if (E.sel === d.i && st.layers[d.i].t === 'text') stEditText(d.i); else { E.sel = d.i; render(); } }
       else if (E.sel !== d.i) { E.sel = d.i; render(); }
     };
+    stage.onpointercancel = stage.onpointerup;
     const svg = document.getElementById('stDrawSvg'); if (!svg) return;
     let cur = null, poly = null;
     svg.onpointerdown = (e) => { if (E.mode !== 'draw') return; const r = svg.getBoundingClientRect(); cur = { c: E.color, w: E.brush, p: [[(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]] }; poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); poly.setAttribute('fill', 'none'); poly.setAttribute('stroke', cur.c); poly.setAttribute('stroke-linecap', 'round'); poly.setAttribute('stroke-linejoin', 'round'); poly.setAttribute('vector-effect', 'non-scaling-stroke'); poly.style.strokeWidth = cur.w + 'px'; svg.appendChild(poly); svg.setPointerCapture && svg.setPointerCapture(e.pointerId); e.preventDefault(); };
