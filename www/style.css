@@ -5537,3 +5537,4 @@ body #mainView:has(#chatMsgInput, #groupMsgInput) > form {
 #mainView .st-dk.ai > span { background: linear-gradient(145deg, #f59e0b, #ec4899); }
 #mainView .st-dk small { font-size: 11.5px; font-weight: 700; opacity: .95; }
 #mainView .st-bxc { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; padding: 0; margin-left: 4px; }
+#mainView .st-stage .st-vig { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
