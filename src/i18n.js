@@ -84,6 +84,7 @@
     if (ms) ms.textContent = MUSIC[lang] || 'Music';
     const ls = document.querySelector('.hub-card[data-tab="library"] .sub');
     if (ls) ls.textContent = LIB[lang] || 'Books';
+    document.querySelectorAll('.hub-card .sub').forEach((s) => { s.style.display = lang === 'en' ? 'none' : ''; }); // इंग्रजीत नाव दोनदा दिसू नये
     const gl = document.querySelector('.bottom-nav .hex-wrap[data-tab="gems"] .lbl');
     if (gl) gl.textContent = GAM[lang] || 'Games';
     ['chats', 'groups', 'status', 'calls'].forEach((k) => {

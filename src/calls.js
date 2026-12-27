@@ -6,6 +6,7 @@
   const IC = (n) => (n.includes('/') ? `./img/${n}.webp` : `./img/cl/cl_${n}.webp`);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MR = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d]);
+  const LOC = () => { const l = document.documentElement.lang || 'mr'; return l === 'mr' ? 'mr-IN' : l === 'en' ? 'en-IN' : l; };
   const toast = (m) => (window.titviToast ? window.titviToast(m) : alert(m));
   const hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
   const SERVER = () => !!(window.TitviCloud && window.TitviCloud.callsReady);
@@ -65,19 +66,19 @@
 
   // ---------- वेळ ----------
   const dur = (s) => { s = Math.round(s || 0); if (!s) return ''; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${MR(h)} ता ${MR(m)} मि` : m ? `${MR(m)} मि ${MR(x)} से` : `${MR(x)} से`; };
-  const clock = (t) => new Date(t).toLocaleTimeString('mr-IN', { hour: 'numeric', minute: '2-digit' });
+  const clock = (t) => new Date(t).toLocaleTimeString(LOC(), { hour: 'numeric', minute: '2-digit' });
   function dayLabel(t) {
     const d = new Date(t), n = new Date(); const a = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
     if (t >= a) return 'आज'; if (t >= a - DAY) return 'काल';
-    return d.toLocaleDateString('mr-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+    return d.toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' });
   }
   function until(t) {
     const m = Math.round((t - Date.now()) / MIN);
     if (m <= 0) return 'आत्ता'; if (m < 60) return `${MR(m)} मिनिटांनी`; if (m < 24 * 60) return `${MR(Math.round(m / 60))} तासांनी`;
-    return new Date(t).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' }) + ', ' + clock(t);
+    return new Date(t).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }) + ', ' + clock(t);
   }
   const DIR = { in: ['आलेला', '↙', 'in'], out: ['केलेला', '↗', 'out'], missed: ['मिस्ड', '↙', 'miss'] };
-  const KIND = { audio: 'आवाज', video: 'व्हिडिओ', group: 'ग्रुप', sim: 'फोन (SIM)' };
+  const KIND = { audio: 'आवाज कॉल', video: 'व्हिडिओ', group: 'ग्रुप', sim: 'फोन (SIM)' };
 
   // ---------- मुख्य पान ----------
   function tile(ic, t, s, fn) { return `<button class="tc-tile" onclick="${fn}"><img src="${IC(ic)}" alt="" /><b>${t}</b><small>${s}</small></button>`; }
@@ -111,7 +112,7 @@
         <button class="tc-hb" onclick="TC.search()" aria-label="शोधा"><img src="${IC('mu/b_search')}" alt="" /></button></div>
       ${searching ? `<div class="tc-search"><input id="tcQ" value="${esc(q)}" placeholder="नाव शोधा…" oninput="TC.q(this.value)" autocomplete="off" /></div>` : ''}
       <div class="tc-tiles">
-        ${tile('phone', 'नवीन कॉल', 'आवाज', "TC.pick('audio')")}${tile('video', 'व्हिडिओ कॉल', 'समोरासमोर', "TC.pick('video')")}${tile('group', 'ग्रुप कॉल', 'अनेक जण', 'TC.pickGroup()')}
+        ${tile('phone', 'नवीन कॉल', 'फक्त आवाज', "TC.pick('audio')")}${tile('video', 'व्हिडिओ कॉल', 'समोरासमोर', "TC.pick('video')")}${tile('group', 'ग्रुप कॉल', 'अनेक जण', 'TC.pickGroup()')}
         ${tile('keypad', 'कीपॅड', 'फोन (SIM) कॉल', "TC.go('keypad')")}${tile('sched', 'कॉल ठरवा', 'निमंत्रण पाठवा', 'TC.schedSheet()')}${tile('flip', 'कॅमेरा तपासा', 'कॉलआधी तयारी', "TC.go('lobby')")}
       </div>
       ${missedNew ? `<div class="tc-miss" onclick="TC.filter('missed')"><img src="${IC('missed')}" alt="" /><div><b>${MR(missedNew)} मिस्ड कॉल</b><small>टॅप करून पाहा आणि परत कॉल करा</small></div><span>पाहा ›</span></div>` : ''}
@@ -133,16 +134,16 @@
     const by = {}; wk.forEach((c) => { by[c.name] = (by[c.name] || 0) + c.dur; });
     const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
     return `<div class="tc-stats"><div class="tc-sth"><img src="${IC('stats')}" alt="" /><div><b>या आठवड्यात ${total ? dur(total) : '— '} बोललात</b><small>${top ? 'सगळ्यात जास्त: ' + esc(top[0]) : 'अजून कॉल नाहीत'}</small></div></div>
-      <div class="tc-bars">${days.map((d) => `<div><i style="height:${Math.max(4, d.v / max * 64)}px"></i><span>${new Date(d.a).toLocaleDateString('mr-IN', { weekday: 'narrow' })}</span></div>`).join('')}</div></div>`;
+      <div class="tc-bars">${days.map((d) => `<div><i style="height:${Math.max(4, d.v / max * 64)}px"></i><span>${new Date(d.a).toLocaleDateString(LOC(), { weekday: 'narrow' })}</span></div>`).join('')}</div></div>`;
   }
   function upcoming() {
     const t = Date.now() - 30 * MIN;
     return [...D.sched.filter((s) => s.at > t).map((s) => Object.assign({ type: 'sched' }, s)), ...D.rem.filter((r) => r.at > t - 12 * HR).map((r) => Object.assign({ type: 'rem' }, r))].sort((a, b) => a.at - b.at).slice(0, 5);
   }
   function upHtml(u) {
-    if (u.type === 'rem') return `<div class="tc-up rem"><img src="${IC('alarm')}" alt="" /><div><b>${esc(u.name)} यांना कॉल करा</b><small>${until(u.at)}</small></div>
+    if (u.type === 'rem') return `<div class="tc-up rem"><img src="${IC('alarm')}" alt="" /><div><b><span>${esc(u.name)}</span> <span>यांना कॉल करा</span></b><small>${until(u.at)}</small></div>
       <button onclick="TC.call('${esc(u.name)}','audio')"><img src="${IC('phone')}" alt="" /></button><button class="x" onclick="TC.remDel('${u.id}')">✕</button></div>`;
-    return `<div class="tc-up"><img src="${IC('sched')}" alt="" /><div><b>${esc(u.title)}</b><small>${until(u.at)} • ${u.kind === 'video' ? 'व्हिडिओ' : 'आवाज'} • ${esc(u.people.join(', '))}</small></div>
+    return `<div class="tc-up"><img src="${IC('sched')}" alt="" /><div><b>${esc(u.title)}</b><small>${until(u.at)} • ${u.kind === 'video' ? 'व्हिडिओ कॉल' : 'आवाज कॉल'} • ${esc(u.people.join(', '))}</small></div>
       <button onclick="TC.schedCall('${u.id}')"><img src="${IC(u.kind === 'video' ? 'video' : u.people.length > 1 ? 'group' : 'phone')}" alt="" /></button><button onclick="TC.invite('${u.id}')"><img src="${IC('invite')}" alt="" /></button><button class="x" onclick="TC.schedDel('${u.id}')">✕</button></div>`;
   }
 
@@ -289,7 +290,7 @@
     return `<h3 class="tc-sh">${multi ? 'ग्रुप कॉलमध्ये कोण?' : kind === 'video' ? 'कोणाला व्हिडिओ कॉल?' : 'कोणाला कॉल?'}</h3>
       <div class="tc-plist">${ps.map((p) => multi ? `<label class="tc-prow">${avatar(p.name, 40)}<b>${esc(p.name)}</b><input type="checkbox" class="tc-pc" value="${esc(p.name)}" /></label>`
         : `<button class="tc-prow" onclick="TC.close();TC.call('${esc(p.name)}','${kind}')">${avatar(p.name, 40)}<b>${esc(p.name)}</b><img src="${IC(kind === 'video' ? 'video' : 'phone')}" alt="" /></button>`).join('')}</div>
-      ${multi ? `<input class="tc-in" id="tcGT" placeholder="ग्रुप कॉलचं नाव (ऐच्छिक)" /><div class="tc-2"><button class="tc-cta" onclick="TC.groupGo('audio')"><img src="${IC('phone')}" alt="" />आवाज</button><button class="tc-cta" onclick="TC.groupGo('video')"><img src="${IC('video')}" alt="" />व्हिडिओ</button></div>` : ''}`;
+      ${multi ? `<input class="tc-in" id="tcGT" placeholder="ग्रुप कॉलचं नाव (ऐच्छिक)" /><div class="tc-2"><button class="tc-cta" onclick="TC.groupGo('audio')"><img src="${IC('phone')}" alt="" />आवाज कॉल</button><button class="tc-cta" onclick="TC.groupGo('video')"><img src="${IC('video')}" alt="" />व्हिडिओ कॉल</button></div>` : ''}`;
   }
   const checked = () => [...document.querySelectorAll('#tcWrap .tc-sheet input.tc-pc:checked')].map((x) => x.value);
   function render() {
@@ -376,13 +377,13 @@
       const t = new Date(), eve = new Date(t); eve.setHours(19, 0, 0, 0); if (eve <= t) eve.setDate(eve.getDate() + 1);
       const mor = new Date(t); mor.setDate(mor.getDate() + 1); mor.setHours(9, 0, 0, 0);
       const opts = [[30 * MIN, '३० मिनिटांनी'], [HR, '१ तासाने'], [eve - t, 'संध्याकाळी ७ वाजता'], [mor - t, 'उद्या सकाळी ९ वाजता']];
-      openSheet(`<h3 class="tc-sh">${esc(name)} यांना कधी कॉल करायचा?</h3>${opts.map(([d, l]) => `<button class="tc-srow" onclick="TC.remAdd('${esc(name)}',${Math.round(d)})"><img src="${IC('alarm')}" alt="" /><span><b>${l}</b></span></button>`).join('')}<p class="tc-note">ॲप उघडं असताना वेळ झाली की आठवण दिसेल.</p>`);
+      openSheet(`<h3 class="tc-sh"><span>${esc(name)}</span> <span>यांना कधी कॉल करायचा?</span></h3>${opts.map(([d, l]) => `<button class="tc-srow" onclick="TC.remAdd('${esc(name)}',${Math.round(d)})"><img src="${IC('alarm')}" alt="" /><span><b>${l}</b></span></button>`).join('')}<p class="tc-note">ॲप उघडं असताना वेळ झाली की आठवण दिसेल.</p>`);
     },
     remAdd: (name, d) => { D.rem.push({ id: 'r' + Date.now(), name, at: Date.now() + d }); save(); closeSheet(); toast('⏰ आठवण ठेवली — ' + until(Date.now() + d)); view = 'home'; render(); },
     remDel: (id) => { D.rem = D.rem.filter((r) => r.id !== id); save(); render(); },
     ringSheet: (name) => {
       const cur = name ? D.ring[name] || D.defRing : D.defRing;
-      openSheet(`<h3 class="tc-sh">${name ? esc(name) + ' यांचा रिंगटोन' : 'मुख्य रिंगटोन'}</h3>${Object.entries(RINGS).map(([k, t]) => `<div class="tc-ring${cur === k ? ' on' : ''}"><button class="pl" onclick="TC.ringPlay('${k}')" aria-label="ऐका"><img src="${IC('bell')}" alt="" /></button><b onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${t}</b><i onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${cur === k ? '✓' : ''}</i></div>`).join('')}<p class="tc-note">हे आवाज टिटवी फोनमध्येच तयार करतं — कोणाचंही गाणं कॉपी केलेलं नाही.</p>`);
+      openSheet(`<h3 class="tc-sh">${name ? '<span>' + esc(name) + '</span> <span>यांचा रिंगटोन</span>' : 'मुख्य रिंगटोन'}</h3>${Object.entries(RINGS).map(([k, t]) => `<div class="tc-ring${cur === k ? ' on' : ''}"><button class="pl" onclick="TC.ringPlay('${k}')" aria-label="ऐका"><img src="${IC('bell')}" alt="" /></button><b onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${t}</b><i onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${cur === k ? '✓' : ''}</i></div>`).join('')}<p class="tc-note">हे आवाज टिटवी फोनमध्येच तयार करतं — कोणाचंही गाणं कॉपी केलेलं नाही.</p>`);
     },
     ringPlay: playRing,
     ringSet: (name, k) => { if (name) D.ring[name] = k; else D.defRing = k; save(); playRing(k); if (name) openSheet(whoHtml(name)); else TC.ringSheet(''); },
@@ -400,7 +401,7 @@
       openSheet(`<h3 class="tc-sh">कॉल ठरवा</h3><input class="tc-in" id="tcST" maxlength="60" placeholder="कशाबद्दल? (उदा. घरगुती बैठक)" />
         <div class="tc-lbl">कोण कोण?</div><div class="tc-plist small">${ps.map((p) => `<label class="tc-prow">${avatar(p.name, 34)}<b>${esc(p.name)}</b><input type="checkbox" class="tc-pc" value="${esc(p.name)}" /></label>`).join('')}</div>
         <div class="tc-2"><label class="tc-t">दिवस<input type="date" id="tcSD" value="${ds}" /></label><label class="tc-t">वेळ<input type="time" id="tcSTm" value="${ts}" /></label></div>
-        <div class="tc-2"><label class="tc-t">प्रकार<select id="tcSK"><option value="audio">आवाज</option><option value="video">व्हिडिओ</option></select></label><label class="tc-t">आठवण<select id="tcSR"><option value="5">५ मि. आधी</option><option value="10" selected>१० मि. आधी</option><option value="30">३० मि. आधी</option></select></label></div>
+        <div class="tc-2"><label class="tc-t">प्रकार<select id="tcSK"><option value="audio">आवाज कॉल</option><option value="video">व्हिडिओ कॉल</option></select></label><label class="tc-t">आठवण<select id="tcSR"><option value="5">५ मि. आधी</option><option value="10" selected>१० मि. आधी</option><option value="30">३० मि. आधी</option></select></label></div>
         <label class="tc-sw"><input type="checkbox" id="tcSI" checked /><span></span>चॅटमध्ये निमंत्रण पाठवा</label>
         <button class="tc-cta wide" onclick="TC.schedSave()"><img src="${IC('sched')}" alt="" />कॉल ठरवा</button>`);
     },
@@ -433,7 +434,7 @@
     lflip: () => { lobby = lobby || { fx: 'none' }; lobby.facing = lobby.facing === 'user' ? 'environment' : 'user'; render(); },
     _state: () => ({ view, filter, call: call && { phase: call.phase, kind: call.kind }, D: JSON.parse(JSON.stringify(D)) })
   };
-  const inviteText = (s) => `📞 टिटवी कॉल ठरला: ${s.title}\n🗓️ ${new Date(s.at).toLocaleString('mr-IN', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}\n👥 ${s.people.join(', ')}\nटिटवीवर भेटूया! 🐦`;
+  const inviteText = (s) => `📞 टिटवी कॉल ठरला: ${s.title}\n🗓️ ${new Date(s.at).toLocaleString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}\n👥 ${s.people.join(', ')}\nटिटवीवर भेटूया! 🐦`;
   function inviteTo(s, who) {
     let n = 0;
     who.forEach((w) => { const p = person(w); if (p.chat && window.titviSendToChat && window.titviSendToChat(p.chat, inviteText(s))) n++; });

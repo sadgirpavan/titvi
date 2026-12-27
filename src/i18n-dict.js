@@ -95,6 +95,10 @@
   const CORE = /^([^\u0900-\u0963\u0971-\u097F]*)([\s\S]*?[\u0900-\u0963\u0971-\u097F])([^\u0900-\u0963\u0971-\u097F]*)$/;
   const EXTRA = { 'सगळे': 'All', 'पूर्वी': 'ago', 'ह': 'K', 'लाख व्ह्यूज': 'lakh views', 'व्ह्यूज': 'views' };
   const ATTRS = ['placeholder', 'title', 'aria-label'];
+  const LATIN = new Set(['en', 'es', 'fr', 'de', 'pt', 'it', 'id', 'tr', 'vi', 'sw']);
+  const INIT = {};
+  'अA आA इI ईI उU ऊU ऋR एE ऐA ओO औA कK खK गG घG ङN चC छC जJ झJ ञN टT ठT डD ढD णN तT थT दD धD नN पP फP बB भB मM यY रR लL ळL वV शS षS सS हH'.split(' ').forEach((p) => { INIT[p[0]] = p[1]; });
+  const ONE = /^[\u0904-\u0939\u0958-\u0961\u0972-\u097F][\u0900-\u0903\u093A-\u094F\u0955-\u0957]*$/;
   const lang = () => (window.getAppLang ? window.getAppLang() : 'mr');
   const norm = (s) => s.replace(/\s+/g, ' ').trim();
   const digits = (s) => s.replace(/[०-९]/g, (d) => String('०१२३४५६७८९'.indexOf(d)));
@@ -133,6 +137,7 @@
     const key = norm(raw);
     if (!key || !DEV.test(key)) return null;
     let out = dict[key] ?? mem[key];
+    if (out == null && ONE.test(key)) return LATIN.has(L) && INIT[key[0]] ? INIT[key[0]] : null; // नावाचं पहिलं अक्षर — इंग्रजी अक्षरात, भाषांतर नको
     if (out == null) {
       const m = key.match(CORE);
       if (m && m[1] + m[3]) { const v = dict[m[2]] ?? mem[m[2]]; if (v != null) out = m[1] + v + m[3]; }
