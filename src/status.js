@@ -112,7 +112,7 @@
   function layerHtml(L, i, edit, st) {
     const pos = `left:${L.x}%;top:${L.y}%;`;
     const sel = edit && S.ed && S.ed.sel === i ? ' sel' : '';
-    const common = `class="st-l st-l-${L.t}${sel}" data-i="${i}" style="${pos}${(L.scale || L.rot) ? 'transform:' + tfm(L) + ';' : ''}"`;
+    const common = `class="st-l st-l-${L.t}${sel}" data-i="${i}" style="${pos}${(L.scale || L.rot) ? 'transform:' + tfm(L) + ';' : ''}${L.opacity != null && L.opacity < 1 ? 'opacity:' + L.opacity + ';' : ''}"`;
     if (L.t === 'text') {
       const f = FONTS[L.font] || FONTS.bold; const neon = L.font === 'neon';
       const sh = L.shadow ? 'text-shadow:0 2px 10px rgba(0,0,0,.5);' : '';
@@ -148,7 +148,7 @@
   function stageHtml(st, edit) {
     let bg = '';
     const flipCss = st.flip ? 'transform:scaleX(-1);' : '';
-    const adj = st.adj || {}; const adjCss = `brightness(${adj.b || 100}%) contrast(${adj.c || 100}%) saturate(${adj.s || 100}%)`;
+    const adj = st.adj || {}; const adjCss = `brightness(${adj.b || 100}%) contrast(${adj.c || 100}%) saturate(${adj.s || 100}%) blur(${adj.z || 0}px)`;
     if (st.kind === 'photo') bg = st.mediaId ? `<img class="st-bgimg" data-media="${esc(st.mediaId)}" style="filter:${FILTERS[st.filter || 'none']} ${adjCss};${flipCss}" alt="">` : `<img class="st-bgimg" src="${esc(mediaSrc(st))}" style="filter:${FILTERS[st.filter || 'none']} ${adjCss};${flipCss}" alt="">`;
     if (st.kind === 'video') bg = `<video class="st-bgimg" id="stVid" playsinline ${edit ? 'muted' : ''} data-mid="${esc(st.mediaId || '')}" style="filter:${FILTERS[st.filter || 'none']}"></video>`;
     let center = '';
@@ -332,10 +332,10 @@
       <div class="st-row">${[['left', 'डावीकडे'], ['center', 'मध्ये'], ['right', 'उजवीकडे']].map(([a, l]) => `<button class="st-pill ${(L.align || 'center') === a ? 'on' : ''}" onclick="stAlign('${a}')">${l}</button>`).join('')}</div>
       <div class="st-row"><button class="st-pill ${L.shadow ? 'on' : ''}" onclick="stLayerSet('shadow',${L.shadow ? 0 : 1})">सावली</button><button class="st-pill ${L.box ? 'on' : ''}" onclick="stLayerSet('box','${L.box ? '' : 'rgba(255,255,255,.88)'}')">हायलाइट बॉक्स</button>
         <div class="st-mini"><small>आकार</small><input type="range" min="14" max="56" value="${L.size || 26}" oninput="stLayerSet('size',+this.value,1)" aria-label="अक्षरांचा आकार"></div>
-        <button class="st-pill" onclick="stEditText(${E.sel})">बदला</button><button class="st-pill" onclick="stDupLayer()">कॉपी</button><button class="st-pill red" onclick="stDelLayer()">${I('trash', 14)}</button></div>`;
-    else if (L) bottom = `<div class="st-row"><span class="st-hint">ओढून हलवा</span><div class="st-mini"><small>आकार</small><input type="range" min="0.6" max="1.8" step="0.05" value="${L.scale || 1}" oninput="stLayerSet('scale',+this.value,1)" aria-label="आकार"></div>${['poll', 'quiz', 'ask', 'count', 'loc', 'link'].includes(L.t) ? `<button class="st-pill" onclick="stEditSticker(${E.sel})">बदला</button>` : ''}<button class="st-pill red" onclick="stDelLayer()">${I('trash', 14)} काढा</button><button class="st-pill" onclick="stSel(null)">${I('check', 14)}</button></div>`;
+        <button class="st-pill" onclick="stEditText(${E.sel})">बदला</button><button class="st-pill" onclick="stDupLayer()">कॉपी</button><button class="st-pill" onclick="stZ(1)">पुढे आणा</button><button class="st-pill" onclick="stZ(-1)">मागे पाठवा</button><div class="st-mini"><small>पारदर्शकता</small><input type="range" min="20" max="100" value="${Math.round((L.opacity || 1) * 100)}" oninput="stLayerSet('opacity',this.value/100,1)" aria-label="पारदर्शकता"></div><button class="st-pill red" onclick="stDelLayer()">${I('trash', 14)}</button></div>`;
+    else if (L) bottom = `<div class="st-row"><span class="st-hint">ओढून हलवा</span><div class="st-mini"><small>आकार</small><input type="range" min="0.6" max="1.8" step="0.05" value="${L.scale || 1}" oninput="stLayerSet('scale',+this.value,1)" aria-label="आकार"></div>${['poll', 'quiz', 'ask', 'count', 'loc', 'link'].includes(L.t) ? `<button class="st-pill" onclick="stEditSticker(${E.sel})">बदला</button>` : ''}<button class="st-pill" onclick="stZ(1)">पुढे आणा</button><button class="st-pill" onclick="stZ(-1)">मागे पाठवा</button><div class="st-mini"><small>पारदर्शकता</small><input type="range" min="20" max="100" value="${Math.round((L.opacity || 1) * 100)}" oninput="stLayerSet('opacity',this.value/100,1)" aria-label="पारदर्शकता"></div><button class="st-pill red" onclick="stDelLayer()">${I('trash', 14)} काढा</button><button class="st-pill" onclick="stSel(null)">${I('check', 14)}</button></div>`;
     else {
-      if (st.kind === 'photo') bottom = `<div class="st-row"><button class="st-pill ${st.flip ? 'on' : ''}" onclick="stFlip()">आरसा फ्लिप</button></div><div class="st-row">${[['b', 'चमक'], ['c', 'कॉन्ट्रास्ट'], ['s', 'रंगत']].map(([k, l]) => `<div class="st-mini"><small>${l}</small><input type="range" min="50" max="150" value="${(st.adj || {})[k] || 100}" oninput="stAdj('${k}',+this.value)" aria-label="${l}"></div>`).join('')}</div><div class="st-filters">${Object.keys(FILTERS).map((k) => `<button class="${(st.filter || 'none') === k ? 'on' : ''}" onclick="stFilter('${k}')"><img src="${st.localUrl || st.img || ''}" ${!st.localUrl && st.mediaId ? `data-media="${esc(st.mediaId)}"` : ''} style="filter:${FILTERS[k]}" alt=""><span>${FNAME[k]}</span></button>`).join('')}</div>`;
+      if (st.kind === 'photo') bottom = `<div class="st-row"><button class="st-pill ${st.flip ? 'on' : ''}" onclick="stFlip()">आरसा फ्लिप</button></div><div class="st-row">${[['b', 'चमक'], ['c', 'कॉन्ट्रास्ट'], ['s', 'रंगत'], ['z', 'धूसरपणा']].map(([k, l]) => `<div class="st-mini"><small>${l}</small><input type="range" min="${k === 'z' ? 0 : 50}" max="${k === 'z' ? 12 : 150}" value="${(st.adj || {})[k] || (k === 'z' ? 0 : 100)}" oninput="stAdj('${k}',+this.value)" aria-label="${l}"></div>`).join('')}</div><div class="st-filters">${Object.keys(FILTERS).map((k) => `<button class="${(st.filter || 'none') === k ? 'on' : ''}" onclick="stFilter('${k}')"><img src="${st.localUrl || st.img || ''}" ${!st.localUrl && st.mediaId ? `data-media="${esc(st.mediaId)}"` : ''} style="filter:${FILTERS[k]}" alt=""><span>${FNAME[k]}</span></button>`).join('')}</div>`;
       if (st.kind === 'video') bottom = videoTools(st);
       if (st.kind === 'text') bottom = `<div class="st-bgs">${TBG.map((g) => `<button class="${st.bg === g ? 'on' : ''}" style="background:${g}" onclick="stBg('${g}')" aria-label="पार्श्वभूमी"></button>`).join('')}<button class="st-bgimgb" onclick="stAI('bg')">${I('spark', 16)}</button></div>`;
       if (st.kind === 'rate') bottom = `<button class="st-done" onclick="stTplRate(1)">${I('trend', 16)} दर बदला</button>`;
@@ -381,6 +381,8 @@
   const tfm = (L) => (L.scale || L.rot) ? `translate(-50%,-50%) scale(${L.scale || 1}) rotate(${L.rot || 0}deg)` : '';
   function applyScale(el, L) { if (el && (L.scale || L.rot)) el.style.transform = tfm(L); }
   window.stDelLayer = () => stDelLayerI(S.ed.sel);
+  // लेयर वर/खाली (फ्रंट/बॅक)
+  window.stZ = (d) => { const st = ED(); const i = S.ed.sel; const j = i + d; if (i == null || j < 0 || j >= st.layers.length) return; [st.layers[i], st.layers[j]] = [st.layers[j], st.layers[i]]; S.ed.sel = j; render(); };
   function stDelLayerI(i) { ED().layers.splice(i, 1); S.ed.sel = null; render(); }
   window.stSel = (i) => { S.ed.sel = i; render(); };
   window.stDraw = () => { S.ed.mode = S.ed.mode === 'draw' ? 'move' : 'draw'; S.ed.sel = null; render(); };
@@ -392,7 +394,7 @@
   // फोटो आडवा फ्लिप (आरसा)
   window.stFlip = () => { const st = ED(); st.flip = !st.flip; render(); };
   // फोटोची चमक / कॉन्ट्रास्ट / रंगत (५०–१५०%)
-  window.stAdj = (k, v) => { const st = ED(); st.adj = st.adj || {}; st.adj[k] = v; const img = document.querySelector('#stStage .st-bgimg'); if (img) { const a = st.adj; img.style.filter = `${FILTERS[st.filter || 'none']} brightness(${a.b || 100}%) contrast(${a.c || 100}%) saturate(${a.s || 100}%)`; } };
+  window.stAdj = (k, v) => { const st = ED(); st.adj = st.adj || {}; st.adj[k] = v; const img = document.querySelector('#stStage .st-bgimg'); if (img) { const a = st.adj; img.style.filter = `${FILTERS[st.filter || 'none']} brightness(${a.b || 100}%) contrast(${a.c || 100}%) saturate(${a.s || 100}%) blur(${a.z || 0}px)`; } };
   // मजकूर डावीकडे / मध्ये / उजवीकडे
   window.stAlign = (a) => { const L = ED().layers[S.ed.sel]; if (!L) return; L.align = a; render(); };
   window.stFilter = (k) => { ED().filter = k; render(); };
