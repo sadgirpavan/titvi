@@ -5,9 +5,8 @@ import os, hashlib
 # मूळ कोड src/ मध्ये; ॲपला फक्त www/titvi.bundle.js लागते (www मध्ये फक्त ॲपच्या फाइल्स).
 S = os.path.join(os.path.dirname(__file__), '..', 'src')
 W = os.path.join(os.path.dirname(__file__), '..', 'www')
-# टिटवी लुडो सध्या ॲपमधून काढला आहे — नंतर जोडताना: 'ludo.js' (src/later/) 'games.js' नंतर टाका व src/later/ludo.css style.css मध्ये जोडा
 FILES = ['utils.js', 'pinsafe.js', 'i18n.js', 'i18n-en.js', 'i18n-dict.js', 'settings.js', 'attach.js', 'translate.js', 'chats.js', 'groups.js', 'status.js',
-         'calls.js', 'profile.js', 'posts-data.js', 'posts.js', 'posts-make.js', 'posts-more.js', 'music.js', 'music-views.js', 'music-more.js', 'library.js', 'lib-reader.js', 'lib-study.js', 'lib-audio.js', 'channels.js', 'video-data.js', 'video.js', 'video-learn.js', 'video-more.js', 'video-ent.js', 'news-data.js', 'news.js', 'news-paper.js', 'news-more.js', 'games.js', 'reels.js', 'ai.js', 'tophub.js', 'nav.js', 'app.js', 'notify.js']
+         'calls.js', 'profile.js', 'posts-data.js', 'posts.js', 'posts-make.js', 'posts-more.js', 'music.js', 'music-views.js', 'music-more.js', 'library.js', 'lib-reader.js', 'lib-study.js', 'lib-audio.js', 'channels.js', 'video-data.js', 'video.js', 'video-learn.js', 'video-more.js', 'video-ent.js', 'news-data.js', 'news.js', 'news-paper.js', 'news-more.js', 'games.js', 'ludo.js', 'reels.js', 'ai.js', 'tophub.js', 'nav.js', 'app.js', 'notify.js']
 parts = []
 for f in FILES:
     src = open(os.path.join(S, f), encoding='utf-8').read()
