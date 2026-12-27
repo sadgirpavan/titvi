@@ -68,7 +68,7 @@ window.openTab = function openTab(tabName) {
 
   document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full', 'ps-full', 'gm-full', 'rl-full', 'tc-full-on');
   // षटकोनी बटणे फक्त Chats (होम) वर; Groups/Status/Calls/Games वर लपवा
-  document.body.classList.toggle('hub-off', ['groups', 'status', 'calls', 'gems'].includes(safeTab));
+  document.body.classList.toggle('hub-off', ['groups', 'status', 'calls', 'gems', 'profile', 'ai'].includes(safeTab));
   const view = document.getElementById('mainView');
   if (!view) return;
 

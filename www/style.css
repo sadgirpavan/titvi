@@ -5124,9 +5124,9 @@ body.theme-dark .tc-miss { background: linear-gradient(135deg, #3b0d1c, #4c0519)
 .tc-favs::-webkit-scrollbar { display: none; }
 .tc-fav { position: relative; border: none; background: none; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; flex: none; width: 64px; }
 .tc-fav span:last-child { font-size: 12px; font-weight: 600; max-width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tc-fav .st { position: absolute; top: 38px; right: 0; width: 24px; height: 24px; }
+.tc-fav .st { position: absolute; top: 32px; right: 4px; width: 22px; height: 22px; }
 .tc-fav.add .tc-av { background: var(--soft); border: 1.5px dashed var(--line); }
-.tc-fav.add .tc-av img { width: 36px; height: 36px; }
+.tc-fav.add .tc-av img { width: 32px; height: 32px; }
 .tc-av { border-radius: 50%; overflow: hidden; display: grid; place-items: center; color: #fff; font-weight: 800; flex: none; }
 .tc-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tc-gav { position: relative; flex: none; display: block; }
@@ -5320,3 +5320,101 @@ body.hub-off .top-nav { display: none !important; }
 .grp-wrap[data-view="directory"] .chn-info .m { font-size: 11.5px; line-height: 1.35; }
 .grp-wrap[data-view="directory"] .chn-info .m.last { margin-top: 0; }
 .grp-wrap[data-view="directory"] .chn-follow { padding: 5px 10px; font-size: 11.5px; }
+
+/* ===== कमी जागा — सर्व पाने (Status, Games, Library, Music, News, Settings, Chats, Calls) ===== */
+/* Chats */
+#mainView .chat-row-card { margin-bottom: 6px !important; padding: 7px 10px !important; }
+/* Status */
+#mainView .st-top { padding: 6px 4px 4px !important; }
+#mainView .st-ttl b { font-size: 24px !important; line-height: 1.2 !important; }
+#mainView .st-fpill { height: 30px !important; padding: 0 10px !important; font-size: 12.5px !important; }
+#mainView .st-ib.round { width: 36px !important; height: 36px !important; }
+#mainView .st-mycard2 { padding: 9px 12px !important; gap: 10px !important; }
+#mainView .st-myav2 { width: 52px !important; height: 52px !important; }
+#mainView .st-myav2 img { width: 100% !important; height: 100% !important; }
+#mainView .st-myav2 i { width: 18px !important; height: 18px !important; }
+#mainView .st-myt b { font-size: 17px !important; }
+#mainView .st-myt small { font-size: 12px !important; }
+#mainView .st-plus { width: 40px !important; height: 40px !important; }
+#mainView .st-sec2 { padding: 10px 8px 6px !important; }
+#mainView .st-row2 { padding: 6px 6px !important; gap: 10px !important; }
+#mainView .st-av { width: 48px !important; height: 48px !important; }
+#mainView .st-av img { width: 100% !important; height: 100% !important; }
+#mainView .st-rt b { font-size: 15.5px !important; }
+#mainView .st-rt small { font-size: 12.5px !important; }
+#mainView .st-morebtn { height: 40px !important; }
+/* Games */
+#mainView .gh-head { padding: 8px 12px !important; gap: 10px !important; border-radius: 20px !important; }
+#mainView .gh-head .hi { width: 48px !important; height: 48px !important; border-radius: 16px !important; }
+#mainView .gh-head .hi .gh-i { width: 38px !important; height: 38px !important; }
+#mainView .gh-head b { font-size: 19px !important; }
+#mainView .gh-head small { font-size: 12px !important; }
+#mainView .gh-empty { padding: 12px 14px 16px !important; gap: 6px !important; border-radius: 24px !important; }
+#mainView .gh-art { transform: scale(.68); transform-origin: 50% 0; margin-bottom: -44px !important; }
+#mainView .gh-empty b { font-size: 21px !important; }
+#mainView .gh-empty p { font-size: 13px !important; line-height: 1.45 !important; }
+/* Library */
+#mainView .lb-htop { padding: 8px 14px 4px !important; }
+#mainView .lb-tt h1 { font-size: 19px !important; }
+#mainView .lb-grad { height: 34px !important; }
+#mainView .lb-search { height: 40px !important; }
+#mainView .lb-chips { padding: 4px 14px 6px !important; }
+#mainView .lb-chip { height: 32px !important; font-size: 12.5px !important; }
+#mainView .lb-sec { padding: 10px 16px 6px !important; }
+#mainView .lb-pinempty { padding: 8px 12px !important; }
+#mainView .lb-fold { display: grid !important; grid-template-columns: 46px minmax(0, 1fr); column-gap: 8px; align-items: center; min-height: 0 !important; padding: 8px 10px !important; border-radius: 16px !important; }
+#mainView .lb-fold .lb-ill { grid-row: 1 / span 2; width: 46px !important; height: 42px !important; object-fit: contain; }
+#mainView .lb-fold b { grid-column: 2; align-self: end; font-size: 14px !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mainView .lb-fold small { grid-column: 2; align-self: start; padding-right: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px !important; }
+#mainView .lb-fold .lb-upr { display: none !important; }
+#mainView .lb-tool { padding: 8px !important; min-height: 0 !important; }
+#mainView .lb-store { padding: 8px 12px !important; }
+/* Music */
+#mainView .mu-top { padding: 8px 14px 4px !important; }
+#mainView .mu-hello { padding: 4px 16px 2px !important; }
+#mainView .mu-hello h2 { font-size: 21px !important; margin: 4px 0 2px !important; }
+#mainView .mu-hello p { font-size: 12.5px !important; margin: 0 !important; }
+#mainView .mu-srow { padding: 8px 16px 2px !important; }
+#mainView .mu-sbar { height: 44px !important; }
+#mainView .mu-auto { padding: 8px 10px !important; }
+#mainView .mu-auto > span .mu-i { width: 48px !important; height: 48px !important; }
+#mainView .mu-auto b { font-size: 16px !important; }
+#mainView .mu-auto .mu-ib, #mainView .mu-auto .mu-ib .mu-i { width: 44px !important; height: 44px !important; }
+#mainView .mu-sec { padding: 14px 16px 8px !important; }
+#mainView .mu-g { height: 96px !important; border-radius: 18px !important; }
+#mainView .mu-g > img { width: 86px !important; height: 96px !important; }
+#mainView .mu-gt { top: 9px !important; left: 11px !important; }
+#mainView .mu-gt b { font-size: 18px !important; }
+#mainView .mu-gs { bottom: 8px !important; left: 11px !important; font-size: 11px !important; }
+#mainView .mu-garr { width: 24px !important; height: 24px !important; right: 7px !important; bottom: 7px !important; }
+#mainView .mu-fc { padding: 8px 4px 9px !important; }
+#mainView .mu-fc .mu-i { width: 44px !important; height: 44px !important; }
+/* News */
+#mainView .nw-top { padding: 8px 14px 4px !important; }
+#mainView .nw-hname { font-size: 32px !important; }
+#mainView .nw-lead { padding: 8px 0 10px !important; }
+#mainView .nw-lh { font-size: 20px !important; }
+#mainView .nw-cta { height: 44px !important; font-size: 14px !important; }
+#mainView .nw-ghost { height: 40px !important; }
+#mainView .nw-hcols { padding: 8px 0 !important; }
+/* Settings / profile */
+
+#mainView .profile-hero { padding: 10px 12px !important; margin-bottom: 8px !important; }
+#mainView .profile-hero-ava { width: 52px !important; height: 52px !important; }
+#mainView .profile-hero-ava img { width: 100% !important; height: 100% !important; }
+#mainView .profile-hero-name { font-size: 16px !important; }
+#mainView .search-pill-box { margin-bottom: 8px !important; }
+#mainView .set-row { padding: 7px 0 !important; }
+#mainView .set-ic { width: 34px !important; height: 34px !important; font-size: 17px !important; }
+/* Calls */
+.tc-wrap .tc-row { padding: 6px 7px 6px 8px; margin-bottom: 6px; gap: 10px; }
+.tc-wrap .tc-mini { width: 38px; height: 38px; }
+.tc-wrap .tc-mini img { width: 27px; height: 27px; }
+.tc-wrap .tc-miss { padding: 7px 10px; margin-bottom: 8px; border-radius: 16px; }
+.tc-wrap .tc-miss img { width: 34px; height: 34px; }
+.tc-wrap .tc-sec { margin: 10px 2px 6px; }
+.tc-wrap .tc-day { margin: 8px 4px 4px; }
+.tc-wrap .tc-stats { padding: 10px; margin-top: 10px; }
+.tc-wrap .tc-sth img { width: 36px; height: 36px; }
+.tc-wrap .tc-bars { height: 58px; margin-top: 6px; }
+.tc-wrap .tc-favs { gap: 10px; }

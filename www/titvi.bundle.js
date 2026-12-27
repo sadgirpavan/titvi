@@ -4082,7 +4082,7 @@ window.translateText = async function translateText(text, lang) {
       const dl = dayLabel(c.at); if (dl !== lastDay) { list += `<div class="tc-day">${dl}</div>`; lastDay = dl; }
       const d = DIR[c.dir] || DIR.out;
       list += `<div class="tc-row ${c.dir === 'missed' ? 'miss' : ''}" onclick="TC.who('${esc(c.id)}')">
-        ${c.kind === 'group' ? groupAv(c.members || [], 46) : avatar(c.name, 46)}
+        ${c.kind === 'group' ? groupAv(c.members || [], 42) : avatar(c.name, 42)}
         <div class="tc-rmain"><b>${esc(c.name)}${c.n > 1 ? ` <em>(${MR(c.n)})</em>` : ''}</b>
           <span><i class="tc-dir ${d[2]}">${d[1]}</i><em>${d[0]}</em> • <em>${KIND[c.kind] || ''}</em>${c.failed ? ' • <em>जोडला नाही</em>' : c.dur ? ' • ' + dur(c.dur) : ''}</span></div>
         <small class="tc-time">${clock(c.at)}</small>
@@ -4102,8 +4102,8 @@ window.translateText = async function translateText(text, lang) {
       ${missedNew ? `<div class="tc-miss" onclick="TC.filter('missed')"><img src="${IC('missed')}" alt="" /><div><b>${MR(missedNew)} मिस्ड कॉल</b><small>टॅप करून पाहा आणि परत कॉल करा</small></div><span>पाहा ›</span></div>` : ''}
       ${up.length ? `<div class="tc-sec"><b>पुढचे कॉल आणि आठवणी</b></div><div class="tc-ups">${up.map(upHtml).join('')}</div>` : ''}
       <div class="tc-sec"><b>आवडते</b><small>एका टॅपवर कॉल</small></div>
-      <div class="tc-favs">${favs.map((n) => `<button class="tc-fav" onclick="TC.whoName('${esc(n)}')">${avatar(n, 58)}<img class="st" src="${IC('star')}" alt="" /><span>${esc(n.split(' ')[0])}</span></button>`).join('')}
-        <button class="tc-fav add" onclick="TC.favAdd()"><span class="tc-av" style="width:58px;height:58px"><img src="${IC('adduser')}" alt="" /></span><span>जोडा</span></button></div>
+      <div class="tc-favs">${favs.map((n) => `<button class="tc-fav" onclick="TC.whoName('${esc(n)}')">${avatar(n, 50)}<img class="st" src="${IC('star')}" alt="" /><span>${esc(n.split(' ')[0])}</span></button>`).join('')}
+        <button class="tc-fav add" onclick="TC.favAdd()"><span class="tc-av" style="width:50px;height:50px"><img src="${IC('adduser')}" alt="" /></span><span>जोडा</span></button></div>
       <div class="tc-chips">${chips}</div>
       <div class="tc-list">${list || `<div class="tc-empty"><img src="${IC('phone')}" alt="" /><b>${q ? 'काही सापडलं नाही' : 'इथे अजून कॉल नाहीत'}</b></div>`}</div>
       ${statsHtml()}
@@ -4118,7 +4118,7 @@ window.translateText = async function translateText(text, lang) {
     const by = {}; wk.forEach((c) => { by[c.name] = (by[c.name] || 0) + c.dur; });
     const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
     return `<div class="tc-stats"><div class="tc-sth"><img src="${IC('stats')}" alt="" /><div><b>या आठवड्यात ${total ? dur(total) : '— '} बोललात</b><small>${top ? 'सगळ्यात जास्त: ' + esc(top[0]) : 'अजून कॉल नाहीत'}</small></div></div>
-      <div class="tc-bars">${days.map((d) => `<div><i style="height:${Math.max(4, d.v / max * 64)}px"></i><span>${new Date(d.a).toLocaleDateString(LOC(), { weekday: 'narrow' })}</span></div>`).join('')}</div></div>`;
+      <div class="tc-bars">${days.map((d) => `<div><i style="height:${Math.max(4, d.v / max * 40)}px"></i><span>${new Date(d.a).toLocaleDateString(LOC(), { weekday: 'narrow' })}</span></div>`).join('')}</div></div>`;
   }
   function upcoming() {
     const t = Date.now() - 30 * MIN;
@@ -13438,7 +13438,7 @@ window.openTab = function openTab(tabName) {
 
   document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full', 'ps-full', 'gm-full', 'rl-full', 'tc-full-on');
   // षटकोनी बटणे फक्त Chats (होम) वर; Groups/Status/Calls/Games वर लपवा
-  document.body.classList.toggle('hub-off', ['groups', 'status', 'calls', 'gems'].includes(safeTab));
+  document.body.classList.toggle('hub-off', ['groups', 'status', 'calls', 'gems', 'profile', 'ai'].includes(safeTab));
   const view = document.getElementById('mainView');
   if (!view) return;
 
