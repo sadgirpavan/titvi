@@ -223,6 +223,9 @@
       if (inp.value === pinOf()) { el.remove(); onOk && onOk(); }
       else { el.querySelector('.app-lock-err').textContent = 'PIN चुकीचा आहे'; inp.value = ''; if (navigator.vibrate) navigator.vibrate(120); }
     });
+    const fg = document.createElement('button'); fg.className = 'app-lock-cancel'; fg.textContent = 'PIN विसरलात?';
+    fg.onclick = () => window.TitviPin && window.TitviPin.forgot(() => { el.remove(); onOk && onOk(); });
+    el.querySelector('.app-lock-box').appendChild(fg);
     if (onOk && title) {
       const c = document.createElement('button'); c.className = 'app-lock-cancel'; c.textContent = 'रद्द करा';
       c.onclick = () => el.remove(); el.querySelector('.app-lock-box').appendChild(c);
@@ -251,6 +254,7 @@
       if (v === null) return; localStorage.setItem('titvi_contact_v1', v.trim()); rerender();
     },
     changePin: () => window.changeChatPin && window.changeChatPin(),
+    pinQuestion: () => window.TitviPin && window.TitviPin.ask('खात्री करण्यासाठी PIN', () => window.TitviPin.question(() => rerender && rerender())),
     openVault: () => lockScreen(() => { vaultOpen = true; window.openTab && window.openTab('chats'); setTimeout(() => window.chatRevealHidden && window.chatRevealHidden(), 80); }, 'लपवलेले चॅट'),
     safetyCheck: () => {
       const tips = [];
@@ -425,6 +429,7 @@
       X('openVault', '🔐 लपवलेले चॅट', 'PIN टाकून उघडा • चॅटवर बोट दाबून ठेवा → लपवा'),
       T('bioUnlock', 'फिंगरप्रिंट / फेस अनलॉक', 'ॲप लॉक उघडताना बोट लावा (PIN ऐवजी)'),
       X('changePin', 'PIN / पासवर्ड बदला', 'सध्या ••••'),
+      X('pinQuestion', 'सुरक्षा प्रश्न (PIN विसरल्यास)', window.TitviPin && window.TitviPin.hasRec() ? 'ठेवला आहे ✓ — बदलण्यासाठी दाबा' : 'ठेवा — PIN विसरल्यास चॅट न गमावता नवीन PIN'),
       T('twoStep', 'दोन टप्प्यांची पडताळणी', '', true),
       X('sessions', 'विश्वासू डिव्हाइस', ''),
       T('loginAlert', 'लॉगिन अलर्ट', '', true),

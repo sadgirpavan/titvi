@@ -160,33 +160,91 @@
   };
   window.chatRowTap = (id) => { if (lpFired) { lpFired = false; return; } window.openChatThread(id); };
   const crClose = () => document.getElementById('crSheet')?.remove();
+  const isMuted = (c) => c.muted === true || (c.mutedUntil || 0) > Date.now();
+  const DIS = { 0: 'बंद', 864e5: '२४ तास', 6048e5: '७ दिवस', 7776e6: '९० दिवस' };
+  const msgTime = (m) => m.at || +((/^m_(\d{12,})/.exec(m.id || '') || [])[1] || 0);
+  // गायब होणारे मेसेज: वेळ संपलेले काढा (चालू केल्यानंतरचे मेसेजच)
+  function prune() {
+    let ch = false; const now = Date.now();
+    chats.forEach((c) => { const d = c.disappear; if (!d || !d.ms) return; const n = c.messages.length;
+      c.messages = c.messages.filter((m) => { const t = msgTime(m); return !(t && t >= d.since && now - t > d.ms); }); if (c.messages.length !== n) ch = true; });
+    if (ch) saveChats();
+  }
+  // उत्तर द्यायची आठवण (ॲप उघडं असताना)
+  setInterval(() => {
+    let ch = false;
+    chats.forEach((c) => { if (c.remindAt && c.remindAt <= Date.now()) { c.remindAt = 0; ch = true; tst(`⏰ ${c.nick || c.name} यांना उत्तर द्यायचं आहे`); } });
+    if (ch) { saveChats(); if (document.querySelector('#mainView .chat-row-card')) window.renderChatsModule(); }
+  }, 30000);
+  const shown = (c) => c.nick || c.name;
   window.chatRowMenu = (id) => {
     const c = chats.find((x) => x.id === id); if (!c) return;
     const open = !c.locked || unlockedIds.has(id);
-    const row = (ic, t, fn, cls = '') => `<button class="cr-row ${cls}" onclick="${fn}"><img src="./img/${ic}.webp" alt="" /><span>${t}</span></button>`;
+    const row = (ic, t, fn, cls = '', sub = '') => `<button class="cr-row ${cls}" onclick="${fn}"><img src="./img/${ic}.webp" alt="" /><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+    const q = (ic, t, fn, on) => `<button class="cr-q${on ? ' on' : ''}" onclick="${fn}"><span><img src="./img/${ic}.webp" alt="" /></span><small>${t}</small></button>`;
+    const A = (a) => `window.chatRowAct('${id}','${a}')`;
+    const muteSub = c.mutedUntil > Date.now() && c.mutedUntil < 9e15 ? 'पर्यंत: ' + new Date(c.mutedUntil).toLocaleString('mr-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
     crClose();
     document.body.insertAdjacentHTML('beforeend', `<div class="cr-bg" id="crSheet" onclick="if(event.target===this)this.remove()"><div class="cr-sheet">
       <i class="cr-grab"></i>
-      <div class="cr-head">${c.avatar && /^\.\/img\/[\w-]+\.png$/.test(c.avatar) ? `<img src="${c.avatar}" alt="" />` : `<span>${c.group ? '👥' : U(c.initials || c.name.charAt(0))}</span>`}<b>${c.locked ? '🔒 ' : ''}${U(c.name)}</b></div>
-      ${row('vd/g_pin', c.pinned ? 'पिन काढा' : 'सगळ्यात वर पिन करा', `window.chatRowAct('${id}','pin')`)}
-      ${open ? row('nw/b_check', c.unread > 0 ? 'वाचलं म्हणून खूण करा' : 'न वाचलेलं म्हणून खूण करा', `window.chatRowAct('${id}','read')`) : ''}
-      ${row('cl/cl_bell', c.muted ? 'सूचना पुन्हा चालू करा' : 'सूचना बंद करा (म्यूट)', `window.chatRowAct('${id}','mute')`)}
-      ${row('cl/cl_star', c.starred ? 'Star काढा' : 'Star करा', `window.chatRowAct('${id}','star')`)}
-      ${c.hidden ? '' : row('nw/n_archive', c.archived ? 'आर्काइवमधून बाहेर काढा' : 'आर्काइव करा', `window.chatRowAct('${id}','arch')`)}
-      ${row('rl/rl_lock', c.locked ? 'चॅट लॉक काढा' : 'चॅट लॉक करा (PIN)', `window.chatRowAct('${id}','lock')`)}
-      ${row('rl/rl_eyeoff', c.hidden ? 'लपवलेला चॅट पुन्हा दाखवा' : 'चॅट लपवा (हाईड)', `window.chatRowAct('${id}','hide')`)}
-      ${open && !c.group ? `<div class="cr-two">${row('cl/cl_phone', 'कॉल', `window.chatRowAct('${id}','audio')`)}${row('cl/cl_video', 'व्हिडिओ', `window.chatRowAct('${id}','video')`)}</div>` : ''}
-      ${row('rl/rl_trash', 'चॅट काढून टाका', `window.chatRowAct('${id}','del')`, 'danger')}
+      <div class="cr-head">${c.avatar && /^\.\/img\/[\w-]+\.png$/.test(c.avatar) ? `<img src="${c.avatar}" alt="" />` : `<span>${c.group ? '👥' : U(c.initials || c.name.charAt(0))}</span>`}<b>${c.locked ? '🔒 ' : ''}${U(shown(c))}</b>${c.nick ? `<small>${U(c.name)}</small>` : ''}</div>
+      <div class="cr-qs">
+        ${q('vd/g_pin', c.pinned ? 'पिन काढा' : 'पिन', A('pin'), c.pinned)}
+        ${q('cl/cl_bell', isMuted(c) ? 'आवाज चालू' : 'म्यूट', A('mute'), isMuted(c))}
+        ${q('cl/cl_star', c.starred ? 'Star काढा' : 'Star', A('star'), c.starred)}
+        ${c.hidden ? '' : q('nw/n_archive', c.archived ? 'बाहेर काढा' : 'आर्काइव', A('arch'), c.archived)}
+        ${open && !c.group && !c.blocked ? q('cl/cl_phone', 'कॉल', A('audio')) + q('cl/cl_video', 'व्हिडिओ', A('video')) : ''}
+      </div>
+      <div class="cr-list">
+      ${open ? row('nw/b_check', c.unread > 0 ? 'वाचलं म्हणून खूण करा' : 'न वाचलेलं म्हणून खूण करा', A('read')) : ''}
+      ${open ? row('gm/b_clock', 'गायब होणारे मेसेज', A('dis'), '', DIS[(c.disappear && c.disappear.ms) || 0] || 'बंद') : ''}
+      ${row('rl/rl_pencil', c.nick ? 'टोपणनाव बदला / काढा' : 'टोपणनाव ठेवा', A('nick'), '', c.nick ? U(c.nick) : 'फक्त तुम्हाला दिसेल')}
+      ${row('cl/cl_alarm', c.remindAt ? 'उत्तराची आठवण काढा' : 'उत्तर द्यायची आठवण', A('remind'), '', c.remindAt ? new Date(c.remindAt).toLocaleString('mr-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '')}
+      ${row('rl/rl_lock', c.locked ? 'चॅट लॉक काढा' : 'चॅट लॉक करा (PIN)', A('lock'))}
+      ${row('rl/rl_eyeoff', c.hidden ? 'लपवलेला चॅट पुन्हा दाखवा' : 'चॅट लपवा (हाईड)', A('hide'))}
+      ${row('rl/rl_share', 'चॅट एक्सपोर्ट / शेअर', A('export'))}
+      ${row('rl/rl_wand', 'सगळे मेसेज साफ करा', A('clear'), '', 'चॅट यादीत राहील')}
+      ${c.group ? '' : row('cl/cl_block', c.blocked ? 'अनब्लॉक करा' : 'ब्लॉक करा', A('block'), c.blocked ? '' : 'danger')}
+      ${row('rl/rl_trash', 'चॅट काढून टाका', A('del'), 'danger')}
+      </div>
     </div></div>`);
   };
-  window.chatRowAct = (id, act) => {
+  function subSheet(title, opts) {
+    crClose();
+    document.body.insertAdjacentHTML('beforeend', `<div class="cr-bg" id="crSheet" onclick="if(event.target===this)this.remove()"><div class="cr-sheet"><i class="cr-grab"></i><div class="cr-head"><b>${title}</b></div>
+      ${opts.map(([t, fn, on]) => `<button class="cr-row${on ? ' sel' : ''}" onclick="${fn}"><span>${t}</span>${on ? '<i class="cr-tick">✓</i>' : ''}</button>`).join('')}</div></div>`);
+  }
+  const needOpen = (c, id, fn, why) => (c.locked && !unlockedIds.has(id) ? askPin(why, () => { unlockedIds.add(id); fn(); }) : fn());
+  window.chatRowAct = (id, act, val) => {
     const c = chats.find((x) => x.id === id); if (!c) return crClose();
+    const A = (a, v) => `window.chatRowAct('${id}','${a}',${JSON.stringify(v)})`;
+    const done = () => { saveChats(); window.renderChatsModule(); };
     crClose();
     if (act === 'pin') { if (!c.pinned && chats.filter((x) => x.pinned).length >= 3) { alert('जास्तीत जास्त ३ चॅट पिन करता येतात'); return; } c.pinned = !c.pinned; }
     else if (act === 'read') c.unread = c.unread > 0 ? 0 : 1;
-    else if (act === 'mute') c.muted = !c.muted;
+    else if (act === 'mute') {
+      if (isMuted(c)) { c.muted = false; c.mutedUntil = 0; tst('🔔 सूचना पुन्हा चालू'); }
+      else return subSheet('किती वेळ म्यूट करायचं?', [['८ तास', A('muteFor', 8 * 36e5)], ['१ आठवडा', A('muteFor', 6048e5)], ['नेहमी', A('muteFor', 9e15)]]);
+    }
+    else if (act === 'muteFor') { c.muted = false; c.mutedUntil = val >= 9e15 ? 9e15 : Date.now() + val; tst('🔕 म्यूट केलं'); }
     else if (act === 'star') c.starred = !c.starred;
     else if (act === 'audio' || act === 'video') { window.titviCallCall && window.titviCallCall(c.name, act); return; }
+    else if (act === 'dis') { const cur = (c.disappear && c.disappear.ms) || 0; return subSheet('गायब होणारे मेसेज — नवीन मेसेज किती वेळाने आपोआप जातील?', Object.entries(DIS).map(([ms, t]) => [t, A('disSet', +ms), +ms === cur])); }
+    else if (act === 'disSet') { c.disappear = val ? { ms: val, since: Date.now() } : null; tst(val ? `⏳ आतापासूनचे मेसेज ${DIS[val]}नी आपोआप जातील` : 'गायब होणारे मेसेज बंद'); }
+    else if (act === 'nick') { const v = prompt(`"${c.name}" यांचं टोपणनाव (फक्त तुम्हाला दिसेल). काढायचं असेल तर रिकामं ठेवा:`, c.nick || ''); if (v === null) return; c.nick = v.trim().slice(0, 40); }
+    else if (act === 'remind') {
+      if (c.remindAt) { c.remindAt = 0; tst('आठवण काढली'); }
+      else { const t = new Date(), eve = new Date(t); eve.setHours(19, 0, 0, 0); if (eve <= t) eve.setDate(eve.getDate() + 1); const mor = new Date(t); mor.setDate(mor.getDate() + 1); mor.setHours(9, 0, 0, 0);
+        return subSheet('केव्हा आठवण करून द्यायची?', [['१ तासाने', A('remindAt', Date.now() + 36e5)], ['३ तासांनी', A('remindAt', Date.now() + 3 * 36e5)], ['संध्याकाळी ७ वाजता', A('remindAt', eve.getTime())], ['उद्या सकाळी ९ वाजता', A('remindAt', mor.getTime())]]); }
+    }
+    else if (act === 'remindAt') { c.remindAt = val; tst('⏰ आठवण ठेवली (ॲप उघडं असताना दिसेल)'); }
+    else if (act === 'export') return needOpen(c, id, async () => {
+      const txt = `टिटवी चॅट — ${c.name}\n\n` + c.messages.map((m) => `${m.time || ''} ${m.from === 'me' ? 'मी' : c.name}: ${m.text || (window.titviMsgPreview ? window.titviMsgPreview(m) : '')}`).join('\n');
+      try { if (navigator.share) { await navigator.share({ title: 'टिटवी चॅट — ' + c.name, text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(txt); tst('📋 पूर्ण चॅट कॉपी झाला — कुठेही पेस्ट करा'); } catch (e) { alert('शेअर/कॉपी झालं नाही'); }
+    }, 'चॅट शेअर करण्यासाठी PIN');
+    else if (act === 'clear') return needOpen(c, id, () => { if (!confirm(`"${c.name}" मधले सगळे मेसेज साफ करायचे? चॅट यादीत राहील.`)) return; c.messages = []; c.unread = 0; done(); tst('🧹 मेसेज साफ केले'); }, 'मेसेज साफ करण्यासाठी PIN');
+    else if (act === 'block') { if (!c.blocked && !confirm(`"${c.name}" यांना ब्लॉक करायचं? त्यांचे मेसेज व कॉल येणार नाहीत.`)) return; c.blocked = !c.blocked; tst(c.blocked ? '🚫 ब्लॉक केलं' : 'अनब्लॉक केलं'); }
     else if (act === 'arch') { c.archived = !c.archived; if (c.archived) c.pinned = false; tst(c.archived ? '📦 आर्काइव केला — वर "आर्काइव केलेले" मध्ये दिसेल' : 'चॅट पुन्हा यादीत आला'); }
     else if (act === 'lock') {
       if (!c.locked) return withOwnPin(() => { c.locked = true; unlockedIds.delete(id); saveChats(); window.renderChatsModule(); tst('🔒 चॅट लॉक झाला — उघडताना PIN लागेल'); });
@@ -207,25 +265,9 @@
   window.chatShowArchived = (on) => { showArchived = !!on; window.renderChatsModule(); };
   window.chatArchBack = () => { if (showArchived && document.querySelector('.cr-arch.back')) { showArchived = false; window.renderChatsModule(); return true; } return false; };
   const tst = (m) => (window.titviToast ? window.titviToast(m) : alert(m));
-  // PIN विचारणारी छोटी खिडकी (टाकलेले अंक दिसत नाहीत)
-  function pinSheet(title, sub, cb) {
-    crClose();
-    document.body.insertAdjacentHTML('beforeend', `<div class="cr-bg" id="crSheet" onclick="if(event.target===this)this.remove()"><div class="cr-sheet">
-      <i class="cr-grab"></i><div class="cr-pin"><img src="./img/rl/rl_lock.webp" alt="" /><b>${title}</b><small>${sub}</small>
-      <input id="crPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="• • • •" />
-      <button class="cr-ok" id="crPinOk">पुढे</button></div></div></div>`);
-    const inp = document.getElementById('crPin'), go = () => { const v = (inp.value || '').trim(); if (!/^\d{4}$/.test(v)) { inp.classList.add('bad'); return; } crClose(); cb(v); };
-    document.getElementById('crPinOk').onclick = go;
-    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-    setTimeout(() => inp.focus(), 60);
-  }
-  function askPin(title, ok) { pinSheet(title, 'तुमचा ४ अंकी PIN टाका', (v) => { if (v === getPin()) ok(); else alert('चुकीचा PIN!'); }); }
-  function withOwnPin(ok) {
-    if (localStorage.getItem(PIN_KEY)) return askPin('खात्री करण्यासाठी PIN', ok);
-    pinSheet('तुमचा स्वतःचा PIN ठेवा', 'लॉक व लपवलेल्या चॅटसाठी ४ अंकी PIN — लक्षात ठेवा', (a) => {
-      pinSheet('PIN पुन्हा टाका', 'खात्रीसाठी तोच PIN परत टाका', (b) => { if (a !== b) { alert('दोन्ही PIN वेगळे आहेत. पुन्हा प्रयत्न करा.'); return; } localStorage.setItem(PIN_KEY, a); ok(); });
-    });
-  }
+  // PIN — सामायिक सुरक्षित खिडकी (pinsafe.js): चुकीच्या प्रयत्नांची मर्यादा, PIN विसरलात? → सुरक्षा प्रश्न
+  function askPin(title, ok) { window.TitviPin.ask(title, ok); }
+  function withOwnPin(ok) { window.TitviPin.ensure(ok); }
   window.titviChatList = () => chats.map((c) => ({ id: c.id, name: c.name }));
   window.addChatAttachmentTo = (chatId, payload) => {
     const chat = chats.find((c) => c.id === chatId);
@@ -286,7 +328,7 @@
   setTimeout(deliverScheduled, 1500);
 
   // सूचना केंद्रासाठी: न वाचलेले चॅट्स (लॉक चॅटचं नाव/मजकूर लपवून)
-  window.titviChatNotifs = () => chats.filter((c) => c.unread > 0 && !c.muted && !c.hidden && !c.archived).map((c) => {
+  window.titviChatNotifs = () => chats.filter((c) => c.unread > 0 && !isMuted(c) && !c.hidden && !c.archived && !c.blocked).map((c) => {
     const last = [...c.messages].reverse().find((m) => m.from !== 'me') || c.messages[c.messages.length - 1] || {};
     const prev = window.titviMsgPreview ? window.titviMsgPreview(last) : last.text;
     return { id: `chat:${c.id}:${last.id || ''}`, src: 'chat', tab: 'chats', img: c.locked ? '' : (c.avatar || ''), letter: c.locked ? '🔒' : (c.initials || c.name || '?').charAt(0),
@@ -300,7 +342,7 @@
   window.titviSendToChat = (id, text) => {
     const chat = chats.find((c) => c.id === id); if (!chat || !text) return false;
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    chat.messages.push({ id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 5), from: 'me', text, time: now });
+    chat.messages.push({ id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 5), from: 'me', text, time: now, at: Date.now() });
     chat.time = now; saveChats(); return true;
   };
 
@@ -312,7 +354,8 @@
     if (!text || !chat) return;
 
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    chat.messages.push({ id: 'm_' + Date.now(), from: 'me', text, time: now });
+    if (chat.blocked) { if (confirm('तुम्ही यांना ब्लॉक केलं आहे. मेसेज पाठवण्यासाठी अनब्लॉक करायचं?')) { chat.blocked = false; saveChats(); } else return; }
+    chat.messages.push({ id: 'm_' + Date.now(), from: 'me', text, time: now, at: Date.now() });
     chat.time = now;
     input.value = '';
     saveChats();
@@ -476,7 +519,7 @@
       if (folder !== 'all' && c.folder !== folder) return false;
       if (!q) return true;
       const last = c.messages[c.messages.length - 1]?.text || '';
-      return c.name.toLowerCase().includes(q) || (!c.locked && last.toLowerCase().includes(q));
+      return c.name.toLowerCase().includes(q) || (c.nick || '').toLowerCase().includes(q) || (!c.locked && last.toLowerCase().includes(q));
     });
     list.sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0)); // पिन केलेले सगळ्यात वर
 
@@ -502,9 +545,9 @@
           </div>
           <div class="row-main">
             <div class="row-top">
-              <span class="row-name">${U(c.name)}</span>
+              <span class="row-name">${U(shown(c))}</span>
               ${c.starred ? '<span style="color:#f59e0b;">★</span>' : ''}
-              ${c.pinned ? '<img class="row-badge" src="./img/vd/g_pin.webp" alt="" />' : ''}${c.muted ? '<img class="row-badge" src="./img/cl/cl_bell.webp" alt="" style="opacity:.45" />' : ''}
+              ${c.pinned ? '<img class="row-badge" src="./img/vd/g_pin.webp" alt="" />' : ''}${isMuted(c) ? '<img class="row-badge" src="./img/cl/cl_bell.webp" alt="" style="opacity:.45" />' : ''}${c.remindAt ? '<img class="row-badge" src="./img/cl/cl_alarm.webp" alt="" />' : ''}${c.disappear && c.disappear.ms ? '<img class="row-badge" src="./img/gm/b_clock.webp" alt="" />' : ''}${c.blocked ? '<img class="row-badge" src="./img/cl/cl_block.webp" alt="" />' : ''}
               ${c.locked ? '<span>🔒</span>' : ''}
               <span class="row-time">${esc(/^yesterday$/i.test(c.time || '') ? 'काल' : c.time)}</span>
             </div>
@@ -585,7 +628,7 @@
       <div class="shell-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
           <button class="back-btn" onclick="window.closeChatThread()" title="मागे" aria-label="मागे"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
-          <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${U(chat.name)}</strong>
+          <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${U(shown(chat))}</strong>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <button type="button" class="thread-call-btn" onclick="window.titviCallCall && window.titviCallCall(window.titviChatName('${chat.id}'),'video')" title="व्हिडिओ कॉल" aria-label="व्हिडिओ कॉल"><img src="./img/cl/cl_video.webp" alt="" /></button>
@@ -619,6 +662,7 @@
   window.renderChatsModule = () => {
     const view = document.getElementById('mainView');
     if (!view) return false;
+    prune();
     const active = activeChatId ? chats.find((c) => c.id === activeChatId) : null;
     if (active) renderThread(view, active);
     else renderList(view);

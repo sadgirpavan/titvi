@@ -15,20 +15,7 @@ window.editProfileName = function editProfileName() {
 };
 
 window.changeChatPin = function changeChatPin() {
-  const current = localStorage.getItem(CHAT_PIN_KEY_P) || '1234';
-  const old = (prompt('सध्याचा PIN टाका:') || '').trim();
-  if (old !== current) {
-    alert('PIN चुकीचा आहे.');
-    return;
-  }
-  const next = (prompt('नवीन ४-अंकी PIN टाका:') || '').trim();
-  if (!/^\d{4}$/.test(next)) {
-    alert('कृपया ४ अंकी PIN टाका.');
-    return;
-  }
-  localStorage.setItem(CHAT_PIN_KEY_P, next);
-  alert('PIN अपडेट झाला.');
-  window.renderProfileModule();
+  window.TitviPin ? window.TitviPin.change() : alert('PIN बदलता आला नाही');
 };
 
 window.resetTitviLocalData = function resetTitviLocalData() {
