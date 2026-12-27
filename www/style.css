@@ -5504,3 +5504,17 @@ body.theme-dark .pn-sh { background: #1a2038; color: #f1ecff; }
 .pn-box select, .pn-in { width: 100%; border: 1.5px solid rgba(124, 58, 237, .25); background: transparent; color: inherit; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 14.5px; outline: none; }
 .pn-box select option { color: #1e1433; }
 .pn-q { background: rgba(139, 92, 246, .1); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 15px; }
+
+/* फोटो पाठवण्याआधी पाहा (attach.js): रद्द / कॅप्शन / पाठवा */
+#photoPrev { position: fixed; inset: 0; z-index: 300; display: none; flex-direction: column; background: #0b0f1c; color: #fff; }
+#photoPrev.open { display: flex; }
+#photoPrev .pp-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 8px; }
+#photoPrev .pp-bar b { font-size: 15px; font-weight: 800; }
+#photoPrev .pp-sp { width: 76px; }
+#photoPrev .pp-btn { border: none; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+#photoPrev .pp-cancel { background: rgba(255, 255, 255, .12); color: #fff; }
+#photoPrev .pp-img { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px 14px; }
+#photoPrev .pp-img img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 14px; }
+#photoPrev .pp-form { display: flex; gap: 8px; align-items: center; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+#photoPrev .pp-form input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); background: #1a2238; color: #fff; outline: none; font: inherit; font-size: 15px; }
+#photoPrev .pp-send { padding: 11px 18px; background: linear-gradient(135deg, #22d3ee, #c084fc); color: #060a13; }

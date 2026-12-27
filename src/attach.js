@@ -128,6 +128,29 @@
     if (typeof window.onTitviAttach === 'function') window.onTitviAttach(target, payload);
   }
 
+  // फोटो पाठवण्याआधी पाहणे: कॅप्शन लिहा, रद्द करा किंवा पाठवा. पाठवला तर {text}, रद्द केला तर null
+  async function photoPreview(mediaId) {
+    const src = await url(mediaId);
+    let s = document.getElementById('photoPrev');
+    if (!s) { s = document.createElement('div'); s.id = 'photoPrev'; document.body.appendChild(s); }
+    return new Promise((resolve) => {
+      const done = (ok) => {
+        const cap = ok ? (s.querySelector('#ppCap').value || '').trim() : '';
+        s.classList.remove('open'); s.innerHTML = '';
+        resolve(ok ? { text: cap } : null);
+      };
+      s.innerHTML = `
+        <div class="pp-bar"><button type="button" class="pp-btn pp-cancel">रद्द करा</button><b>फोटो पाठवा</b><span class="pp-sp"></span></div>
+        <div class="pp-img"><img alt="फोटो" /></div>
+        <form class="pp-form" autocomplete="off"><input id="ppCap" placeholder="कॅप्शन लिहा (ऐच्छिक)" maxlength="500" /><button type="submit" class="pp-btn pp-send">पाठवा</button></form>`;
+      s.querySelector('.pp-img img').src = src || '';
+      s.querySelector('.pp-cancel').onclick = () => done(false);
+      s.querySelector('form').onsubmit = (e) => { e.preventDefault(); done(true); };
+      s.classList.add('open');
+      window.titviPhotoPrevOpen = () => done(false);
+    });
+  }
+
   window.attachPicked = async (input, kind) => {
     const files = Array.from(input.files || []);
     input.value = '';
@@ -136,7 +159,11 @@
       try {
         if (kind === 'image' && f.type.startsWith('image/')) {
           const blob = window.TITVI_COMPRESS === false ? f : await shrinkImage(f);
-          send({ type: 'image', mediaId: await put(blob), text: '' });
+          const mediaId = await put(blob);
+          window.closeAttachSheet();
+          const ok = await photoPreview(mediaId);
+          if (ok) send({ type: 'image', mediaId, text: ok.text });
+          else await window.TitviMedia.del(mediaId);
         } else {
           send({ type: 'file', mediaId: await put(f), name: f.name, size: f.size, mime: f.type || '', text: f.name });
         }
@@ -235,13 +262,18 @@
   const vv = window.visualViewport;
   function fit() {
     const h = vv ? vv.height : window.innerHeight;
-    document.body.style.height = h + 'px';
-    const kbOpen = window.screen && (window.screen.height - h > 200);
-    document.body.classList.toggle('kb-open', !!kbOpen && document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName));
+    const typing = !!(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName));
+    const kbOpen = !!(window.screen && (window.screen.height - h > 200)) && typing;
+    // कीबोर्ड उघडलेला नसेल तर जुनी उंची ठेवू नका (फोटो पिकरनंतर बार मधेच अडकत होता); CSS ची पूर्ण उंची वापरा
+    if (kbOpen) document.body.style.height = h + 'px';
+    else document.body.style.height = '';
+    document.body.classList.toggle('kb-open', kbOpen);
     if (vv) window.scrollTo(0, 0);
   }
   if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
   window.addEventListener('resize', fit);
+  window.addEventListener('pageshow', () => setTimeout(fit, 300));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(fit, 300); });
   document.addEventListener('focusin', (e) => {
     if (!/INPUT|TEXTAREA/.test(e.target.tagName)) return;
     setTimeout(() => {
