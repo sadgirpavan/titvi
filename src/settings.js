@@ -25,7 +25,7 @@
     // ग्रुप्स
     joinApproval: true, communityWrite: 'admins', channelNotif: true,
     // दिसणं व सुलभता
-    theme: 'sun', wall: 'none', font: 'm', compact: false, reduceMotion: false, highContrast: false, imgCaptions: true,
+    theme: 'sun', logo: 't7', wall: 'none', font: 'm', compact: false, reduceMotion: false, highContrast: false, imgCaptions: true,
     hexOrder: 'news,channel,reel,post,library,music',
     // भाषा
     dateFmt: 'dmy', timeFmt: '12',
@@ -107,10 +107,23 @@
   window.titviAccentHueOf = () => Math.round(rgb2hsl(hx(accentHex()))[0]);
   const HEX_NAMES = { news: '📰 News', channel: '📢 Channel', reel: '🎬 Reel', post: '🖼️ Post', library: '📚 Library', music: '🎵 Music' };
 
+  // ---------- ॲपचा लोगो (निवडलेला लोगो ॲपमध्ये सगळीकडे; नवीन APK मध्ये फोनचा आयकॉनही) ----------
+  const LOGOS = [['t7', 'मोरपंखी'], ['t1', 'गुलाबी'], ['t2', 'लाल'], ['t3', 'केशरी'], ['t4', 'पिवळा'], ['t5', 'हिरवा'], ['t6', 'पोपटी'], ['t8', 'आकाशी'], ['t9', 'शाही निळा'], ['t10', 'पैठणी'], ['t11', 'सोनेरी'], ['t12', 'काळा सोनेरी'], ['t13', 'पांढरा'], ['t14', 'इंद्रधनू'], ['t15', 'पहाट'], ['h1', 'हसरा जांभळा'], ['h2', 'हसरा सूर्यास्त'], ['h3', 'हसरा निळा'], ['h4', 'हसरा गडद'], ['bird', 'पक्षी']];
+  const logoSrc = (k) => `./img/lg/${k}.webp`;
+  window.titviLogo = () => logoSrc(LOGOS.some((l) => l[0] === S.logo) ? S.logo : 't7');
+  window.titviPickLogo = async (k) => {
+    if (!LOGOS.some((l) => l[0] === k)) return; S.logo = k; save(); rerender();
+    const say = (m) => (window.titviToast ? window.titviToast(m) : 0);
+    const C = window.Capacitor; const P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.TitviSecure;
+    if (!P) { say('लोगो बदलला ✓'); return; }
+    try { await P.setIcon({ name: k }); say('लोगो बदलला ✓ फोनचा आयकॉन काही सेकंदांत बदलेल'); } catch (e) { say('ॲपमधला लोगो बदलला ✓ फोनच्या आयकॉनसाठी नवीन APK लागेल'); }
+  };
+
   // ---------- ॲपवर परिणाम ----------
   function apply() {
     const b = document.body;
     if (!b) return;
+    document.querySelectorAll('.brand-logo img, img[data-tlogo]').forEach((i) => { const u = window.titviLogo(); if (i.getAttribute('src') !== u) i.src = u; });
     b.classList.remove('fs-s', 'fs-m', 'fs-l');
     b.classList.add('fs-' + S.font);
     b.classList.toggle('no-read-ticks', !S.readTicks);
@@ -559,7 +572,7 @@
       C('dateFmt', 'तारखेचा प्रकार', [['dmy', '22/12/2026'], ['mdy', '12/22/2026'], ['ymd', '2026-12-22']]),
       C('timeFmt', 'वेळ', [['12', '१२ तास'], ['24', '२४ तास']])
     ] },
-    { id: 'look', ic: '🎨', t: 'दिसणं', s: 'थीम, रंग, षटकोन, फॉन्ट', items: () => [
+    { id: 'look', ic: '🎨', t: 'दिसणं', s: 'थीम, लोगो, रंग, फॉन्ट', items: () => [
       C('theme', 'थीम', [['sun', '☀️ लाइट'], ['aurora', '🌌 डार्क'], ['auto', 'फोनप्रमाणे']]),
       H(`<div class="accent-ed">
         <div class="accent-prev" id="accentPreview"><span class="ap-bar"></span><span class="ap-bubble">नमस्कार! 👋</span><span class="ap-btn">पाठवा</span><span class="ap-chip">निवडलेलं</span></div>
@@ -572,7 +585,7 @@
         <input type="range" class="accent-tint" min="0" max="100" step="5" value="${+S.tint || 0}" oninput="window.titviAccentLive('tint',+this.value);this.previousElementSibling.querySelector('small').textContent=this.value+'%'" onchange="window.titviAccentSave()">
         <div class="accent-hex">निवडलेला रंग: <b>${esc(accentHex()).toUpperCase()}</b> <button type="button" class="pill-btn" onclick="window.titviSetting('accent','violet');window.titviSetting('tint',45)">मूळ रंग</button></div>
       </div>`, 'ॲपचा रंग (थीम कलर)'),
-      SOON('ॲप आयकॉन बदला', 'पुढच्या APK मध्ये'),
+      H(`<div class="logo-grid">${LOGOS.map(([k, n]) => `<button type="button" class="logo-op ${window.titviLogo() === logoSrc(k) ? 'on' : ''}" onclick="window.titviPickLogo('${k}')" aria-label="${n}"><img src="${logoSrc(k)}" alt="" loading="lazy"><small>${n}</small></button>`).join('')}</div>`, 'ॲपचा लोगो आणि आयकॉन'),
       H(`<div class="hex-order">${S.hexOrder.split(',').map((t, i, arr) => `
         <div class="hex-order-row"><span>${HEX_NAMES[t] || t}</span>
           <button type="button" class="pill-btn" ${i === 0 ? 'disabled' : ''} onclick="window.titviSetAction('hexUp','${t}')">↑</button>

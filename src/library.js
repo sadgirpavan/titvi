@@ -245,7 +245,7 @@
     const due = D.cards.filter((c) => (c.due || 0) <= Date.now()).length;
     const card = (cls, ill, w, title, sub, fn, label) => `<button class="lb-fold ${cls}" onclick="${fn}" aria-label="${label || title}"><img class="lb-ill" src="${IMG}${ill}.webp" alt="" style="height:64px;width:${w}px">${''}<b>${title}</b><small>${sub}</small><span class="lb-upr">${ic('upr', 14)}</span></button>`;
     return `<div class="lb-home">
-      <div class="lb-htop"><button class="lb-circ" onclick="openTab('chats')" aria-label="मागे">${ic('back', 21)}</button><img src="./img/logo.png" alt="टिटवी" class="lb-logo"><div class="lb-tt"><h1>लायब्ररी</h1><small>पुस्तके, फाइल्स आणि ऑडिओ</small></div>
+      <div class="lb-htop"><button class="lb-circ" onclick="openTab('chats')" aria-label="मागे">${ic('back', 21)}</button><img src="${window.titviLogo()}" data-tlogo alt="टिटवी" class="lb-logo"><div class="lb-tt"><h1>लायब्ररी</h1><small>पुस्तके, फाइल्स आणि ऑडिओ</small></div>
         <button class="lb-circ" onclick="TL.offlineInfo()" aria-label="ऑफलाइन उपलब्ध">${I('cloud', 28)}<i class="lb-okdot ${navigator.onLine ? '' : 'off'}">${ic('check', 8)}</i></button>
         <button class="lb-grad lb-add" onclick="TL.addSheet()">${ic('plus', 16)}जोडा</button></div>
       <div class="lb-search" onclick="TL.go('search')"><span class="lb-sico">${ic('search', 18)}</span><span class="lb-sph">नाव, टॅग, तारीख किंवा आतला मजकूर…</span><button class="lb-micb" onclick="event.stopPropagation();TL.voiceSearch()" aria-label="बोलून शोधा">${I('mic', 26)}</button></div>

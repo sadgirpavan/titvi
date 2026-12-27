@@ -791,7 +791,7 @@ window.TITVI_EN = {"#गाव":"#village","#टॅग":"#tag","#सुचवा
     // ग्रुप्स
     joinApproval: true, communityWrite: 'admins', channelNotif: true,
     // दिसणं व सुलभता
-    theme: 'sun', wall: 'none', font: 'm', compact: false, reduceMotion: false, highContrast: false, imgCaptions: true,
+    theme: 'sun', logo: 't7', wall: 'none', font: 'm', compact: false, reduceMotion: false, highContrast: false, imgCaptions: true,
     hexOrder: 'news,channel,reel,post,library,music',
     // भाषा
     dateFmt: 'dmy', timeFmt: '12',
@@ -873,10 +873,23 @@ window.TITVI_EN = {"#गाव":"#village","#टॅग":"#tag","#सुचवा
   window.titviAccentHueOf = () => Math.round(rgb2hsl(hx(accentHex()))[0]);
   const HEX_NAMES = { news: '📰 News', channel: '📢 Channel', reel: '🎬 Reel', post: '🖼️ Post', library: '📚 Library', music: '🎵 Music' };
 
+  // ---------- ॲपचा लोगो (निवडलेला लोगो ॲपमध्ये सगळीकडे; नवीन APK मध्ये फोनचा आयकॉनही) ----------
+  const LOGOS = [['t7', 'मोरपंखी'], ['t1', 'गुलाबी'], ['t2', 'लाल'], ['t3', 'केशरी'], ['t4', 'पिवळा'], ['t5', 'हिरवा'], ['t6', 'पोपटी'], ['t8', 'आकाशी'], ['t9', 'शाही निळा'], ['t10', 'पैठणी'], ['t11', 'सोनेरी'], ['t12', 'काळा सोनेरी'], ['t13', 'पांढरा'], ['t14', 'इंद्रधनू'], ['t15', 'पहाट'], ['h1', 'हसरा जांभळा'], ['h2', 'हसरा सूर्यास्त'], ['h3', 'हसरा निळा'], ['h4', 'हसरा गडद'], ['bird', 'पक्षी']];
+  const logoSrc = (k) => `./img/lg/${k}.webp`;
+  window.titviLogo = () => logoSrc(LOGOS.some((l) => l[0] === S.logo) ? S.logo : 't7');
+  window.titviPickLogo = async (k) => {
+    if (!LOGOS.some((l) => l[0] === k)) return; S.logo = k; save(); rerender();
+    const say = (m) => (window.titviToast ? window.titviToast(m) : 0);
+    const C = window.Capacitor; const P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.TitviSecure;
+    if (!P) { say('लोगो बदलला ✓'); return; }
+    try { await P.setIcon({ name: k }); say('लोगो बदलला ✓ फोनचा आयकॉन काही सेकंदांत बदलेल'); } catch (e) { say('ॲपमधला लोगो बदलला ✓ फोनच्या आयकॉनसाठी नवीन APK लागेल'); }
+  };
+
   // ---------- ॲपवर परिणाम ----------
   function apply() {
     const b = document.body;
     if (!b) return;
+    document.querySelectorAll('.brand-logo img, img[data-tlogo]').forEach((i) => { const u = window.titviLogo(); if (i.getAttribute('src') !== u) i.src = u; });
     b.classList.remove('fs-s', 'fs-m', 'fs-l');
     b.classList.add('fs-' + S.font);
     b.classList.toggle('no-read-ticks', !S.readTicks);
@@ -1325,7 +1338,7 @@ window.TITVI_EN = {"#गाव":"#village","#टॅग":"#tag","#सुचवा
       C('dateFmt', 'तारखेचा प्रकार', [['dmy', '22/12/2026'], ['mdy', '12/22/2026'], ['ymd', '2026-12-22']]),
       C('timeFmt', 'वेळ', [['12', '१२ तास'], ['24', '२४ तास']])
     ] },
-    { id: 'look', ic: '🎨', t: 'दिसणं', s: 'थीम, रंग, षटकोन, फॉन्ट', items: () => [
+    { id: 'look', ic: '🎨', t: 'दिसणं', s: 'थीम, लोगो, रंग, फॉन्ट', items: () => [
       C('theme', 'थीम', [['sun', '☀️ लाइट'], ['aurora', '🌌 डार्क'], ['auto', 'फोनप्रमाणे']]),
       H(`<div class="accent-ed">
         <div class="accent-prev" id="accentPreview"><span class="ap-bar"></span><span class="ap-bubble">नमस्कार! 👋</span><span class="ap-btn">पाठवा</span><span class="ap-chip">निवडलेलं</span></div>
@@ -1338,7 +1351,7 @@ window.TITVI_EN = {"#गाव":"#village","#टॅग":"#tag","#सुचवा
         <input type="range" class="accent-tint" min="0" max="100" step="5" value="${+S.tint || 0}" oninput="window.titviAccentLive('tint',+this.value);this.previousElementSibling.querySelector('small').textContent=this.value+'%'" onchange="window.titviAccentSave()">
         <div class="accent-hex">निवडलेला रंग: <b>${esc(accentHex()).toUpperCase()}</b> <button type="button" class="pill-btn" onclick="window.titviSetting('accent','violet');window.titviSetting('tint',45)">मूळ रंग</button></div>
       </div>`, 'ॲपचा रंग (थीम कलर)'),
-      SOON('ॲप आयकॉन बदला', 'पुढच्या APK मध्ये'),
+      H(`<div class="logo-grid">${LOGOS.map(([k, n]) => `<button type="button" class="logo-op ${window.titviLogo() === logoSrc(k) ? 'on' : ''}" onclick="window.titviPickLogo('${k}')" aria-label="${n}"><img src="${logoSrc(k)}" alt="" loading="lazy"><small>${n}</small></button>`).join('')}</div>`, 'ॲपचा लोगो आणि आयकॉन'),
       H(`<div class="hex-order">${S.hexOrder.split(',').map((t, i, arr) => `
         <div class="hex-order-row"><span>${HEX_NAMES[t] || t}</span>
           <button type="button" class="pill-btn" ${i === 0 ? 'disabled' : ''} onclick="window.titviSetAction('hexUp','${t}')">↑</button>
@@ -4304,7 +4317,7 @@ window.translateText = async function translateText(text, lang) {
   function uploadView() {
     const u = S.upload;
     return `<div class="st-lt">
-      <div class="st-top"><img src="./img/logo.png" alt="" class="st-logo"><div class="st-tt"><b>टिटवी स्टेटस</b></div></div>
+      <div class="st-top"><img src="${window.titviLogo()}" data-tlogo alt="" class="st-logo"><div class="st-tt"><b>टिटवी स्टेटस</b></div></div>
       <div class="st-uph"><b>अपलोड होत आहे…</b><small>थोडा वेळ थांबा</small></div>
       <div class="st-ring"><svg width="210" height="210" viewBox="0 0 220 220" role="img" aria-label="अपलोड प्रगती"><defs><linearGradient id="stug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b3dff"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><circle cx="110" cy="110" r="94" fill="none" stroke="#e9e5f5" stroke-width="18"/><circle id="stUpRing" cx="110" cy="110" r="94" fill="none" stroke="url(#stug)" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 591" transform="rotate(-90 110 110)"/></svg><div><b id="stUpPct">${MR(u.pct)}%</b><small>अपलोड…</small></div></div>
       <div class="st-upcard">${u.thumb ? `<img src="${esc(u.thumb)}" alt="">` : `<span style="background:${u.bg}"></span>`}<div><b>${esc(u.title.slice(0, 40))}</b><small>${u.n > 1 ? MR(u.n) + ' स्टेटस • ' : ''}${(AUD[S.share.aud] || AUD.all)[0]}</small></div><div class="bar"><i id="stUpBar"></i></div></div>
@@ -5547,7 +5560,7 @@ ${PS.body(p)}${th}${PS.acts(p)}</div></div></article>`;
     if (PS.publishDue) PS.publishDue();
     if (!D.seenNow) D.seenNow = Date.now();
     const list = PS.feedList();
-    const top = `<div class="ps-top feed">${PS.rb('nw/b_back', 'टिटवी होम', 'PS.exit()')}<div class="ps-brand"><img src="./img/logo.png" alt="">पोस्ट</div><button class="ps-rb me" aria-label="मेनू" onclick="PS.menuMain()">${PS.av('me', 40)}</button></div>`;
+    const top = `<div class="ps-top feed">${PS.rb('nw/b_back', 'टिटवी होम', 'PS.exit()')}<div class="ps-brand"><img src="${window.titviLogo()}" data-tlogo alt="">पोस्ट</div><button class="ps-rb me" aria-label="मेनू" onclick="PS.menuMain()">${PS.av('me', 40)}</button></div>`;
     const tabs = PS.tabs([['people', 'mu/group', 'माझे लोक'], ['village', 'nw/n_house', 'गावात'], ['topics', 'p_hash', 'विषय']], S.tab, 'PS.setTab');
     let pre = '';
     if (PS.pending) pre += `<div class="ps-undo">${I('nw/b_clock', 22)}<span>पोस्ट ${MR(PS.pending.left)} सेकंदात जाईल</span><button class="ps-chip sm" onclick="PS.undoPost()">थांबवा</button></div>`;
@@ -7112,7 +7125,7 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
     const picks = recent.length >= 3 ? recent : (trend || []).slice(3, 7);
     const gCard = (k) => { const g = M.GEN[k]; return `<button class="mu-g g-${k} ${g.dark ? 'dk' : ''}" onclick="MU.openCat('gen','${k}')"><img src="${IMG}${g.img}.webp" alt=""><span class="mu-gt"><b>${g.t}</b><small>${g.en}</small></span><span class="mu-gs">${g.s}</span><span class="mu-garr">${I('b_chev', 15)}</span></button>`; };
     return `<div class="mu-pg mu-home">
-      <div class="mu-top"><button class="mu-back" onclick="openTab('chats')" aria-label="टिटवी होम">${I('b_back', 22)}</button><img class="mu-logo" src="./img/logo.png" alt="टिटवी" onerror="this.style.display='none'"><div class="mu-tt"><h1>टिटवी <span class="mu-grad">म्युझिक</span></h1><small>तुमचा आवाज, तुमची शैली</small></div>
+      <div class="mu-top"><button class="mu-back" onclick="openTab('chats')" aria-label="टिटवी होम">${I('b_back', 22)}</button><img class="mu-logo" src="${window.titviLogo()}" data-tlogo alt="टिटवी" onerror="this.style.display='none'"><div class="mu-tt"><h1>टिटवी <span class="mu-grad">म्युझिक</span></h1><small>तुमचा आवाज, तुमची शैली</small></div>
         <button class="mu-wb" onclick="MU.go('drive')" aria-label="ड्रायव्हिंग / शेती मोड">${I('m_wheel', 28)}</button><button class="mu-wb" onclick="MU.go('library')" aria-label="माझं संगीत">${I('x_phones', 32)}</button></div>
       <div class="mu-hello"><span>${I(gi, 22)}${gt}</span><h2>आज कोणता <span class="mu-grad">मूड</span> आहे?</h2><p>तुमच्या वेळेनुसार आणि आवडीनुसार निवडलेली गाणी</p></div>
       <div class="mu-srow"><button class="mu-sbar" onclick="MU.go('search')">${I('b_search', 26)}<span>गाणं, गायक किंवा ओळ शोधा…</span><span class="mu-smic" onclick="event.stopPropagation();MU.go('search',{voice:1})">${I('mic', 28)}</span></button><button class="mu-filt" onclick="MU.go('moods')" aria-label="मूड व शैली">${I('m_eq', 36)}</button></div>
@@ -8178,7 +8191,7 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
     const due = D.cards.filter((c) => (c.due || 0) <= Date.now()).length;
     const card = (cls, ill, w, title, sub, fn, label) => `<button class="lb-fold ${cls}" onclick="${fn}" aria-label="${label || title}"><img class="lb-ill" src="${IMG}${ill}.webp" alt="" style="height:64px;width:${w}px">${''}<b>${title}</b><small>${sub}</small><span class="lb-upr">${ic('upr', 14)}</span></button>`;
     return `<div class="lb-home">
-      <div class="lb-htop"><button class="lb-circ" onclick="openTab('chats')" aria-label="मागे">${ic('back', 21)}</button><img src="./img/logo.png" alt="टिटवी" class="lb-logo"><div class="lb-tt"><h1>लायब्ररी</h1><small>पुस्तके, फाइल्स आणि ऑडिओ</small></div>
+      <div class="lb-htop"><button class="lb-circ" onclick="openTab('chats')" aria-label="मागे">${ic('back', 21)}</button><img src="${window.titviLogo()}" data-tlogo alt="टिटवी" class="lb-logo"><div class="lb-tt"><h1>लायब्ररी</h1><small>पुस्तके, फाइल्स आणि ऑडिओ</small></div>
         <button class="lb-circ" onclick="TL.offlineInfo()" aria-label="ऑफलाइन उपलब्ध">${I('cloud', 28)}<i class="lb-okdot ${navigator.onLine ? '' : 'off'}">${ic('check', 8)}</i></button>
         <button class="lb-grad lb-add" onclick="TL.addSheet()">${ic('plus', 16)}जोडा</button></div>
       <div class="lb-search" onclick="TL.go('search')"><span class="lb-sico">${ic('search', 18)}</span><span class="lb-sph">नाव, टॅग, तारीख किंवा आतला मजकूर…</span><button class="lb-micb" onclick="event.stopPropagation();TL.voiceSearch()" aria-label="बोलून शोधा">${I('mic', 26)}</button></div>

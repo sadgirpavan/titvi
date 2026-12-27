@@ -48,6 +48,8 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i -E 's#<activity( |$)#<activity android:windowSoftInputMode="adjustResize"\1#' $M
           sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <application#' $M
+          # फोनचा आयकॉन ॲपमधून बदलता यावा म्हणून २० आयकॉन (activity-alias)
+          python3 tools/icons.py $M
           grep -n "permission\|windowSoftInputMode" $M
           # फोनची वरची पट्टी लपवणारी MainActivity
           cp resources/native/MainActivity.java android/app/src/main/java/com/sadgirpavan/titvi/app/MainActivity.java

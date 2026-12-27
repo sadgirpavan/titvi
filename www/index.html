@@ -13,7 +13,8 @@
   </style>
 </head>
 <body>
-  <div class="boot"><img src="./img/logo.png" alt="Titvi" /></div>
+  <div class="boot"><img id="lg" src="./img/lg/t7.webp" alt="Titvi" /></div>
+  <script>try{var k=(JSON.parse(localStorage.getItem("titvi_settings_v1")||"{}")||{}).logo;if(/^(t\d+|h\d|bird)$/.test(k||""))document.getElementById("lg").src="./img/lg/"+k+".webp"}catch(e){}</script>
   <script>
     // लाइव्ह अपडेट (वेगवान): शेवटची चाललेली आवृत्ती लगेच उघडा; नवीन आवृत्ती ॲप मागे शांतपणे आणतं.
     (async () => {

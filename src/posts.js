@@ -324,7 +324,7 @@ ${PS.body(p)}${th}${PS.acts(p)}</div></div></article>`;
     if (PS.publishDue) PS.publishDue();
     if (!D.seenNow) D.seenNow = Date.now();
     const list = PS.feedList();
-    const top = `<div class="ps-top feed">${PS.rb('nw/b_back', 'टिटवी होम', 'PS.exit()')}<div class="ps-brand"><img src="./img/logo.png" alt="">पोस्ट</div><button class="ps-rb me" aria-label="मेनू" onclick="PS.menuMain()">${PS.av('me', 40)}</button></div>`;
+    const top = `<div class="ps-top feed">${PS.rb('nw/b_back', 'टिटवी होम', 'PS.exit()')}<div class="ps-brand"><img src="${window.titviLogo()}" data-tlogo alt="">पोस्ट</div><button class="ps-rb me" aria-label="मेनू" onclick="PS.menuMain()">${PS.av('me', 40)}</button></div>`;
     const tabs = PS.tabs([['people', 'mu/group', 'माझे लोक'], ['village', 'nw/n_house', 'गावात'], ['topics', 'p_hash', 'विषय']], S.tab, 'PS.setTab');
     let pre = '';
     if (PS.pending) pre += `<div class="ps-undo">${I('nw/b_clock', 22)}<span>पोस्ट ${MR(PS.pending.left)} सेकंदात जाईल</span><button class="ps-chip sm" onclick="PS.undoPost()">थांबवा</button></div>`;

@@ -724,7 +724,7 @@
   function uploadView() {
     const u = S.upload;
     return `<div class="st-lt">
-      <div class="st-top"><img src="./img/logo.png" alt="" class="st-logo"><div class="st-tt"><b>टिटवी स्टेटस</b></div></div>
+      <div class="st-top"><img src="${window.titviLogo()}" data-tlogo alt="" class="st-logo"><div class="st-tt"><b>टिटवी स्टेटस</b></div></div>
       <div class="st-uph"><b>अपलोड होत आहे…</b><small>थोडा वेळ थांबा</small></div>
       <div class="st-ring"><svg width="210" height="210" viewBox="0 0 220 220" role="img" aria-label="अपलोड प्रगती"><defs><linearGradient id="stug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b3dff"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><circle cx="110" cy="110" r="94" fill="none" stroke="#e9e5f5" stroke-width="18"/><circle id="stUpRing" cx="110" cy="110" r="94" fill="none" stroke="url(#stug)" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 591" transform="rotate(-90 110 110)"/></svg><div><b id="stUpPct">${MR(u.pct)}%</b><small>अपलोड…</small></div></div>
       <div class="st-upcard">${u.thumb ? `<img src="${esc(u.thumb)}" alt="">` : `<span style="background:${u.bg}"></span>`}<div><b>${esc(u.title.slice(0, 40))}</b><small>${u.n > 1 ? MR(u.n) + ' स्टेटस • ' : ''}${(AUD[S.share.aud] || AUD.all)[0]}</small></div><div class="bar"><i id="stUpBar"></i></div></div>
