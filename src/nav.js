@@ -6,6 +6,7 @@
     if (window.ntHandleBack && window.ntHandleBack()) return true; // सूचना पॅनल
     if (window.ldHandleBack && window.ldHandleBack()) return true; // लुडो (नंतर)
     if (window.rlHandleBack && window.rlHandleBack()) return true; // रील्स
+    if (window.tcHandleBack && window.tcHandleBack()) return true; // कॉल्स
     const rm = q('.media-full') || q('.lyrics-view');
     if (rm) { rm.remove(); return true; }
     if (q('#libReader')) { window.libClose && window.libClose(); return true; }

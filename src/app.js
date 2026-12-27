@@ -57,6 +57,7 @@ window.openTab = function openTab(tabName) {
   try { window.psOnTab && window.psOnTab(safeTab); } catch {}
   try { window.gmOnTab && window.gmOnTab(safeTab); } catch {}
   try { window.rlOnTab && window.rlOnTab(safeTab); } catch {}
+  try { window.tcOnTab && window.tcOnTab(safeTab); } catch {}
   try {
     localStorage.setItem('titvi_active_tab_v1', safeTab);
   } catch {}
@@ -65,7 +66,7 @@ window.openTab = function openTab(tabName) {
     el.classList.toggle('active', el.dataset.tab === safeTab);
   });
 
-  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full', 'ps-full', 'gm-full', 'rl-full');
+  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full', 'ps-full', 'gm-full', 'rl-full', 'tc-full-on');
   const view = document.getElementById('mainView');
   if (!view) return;
 

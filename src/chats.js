@@ -218,6 +218,7 @@
 
   // पोस्ट विभागातून चॅटमध्ये पाठवणं
   window.titviChatList = () => chats.filter((c) => !c.locked).map((c) => ({ id: c.id, name: c.name, avatar: c.avatar || '', initials: c.initials || '' }));
+  window.titviChatName = (id) => { const c = chats.find((x) => x.id === id); return c ? c.name : ''; };
   window.titviSendToChat = (id, text) => {
     const chat = chats.find((c) => c.id === id); if (!chat || !text) return false;
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -496,6 +497,8 @@
           <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(chat.name)}</strong>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="thread-call-btn" onclick="window.titviCallCall && window.titviCallCall(window.titviChatName('${chat.id}'),'video')" title="व्हिडिओ कॉल" aria-label="व्हिडिओ कॉल"><img src="./img/cl/cl_video.webp" alt="" /></button>
+          <button type="button" class="thread-call-btn" onclick="window.titviCallCall && window.titviCallCall(window.titviChatName('${chat.id}'),'audio')" title="कॉल" aria-label="कॉल"><img src="./img/cl/cl_phone.webp" alt="" /></button>
           <div class="thread-menu-wrap">
             <button type="button" class="thread-more-btn" onclick="window.toggleThreadMenu(event)" title="अधिक">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
