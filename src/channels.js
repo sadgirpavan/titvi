@@ -156,7 +156,8 @@
     if (c.logo) return `<div class="chn-av" style="width:${z}px;height:${z}px;${bg}"><img data-media="${esc(c.logo)}" alt=""></div>`;
     return `<div class="chn-av" style="width:${z}px;height:${z}px;font-size:${z / 2.5}px;${bg}">${U((c.name || '?').trim().charAt(0))}</div>`;
   };
-  const ver = (c) => c.verified ? `<span class="chn-ver" title="सत्यापित">${I('check', 11)}</span>` : '';
+  const SEED = new Set(['sai', 'patil', 'agri', 'news', 'shinde', 'ent']);
+  const ver = (c) => SEED.has(c.id) ? '<span class="chn-smp">नमुना</span>' : c.verified ? `<span class="chn-ver" title="सत्यापित">${I('check', 11)}</span>` : '';
   const sw = (on, fn) => `<button type="button" class="chn-sw ${on ? 'on' : ''}" onclick="event.stopPropagation();${fn}" role="switch" aria-checked="${!!on}"><i></i></button>`;
   const row = (ic, title, sub, right, fn, cls) => `<div class="chn-lrow2 ${cls || ''}" ${fn ? `onclick="${fn}"` : ''}><span class="li">${I(ic)}</span><div class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${right || ''}</div>`;
 

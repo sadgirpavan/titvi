@@ -98,39 +98,38 @@
       const t = list.kind === 'saved' ? 'सेव्ह केलेले रील्स' : list.kind === 'user' ? '@' + list.handle : 'माझे रील्स';
       return `<div class="rl-top"><button class="rl-ib" onclick="RL.back()" aria-label="मागे">${SVG.back}</button><div class="rl-title">${esc(t)}</div><button class="rl-ib" onclick="RL.mute()" aria-label="आवाज">${st.muted ? SVG.off : SVG.on}</button></div>`;
     }
-    const tabs = [['foryou', 'तुमच्यासाठी'], ['friends', 'मित्र'], ['mine', 'माझे']]
+    const tabs = [['foryou', 'सगळे'], ['friends', 'मित्र'], ['mine', 'माझे']]
       .map(([k, t]) => `<button class="rl-tab${tab === k ? ' on' : ''}" onclick="RL.tab('${k}')">${t}</button>`).join('');
     return `<div class="rl-top"><button class="rl-ib" onclick="RL.back()" aria-label="मागे">${SVG.back}</button><div class="rl-tabs">${tabs}</div>
       ${tab === 'mine' ? '' : `<button class="rl-ib" onclick="RL.mute()" aria-label="आवाज">${st.muted ? SVG.off : SVG.on}</button>`}
-      <button class="rl-newbtn" onclick="RL.newReel()" aria-label="नवीन रील"><img src="${IC('camera')}" alt="" /></button></div>`;
+      <button class="rl-newbtn" onclick="RL.newReel()" aria-label="नवीन रील"><img src="${IC('camera')}" alt="" /><b>बनवा</b></button></div>`;
   }
 
   function itemHtml(r, i) {
     const liked = !!st.likes[r.id], saved = !!st.saves[r.id], fol = !!st.follows[r.handle];
     const v = VIS[r.vis] || VIS.pub;
     return `<section class="rl-item" data-id="${r.id}" data-i="${i}">
-      <video class="rl-vid" playsinline loop preload="none" ${r.mine ? `data-mid="${esc(r.media)}"` : `data-src="${esc(r.src)}" poster="${esc(r.poster)}"`} ${r.mine && r.pmid ? `data-pmid="${esc(r.pmid)}"` : ''} style="filter:${(FX[r.fx] || FX.none)[1]}"></video>
-      <div class="rl-shade"></div>
-      <div class="rl-tap" data-id="${r.id}"></div>
-      <div class="rl-big"><span>${SVG.play}</span></div>
-      <div class="rl-2x">⏩ 2x</div>
-      <div class="rl-rail">
-        <button class="rl-av-btn" onclick="RL.user('${r.id}')" aria-label="प्रोफाइल">${avHtml(r, 'rl-av')}${!r.mine && !fol ? `<i class="rl-plus" onclick="event.stopPropagation();RL.follow('${r.handle}')">+</i>` : ''}</button>
-        <button class="rl-act${liked ? ' on' : ''}" onclick="RL.like('${r.id}')"><img src="${IC('heart')}" alt="" /><b>${hideLikes() ? 'लाइक' : fmt(likesOf(r))}</b></button>
-        <button class="rl-act" onclick="RL.comments('${r.id}')"><img src="${IC('comment')}" alt="" /><b>${r.allowC ? fmt(cmOf(r).length) : 'बंद'}</b></button>
-        <button class="rl-act${saved ? ' on' : ''}" onclick="RL.save('${r.id}')"><img src="${IC('save')}" alt="" /><b>${saved ? 'सेव्ह ✓' : 'सेव्ह'}</b></button>
-        <button class="rl-act" onclick="RL.share('${r.id}')"><img src="${IC('share')}" alt="" /><b>शेअर</b></button>
-        ${r.mine ? `<button class="rl-act" onclick="RL.privacy('${r.id}')"><img src="${IC(v[0])}" alt="" /><b>${v[1]}</b></button>` : ''}
-        <button class="rl-act rl-dots" onclick="RL.more('${r.id}')" aria-label="अधिक">${SVG.more}</button>
-        <button class="rl-disc" onclick="RL.music('${r.id}')" aria-label="आवाज"><img src="${IC('disc')}" alt="" /></button>
+      <div class="rl-card">
+        <video class="rl-vid" playsinline loop preload="none" ${r.mine ? `data-mid="${esc(r.media)}"` : `data-src="${esc(r.src)}" poster="${esc(r.poster)}"`} ${r.mine && r.pmid ? `data-pmid="${esc(r.pmid)}"` : ''} style="filter:${(FX[r.fx] || FX.none)[1]}"></video>
+        <div class="rl-tap" data-id="${r.id}"></div>
+        <div class="rl-big"><span>${SVG.play}</span></div>
+        <div class="rl-2x">⏩ 2x</div>
+        ${r.mine ? '' : '<span class="rl-smp">नमुना</span>'}
+        <div class="rl-nav"><button onclick="RL.step(-1)" aria-label="मागचं रील" ${i ? '' : 'disabled'}>▲</button><button onclick="RL.step(1)" aria-label="पुढचं रील">▼</button></div>
+        <div class="rl-prog" onclick="RL.seek(event,'${r.id}')"><i></i></div>
       </div>
       <div class="rl-info">
-        <div class="rl-who"><b onclick="RL.user('${r.id}')">${U(r.name)}</b><span>@${U(r.handle)}</span>
-          ${r.mine ? `<em class="rl-vis" onclick="RL.privacy('${r.id}')"><img src="${IC(v[0])}" alt="" />${v[1]}</em>` : fol ? '' : `<button class="rl-follow" onclick="RL.follow('${r.handle}')">फॉलो</button>`}</div>
+        <div class="rl-who"><button class="rl-av-btn" onclick="RL.user('${r.id}')" aria-label="प्रोफाइल">${avHtml(r, 'rl-av')}</button><span class="rl-nm" onclick="RL.user('${r.id}')"><b>${U(r.name)}</b><small>@${U(r.handle)}</small></span>
+          ${r.mine ? `<em class="rl-vis" onclick="RL.privacy('${r.id}')"><img src="${IC(v[0])}" alt="" />${v[1]}</em>` : `<button class="rl-follow${fol ? ' on' : ''}" onclick="RL.follow('${r.handle}')">${fol ? '✓ मित्र' : '+ जोडा'}</button>`}
+          <button class="rl-dots" onclick="RL.more('${r.id}')" aria-label="अधिक पर्याय">${SVG.more}</button></div>
         ${r.cap ? `<div class="rl-cap" onclick="this.classList.toggle('open')">${capHtml(r.cap)}</div>` : ''}
-        <div class="rl-music"><img src="${IC('disc')}" alt="" /><div class="rl-mq"><span>${esc(r.music)}</span></div></div>
       </div>
-      <div class="rl-prog" onclick="RL.seek(event,'${r.id}')"><i></i></div>
+      <div class="rl-rail">
+        <button class="rl-act${liked ? ' on' : ''}" onclick="RL.like('${r.id}')"><img src="${IC('heart')}" alt="" /><b>आवडलं</b><small>${hideLikes() || !r.mine ? (liked ? '✓' : '&nbsp;') : fmt(likesOf(r))}</small></button>
+        <button class="rl-act" onclick="RL.comments('${r.id}')"><img src="${IC('comment')}" alt="" /><b>बोला</b><small>${r.allowC ? fmt(cmOf(r).length) : 'बंद'}</small></button>
+        <button class="rl-act" onclick="RL.share('${r.id}')"><img src="${IC('share')}" alt="" /><b>पाठवा</b><small>&nbsp;</small></button>
+        <button class="rl-act${saved ? ' on' : ''}" onclick="RL.save('${r.id}')"><img src="${IC('save')}" alt="" /><b>जपा</b><small>${saved ? '✓' : '&nbsp;'}</small></button>
+      </div>
     </section>`;
   }
 
@@ -148,9 +147,9 @@
     const tiles = arr.map((r, i) => `<button class="rl-tile" onclick="RL.openList('${seg}',${i})">
         ${r.mine ? `<img data-pmid="${esc(r.pmid || '')}" alt="" />` : `<img src="${esc(r.poster)}" alt="" />`}
         ${r.mine ? `<em class="rl-tvis"><img src="${IC((VIS[r.vis] || VIS.pub)[0])}" alt="" /></em>` : `<em class="rl-tby">@${U(r.handle)}</em>`}
-        <span class="rl-tl"><img src="${IC('heart')}" alt="" />${fmt(likesOf(r))}</span></button>`).join('');
+        <span class="rl-tl"><img src="${IC('heart')}" alt="" />${st.likes[r.id] ? 1 : 0}</span></button>`).join('');
     const empty = seg === 'saved'
-      ? `<div class="rl-gempty"><img src="${IC('save')}" alt="" /><b>अजून काही सेव्ह केलं नाही</b><span>रील पाहताना 🔖 सेव्ह दाबा.</span></div>`
+      ? `<div class="rl-gempty"><img src="${IC('save')}" alt="" /><b>अजून काही सेव्ह केलं नाही</b><span>रील पाहताना "जपा" दाबा.</span></div>`
       : `<div class="rl-gempty"><img src="${IC('gallery')}" alt="" /><b>तुमचं पहिलं रील टाका</b><span>फोनमधला व्हिडिओ निवडा किंवा आत्ता शूट करा.</span><button class="rl-cta" onclick="RL.newReel()">नवीन रील</button></div>`;
     return `<div class="rl-gwrap">
       <div class="rl-mecard">
@@ -236,10 +235,10 @@
     });
   }
   function burst(sec, e) {
-    const r = sec.getBoundingClientRect(), h = document.createElement('img');
+    const card = sec.querySelector('.rl-card'); const r = card.getBoundingClientRect(), h = document.createElement('img');
     h.src = IC('heart'); h.className = 'rl-burst'; h.alt = '';
     h.style.left = (e.clientX - r.left - 60) + 'px'; h.style.top = (e.clientY - r.top - 60) + 'px';
-    sec.appendChild(h); setTimeout(() => h.remove(), 900);
+    card.appendChild(h); setTimeout(() => h.remove(), 900);
   }
 
   function render() {
@@ -364,6 +363,7 @@
     tab: (k) => { tab = k; list = null; render(); },
     seg: (k) => { seg = k; render(); },
     back: () => { if (!window.rlHandleBack()) window.openTab('chats'); },
+    step: (d) => { const f = document.getElementById('rlFeed'); if (!f) return; const n = f.querySelectorAll('.rl-item').length, k = Math.round(f.scrollTop / f.clientHeight) + d; if (k >= n) { toast('सगळी रील्स पाहून झाली 🎉 पुन्हा सुरुवातीपासून'); f.scrollTo({ top: 0, behavior: 'smooth' }); return; } if (k >= 0) f.scrollTo({ top: k * f.clientHeight, behavior: 'smooth' }); },
     mute: () => {
       st.muted = !st.muted; save();
       document.querySelectorAll('#rlFeed video').forEach((v) => { v.muted = st.muted; });
@@ -375,7 +375,7 @@
       if (st.likes[id] && !fromTap) delete st.likes[id]; else st.likes[id] = 1; save(); refreshItem(id);
       const b = document.querySelector(`#rlFeed .rl-item[data-id="${id}"] .rl-act`); if (b && st.likes[id]) { b.classList.add('pop'); }
     },
-    save: (id) => { if (st.saves[id]) { delete st.saves[id]; toast('सेव्हमधून काढलं'); } else { st.saves[id] = 1; toast('🔖 सेव्ह झालं — "माझे" मध्ये पाहा'); } save(); refreshItem(id); },
+    save: (id) => { if (st.saves[id]) { delete st.saves[id]; toast('सेव्हमधून काढलं'); } else { st.saves[id] = 1; toast('🔖 जपलं — "माझे" मध्ये पाहा'); } save(); refreshItem(id); },
     follow: (h) => {
       if (st.follows[h]) { delete st.follows[h]; toast('अनफॉलो केलं'); } else { st.follows[h] = 1; toast('✅ फॉलो केलं — "मित्र" मध्ये त्यांचे रील्स दिसतील'); }
       save(); document.querySelectorAll('#rlFeed .rl-item').forEach((s) => { const r = byId(s.dataset.id); if (r && r.handle === h) refreshItem(r.id); });
@@ -399,7 +399,7 @@
       const r = byId(id); if (!r) return;
       if (r.mine && r.vis === 'me') { openSheet(`<h3 class="rl-sh-t">शेअर</h3><div class="rl-sempty"><img src="${IC('lock')}" alt="" /><b>हे रील खाजगी (फक्त मी) आहे</b><span>शेअर करायचं असेल तर आधी "कोण पाहू शकेल" बदला.</span></div>${row('globe', 'कोण पाहू शकेल — बदला', '', `RL.privacy('${id}')`)}`); return; }
       openSheet(`<h3 class="rl-sh-t">शेअर करा</h3><div class="rl-shgrid">
-        <button onclick="RL.toChat('${id}')"><img src="${IC('chat')}" alt="" />चॅटमध्ये</button>
+        <button onclick="RL.toChat('${id}')"><img src="${IC('comment')}" alt="" />चॅटमध्ये</button>
         <button onclick="RL.sysShare('${id}')"><img src="${IC('share')}" alt="" />इतर ॲप्स</button>
         <button onclick="RL.copy('${id}')"><img src="${IC('link')}" alt="" />कॉपी करा</button>
         <button onclick="RL.save('${id}');RL.closeSheet()"><img src="${IC('save')}" alt="" />${st.saves[id] ? 'सेव्ह काढा' : 'सेव्ह करा'}</button></div>`);
@@ -449,7 +449,7 @@
       const theirs = all().filter((x) => x.handle === r.handle && (!x.mine || true));
       const fol = !!st.follows[r.handle];
       openSheet(`<div class="rl-ucard">${avHtml(r, 'rl-uav')}<b>${U(r.name)}</b><span>@${U(r.handle)}</span>
-        <div class="rl-ustats"><div><b>${theirs.length}</b><small>रील्स</small></div><div><b>${fmt(theirs.reduce((a, x) => a + likesOf(x), 0))}</b><small>लाइक्स</small></div></div>
+        <div class="rl-ustats"><div><b>${theirs.length}</b><small>रील्स</small></div><div><b>${fmt(theirs.reduce((a, x) => a + (st.likes[x.id] ? 1 : 0), 0))}</b><small>लाइक्स</small></div></div>
         ${r.mine ? '' : `<button class="rl-cta${fol ? ' ghost' : ''}" onclick="RL.follow('${r.handle}')">${fol ? '✓ फॉलो करत आहात' : '+ फॉलो करा'}</button>`}</div>
         <div class="rl-grid mini">${theirs.map((x, i) => `<button class="rl-tile" onclick="RL.openUser('${r.handle}',${i})">${x.mine ? `<img data-pmid="${esc(x.pmid || '')}" alt="" />` : `<img src="${esc(x.poster)}" alt="" />`}</button>`).join('')}</div>`);
     },

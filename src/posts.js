@@ -36,7 +36,7 @@
     posts: [], replies: {}, rx: {}, rp: {}, votes: {}, saved: {}, views: {}, hist: {},
     cols: [{ id: 'c1', n: 'आवडते' }, { id: 'c2', n: 'शेती माहिती' }, { id: 'c3', n: 'पाककृती' }],
     follows: (DATA.follows || []).slice(),
-    lists: [{ id: 'l1', n: 'शेतकरी मित्र', ic: 'mu/m_tractor', m: ['satish', 'dattu', 'priyanka', 'rahul'], priv: 0 }, { id: 'l2', n: 'गावातील अधिकृत', ic: 'nw/n_gov', m: ['gp', 'school'], priv: 0 }],
+    lists: [{ id: 'l1', n: 'शेतकरी मित्र', ic: 'mu/m_tractor', m: ['satish', 'dattu', 'priyanka', 'rahul'], priv: 0 }, { id: 'l2', n: 'गावातील खाती', ic: 'nw/n_gov', m: ['gp', 'school'], priv: 0 }],
     hidden: [], blocked: [], muted: ['शिवी'], reported: [], noteR: {}, myNotes: [], helped: {}, hands: {}, chavRem: {}, myRooms: [],
     drafts: [], sched: [], pinned: '', mineN: [],
     set: { hideCounts: 0, noDl: 0, kids: 0, reply: 'all', vis: 'all', blur: 1, limit: 0, big: 0, quiet: 1 },
@@ -67,7 +67,7 @@
     if (id === 'me') return `<img class="ps-av" data-me="1" src="./img/av-me.png" alt="" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">`;
     return off ? `<span class="ps-av ps-avi" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">${I(u.av, Math.round(s * 0.72))}</span>` : `<img class="ps-av" src="${esc(PH(u.av))}" alt="" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">`;
   };
-  PS.badges = (u) => (u.off ? `<span class="ps-badge ok">${I('nw/b_check', 13)}अधिकृत</span>` : '') + (u.role ? `<span class="ps-badge">${U(u.role)}</span>` : '');
+  PS.badges = (u) => (u.off ? `<span class="ps-badge ok">नमुना खातं</span>` : '') + (u.role ? `<span class="ps-badge">${U(u.role)}</span>` : '');
   PS.follows = (id) => D.follows.includes(id);
   PS.follow = (id) => {
     const i = D.follows.indexOf(id);

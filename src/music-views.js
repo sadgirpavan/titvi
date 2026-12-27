@@ -7,28 +7,14 @@
   const noSong = () => `<div class="mu-pg">${M.head('आता वाजत आहे', '', 'b_note')}${M.empty('b_note', 'आत्ता काहीही वाजत नाही', 'होममधून एखादं गाणं निवडा', `<button class="mu-btn" onclick="MU.home()">${I('b_note', 22)}गाणी पाहा</button>`)}</div>`;
 
   // ---------- लिरिक्स ----------
-  const LKEY = 'titvi_mu_lyr';
-  const lcache = () => { try { return JSON.parse(localStorage.getItem(LKEY) || '{}') || {}; } catch (e) { return {}; } };
-  const lsave = (c) => { const k = Object.keys(c); if (k.length > 30) k.sort((a, b) => (c[a].at || 0) - (c[b].at || 0)).slice(0, k.length - 30).forEach((x) => delete c[x]); try { localStorage.setItem(LKEY, JSON.stringify(c)); } catch (e) {} };
-  const parseLrc = (s) => (s || '').split('\n').map((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/); return m ? { t: +m[1] * 60 + +m[2], x: m[3].trim() } : null; }).filter((x) => x && x.x);
+  try { localStorage.removeItem('titvi_mu_lyr'); } catch (e) {} // आधी साठवलेले बोल काढा
   M.getLyr = async (t) => {
     if (!t) return null;
     if (M.lyr && M.lyr.id === t.id && M.lyr.state !== 'loading') return M.lyr;
     const ed = D.lyrEdit[t.id];
     if (ed) { M.lyr = { id: t.id, lines: ed.split('\n').filter((x) => x.trim()).map((x) => ({ t: -1, x: x.trim() })), synced: false, state: 'ok', mine: 1 }; return M.lyr; }
-    const c = lcache();
-    if (c[t.id]) { const o = c[t.id]; M.lyr = { id: t.id, lines: o.s ? parseLrc(o.s) : (o.p || '').split('\n').filter((x) => x.trim()).map((x) => ({ t: -1, x: x.trim() })), synced: !!o.s, state: o.s || o.p ? 'ok' : 'none' }; return M.lyr; }
-    M.lyr = { id: t.id, lines: [], state: 'loading' };
-    try {
-      const clean = (t.title || '').replace(/\(.*?\)|\[.*?\]|official|video|lyrics?/gi, '').trim();
-      const q = new URLSearchParams({ track_name: clean }); if (t.artist) q.set('artist_name', t.artist);
-      let hit = null;
-      try { const r = await fetch('https://lrclib.net/api/get?' + q + (t.dur ? '&duration=' + Math.round(t.dur) : '')); if (r.ok) hit = await r.json(); } catch (e) {}
-      if (!hit || (!hit.syncedLyrics && !hit.plainLyrics)) { const r = await fetch('https://lrclib.net/api/search?' + new URLSearchParams({ q: clean + ' ' + (t.artist || '') })); const j = await r.json(); hit = (j || []).find((x) => x.syncedLyrics) || (j || []).find((x) => x.plainLyrics) || null; }
-      const o = { s: (hit && hit.syncedLyrics) || '', p: (hit && hit.plainLyrics) || '', at: Date.now() };
-      c[t.id] = o; lsave(c);
-      M.lyr = { id: t.id, lines: o.s ? parseLrc(o.s) : o.p.split('\n').filter((x) => x.trim()).map((x) => ({ t: -1, x: x.trim() })), synced: !!o.s, state: o.s || o.p ? 'ok' : 'none' };
-    } catch (e) { M.lyr = { id: t.id, lines: [], state: 'err' }; }
+    // हक्कांमुळे बोल इंटरनेटवरून आणत नाही; फक्त वापरकर्त्याने स्वतः लिहिलेले
+    M.lyr = { id: t.id, lines: [], state: 'none' };
     return M.lyr;
   };
   const lyrIdx = (sec) => { const L = M.lyr; if (!L || !L.synced) return -1; let i = -1; for (let k = 0; k < L.lines.length; k++) { if (L.lines[k].t <= sec + 0.3) i = k; else break; } return i; };
@@ -56,7 +42,7 @@
     const L = M.lyr && M.lyr.id === t.id ? M.lyr : null;
     const li = L ? Math.max(0, lyrIdx(el.currentTime)) : 0;
     const ln = (i) => (L && L.lines[i] ? esc(L.lines[i].x) : '');
-    const lyCard = !L || L.state === 'loading' ? '<span class="n">लिरिक्स शोधत आहे…</span>' : L.state !== 'ok' ? '<span class="n">या गाण्याचे लिरिक्स सापडले नाहीत — जोडा</span>' : `<span class="p">${ln(li - 1) || '&nbsp;'}</span><span class="c">${ln(li) || '&nbsp;'}</span><span class="n">${ln(li + 1) || '&nbsp;'}</span>`;
+    const lyCard = !L || L.state === 'loading' ? '<span class="n">लिरिक्स शोधत आहे…</span>' : L.state !== 'ok' ? '<span class="n">स्वतःचे बोल लिहा</span>' : `<span class="p">${ln(li - 1) || '&nbsp;'}</span><span class="c">${ln(li) || '&nbsp;'}</span><span class="n">${ln(li + 1) || '&nbsp;'}</span>`;
     const sl = M.sleep ? Math.max(0, Math.round((M.sleep.endAt - Date.now()) / 60000)) : 0;
     const from = M.Q.list.length > 1 ? `रांगेत ${MR(M.Q.idx + 1)} / ${MR(M.Q.list.length)}` : 'टिटवी म्युझिक';
     return `<div class="mu-pg sunset mu-player">
@@ -135,7 +121,7 @@
     const fp = D.set.fontPx || 16;
     let body;
     if (!L || L.state === 'loading') body = M.loading().replace('गाणी आणत आहे…', 'लिरिक्स शोधत आहे…');
-    else if (L.state !== 'ok') body = M.empty('m_lyrics', L.state === 'err' ? 'लिरिक्स आणता आले नाहीत' : 'या गाण्याचे लिरिक्स सापडले नाहीत', L.state === 'err' ? 'इंटरनेट चालू आहे का ते पाहा' : 'तुम्हाला माहीत असतील तर स्वतः जोडा', `<button class="mu-btn" onclick="MU.lyEdit()">${I('b_edit', 22)}लिरिक्स जोडा</button>`);
+    else if (L.state !== 'ok') body = M.empty('m_lyrics', L.state === 'err' ? 'लिरिक्स आणता आले नाहीत' : 'या गाण्याचे बोल नाहीत', L.state === 'err' ? 'इंटरनेट चालू आहे का ते पाहा' : 'हक्कांमुळे टिटवी बोल आपोआप आणत नाही. तुमच्या स्वतःच्या गाण्याचे किंवा जुन्या अभंगाचे बोल इथे लिहू शकता', `<button class="mu-btn" onclick="MU.lyEdit()">${I('b_edit', 22)}लिरिक्स जोडा</button>`);
     else if (S.lytab === 'mean') {
       const m = MEAN[t.id];
       body = `<div class="mu-mean">${I('m_diya', 34)}<b>सोपा अर्थ</b><span class="mu-aib">${I('ai', 16)}टिटवी AI</span>
@@ -151,7 +137,7 @@
       <div class="mu-acts3"><button class="hl" onclick="MU.toggle()">${I(M.el().paused ? 'b_playw' : 'b_pausew', 34)}${M.el().paused ? 'ऐका' : 'थांबवा'}</button><button onclick="MU.lyShareLine()">${I('b_share', 34)}ओळ शेअर</button><button onclick="MU.openTrim()">${I('m_trim', 34)}स्टेटसवर</button></div>
       <div class="mu-card row">${I('m_duet', 46)}<span class="t"><b>कराओके मोड <span class="mu-new">नवीन</span></b><small>${M.canEq() ? 'गायकाचा आवाज कमी करा आणि स्वतः गा' : 'फोनमधील व ऑफलाइन गाण्यांवर चालतं'}</small></span>${M.sw(D.set.karaoke && M.canEq(), 'MU.toggleKaraoke()', 'कराओके मोड')}</div>
       <button class="mu-card row" onclick="MU.lyEdit()">${I('b_edit', 42)}<span class="t"><b>लिरिक्स चुकलं? दुरुस्त करा</b><small>तुमची दुरुस्ती या फोनवर जतन होते</small></span>${I('b_chev', 18)}</button>
-      <div class="mu-src2">लिरिक्स: LRCLIB (मोफत) • अर्थ: टिटवी AI</div>
+      <div class="mu-src2">बोल: तुम्ही लिहिलेले (फक्त या फोनवर) • अर्थ: टिटवी AI</div>
     </div>`;
   };
   M.lyMeanRetry = () => { const t = cur(); if (t) delete MEAN[t.id]; M.loadMeaning(); };

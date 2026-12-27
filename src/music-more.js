@@ -146,7 +146,7 @@
       ${card('b_globe', 'rgba(56,189,248,.35), rgba(37,99,235,.25)', 'ओपन प्लॅटफॉर्मवरील गाणी', 'Audius वर कलाकारांनी स्वतः मोफत ऐकायला दिलेली', `<span class="mu-okb">${I('b_check', 16)}परवानगी</span>`)}
       ${card('m_phone', 'rgba(168,85,247,.38), rgba(236,72,153,.22)', 'फोनमधील तुमची गाणी', 'फक्त तुमच्या फोनमध्ये वाजतात, कुठेही अपलोड होत नाहीत')}
       ${card('mic', 'rgba(34,197,94,.35), rgba(13,148,136,.22)', 'तुमचं स्वतःचं संगीत', 'रेकॉर्डिंग व कव्हरचे हक्क तुमचेच')}
-      ${card('m_lyrics', 'rgba(251,191,36,.35), rgba(234,88,12,.22)', 'लिरिक्स', 'LRCLIB या मोफत संग्रहातून; जुने अभंग सर्वांसाठी खुले')}
+      ${card('m_lyrics', 'rgba(251,191,36,.35), rgba(234,88,12,.22)', 'लिरिक्स', 'टिटवी बोल आपोआप आणत नाही; फक्त तुम्ही स्वतः लिहिलेले दिसतात')}
       <div class="mu-card row warn">${I('b_bell', 40)}<span class="t"><b>चुकीचं गाणं दिसलं?</b><small>आम्हाला कळवा, लगेच तपासू</small></span><button class="mu-whiteb red" onclick="MU.report()">${I('b_edit', 22)}कळवा</button></div>
       <div class="mu-card artist"><div class="mu-ch">${I('m_duet', 50)}<span class="t"><b>तुम्ही कलाकार आहात?</b><small>तुमचं गाणं Audius वर अपलोड करा — ते टिटवीमध्येही दिसेल</small></span></div>
         <div class="mu-row2"><button class="mu-btn" onclick="MU.openUrl('https://audius.co/signup')">${I('b_plus', 24)}गाणं अपलोड</button><button class="mu-btn ghost" onclick="MU.openUrl('https://audius.co/legal/terms-of-use')">${I('m_shield', 24)}नियम वाचा</button></div></div>

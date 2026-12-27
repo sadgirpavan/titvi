@@ -309,6 +309,7 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'titvi-maza-data.json'; a.click();
     },
     backupChats: () => A.downloadData(),
+    easy: () => window.titviEasy && window.titviEasy(),
     clearChats: () => {
       if (!confirm('सगळ्या चॅट्समधले मेसेज साफ करायचे? हे परत आणता येणार नाही.')) return;
       ['titvi_chats_v4', 'titvi_chats_v3', 'titvi_chats_v2', 'titvi_chats_v1'].forEach((k) => localStorage.removeItem(k));
@@ -545,7 +546,7 @@
     { id: 'music', ic: '🎵', t: 'म्युझिक व लायब्ररी', s: 'क्वालिटी, ऑफलाइन, वाचन', items: () => [
       C('musicQuality', 'ऑडिओ क्वालिटी', [['high', 'उच्च'], ['normal', 'साधारण'], ['low', 'कमी डेटा']]),
       X('openMusic', 'ऑफलाइन डाउनलोड्स', 'म्युझिक → माझं संगीत → ऑफलाइन'),
-      X('openMusic', '📝 गाण्याचे बोल (Lyrics)', 'प्लेअरमध्ये “लिरिक्स” दाबा — सोपा अर्थ व कराओकेसह'),
+      X('openMusic', '📝 गाण्याचे बोल (Lyrics)', 'प्लेअरमध्ये स्वतःच्या गाण्याचे बोल लिहा'),
       C('eq', '🎚️ इक्वलायझर', [['flat', 'साधा'], ['vocal', 'व्होकल'], ['bass', 'बास बूस्ट'], ['lofi', 'लो-फाय'], ['bhajan', 'भजन / कीर्तन'], ['car', 'गाडीत'], ['night', 'रात्री हळू']], false, 'फोनमधील व ऑफलाइन गाण्यांसाठी'),
       X('openMusic', 'सेव्ह केलेली गाणी', ''),
       X('openLibrary', 'सेव्ह केलेली पुस्तकं', ''),
@@ -639,6 +640,7 @@
       SOON('खरेदी परत आणा (Restore)', '')
     ] },
     { id: 'help', ic: '🆘', t: 'मदत व माहिती', s: 'मदत, तक्रार, नियम, आवृत्ती', items: () => [
+      X('easy', '👋 सोपी मदत', 'काय करायचंय ते निवडा, टिटवी तिथे नेईल'),
       X('help', 'मदत केंद्र', ''),
       X('report', 'सपोर्टशी संपर्क', ''),
       X('report', 'बग कळवा 🐞', ''),

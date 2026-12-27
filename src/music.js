@@ -728,7 +728,6 @@
     if (q.length > 1 && !D.searches.includes(q)) { D.searches = [q].concat(D.searches).slice(0, 8); save(); }
     const jobs = [];
     if ((S.ssrc === 'all' || S.ssrc === 'online') && S.smode !== 'line') jobs.push(M.fetchQ(q).then((l) => { if (seq === sSeq) S.sres.songs = S.sres.songs.concat(l.filter((t) => !S.sres.songs.some((x) => x.id === t.id))); }).catch(() => { if (seq === sSeq) S.sres.err = 1; }));
-    if (q.length > 3 && S.ssrc !== 'phone' && S.ssrc !== 'offline') jobs.push(fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(q)).then((r) => r.json()).then((j) => { if (seq !== sSeq) return; S.sres.line = (j || []).filter((x) => x.plainLyrics && x.plainLyrics.toLowerCase().includes(low)).slice(0, 3).map((x) => { const lines = x.plainLyrics.split('\n'); const i = lines.findIndex((s) => s.toLowerCase().includes(low)); return { title: x.trackName, artist: x.artistName, line: (lines[i] || '').trim(), prev: (lines[i - 1] || '').trim() }; }); }).catch(() => {}));
     if ((S.ssrc === 'all' || S.ssrc === 'online') && S.smode === 'name') jobs.push(Promise.all([M.fetchPlaylists(q), M.fetchUsers(q)]).then(([p, u]) => { if (seq === sSeq) { S.sres.pls = p; S.sres.users = u; } }));
     await Promise.all(jobs);
     if (seq !== sSeq) return;
@@ -772,7 +771,7 @@
       <div class="mu-top"><button class="mu-back" onclick="MU.back()||MU.home()" aria-label="मागे">${I('b_back', 22)}</button>
         <label class="mu-sfield">${I('b_search', 24)}<span class="sr">गाणं शोधा</span><input id="muQ" class="mu-in0" value="${esc(S.sq)}" placeholder="${S.smode === 'line' ? 'गाण्याची एखादी ओळ लिहा…' : 'गाणं, गायक, अल्बम…'}" oninput="MU.sInput(this.value)" onkeydown="if(event.key==='Enter'){this.blur();MU.sRun()}" autocomplete="off">${S.sq ? `<button class="mu-ib xs" onclick="MU.sClear()" aria-label="शोध पुसा">${I('b_close', 24)}</button>` : ''}</label>
         <button class="mu-wb" onclick="MU.voice()" aria-label="बोलून शोधा">${I('mic', 32)}</button></div>
-      <div class="mu-chips">${modeB('name', 'b_note', 'नाव / गायक')}${modeB('line', 'm_lyrics', 'ओळ लिहून')}${modeB('voice', 'mic', 'बोलून')}</div>
+      <div class="mu-chips">${modeB('name', 'b_note', 'नाव / गायक')}${modeB('voice', 'mic', 'बोलून')}</div>
       <div class="mu-chips">${srcB('all', 'b_star', 'सर्व')}${srcB('online', 'b_globe', 'ऑनलाइन')}${srcB('phone', 'm_phone', 'फोनमधील')}${srcB('offline', 'b_download', 'ऑफलाइन')}</div>
       <div id="muRes">${resHtml()}</div>
       ${M.miniHtml()}

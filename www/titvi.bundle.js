@@ -323,7 +323,7 @@ function nameInitials(name, len = 2) {
 
   // क्रम: news, channel, reel, post, gems, chats, groups, status, calls, ai, search, msg, send, settings, applang
   const T = {
-    mr: ['बातम्या', 'चॅनेल्स', 'रील्स', 'पोस्ट', 'जेम्स', 'Chats', 'Groups', 'Status', 'Calls', 'AI', 'संवाद किंवा व्यक्ती शोधा... (Search chats...)', 'मेसेज लिहा...', 'पाठवा', 'प्रोफाइल व सेटिंग्स', 'ॲपची भाषा'],
+    mr: ['बातम्या', 'चॅनेल्स', 'रील्स', 'पोस्ट', 'जेम्स', 'चॅट', 'ग्रुप्स', 'स्टेटस', 'कॉल्स', 'AI', 'संवाद किंवा व्यक्ती शोधा... (Search chats...)', 'मेसेज लिहा...', 'पाठवा', 'प्रोफाइल व सेटिंग्स', 'ॲपची भाषा'],
     hi: ['समाचार', 'चैनल', 'रील्स', 'पोस्ट', 'जेम्स', 'चैट', 'ग्रुप', 'स्टेटस', 'कॉल', 'AI', 'चैट या व्यक्ति खोजें...', 'संदेश लिखें...', 'भेजें', 'प्रोफ़ाइल और सेटिंग्स', 'ऐप की भाषा'],
     en: ['News', 'Channels', 'Reels', 'Posts', 'Gems', 'Chats', 'Groups', 'Status', 'Calls', 'AI', 'Search chats or people...', 'Type a message...', 'Send', 'Profile & Settings', 'App language'],
     as: ['বাতৰি', 'চেনেল', 'ৰিল', 'পোষ্ট', 'জেমছ', 'চেট', 'গ্ৰুপ', 'ষ্টেটাছ', 'কল', 'AI', 'চেট বা ব্যক্তি বিচাৰক...', 'বাৰ্তা লিখক...', 'পঠিয়াওক', 'প্ৰফাইল আৰু ছেটিংছ', 'এপৰ ভাষা'],
@@ -364,7 +364,7 @@ function nameInitials(name, len = 2) {
   };
   const MUSIC = {"mr": "गाणी", "hi": "संगीत", "en": "Music", "as": "সংগীত", "bn": "গান", "brx": "मेथाइ", "doi": "संगीत", "gu": "સંગીત", "kn": "ಸಂಗೀತ", "ks": "موسیقی", "kok": "संगीत", "mai": "संगीत", "ml": "സംഗീതം", "mni": "ঈশৈ", "ne": "सङ्गीत", "or": "ସଙ୍ଗୀତ", "pa": "ਸੰਗੀਤ", "sa": "सङ्गीतम्", "sat": "ᱥᱮᱨᱮᱧ", "sd": "موسيقي", "ta": "இசை", "te": "సంగీతం", "ur": "موسیقی", "es": "Música", "fr": "Musique", "de": "Musik", "pt": "Música", "it": "Musica", "ru": "Музыка", "ar": "الموسيقى", "zh": "音乐", "ja": "音楽", "ko": "음악", "id": "Musik", "tr": "Müzik", "th": "เพลง", "vi": "Âm nhạc", "sw": "Muziki"};
   const LIB = {"mr": "पुस्तकं", "hi": "पुस्तकें", "en": "Books", "as": "কিতাপ", "bn": "বই", "brx": "बिजाब", "doi": "कताबां", "gu": "પુસ્તકો", "kn": "ಪುಸ್ತಕ", "ks": "کِتابہٕ", "kok": "पुस्तकां", "mai": "पोथी", "ml": "പുസ്തകം", "mni": "লাইরিক", "ne": "पुस्तक", "or": "ବହି", "pa": "ਕਿਤਾਬਾਂ", "sa": "पुस्तकानि", "sat": "ᱯᱚᱛᱷᱤ", "sd": "ڪتاب", "ta": "புத்தகங்கள்", "te": "పుస్తకాలు", "ur": "کتابیں", "es": "Libros", "fr": "Livres", "de": "Bücher", "pt": "Livros", "it": "Libri", "ru": "Книги", "ar": "الكتب", "zh": "图书", "ja": "本", "ko": "도서", "id": "Buku", "tr": "Kitaplar", "th": "หนังสือ", "vi": "Sách", "sw": "Vitabu"};
-  const GAM = {"mr": "Games", "hi": "गेम्स", "en": "Games", "as": "খেল", "bn": "গেম", "brx": "गेम", "doi": "खेढां", "gu": "ગેમ્સ", "kn": "ಆಟಗಳು", "ks": "گیمز", "kok": "खेळ", "mai": "खेल", "ml": "ഗെയിമുകൾ", "mni": "শান্নবা", "ne": "खेल", "or": "ଖେଳ", "pa": "ਗੇਮਾਂ", "sa": "क्रीडाः", "sat": "ᱮᱱᱮᱡ", "sd": "رانديون", "ta": "விளையாட்டு", "te": "ఆటలు", "ur": "گیمز", "es": "Juegos", "fr": "Jeux", "de": "Spiele", "pt": "Jogos", "it": "Giochi", "ru": "Игры", "ar": "الألعاب", "zh": "游戏", "ja": "ゲーム", "ko": "게임", "id": "Game", "tr": "Oyunlar", "th": "เกม", "vi": "Trò chơi", "sw": "Michezo"};
+  const GAM = {"mr": "गेम्स", "hi": "गेम्स", "en": "Games", "as": "খেল", "bn": "গেম", "brx": "गेम", "doi": "खेढां", "gu": "ગેમ્સ", "kn": "ಆಟಗಳು", "ks": "گیمز", "kok": "खेळ", "mai": "खेल", "ml": "ഗെയിമുകൾ", "mni": "শান্নবা", "ne": "खेल", "or": "ଖେଳ", "pa": "ਗੇਮਾਂ", "sa": "क्रीडाः", "sat": "ᱮᱱᱮᱡ", "sd": "رانديون", "ta": "விளையாட்டு", "te": "ఆటలు", "ur": "گیمز", "es": "Juegos", "fr": "Jeux", "de": "Spiele", "pt": "Jogos", "it": "Giochi", "ru": "Игры", "ar": "الألعاب", "zh": "游戏", "ja": "ゲーム", "ko": "게임", "id": "Game", "tr": "Oyunlar", "th": "เกม", "vi": "Trò chơi", "sw": "Michezo"};
   const K = ['news', 'channel', 'reel', 'post', 'gems', 'chats', 'groups', 'status', 'calls', 'ai', 'search', 'msg', 'send', 'settings', 'applang'];
   const RTL = new Set(['ar', 'ur', 'ks', 'sd']);
 
@@ -1075,6 +1075,7 @@ window.TITVI_EN = {"#गाव":"#village","#टॅग":"#tag","#सुचवा
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'titvi-maza-data.json'; a.click();
     },
     backupChats: () => A.downloadData(),
+    easy: () => window.titviEasy && window.titviEasy(),
     clearChats: () => {
       if (!confirm('सगळ्या चॅट्समधले मेसेज साफ करायचे? हे परत आणता येणार नाही.')) return;
       ['titvi_chats_v4', 'titvi_chats_v3', 'titvi_chats_v2', 'titvi_chats_v1'].forEach((k) => localStorage.removeItem(k));
@@ -1311,7 +1312,7 @@ window.TITVI_EN = {"#गाव":"#village","#टॅग":"#tag","#सुचवा
     { id: 'music', ic: '🎵', t: 'म्युझिक व लायब्ररी', s: 'क्वालिटी, ऑफलाइन, वाचन', items: () => [
       C('musicQuality', 'ऑडिओ क्वालिटी', [['high', 'उच्च'], ['normal', 'साधारण'], ['low', 'कमी डेटा']]),
       X('openMusic', 'ऑफलाइन डाउनलोड्स', 'म्युझिक → माझं संगीत → ऑफलाइन'),
-      X('openMusic', '📝 गाण्याचे बोल (Lyrics)', 'प्लेअरमध्ये “लिरिक्स” दाबा — सोपा अर्थ व कराओकेसह'),
+      X('openMusic', '📝 गाण्याचे बोल (Lyrics)', 'प्लेअरमध्ये स्वतःच्या गाण्याचे बोल लिहा'),
       C('eq', '🎚️ इक्वलायझर', [['flat', 'साधा'], ['vocal', 'व्होकल'], ['bass', 'बास बूस्ट'], ['lofi', 'लो-फाय'], ['bhajan', 'भजन / कीर्तन'], ['car', 'गाडीत'], ['night', 'रात्री हळू']], false, 'फोनमधील व ऑफलाइन गाण्यांसाठी'),
       X('openMusic', 'सेव्ह केलेली गाणी', ''),
       X('openLibrary', 'सेव्ह केलेली पुस्तकं', ''),
@@ -1405,6 +1406,7 @@ window.TITVI_EN = {"#गाव":"#village","#टॅग":"#tag","#सुचवा
       SOON('खरेदी परत आणा (Restore)', '')
     ] },
     { id: 'help', ic: '🆘', t: 'मदत व माहिती', s: 'मदत, तक्रार, नियम, आवृत्ती', items: () => [
+      X('easy', '👋 सोपी मदत', 'काय करायचंय ते निवडा, टिटवी तिथे नेईल'),
       X('help', 'मदत केंद्र', ''),
       X('report', 'सपोर्टशी संपर्क', ''),
       X('report', 'बग कळवा 🐞', ''),
@@ -2787,7 +2789,8 @@ window.translateText = async function translateText(text, lang) {
     if (c.logo) return `<div class="chn-av" style="width:${z}px;height:${z}px;${bg}"><img data-media="${esc(c.logo)}" alt=""></div>`;
     return `<div class="chn-av" style="width:${z}px;height:${z}px;font-size:${z / 2.5}px;${bg}">${U((c.name || '?').trim().charAt(0))}</div>`;
   };
-  const ver = (c) => c.verified ? `<span class="chn-ver" title="सत्यापित">${I('check', 11)}</span>` : '';
+  const SEED = new Set(['sai', 'patil', 'agri', 'news', 'shinde', 'ent']);
+  const ver = (c) => SEED.has(c.id) ? '<span class="chn-smp">नमुना</span>' : c.verified ? `<span class="chn-ver" title="सत्यापित">${I('check', 11)}</span>` : '';
   const sw = (on, fn) => `<button type="button" class="chn-sw ${on ? 'on' : ''}" onclick="event.stopPropagation();${fn}" role="switch" aria-checked="${!!on}"><i></i></button>`;
   const row = (ic, title, sub, right, fn, cls) => `<div class="chn-lrow2 ${cls || ''}" ${fn ? `onclick="${fn}"` : ''}><span class="li">${I(ic)}</span><div class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${right || ''}</div>`;
 
@@ -5155,8 +5158,8 @@ window.PS_DATA = {
     rahul: { name: 'राहुल देशमुख', h: 'rahul.d', av: 'av-rahul', bio: 'पाणलोट कार्यकर्ता', place: 'अडावद', fol: 410, ing: 260 },
     amol: { name: 'अमोल जाधव', h: 'amol.jadhav', av: 'vd/a_amol', bio: 'गावकरी मंडळ • जत्रा समिती', place: 'चोपडा', fol: 290, ing: 150 },
     doc: { name: 'डॉ. अनिल पाटील', h: 'dr.anil.vet', av: 'vd/a_nikhil', bio: 'पशुवैद्य • जनावरांच्या आरोग्याविषयी सल्ला', place: 'चोपडा', fol: 1800, ing: 90, role: 'पशुवैद्य' },
-    gp: { name: 'ग्रामपंचायत अडावद', h: 'gp.adavad', av: 'nw/n_gov', bio: 'अडावद ग्रामपंचायतीचं अधिकृत खातं', place: 'अडावद', fol: 2400, ing: 12, off: 1 },
-    school: { name: 'जि.प. शाळा चोपडा', h: 'zp.school.chopda', av: 'vd/v_course', bio: 'जिल्हा परिषद शाळा • अधिकृत खातं', place: 'चोपडा', fol: 980, ing: 20, off: 1 },
+    gp: { name: 'ग्रामपंचायत अडावद', h: 'gp.adavad', av: 'nw/n_gov', bio: 'नमुना खातं — खऱ्या ग्रामपंचायतीचं नाही', place: 'अडावद', fol: 2400, ing: 12, off: 1 },
+    school: { name: 'जि.प. शाळा चोपडा', h: 'zp.school.chopda', av: 'vd/v_course', bio: 'नमुना खातं — खऱ्या शाळेचं नाही', place: 'चोपडा', fol: 980, ing: 20, off: 1 },
     aai: { name: 'सुमन देशमुख', h: 'suman.aaji', av: 'vd/a_aai', bio: 'आजी • रोज सकाळी शुभेच्छा', place: 'अडावद', fol: 760, ing: 40 },
     rohit: { name: 'रोहित कोळी', h: 'rohit.k', av: 'vd/a_rohit', bio: 'कबड्डीपटू', place: 'चोपडा', fol: 330, ing: 270 },
     baba: { name: 'बाबा पाटील', h: 'baba.patil', av: 'vd/a_baba', bio: 'भजनी मंडळ', place: 'धानोरा', fol: 120, ing: 60 },
@@ -5272,7 +5275,7 @@ window.PS_DATA = {
     posts: [], replies: {}, rx: {}, rp: {}, votes: {}, saved: {}, views: {}, hist: {},
     cols: [{ id: 'c1', n: 'आवडते' }, { id: 'c2', n: 'शेती माहिती' }, { id: 'c3', n: 'पाककृती' }],
     follows: (DATA.follows || []).slice(),
-    lists: [{ id: 'l1', n: 'शेतकरी मित्र', ic: 'mu/m_tractor', m: ['satish', 'dattu', 'priyanka', 'rahul'], priv: 0 }, { id: 'l2', n: 'गावातील अधिकृत', ic: 'nw/n_gov', m: ['gp', 'school'], priv: 0 }],
+    lists: [{ id: 'l1', n: 'शेतकरी मित्र', ic: 'mu/m_tractor', m: ['satish', 'dattu', 'priyanka', 'rahul'], priv: 0 }, { id: 'l2', n: 'गावातील खाती', ic: 'nw/n_gov', m: ['gp', 'school'], priv: 0 }],
     hidden: [], blocked: [], muted: ['शिवी'], reported: [], noteR: {}, myNotes: [], helped: {}, hands: {}, chavRem: {}, myRooms: [],
     drafts: [], sched: [], pinned: '', mineN: [],
     set: { hideCounts: 0, noDl: 0, kids: 0, reply: 'all', vis: 'all', blur: 1, limit: 0, big: 0, quiet: 1 },
@@ -5303,7 +5306,7 @@ window.PS_DATA = {
     if (id === 'me') return `<img class="ps-av" data-me="1" src="./img/av-me.png" alt="" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">`;
     return off ? `<span class="ps-av ps-avi" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">${I(u.av, Math.round(s * 0.72))}</span>` : `<img class="ps-av" src="${esc(PH(u.av))}" alt="" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">`;
   };
-  PS.badges = (u) => (u.off ? `<span class="ps-badge ok">${I('nw/b_check', 13)}अधिकृत</span>` : '') + (u.role ? `<span class="ps-badge">${U(u.role)}</span>` : '');
+  PS.badges = (u) => (u.off ? `<span class="ps-badge ok">नमुना खातं</span>` : '') + (u.role ? `<span class="ps-badge">${U(u.role)}</span>` : '');
   PS.follows = (id) => D.follows.includes(id);
   PS.follow = (id) => {
     const i = D.follows.indexOf(id);
@@ -7259,7 +7262,6 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
     if (q.length > 1 && !D.searches.includes(q)) { D.searches = [q].concat(D.searches).slice(0, 8); save(); }
     const jobs = [];
     if ((S.ssrc === 'all' || S.ssrc === 'online') && S.smode !== 'line') jobs.push(M.fetchQ(q).then((l) => { if (seq === sSeq) S.sres.songs = S.sres.songs.concat(l.filter((t) => !S.sres.songs.some((x) => x.id === t.id))); }).catch(() => { if (seq === sSeq) S.sres.err = 1; }));
-    if (q.length > 3 && S.ssrc !== 'phone' && S.ssrc !== 'offline') jobs.push(fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(q)).then((r) => r.json()).then((j) => { if (seq !== sSeq) return; S.sres.line = (j || []).filter((x) => x.plainLyrics && x.plainLyrics.toLowerCase().includes(low)).slice(0, 3).map((x) => { const lines = x.plainLyrics.split('\n'); const i = lines.findIndex((s) => s.toLowerCase().includes(low)); return { title: x.trackName, artist: x.artistName, line: (lines[i] || '').trim(), prev: (lines[i - 1] || '').trim() }; }); }).catch(() => {}));
     if ((S.ssrc === 'all' || S.ssrc === 'online') && S.smode === 'name') jobs.push(Promise.all([M.fetchPlaylists(q), M.fetchUsers(q)]).then(([p, u]) => { if (seq === sSeq) { S.sres.pls = p; S.sres.users = u; } }));
     await Promise.all(jobs);
     if (seq !== sSeq) return;
@@ -7303,7 +7305,7 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
       <div class="mu-top"><button class="mu-back" onclick="MU.back()||MU.home()" aria-label="मागे">${I('b_back', 22)}</button>
         <label class="mu-sfield">${I('b_search', 24)}<span class="sr">गाणं शोधा</span><input id="muQ" class="mu-in0" value="${esc(S.sq)}" placeholder="${S.smode === 'line' ? 'गाण्याची एखादी ओळ लिहा…' : 'गाणं, गायक, अल्बम…'}" oninput="MU.sInput(this.value)" onkeydown="if(event.key==='Enter'){this.blur();MU.sRun()}" autocomplete="off">${S.sq ? `<button class="mu-ib xs" onclick="MU.sClear()" aria-label="शोध पुसा">${I('b_close', 24)}</button>` : ''}</label>
         <button class="mu-wb" onclick="MU.voice()" aria-label="बोलून शोधा">${I('mic', 32)}</button></div>
-      <div class="mu-chips">${modeB('name', 'b_note', 'नाव / गायक')}${modeB('line', 'm_lyrics', 'ओळ लिहून')}${modeB('voice', 'mic', 'बोलून')}</div>
+      <div class="mu-chips">${modeB('name', 'b_note', 'नाव / गायक')}${modeB('voice', 'mic', 'बोलून')}</div>
       <div class="mu-chips">${srcB('all', 'b_star', 'सर्व')}${srcB('online', 'b_globe', 'ऑनलाइन')}${srcB('phone', 'm_phone', 'फोनमधील')}${srcB('offline', 'b_download', 'ऑफलाइन')}</div>
       <div id="muRes">${resHtml()}</div>
       ${M.miniHtml()}
@@ -7359,28 +7361,14 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
   const noSong = () => `<div class="mu-pg">${M.head('आता वाजत आहे', '', 'b_note')}${M.empty('b_note', 'आत्ता काहीही वाजत नाही', 'होममधून एखादं गाणं निवडा', `<button class="mu-btn" onclick="MU.home()">${I('b_note', 22)}गाणी पाहा</button>`)}</div>`;
 
   // ---------- लिरिक्स ----------
-  const LKEY = 'titvi_mu_lyr';
-  const lcache = () => { try { return JSON.parse(localStorage.getItem(LKEY) || '{}') || {}; } catch (e) { return {}; } };
-  const lsave = (c) => { const k = Object.keys(c); if (k.length > 30) k.sort((a, b) => (c[a].at || 0) - (c[b].at || 0)).slice(0, k.length - 30).forEach((x) => delete c[x]); try { localStorage.setItem(LKEY, JSON.stringify(c)); } catch (e) {} };
-  const parseLrc = (s) => (s || '').split('\n').map((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/); return m ? { t: +m[1] * 60 + +m[2], x: m[3].trim() } : null; }).filter((x) => x && x.x);
+  try { localStorage.removeItem('titvi_mu_lyr'); } catch (e) {} // आधी साठवलेले बोल काढा
   M.getLyr = async (t) => {
     if (!t) return null;
     if (M.lyr && M.lyr.id === t.id && M.lyr.state !== 'loading') return M.lyr;
     const ed = D.lyrEdit[t.id];
     if (ed) { M.lyr = { id: t.id, lines: ed.split('\n').filter((x) => x.trim()).map((x) => ({ t: -1, x: x.trim() })), synced: false, state: 'ok', mine: 1 }; return M.lyr; }
-    const c = lcache();
-    if (c[t.id]) { const o = c[t.id]; M.lyr = { id: t.id, lines: o.s ? parseLrc(o.s) : (o.p || '').split('\n').filter((x) => x.trim()).map((x) => ({ t: -1, x: x.trim() })), synced: !!o.s, state: o.s || o.p ? 'ok' : 'none' }; return M.lyr; }
-    M.lyr = { id: t.id, lines: [], state: 'loading' };
-    try {
-      const clean = (t.title || '').replace(/\(.*?\)|\[.*?\]|official|video|lyrics?/gi, '').trim();
-      const q = new URLSearchParams({ track_name: clean }); if (t.artist) q.set('artist_name', t.artist);
-      let hit = null;
-      try { const r = await fetch('https://lrclib.net/api/get?' + q + (t.dur ? '&duration=' + Math.round(t.dur) : '')); if (r.ok) hit = await r.json(); } catch (e) {}
-      if (!hit || (!hit.syncedLyrics && !hit.plainLyrics)) { const r = await fetch('https://lrclib.net/api/search?' + new URLSearchParams({ q: clean + ' ' + (t.artist || '') })); const j = await r.json(); hit = (j || []).find((x) => x.syncedLyrics) || (j || []).find((x) => x.plainLyrics) || null; }
-      const o = { s: (hit && hit.syncedLyrics) || '', p: (hit && hit.plainLyrics) || '', at: Date.now() };
-      c[t.id] = o; lsave(c);
-      M.lyr = { id: t.id, lines: o.s ? parseLrc(o.s) : o.p.split('\n').filter((x) => x.trim()).map((x) => ({ t: -1, x: x.trim() })), synced: !!o.s, state: o.s || o.p ? 'ok' : 'none' };
-    } catch (e) { M.lyr = { id: t.id, lines: [], state: 'err' }; }
+    // हक्कांमुळे बोल इंटरनेटवरून आणत नाही; फक्त वापरकर्त्याने स्वतः लिहिलेले
+    M.lyr = { id: t.id, lines: [], state: 'none' };
     return M.lyr;
   };
   const lyrIdx = (sec) => { const L = M.lyr; if (!L || !L.synced) return -1; let i = -1; for (let k = 0; k < L.lines.length; k++) { if (L.lines[k].t <= sec + 0.3) i = k; else break; } return i; };
@@ -7408,7 +7396,7 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
     const L = M.lyr && M.lyr.id === t.id ? M.lyr : null;
     const li = L ? Math.max(0, lyrIdx(el.currentTime)) : 0;
     const ln = (i) => (L && L.lines[i] ? esc(L.lines[i].x) : '');
-    const lyCard = !L || L.state === 'loading' ? '<span class="n">लिरिक्स शोधत आहे…</span>' : L.state !== 'ok' ? '<span class="n">या गाण्याचे लिरिक्स सापडले नाहीत — जोडा</span>' : `<span class="p">${ln(li - 1) || '&nbsp;'}</span><span class="c">${ln(li) || '&nbsp;'}</span><span class="n">${ln(li + 1) || '&nbsp;'}</span>`;
+    const lyCard = !L || L.state === 'loading' ? '<span class="n">लिरिक्स शोधत आहे…</span>' : L.state !== 'ok' ? '<span class="n">स्वतःचे बोल लिहा</span>' : `<span class="p">${ln(li - 1) || '&nbsp;'}</span><span class="c">${ln(li) || '&nbsp;'}</span><span class="n">${ln(li + 1) || '&nbsp;'}</span>`;
     const sl = M.sleep ? Math.max(0, Math.round((M.sleep.endAt - Date.now()) / 60000)) : 0;
     const from = M.Q.list.length > 1 ? `रांगेत ${MR(M.Q.idx + 1)} / ${MR(M.Q.list.length)}` : 'टिटवी म्युझिक';
     return `<div class="mu-pg sunset mu-player">
@@ -7487,7 +7475,7 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
     const fp = D.set.fontPx || 16;
     let body;
     if (!L || L.state === 'loading') body = M.loading().replace('गाणी आणत आहे…', 'लिरिक्स शोधत आहे…');
-    else if (L.state !== 'ok') body = M.empty('m_lyrics', L.state === 'err' ? 'लिरिक्स आणता आले नाहीत' : 'या गाण्याचे लिरिक्स सापडले नाहीत', L.state === 'err' ? 'इंटरनेट चालू आहे का ते पाहा' : 'तुम्हाला माहीत असतील तर स्वतः जोडा', `<button class="mu-btn" onclick="MU.lyEdit()">${I('b_edit', 22)}लिरिक्स जोडा</button>`);
+    else if (L.state !== 'ok') body = M.empty('m_lyrics', L.state === 'err' ? 'लिरिक्स आणता आले नाहीत' : 'या गाण्याचे बोल नाहीत', L.state === 'err' ? 'इंटरनेट चालू आहे का ते पाहा' : 'हक्कांमुळे टिटवी बोल आपोआप आणत नाही. तुमच्या स्वतःच्या गाण्याचे किंवा जुन्या अभंगाचे बोल इथे लिहू शकता', `<button class="mu-btn" onclick="MU.lyEdit()">${I('b_edit', 22)}लिरिक्स जोडा</button>`);
     else if (S.lytab === 'mean') {
       const m = MEAN[t.id];
       body = `<div class="mu-mean">${I('m_diya', 34)}<b>सोपा अर्थ</b><span class="mu-aib">${I('ai', 16)}टिटवी AI</span>
@@ -7503,7 +7491,7 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
       <div class="mu-acts3"><button class="hl" onclick="MU.toggle()">${I(M.el().paused ? 'b_playw' : 'b_pausew', 34)}${M.el().paused ? 'ऐका' : 'थांबवा'}</button><button onclick="MU.lyShareLine()">${I('b_share', 34)}ओळ शेअर</button><button onclick="MU.openTrim()">${I('m_trim', 34)}स्टेटसवर</button></div>
       <div class="mu-card row">${I('m_duet', 46)}<span class="t"><b>कराओके मोड <span class="mu-new">नवीन</span></b><small>${M.canEq() ? 'गायकाचा आवाज कमी करा आणि स्वतः गा' : 'फोनमधील व ऑफलाइन गाण्यांवर चालतं'}</small></span>${M.sw(D.set.karaoke && M.canEq(), 'MU.toggleKaraoke()', 'कराओके मोड')}</div>
       <button class="mu-card row" onclick="MU.lyEdit()">${I('b_edit', 42)}<span class="t"><b>लिरिक्स चुकलं? दुरुस्त करा</b><small>तुमची दुरुस्ती या फोनवर जतन होते</small></span>${I('b_chev', 18)}</button>
-      <div class="mu-src2">लिरिक्स: LRCLIB (मोफत) • अर्थ: टिटवी AI</div>
+      <div class="mu-src2">बोल: तुम्ही लिहिलेले (फक्त या फोनवर) • अर्थ: टिटवी AI</div>
     </div>`;
   };
   M.lyMeanRetry = () => { const t = cur(); if (t) delete MEAN[t.id]; M.loadMeaning(); };
@@ -7933,7 +7921,7 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
       ${card('b_globe', 'rgba(56,189,248,.35), rgba(37,99,235,.25)', 'ओपन प्लॅटफॉर्मवरील गाणी', 'Audius वर कलाकारांनी स्वतः मोफत ऐकायला दिलेली', `<span class="mu-okb">${I('b_check', 16)}परवानगी</span>`)}
       ${card('m_phone', 'rgba(168,85,247,.38), rgba(236,72,153,.22)', 'फोनमधील तुमची गाणी', 'फक्त तुमच्या फोनमध्ये वाजतात, कुठेही अपलोड होत नाहीत')}
       ${card('mic', 'rgba(34,197,94,.35), rgba(13,148,136,.22)', 'तुमचं स्वतःचं संगीत', 'रेकॉर्डिंग व कव्हरचे हक्क तुमचेच')}
-      ${card('m_lyrics', 'rgba(251,191,36,.35), rgba(234,88,12,.22)', 'लिरिक्स', 'LRCLIB या मोफत संग्रहातून; जुने अभंग सर्वांसाठी खुले')}
+      ${card('m_lyrics', 'rgba(251,191,36,.35), rgba(234,88,12,.22)', 'लिरिक्स', 'टिटवी बोल आपोआप आणत नाही; फक्त तुम्ही स्वतः लिहिलेले दिसतात')}
       <div class="mu-card row warn">${I('b_bell', 40)}<span class="t"><b>चुकीचं गाणं दिसलं?</b><small>आम्हाला कळवा, लगेच तपासू</small></span><button class="mu-whiteb red" onclick="MU.report()">${I('b_edit', 22)}कळवा</button></div>
       <div class="mu-card artist"><div class="mu-ch">${I('m_duet', 50)}<span class="t"><b>तुम्ही कलाकार आहात?</b><small>तुमचं गाणं Audius वर अपलोड करा — ते टिटवीमध्येही दिसेल</small></span></div>
         <div class="mu-row2"><button class="mu-btn" onclick="MU.openUrl('https://audius.co/signup')">${I('b_plus', 24)}गाणं अपलोड</button><button class="mu-btn ghost" onclick="MU.openUrl('https://audius.co/legal/terms-of-use')">${I('m_shield', 24)}नियम वाचा</button></div></div>
@@ -9475,7 +9463,8 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
     if (c.logo) return `<div class="chn-av" style="width:${z}px;height:${z}px;${bg}"><img data-media="${esc(c.logo)}" alt=""></div>`;
     return `<div class="chn-av" style="width:${z}px;height:${z}px;font-size:${z / 2.5}px;${bg}">${U((c.name || '?').trim().charAt(0))}</div>`;
   };
-  const ver = (c) => c.verified ? `<span class="chn-ver" title="सत्यापित">${I('check', 11)}</span>` : '';
+  const SEED = new Set(['sai', 'patil', 'agri', 'news', 'shinde', 'ent']);
+  const ver = (c) => SEED.has(c.id) ? '<span class="chn-smp">नमुना</span>' : c.verified ? `<span class="chn-ver" title="सत्यापित">${I('check', 11)}</span>` : '';
   const sw = (on, fn) => `<button type="button" class="chn-sw ${on ? 'on' : ''}" onclick="event.stopPropagation();${fn}" role="switch" aria-checked="${!!on}"><i></i></button>`;
   const row = (ic, title, sub, right, fn, cls) => `<div class="chn-lrow2 ${cls || ''}" ${fn ? `onclick="${fn}"` : ''}><span class="li">${I(ic)}</span><div class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${right || ''}</div>`;
 
@@ -14193,39 +14182,38 @@ ${tgl('tmr', 'b_clock', 'चालीसाठी वेळ', 'वेळ सं�
       const t = list.kind === 'saved' ? 'सेव्ह केलेले रील्स' : list.kind === 'user' ? '@' + list.handle : 'माझे रील्स';
       return `<div class="rl-top"><button class="rl-ib" onclick="RL.back()" aria-label="मागे">${SVG.back}</button><div class="rl-title">${esc(t)}</div><button class="rl-ib" onclick="RL.mute()" aria-label="आवाज">${st.muted ? SVG.off : SVG.on}</button></div>`;
     }
-    const tabs = [['foryou', 'तुमच्यासाठी'], ['friends', 'मित्र'], ['mine', 'माझे']]
+    const tabs = [['foryou', 'सगळे'], ['friends', 'मित्र'], ['mine', 'माझे']]
       .map(([k, t]) => `<button class="rl-tab${tab === k ? ' on' : ''}" onclick="RL.tab('${k}')">${t}</button>`).join('');
     return `<div class="rl-top"><button class="rl-ib" onclick="RL.back()" aria-label="मागे">${SVG.back}</button><div class="rl-tabs">${tabs}</div>
       ${tab === 'mine' ? '' : `<button class="rl-ib" onclick="RL.mute()" aria-label="आवाज">${st.muted ? SVG.off : SVG.on}</button>`}
-      <button class="rl-newbtn" onclick="RL.newReel()" aria-label="नवीन रील"><img src="${IC('camera')}" alt="" /></button></div>`;
+      <button class="rl-newbtn" onclick="RL.newReel()" aria-label="नवीन रील"><img src="${IC('camera')}" alt="" /><b>बनवा</b></button></div>`;
   }
 
   function itemHtml(r, i) {
     const liked = !!st.likes[r.id], saved = !!st.saves[r.id], fol = !!st.follows[r.handle];
     const v = VIS[r.vis] || VIS.pub;
     return `<section class="rl-item" data-id="${r.id}" data-i="${i}">
-      <video class="rl-vid" playsinline loop preload="none" ${r.mine ? `data-mid="${esc(r.media)}"` : `data-src="${esc(r.src)}" poster="${esc(r.poster)}"`} ${r.mine && r.pmid ? `data-pmid="${esc(r.pmid)}"` : ''} style="filter:${(FX[r.fx] || FX.none)[1]}"></video>
-      <div class="rl-shade"></div>
-      <div class="rl-tap" data-id="${r.id}"></div>
-      <div class="rl-big"><span>${SVG.play}</span></div>
-      <div class="rl-2x">⏩ 2x</div>
-      <div class="rl-rail">
-        <button class="rl-av-btn" onclick="RL.user('${r.id}')" aria-label="प्रोफाइल">${avHtml(r, 'rl-av')}${!r.mine && !fol ? `<i class="rl-plus" onclick="event.stopPropagation();RL.follow('${r.handle}')">+</i>` : ''}</button>
-        <button class="rl-act${liked ? ' on' : ''}" onclick="RL.like('${r.id}')"><img src="${IC('heart')}" alt="" /><b>${hideLikes() ? 'लाइक' : fmt(likesOf(r))}</b></button>
-        <button class="rl-act" onclick="RL.comments('${r.id}')"><img src="${IC('comment')}" alt="" /><b>${r.allowC ? fmt(cmOf(r).length) : 'बंद'}</b></button>
-        <button class="rl-act${saved ? ' on' : ''}" onclick="RL.save('${r.id}')"><img src="${IC('save')}" alt="" /><b>${saved ? 'सेव्ह ✓' : 'सेव्ह'}</b></button>
-        <button class="rl-act" onclick="RL.share('${r.id}')"><img src="${IC('share')}" alt="" /><b>शेअर</b></button>
-        ${r.mine ? `<button class="rl-act" onclick="RL.privacy('${r.id}')"><img src="${IC(v[0])}" alt="" /><b>${v[1]}</b></button>` : ''}
-        <button class="rl-act rl-dots" onclick="RL.more('${r.id}')" aria-label="अधिक">${SVG.more}</button>
-        <button class="rl-disc" onclick="RL.music('${r.id}')" aria-label="आवाज"><img src="${IC('disc')}" alt="" /></button>
+      <div class="rl-card">
+        <video class="rl-vid" playsinline loop preload="none" ${r.mine ? `data-mid="${esc(r.media)}"` : `data-src="${esc(r.src)}" poster="${esc(r.poster)}"`} ${r.mine && r.pmid ? `data-pmid="${esc(r.pmid)}"` : ''} style="filter:${(FX[r.fx] || FX.none)[1]}"></video>
+        <div class="rl-tap" data-id="${r.id}"></div>
+        <div class="rl-big"><span>${SVG.play}</span></div>
+        <div class="rl-2x">⏩ 2x</div>
+        ${r.mine ? '' : '<span class="rl-smp">नमुना</span>'}
+        <div class="rl-nav"><button onclick="RL.step(-1)" aria-label="मागचं रील" ${i ? '' : 'disabled'}>▲</button><button onclick="RL.step(1)" aria-label="पुढचं रील">▼</button></div>
+        <div class="rl-prog" onclick="RL.seek(event,'${r.id}')"><i></i></div>
       </div>
       <div class="rl-info">
-        <div class="rl-who"><b onclick="RL.user('${r.id}')">${U(r.name)}</b><span>@${U(r.handle)}</span>
-          ${r.mine ? `<em class="rl-vis" onclick="RL.privacy('${r.id}')"><img src="${IC(v[0])}" alt="" />${v[1]}</em>` : fol ? '' : `<button class="rl-follow" onclick="RL.follow('${r.handle}')">फॉलो</button>`}</div>
+        <div class="rl-who"><button class="rl-av-btn" onclick="RL.user('${r.id}')" aria-label="प्रोफाइल">${avHtml(r, 'rl-av')}</button><span class="rl-nm" onclick="RL.user('${r.id}')"><b>${U(r.name)}</b><small>@${U(r.handle)}</small></span>
+          ${r.mine ? `<em class="rl-vis" onclick="RL.privacy('${r.id}')"><img src="${IC(v[0])}" alt="" />${v[1]}</em>` : `<button class="rl-follow${fol ? ' on' : ''}" onclick="RL.follow('${r.handle}')">${fol ? '✓ मित्र' : '+ जोडा'}</button>`}
+          <button class="rl-dots" onclick="RL.more('${r.id}')" aria-label="अधिक पर्याय">${SVG.more}</button></div>
         ${r.cap ? `<div class="rl-cap" onclick="this.classList.toggle('open')">${capHtml(r.cap)}</div>` : ''}
-        <div class="rl-music"><img src="${IC('disc')}" alt="" /><div class="rl-mq"><span>${esc(r.music)}</span></div></div>
       </div>
-      <div class="rl-prog" onclick="RL.seek(event,'${r.id}')"><i></i></div>
+      <div class="rl-rail">
+        <button class="rl-act${liked ? ' on' : ''}" onclick="RL.like('${r.id}')"><img src="${IC('heart')}" alt="" /><b>आवडलं</b><small>${hideLikes() || !r.mine ? (liked ? '✓' : '&nbsp;') : fmt(likesOf(r))}</small></button>
+        <button class="rl-act" onclick="RL.comments('${r.id}')"><img src="${IC('comment')}" alt="" /><b>बोला</b><small>${r.allowC ? fmt(cmOf(r).length) : 'बंद'}</small></button>
+        <button class="rl-act" onclick="RL.share('${r.id}')"><img src="${IC('share')}" alt="" /><b>पाठवा</b><small>&nbsp;</small></button>
+        <button class="rl-act${saved ? ' on' : ''}" onclick="RL.save('${r.id}')"><img src="${IC('save')}" alt="" /><b>जपा</b><small>${saved ? '✓' : '&nbsp;'}</small></button>
+      </div>
     </section>`;
   }
 
@@ -14243,9 +14231,9 @@ ${tgl('tmr', 'b_clock', 'चालीसाठी वेळ', 'वेळ सं�
     const tiles = arr.map((r, i) => `<button class="rl-tile" onclick="RL.openList('${seg}',${i})">
         ${r.mine ? `<img data-pmid="${esc(r.pmid || '')}" alt="" />` : `<img src="${esc(r.poster)}" alt="" />`}
         ${r.mine ? `<em class="rl-tvis"><img src="${IC((VIS[r.vis] || VIS.pub)[0])}" alt="" /></em>` : `<em class="rl-tby">@${U(r.handle)}</em>`}
-        <span class="rl-tl"><img src="${IC('heart')}" alt="" />${fmt(likesOf(r))}</span></button>`).join('');
+        <span class="rl-tl"><img src="${IC('heart')}" alt="" />${st.likes[r.id] ? 1 : 0}</span></button>`).join('');
     const empty = seg === 'saved'
-      ? `<div class="rl-gempty"><img src="${IC('save')}" alt="" /><b>अजून काही सेव्ह केलं नाही</b><span>रील पाहताना 🔖 सेव्ह दाबा.</span></div>`
+      ? `<div class="rl-gempty"><img src="${IC('save')}" alt="" /><b>अजून काही सेव्ह केलं नाही</b><span>रील पाहताना "जपा" दाबा.</span></div>`
       : `<div class="rl-gempty"><img src="${IC('gallery')}" alt="" /><b>तुमचं पहिलं रील टाका</b><span>फोनमधला व्हिडिओ निवडा किंवा आत्ता शूट करा.</span><button class="rl-cta" onclick="RL.newReel()">नवीन रील</button></div>`;
     return `<div class="rl-gwrap">
       <div class="rl-mecard">
@@ -14331,10 +14319,10 @@ ${tgl('tmr', 'b_clock', 'चालीसाठी वेळ', 'वेळ सं�
     });
   }
   function burst(sec, e) {
-    const r = sec.getBoundingClientRect(), h = document.createElement('img');
+    const card = sec.querySelector('.rl-card'); const r = card.getBoundingClientRect(), h = document.createElement('img');
     h.src = IC('heart'); h.className = 'rl-burst'; h.alt = '';
     h.style.left = (e.clientX - r.left - 60) + 'px'; h.style.top = (e.clientY - r.top - 60) + 'px';
-    sec.appendChild(h); setTimeout(() => h.remove(), 900);
+    card.appendChild(h); setTimeout(() => h.remove(), 900);
   }
 
   function render() {
@@ -14459,6 +14447,7 @@ ${tgl('tmr', 'b_clock', 'चालीसाठी वेळ', 'वेळ सं�
     tab: (k) => { tab = k; list = null; render(); },
     seg: (k) => { seg = k; render(); },
     back: () => { if (!window.rlHandleBack()) window.openTab('chats'); },
+    step: (d) => { const f = document.getElementById('rlFeed'); if (!f) return; const n = f.querySelectorAll('.rl-item').length, k = Math.round(f.scrollTop / f.clientHeight) + d; if (k >= n) { toast('सगळी रील्स पाहून झाली 🎉 पुन्हा सुरुवातीपासून'); f.scrollTo({ top: 0, behavior: 'smooth' }); return; } if (k >= 0) f.scrollTo({ top: k * f.clientHeight, behavior: 'smooth' }); },
     mute: () => {
       st.muted = !st.muted; save();
       document.querySelectorAll('#rlFeed video').forEach((v) => { v.muted = st.muted; });
@@ -14470,7 +14459,7 @@ ${tgl('tmr', 'b_clock', 'चालीसाठी वेळ', 'वेळ सं�
       if (st.likes[id] && !fromTap) delete st.likes[id]; else st.likes[id] = 1; save(); refreshItem(id);
       const b = document.querySelector(`#rlFeed .rl-item[data-id="${id}"] .rl-act`); if (b && st.likes[id]) { b.classList.add('pop'); }
     },
-    save: (id) => { if (st.saves[id]) { delete st.saves[id]; toast('सेव्हमधून काढलं'); } else { st.saves[id] = 1; toast('🔖 सेव्ह झालं — "माझे" मध्ये पाहा'); } save(); refreshItem(id); },
+    save: (id) => { if (st.saves[id]) { delete st.saves[id]; toast('सेव्हमधून काढलं'); } else { st.saves[id] = 1; toast('🔖 जपलं — "माझे" मध्ये पाहा'); } save(); refreshItem(id); },
     follow: (h) => {
       if (st.follows[h]) { delete st.follows[h]; toast('अनफॉलो केलं'); } else { st.follows[h] = 1; toast('✅ फॉलो केलं — "मित्र" मध्ये त्यांचे रील्स दिसतील'); }
       save(); document.querySelectorAll('#rlFeed .rl-item').forEach((s) => { const r = byId(s.dataset.id); if (r && r.handle === h) refreshItem(r.id); });
@@ -14494,7 +14483,7 @@ ${tgl('tmr', 'b_clock', 'चालीसाठी वेळ', 'वेळ सं�
       const r = byId(id); if (!r) return;
       if (r.mine && r.vis === 'me') { openSheet(`<h3 class="rl-sh-t">शेअर</h3><div class="rl-sempty"><img src="${IC('lock')}" alt="" /><b>हे रील खाजगी (फक्त मी) आहे</b><span>शेअर करायचं असेल तर आधी "कोण पाहू शकेल" बदला.</span></div>${row('globe', 'कोण पाहू शकेल — बदला', '', `RL.privacy('${id}')`)}`); return; }
       openSheet(`<h3 class="rl-sh-t">शेअर करा</h3><div class="rl-shgrid">
-        <button onclick="RL.toChat('${id}')"><img src="${IC('chat')}" alt="" />चॅटमध्ये</button>
+        <button onclick="RL.toChat('${id}')"><img src="${IC('comment')}" alt="" />चॅटमध्ये</button>
         <button onclick="RL.sysShare('${id}')"><img src="${IC('share')}" alt="" />इतर ॲप्स</button>
         <button onclick="RL.copy('${id}')"><img src="${IC('link')}" alt="" />कॉपी करा</button>
         <button onclick="RL.save('${id}');RL.closeSheet()"><img src="${IC('save')}" alt="" />${st.saves[id] ? 'सेव्ह काढा' : 'सेव्ह करा'}</button></div>`);
@@ -14544,7 +14533,7 @@ ${tgl('tmr', 'b_clock', 'चालीसाठी वेळ', 'वेळ सं�
       const theirs = all().filter((x) => x.handle === r.handle && (!x.mine || true));
       const fol = !!st.follows[r.handle];
       openSheet(`<div class="rl-ucard">${avHtml(r, 'rl-uav')}<b>${U(r.name)}</b><span>@${U(r.handle)}</span>
-        <div class="rl-ustats"><div><b>${theirs.length}</b><small>रील्स</small></div><div><b>${fmt(theirs.reduce((a, x) => a + likesOf(x), 0))}</b><small>लाइक्स</small></div></div>
+        <div class="rl-ustats"><div><b>${theirs.length}</b><small>रील्स</small></div><div><b>${fmt(theirs.reduce((a, x) => a + (st.likes[x.id] ? 1 : 0), 0))}</b><small>लाइक्स</small></div></div>
         ${r.mine ? '' : `<button class="rl-cta${fol ? ' ghost' : ''}" onclick="RL.follow('${r.handle}')">${fol ? '✓ फॉलो करत आहात' : '+ फॉलो करा'}</button>`}</div>
         <div class="rl-grid mini">${theirs.map((x, i) => `<button class="rl-tile" onclick="RL.openUser('${r.handle}',${i})">${x.mine ? `<img data-pmid="${esc(x.pmid || '')}" alt="" />` : `<img src="${esc(x.poster)}" alt="" />`}</button>`).join('')}</div>`);
     },
@@ -15064,12 +15053,57 @@ window.renderTopHubModule = function renderTopHubModule(tabName) {
 };
 
 ;
+/* ===== easy.js ===== */
+// टिटवी — सोपी मदत: "काय करायचंय?" मोठी चित्रं दाबा, टिटवी थेट तिथे नेतो. पहिल्यांदा ॲप उघडल्यावर एकदाच आपोआप.
+(function () {
+  const KEY = 'titvi_easy_v1';
+  const DO = {
+    msg: ['rl/rl_comment', 'मेसेज पाठवा', () => { window.openTab('chats'); setTimeout(() => window.createNewChat && window.createNewChat(), 250); }],
+    call: ['cl/cl_phone', 'कॉल करा', () => window.openTab('calls')],
+    photo: ['rl/rl_camera', 'स्टेटस टाका', () => window.openTab('status')],
+    group: ['cl/cl_group', 'ग्रुप पाहा', () => window.openTab('groups')],
+    reel: ['vd/v_play', 'रील्स पाहा', () => window.openTab('reel')],
+    music: ['mu/b_note', 'गाणी ऐका', () => window.openTab('music')],
+    news: ['nw/n_epaper', 'पेपर वाचा', () => window.openTab('news')],
+    ludo: ['gm/g_ludo', 'लुडो खेळा', () => window.LD && window.LD.open()],
+    lang: ['vd/lang_mr', 'भाषा बदला', () => { window.openTab('profile'); setTimeout(() => window.titviOpenSection && window.titviOpenSection('lang'), 200); }]
+  };
+  const big = () => { try { return !!window.titviSettings().largeText; } catch (e) { return false; } };
+  const close = () => { const e = document.getElementById('ezHelp'); if (e) e.remove(); };
+  const seen = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} };
+  function open(first) {
+    close();
+    const d = document.createElement('div'); d.id = 'ezHelp'; d.className = 'ez-bg';
+    d.innerHTML = `<div class="ez-box" role="dialog" aria-label="सोपी मदत"><button class="ez-x" onclick="titviEasyClose()" aria-label="बंद करा">✕</button>
+      <h2>${first ? 'टिटवीत स्वागत! 👋' : 'सोपी मदत'}</h2><p>काय करायचंय? चित्र दाबा.</p>
+      <div class="ez-grid">${Object.entries(DO).map(([k, [ic, t]]) => `<button onclick="titviEasyGo('${k}')"><img src="./img/${ic}.webp" alt=""><b>${t}</b></button>`).join('')}</div>
+      <button class="ez-aa ${big() ? 'on' : ''}" onclick="titviEasyBig()"><span>अ</span><b>${big() ? 'अक्षरं मोठी आहेत ✓' : 'अक्षरं मोठी करा'}</b></button>
+      <small>ही मदत पुन्हा हवी? प्रोफाइल → मदत व माहिती → सोपी मदत</small></div>`;
+    d.addEventListener('click', (e) => { if (e.target === d) window.titviEasyClose(); });
+    document.body.appendChild(d);
+  }
+  window.titviEasy = () => open(false);
+  window.titviEasyClose = () => { seen(); close(); };
+  window.titviEasyGo = (k) => { seen(); close(); DO[k] && DO[k][2](); };
+  window.titviEasyBig = () => { window.titviSetting('largeText', !big()); open(false); };
+  window.ezHandleBack = () => { if (!document.getElementById('ezHelp')) return false; window.titviEasyClose(); return true; };
+  function firstRun() {
+    try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+    const a = document.querySelector('.bottom-nav .active');
+    if (document.querySelector('.app-lock') || !a || a.dataset.tab !== 'chats' || document.querySelector('#chatMsgInput')) { setTimeout(firstRun, 3000); return; }
+    open(true);
+  }
+  setTimeout(firstRun, 1500);
+})();
+
+;
 /* ===== nav.js ===== */
 // टिटवी — फोनचं ◁ बॅक बटण: आधी ॲपमध्येच मागे, शेवटी (Chats वर) ॲप बंद
 (function () {
   function closeTop() {
     const q = (s) => document.querySelector(s);
     if (q('.app-lock')) return true;                       // लॉक स्क्रीनवर बॅकने काही नाही
+    if (window.ezHandleBack && window.ezHandleBack()) return true; // सोपी मदत
     if (window.ntHandleBack && window.ntHandleBack()) return true; // सूचना पॅनल
     if (window.ldHandleBack && window.ldHandleBack()) return true; // लुडो (नंतर)
     if (window.rlHandleBack && window.rlHandleBack()) return true; // रील्स
