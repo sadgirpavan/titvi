@@ -3902,11 +3902,6 @@ window.translateText = async function translateText(text, lang) {
     const tools = `<div class="st-etools">
       <button class="st-eb" onclick="stEdClose()" aria-label="बंद">${I('x', 20)}</button><span style="flex:1"></span>
       ${(st.strokes && st.strokes.length) || (st.layers && st.layers.length) ? `<button class="st-eb" onclick="stUndo()" aria-label="पूर्ववत">${I('undo', 19)}</button>` : ''}
-      <button class="st-eb" onclick="stAddText()" aria-label="मजकूर"><b style="font-family:Mukta,sans-serif;font-size:17px">Aa</b></button>
-      <button class="st-eb ${E.mode === 'draw' ? 'on' : ''}" onclick="stDraw()" aria-label="ब्रश">${I('brush', 19)}</button>
-      <button class="st-eb" onclick="stStickers()" aria-label="स्टिकर्स">${I('smile', 20)}</button>
-      <button class="st-eb" onclick="stMusic()" aria-label="म्युझिक">${I('music', 19)}</button>
-      <button class="st-eb ai" onclick="stAI()" aria-label="AI टूल्स">${I('spark', 19)}</button>
       <button class="st-eb" onclick="stSaveDraft()" aria-label="ड्राफ्ट सेव्ह">${I('down', 19)}</button></div>`;
     let bottom = '';
     if (E.mode === 'draw') bottom = `<div class="st-colors">${COLORS.map((c) => `<button class="${E.color === c ? 'on' : ''}" style="background:${c}" onclick="stColor('${c}')" aria-label="रंग"></button>`).join('')}</div>
@@ -3929,7 +3924,7 @@ window.translateText = async function translateText(text, lang) {
     const queue = E.queue.length > 1 ? `<div class="st-qstrip">${E.queue.map((q, k) => `<button class="${k === E.qi ? 'on' : ''}" onclick="stQueueGo(${k})"><img src="${q.localUrl}" alt=""></button>`).join('')}</div>` : '';
     return `<div class="st-editor">${tools}${queue}
       <div class="st-canvaswrap ${isText ? 'card' : ''}">${stageHtml(st, true)}<svg class="st-drawlive" id="stDrawSvg" viewBox="0 0 100 100" preserveAspectRatio="none" style="pointer-events:${E.mode === 'draw' ? 'auto' : 'none'}"></svg><span class="st-badge24">टिटवी स्टेटस • २४ तास</span></div>
-      <div class="st-ebottom">${bottom}
+      <div class="st-ebottom"><div class="st-dock"><button class="st-dk ${E.mode === 'draw' ? 'on' : ''}" onclick="stDraw()"><span>${I('brush', 20)}</span><small>ब्रश</small></button><button class="st-dk" onclick="stAddText()"><span><b style="font-family:Mukta,sans-serif;font-size:18px">Aa</b></span><small>मजकूर</small></button><button class="st-dk" onclick="stStickers()"><span>${I('smile', 20)}</span><small>स्टिकर</small></button><button class="st-dk" onclick="stMusic()"><span>${I('music', 20)}</span><small>संगीत</small></button><button class="st-dk ai" onclick="stAI()"><span>${I('spark', 20)}</span><small>AI</small></button></div>${bottom}
         <div class="st-row end"><button class="st-aud" onclick="stShareGo()">${I('lock', 15)} ${AUD[SET.aud][0]} ▾</button><button class="st-post" onclick="stShareGo()"><img src="${myPic()}" alt="">${E.queue.length > 1 ? 'सर्व ' + MR(E.queue.length) + ' पुढे' : 'स्टेटस पोस्ट करा'} ${I('arrow', 17)}</button></div></div></div>`;
   }
   function videoTools(st) {

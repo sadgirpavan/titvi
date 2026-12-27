@@ -5528,3 +5528,11 @@ body #mainView:has(#chatMsgInput, #groupMsgInput) > form {
   position: fixed !important; left: 0; right: 0; bottom: 0; margin: 0 !important; z-index: 40;
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
 }
+
+/* स्टेटस एडिटर: खालची टूल पट्टी (टिटवीची स्वतःची शैली) */
+#mainView .st-dock { display: flex; justify-content: space-around; gap: 6px; padding: 8px 10px 4px; }
+#mainView .st-dk { display: flex; flex-direction: column; align-items: center; gap: 4px; border: none; background: transparent; color: #fff; font: inherit; cursor: pointer; padding: 4px 6px; min-width: 56px; }
+#mainView .st-dk > span { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(145deg, rgba(124, 58, 237, .85), rgba(236, 72, 153, .85)); box-shadow: 0 6px 16px rgba(124, 58, 237, .35); }
+#mainView .st-dk.on > span { box-shadow: 0 0 0 2px #fde68a inset, 0 6px 16px rgba(124, 58, 237, .35); }
+#mainView .st-dk.ai > span { background: linear-gradient(145deg, #f59e0b, #ec4899); }
+#mainView .st-dk small { font-size: 11.5px; font-weight: 700; opacity: .95; }
