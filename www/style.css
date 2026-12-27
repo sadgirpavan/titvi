@@ -5298,3 +5298,25 @@ body.theme-dark .tc-key { background: linear-gradient(180deg, #2a3152, #1d2340);
 
 /* षटकोनी बटणे फक्त Chats होमवर */
 body.hub-off .top-nav { display: none !important; }
+
+/* ===== Groups यादी — कमी जागा, नीटनेटकी ===== */
+.grp-wrap[data-view="directory"] .chn-dhead { margin: 0 0 8px; gap: 8px; }
+.grp-wrap[data-view="directory"] .chn-dhead > div { min-width: 0; }
+.grp-wrap[data-view="directory"] .chn-dhead b { font-size: 18px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grp-wrap[data-view="directory"] .chn-dhead small { display: block; font-size: 11.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grp-wrap[data-view="directory"] .chn-dhead .chn-grad { padding: 7px 12px; font-size: 12.5px; gap: 4px; flex-shrink: 0; }
+.grp-wrap[data-view="directory"] .chn-seg { padding: 3px; margin-bottom: 8px; gap: 4px; }
+.grp-wrap[data-view="directory"] .chn-seg button { padding: 6px 8px; font-size: 12.5px; }
+.grp-wrap[data-view="directory"] .chn-searchw { margin-bottom: 8px; }
+.grp-wrap[data-view="directory"] .chn-searchw .ci { left: 12px; width: 16px; height: 16px; }
+.grp-wrap[data-view="directory"] .chn-searchw .chn-search { padding: 8px 12px 8px 35px; font-size: 13.5px; margin-bottom: 0; }
+.grp-wrap[data-view="directory"] .chn-chips { gap: 6px; margin-bottom: 8px; padding-bottom: 2px; }
+.grp-wrap[data-view="directory"] .chn-chips button { padding: 5px 11px; font-size: 12.5px; }
+.grp-wrap[data-view="directory"] .chn-card.chn-row { padding: 9px 10px 9px 9px; gap: 10px; margin-bottom: 8px; border-radius: 16px; }
+.grp-wrap[data-view="directory"] .chn-row > .chn-av { width: 44px !important; height: 44px !important; font-size: 17px !important; }
+.grp-wrap[data-view="directory"] .chn-info .n { display: flex; align-items: center; gap: 4px; font-size: 14.5px; line-height: 1.25; min-width: 0; }
+.grp-wrap[data-view="directory"] .chn-info .n .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.grp-wrap[data-view="directory"] .chn-info .n .chn-ver, .grp-wrap[data-view="directory"] .chn-info .n .chn-mine { flex-shrink: 0; }
+.grp-wrap[data-view="directory"] .chn-info .m { font-size: 11.5px; line-height: 1.35; }
+.grp-wrap[data-view="directory"] .chn-info .m.last { margin-top: 0; }
+.grp-wrap[data-view="directory"] .chn-follow { padding: 5px 10px; font-size: 11.5px; }

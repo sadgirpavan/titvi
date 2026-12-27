@@ -186,7 +186,7 @@
         const lt = !last ? esc(c.desc) : last.type === 'quiz' ? '✅ क्विझ: ' + esc(last.question) : last.type === 'poll' ? '📊 पोल: ' + esc(last.question) : last.type === 'product' ? '🛍️ ' + esc(last.title) + ' — ₹' + esc(last.price) : last.type === 'rate' ? '📈 ' + esc(last.title) : esc(last.text);
         return `<div class="chn-card chn-row" onclick="grpOpen('${c.id}')">
           ${avatar(c)}
-          <div class="chn-info"><div class="n">${esc(c.name)} ${ver(c)}${c.mine ? ' <span class="chn-mine">माझा</span>' : ''}</div>
+          <div class="chn-info"><div class="n"><span class="nm">${esc(c.name)}</span>${ver(c)}${c.mine ? '<span class="chn-mine">माझा</span>' : ''}</div>
             <div class="m">${catOf(c)[1]} ${esc(c.cat)} • ${fmt(c.followers)} सदस्य${c.privacy === 'private' ? ' • 🔒' : ''}</div>
             <div class="m last">${lt}</div></div>
           ${c.mine ? '' : `<button class="chn-follow ${c.following ? 'on' : ''}" onclick="grpFollow(event,'${c.id}')">${c.following ? 'जॉईन केले' : c.requested ? 'विनंती पाठवली' : '+ जॉईन'}</button>`}
