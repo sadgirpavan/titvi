@@ -3727,7 +3727,8 @@ window.translateText = async function translateText(text, lang) {
   function mediaSrc(st) { return st.img || ''; }
   function stageHtml(st, edit) {
     let bg = '';
-    if (st.kind === 'photo') bg = st.mediaId ? `<img class="st-bgimg" data-media="${esc(st.mediaId)}" style="filter:${FILTERS[st.filter || 'none']}" alt="">` : `<img class="st-bgimg" src="${esc(mediaSrc(st))}" style="filter:${FILTERS[st.filter || 'none']}" alt="">`;
+    const flipCss = st.flip ? 'transform:scaleX(-1);' : '';
+    if (st.kind === 'photo') bg = st.mediaId ? `<img class="st-bgimg" data-media="${esc(st.mediaId)}" style="filter:${FILTERS[st.filter || 'none']};${flipCss}" alt="">` : `<img class="st-bgimg" src="${esc(mediaSrc(st))}" style="filter:${FILTERS[st.filter || 'none']};${flipCss}" alt="">`;
     if (st.kind === 'video') bg = `<video class="st-bgimg" id="stVid" playsinline ${edit ? 'muted' : ''} data-mid="${esc(st.mediaId || '')}" style="filter:${FILTERS[st.filter || 'none']}"></video>`;
     let center = '';
     if (st.kind === 'voice') {
@@ -3899,7 +3900,7 @@ window.translateText = async function translateText(text, lang) {
     const L = E.sel != null ? st.layers[E.sel] : null;
     const tools = `<div class="st-etools">
       <button class="st-eb" onclick="stEdClose()" aria-label="बंद">${I('x', 20)}</button><span style="flex:1"></span>
-      ${st.strokes && st.strokes.length ? `<button class="st-eb" onclick="stUndo()" aria-label="पूर्ववत">${I('undo', 19)}</button>` : ''}
+      ${(st.strokes && st.strokes.length) || (st.layers && st.layers.length) ? `<button class="st-eb" onclick="stUndo()" aria-label="पूर्ववत">${I('undo', 19)}</button>` : ''}
       <button class="st-eb" onclick="stAddText()" aria-label="मजकूर"><b style="font-family:Mukta,sans-serif;font-size:17px">Aa</b></button>
       <button class="st-eb ${E.mode === 'draw' ? 'on' : ''}" onclick="stDraw()" aria-label="ब्रश">${I('brush', 19)}</button>
       <button class="st-eb" onclick="stStickers()" aria-label="स्टिकर्स">${I('smile', 20)}</button>
@@ -3914,10 +3915,10 @@ window.translateText = async function translateText(text, lang) {
       <div class="st-colors">${COLORS.map((c) => `<button class="${L.color === c ? 'on' : ''}" style="background:${c}" onclick="stLayerSet('color','${c}')" aria-label="रंग"></button>`).join('')}</div>
       <div class="st-row"><button class="st-pill ${L.shadow ? 'on' : ''}" onclick="stLayerSet('shadow',${L.shadow ? 0 : 1})">सावली</button><button class="st-pill ${L.box ? 'on' : ''}" onclick="stLayerSet('box','${L.box ? '' : 'rgba(255,255,255,.88)'}')">हायलाइट बॉक्स</button>
         <div class="st-mini"><small>आकार</small><input type="range" min="14" max="56" value="${L.size || 26}" oninput="stLayerSet('size',+this.value,1)" aria-label="अक्षरांचा आकार"></div>
-        <button class="st-pill" onclick="stEditText(${E.sel})">बदला</button><button class="st-pill red" onclick="stDelLayer()">${I('trash', 14)}</button></div>`;
+        <button class="st-pill" onclick="stEditText(${E.sel})">बदला</button><button class="st-pill" onclick="stDupLayer()">कॉपी</button><button class="st-pill red" onclick="stDelLayer()">${I('trash', 14)}</button></div>`;
     else if (L) bottom = `<div class="st-row"><span class="st-hint">ओढून हलवा</span><div class="st-mini"><small>आकार</small><input type="range" min="0.6" max="1.8" step="0.05" value="${L.scale || 1}" oninput="stLayerSet('scale',+this.value,1)" aria-label="आकार"></div>${['poll', 'quiz', 'ask', 'count', 'loc', 'link'].includes(L.t) ? `<button class="st-pill" onclick="stEditSticker(${E.sel})">बदला</button>` : ''}<button class="st-pill red" onclick="stDelLayer()">${I('trash', 14)} काढा</button><button class="st-pill" onclick="stSel(null)">${I('check', 14)}</button></div>`;
     else {
-      if (st.kind === 'photo') bottom = `<div class="st-filters">${Object.keys(FILTERS).map((k) => `<button class="${(st.filter || 'none') === k ? 'on' : ''}" onclick="stFilter('${k}')"><img src="${st.localUrl || st.img || ''}" ${!st.localUrl && st.mediaId ? `data-media="${esc(st.mediaId)}"` : ''} style="filter:${FILTERS[k]}" alt=""><span>${FNAME[k]}</span></button>`).join('')}</div>`;
+      if (st.kind === 'photo') bottom = `<div class="st-row"><button class="st-pill ${st.flip ? 'on' : ''}" onclick="stFlip()">आरसा फ्लिप</button></div><div class="st-filters">${Object.keys(FILTERS).map((k) => `<button class="${(st.filter || 'none') === k ? 'on' : ''}" onclick="stFilter('${k}')"><img src="${st.localUrl || st.img || ''}" ${!st.localUrl && st.mediaId ? `data-media="${esc(st.mediaId)}"` : ''} style="filter:${FILTERS[k]}" alt=""><span>${FNAME[k]}</span></button>`).join('')}</div>`;
       if (st.kind === 'video') bottom = videoTools(st);
       if (st.kind === 'text') bottom = `<div class="st-bgs">${TBG.map((g) => `<button class="${st.bg === g ? 'on' : ''}" style="background:${g}" onclick="stBg('${g}')" aria-label="पार्श्वभूमी"></button>`).join('')}<button class="st-bgimgb" onclick="stAI('bg')">${I('spark', 16)}</button></div>`;
       if (st.kind === 'rate') bottom = `<button class="st-done" onclick="stTplRate(1)">${I('trend', 16)} दर बदला</button>`;
@@ -3967,7 +3968,11 @@ window.translateText = async function translateText(text, lang) {
   window.stDraw = () => { S.ed.mode = S.ed.mode === 'draw' ? 'move' : 'draw'; S.ed.sel = null; render(); };
   window.stColor = (c) => { S.ed.color = c; render(); };
   window.stBrush = (v) => { S.ed.brush = +v; const s = document.querySelector('.st-slider small'); if (s) s.textContent = 'ब्रश ' + MR(v) + 'px'; };
-  window.stUndo = () => { ED().strokes.pop(); render(); };
+  window.stUndo = () => { const st = ED(); if (st.strokes && st.strokes.length) st.strokes.pop(); else if (st.layers && st.layers.length) { st.layers.pop(); S.ed.sel = null; } render(); };
+  // शेवटचा मजकूर/स्टिकर/पोल कॉपी करा (थोडा सरकवून)
+  window.stDupLayer = () => { const st = ED(); const L = st.layers[S.ed.sel]; if (!L) return; const c = JSON.parse(JSON.stringify(L)); c.x = Math.min(90, (c.x || 50) + 6); c.y = Math.min(90, (c.y || 50) + 6); st.layers.push(c); S.ed.sel = st.layers.length - 1; render(); };
+  // फोटो आडवा फ्लिप (आरसा)
+  window.stFlip = () => { const st = ED(); st.flip = !st.flip; render(); };
   window.stFilter = (k) => { ED().filter = k; render(); };
   window.stBg = (g) => { const st = ED(); st.bg = g; st.dark = g === TBG[0] || g === TBG[7]; st.layers.forEach((l) => { if (l.t === 'text' && (l.color === '#24124a' || l.color === '#ffffff')) l.color = st.dark ? '#24124a' : '#ffffff'; }); render(); };
   window.stTrim = (k, v) => { const st = ED(); st.trim[k] = v; if (st.trim[1] - st.trim[0] > 30) { if (k === 0) st.trim[1] = st.trim[0] + 30; else st.trim[0] = st.trim[1] - 30; } if (st.trim[1] <= st.trim[0]) st.trim[k === 0 ? 1 : 0] = k === 0 ? v + 1 : Math.max(0, v - 1); const sp = document.querySelector('.st-trim .th span'); if (sp) sp.textContent = `${MR(Math.round(st.trim[1] - st.trim[0]))} सेकंद (${MR(st.trim[0].toFixed(0))} – ${MR(st.trim[1].toFixed(0))})`; const v2 = document.getElementById('stVid'); if (v2) v2.currentTime = st.trim[0]; };
