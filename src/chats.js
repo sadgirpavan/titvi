@@ -66,6 +66,7 @@
   ];
 
   let chats = loadChats();
+  setTimeout(decryptAll, 0);
   chats.forEach((c) => (c.messages || []).forEach((m) => { if (m.text === '📷 Sent a photo') m.text = '📷 फोटो पाठवला'; })); // जुना इंग्रजी नमुना
   let activeChatId = null;
   let unlockedIds = new Set();
@@ -77,6 +78,7 @@
   let searchText = '';
   let showArchived = false; // आर्काइव केलेले चॅट पाहताना
   let revealHidden = false; // सेटिंग्ज → लपवलेले चॅट मधून उघडल्यावर
+  let pinTried = '';
   let searchOpen = false; // होमवर सर्च पट्टी लपलेली; वरच्या 🔍 ने उघडते
   let selectedMsgIndex = null;
 
@@ -89,12 +91,43 @@
     }
   }
 
+  // ---------- सांकेतिक साठवण: लॉक/लपवलेल्या चॅटचे मेसेज फोनमध्ये AES-256 ने कुलूपबंद ----------
+  // फक्त ॲपच्या मेमरीत उघडे; साठवताना { messages: [], enc: {...} } असे.
+  const encCache = new Map(); // id -> { sig, enc }
+  const sigOf = (msgs) => msgs.length + ':' + ((msgs[msgs.length - 1] || {}).id || '') + ':' + JSON.stringify(msgs).length;
+  const needsEnc = (c) => (c.locked || c.hidden) && window.TitviSec;
+  let saveQ = Promise.resolve();
+  function writeNow() {
+    const out = chats.map((c) => {
+      const o = Object.assign({}, c); delete o._dec; delete o._decFail;
+      if (c._dec === false || c._decFail) { o.messages = []; return o; } // अजून उघडले नाहीत — जुना सांकेतिक भाग तसाच ठेवा
+      if (needsEnc(c)) { const e = encCache.get(c.id); if (e && e.sig === sigOf(c.messages)) { o.messages = []; o.enc = e.enc; return o; } o.messages = []; o.enc = c.enc || null; return o; }
+      delete o.enc; return o;
+    });
+    try { localStorage.setItem(CHATS_KEY, JSON.stringify(out)); } catch (e) { /* स्टोरेज भरलं */ }
+  }
   function saveChats() {
-    try {
-      localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
-    } catch {
-      // स्टोरेज मर्यादा आल्यास शांतपणे दुर्लक्ष
-    }
+    writeNow(); // लगेच (लॉक चॅटसाठी जुना सांकेतिक भाग) — मग नवीन सांकेतिक करून पुन्हा
+    const todo = chats.filter((c) => needsEnc(c) && c._dec !== false && !c._decFail && (!encCache.get(c.id) || encCache.get(c.id).sig !== sigOf(c.messages)));
+    if (!todo.length) return;
+    saveQ = saveQ.then(async () => {
+      for (const c of todo) {
+        const sig = sigOf(c.messages); const enc = await window.TitviSec.enc(c.messages);
+        if (!enc) continue; // या फोनमध्ये सांकेतिकरण शक्य नाही
+        encCache.set(c.id, { sig, enc }); c.enc = enc;
+      }
+      writeNow();
+    }).catch(() => {});
+  }
+  // सुरुवातीला: सांकेतिक मेसेज उघडून मेमरीत घ्या (स्क्रीनवर लॉक तसेच राहतात)
+  function decryptAll() {
+    const todo = chats.filter((c) => c.enc && c.enc.ct);
+    if (!todo.length || !window.TitviSec) { if (chats.some((c) => (c.locked || c.hidden))) saveChats(); return; }
+    todo.forEach((c) => { c._dec = false; });
+    Promise.all(todo.map(async (c) => {
+      try { const m = await window.TitviSec.dec(c.enc); const extra = c.messages || []; c.messages = (Array.isArray(m) ? m : []).concat(extra.filter((x) => !(m || []).some((y) => y.id === x.id))); encCache.set(c.id, { sig: sigOf(m || []), enc: c.enc }); c._dec = true; }
+      catch (e) { c._decFail = true; c._dec = true; }
+    })).then(() => { saveChats(); if (document.querySelector('#mainView .chat-row-card, #mainView .thread-more-btn')) window.renderChatsModule(); });
   }
 
   function getPin() {
@@ -261,7 +294,17 @@
     saveChats(); window.renderChatsModule();
   };
   window.chatRevealHidden = () => { revealHidden = true; window.renderChatsModule(); };
-  window.chatHideHidden = () => { revealHidden = false; if (searchText.trim() === getPin()) searchText = ''; window.renderChatsModule(); }; // सेटिंग्जमधल्या व्हॉल्टमधून
+  window.chatHideHidden = () => { revealHidden = false; searchText = ''; window.renderChatsModule(); }; // सेटिंग्जमधल्या व्हॉल्टमधून
+  let bgAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { bgAt = Date.now(); return; }
+    if (!bgAt || Date.now() - bgAt < 20000) return;
+    bgAt = 0; const hadOpen = unlockedIds.size || revealHidden;
+    unlockedIds.clear(); revealHidden = false; window.TitviPin && TitviPin.close();
+    const act = activeChatId && chats.find((x) => x.id === activeChatId);
+    if (act && (act.locked || act.hidden)) activeChatId = null;
+    if (hadOpen && document.querySelector('#mainView .chat-row-card, #mainView .thread-more-btn')) window.renderChatsModule();
+  });
   window.chatShowArchived = (on) => { showArchived = !!on; window.renderChatsModule(); };
   window.chatArchBack = () => { if (showArchived && document.querySelector('.cr-arch.back')) { showArchived = false; window.renderChatsModule(); return true; } return false; };
   const tst = (m) => (window.titviToast ? window.titviToast(m) : alert(m));
@@ -504,7 +547,12 @@
 
   function renderList(view) {
     const q = searchText.trim().toLowerCase();
-    if (!!localStorage.getItem(PIN_KEY) && searchText.trim() === getPin()) { revealHidden = true; searchText = ''; setTimeout(() => { const si = document.querySelector('#mainView .search-pill-box input, #mainView input[type=search], #mainView input'); if (si && si.value.trim() === getPin()) si.value = ''; }, 0); } // PIN शोधात दिसत राहू नये
+    { const st = searchText.trim(); // शोधात तुमचा PIN टाकला की लपवलेले चॅट (PIN फोनमध्ये ठशाच्या रूपातच)
+      if (window.TitviPin && TitviPin.has() && /^\d{4,6}$/.test(st) && st.length === TitviPin.len() && st !== pinTried) {
+        pinTried = st;
+        TitviPin.verify(st).then((ok) => { if (!ok || searchText.trim() !== st) return; revealHidden = true; searchText = ''; pinTried = ''; window.renderChatsModule();
+          setTimeout(() => { document.querySelectorAll('#mainView input').forEach((i) => { if (i.value.trim() === st) i.value = ''; }); }, 0); });
+      } }
     const hiddenMode = revealHidden; // शोधात PIN टाकला की लपवलेले चॅट
     if (hiddenMode) chats.forEach((c) => { if (c.hidden) unlockedIds.add(c.id); });
     const archCount = chats.filter((c) => c.archived && !c.hidden).length;
@@ -666,6 +714,8 @@
     const active = activeChatId ? chats.find((c) => c.id === activeChatId) : null;
     if (active) renderThread(view, active);
     else renderList(view);
+    // लॉक/लपवलेला चॅट उघडा असताना स्क्रीनशॉट व रीसेंट ॲप्समध्ये दिसू नये (APK)
+    window.TitviPin && TitviPin.secure(!!(active && (active.locked || active.hidden)) || revealHidden, 'chat');
     return true;
   };
 })();

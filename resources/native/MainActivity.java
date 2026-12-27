@@ -10,6 +10,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
+    registerPlugin(TitviSecurePlugin.class); // स्क्रीनशॉट संरक्षण
     super.onCreate(savedInstanceState);
     setupBars();
   }

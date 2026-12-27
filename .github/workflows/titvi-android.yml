@@ -51,6 +51,13 @@ jobs:
           grep -n "permission\|windowSoftInputMode" $M
           # फोनची वरची पट्टी लपवणारी MainActivity
           cp resources/native/MainActivity.java android/app/src/main/java/com/sadgirpavan/titvi/app/MainActivity.java
+          cp resources/native/TitviSecurePlugin.java android/app/src/main/java/com/sadgirpavan/titvi/app/TitviSecurePlugin.java
+          # सुरक्षा: फोन/क्लाउड बॅकअप व दुसऱ्या फोनवर कॉपी बंद (चॅट फक्त या फोनमध्ये)
+          mkdir -p android/app/src/main/res/xml
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules><cloud-backup><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></cloud-backup><device-transfer><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></device-transfer></data-extraction-rules>\n' > android/app/src/main/res/xml/titvi_backup_rules.xml
+          sed -i 's#android:allowBackup="true"#android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/titvi_backup_rules"#' $M
+          grep -q 'allowBackup="false"' $M || sed -i 's#<application#<application android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/titvi_backup_rules"#' $M
+          grep -n "allowBackup\|dataExtractionRules" $M
 
       - name: Build APK
         working-directory: android

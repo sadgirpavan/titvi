@@ -58,6 +58,7 @@ window.openTab = function openTab(tabName) {
   try { window.gmOnTab && window.gmOnTab(safeTab); } catch {}
   try { window.rlOnTab && window.rlOnTab(safeTab); } catch {}
   try { window.tcOnTab && window.tcOnTab(safeTab); } catch {}
+  try { if (safeTab !== 'chats') window.TitviPin && window.TitviPin.secure(false, 'chat'); } catch {}
   try {
     localStorage.setItem('titvi_active_tab_v1', safeTab);
   } catch {}

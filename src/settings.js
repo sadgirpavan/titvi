@@ -11,7 +11,7 @@
     groupAdd: 'contacts', callWho: 'all', mentionWho: 'all', replyWho: 'all', dmFrom: 'all', ghostMode: false,
     screenshotAlert: true, suggestMe: true, disappearing: 'off', mutedWords: '',
     // सुरक्षा
-    appLock: false, hideLocked: true, twoStep: false, loginAlert: true, spamGuard: true, unknownSeparate: true,
+    appLock: false, autoLock: 1, secureScreen: false, hideLocked: true, twoStep: false, loginAlert: true, spamGuard: true, unknownSeparate: true,
     // चॅट्स
     translateLang: 'mr', enterSend: true, drafts: true, voiceText: false, keepArchived: true,
     // फीड / मीडिया
@@ -196,8 +196,8 @@
       <div class="app-lock-box">
         <div style="font-size:38px;">🔐</div>
         <div style="font-weight:800;font-size:18px;margin:6px 0 4px;">${esc(title || 'टिटवी लॉक आहे')}</div>
-        <div style="font-size:12.5px;color:#6b7280;margin-bottom:14px;">उघडण्यासाठी तुमचा ४ अंकी PIN टाका</div>
-        <input type="password" inputmode="numeric" maxlength="4" class="app-lock-input" autofocus />
+        <div style="font-size:12.5px;color:#6b7280;margin-bottom:14px;">उघडण्यासाठी तुमचा PIN टाका</div>
+        <input type="password" inputmode="numeric" maxlength="${window.TitviPin ? window.TitviPin.len() : 4}" class="app-lock-input" autofocus />
         <div class="app-lock-err"></div>
       </div>`;
     document.body.appendChild(el);
@@ -218,10 +218,18 @@
       el.querySelector('.app-lock-box').appendChild(bb);
       setTimeout(tryBio, 300);
     }
-    inp.addEventListener('input', () => {
-      if (inp.value.length < 4) return;
-      if (inp.value === pinOf()) { el.remove(); onOk && onOk(); }
-      else { el.querySelector('.app-lock-err').textContent = 'PIN चुकीचा आहे'; inp.value = ''; if (navigator.vibrate) navigator.vibrate(120); }
+    let busy = false;
+    inp.addEventListener('input', async () => {
+      inp.value = inp.value.replace(/\D/g, '');
+      const n = window.TitviPin ? window.TitviPin.len() : 4;
+      if (inp.value.length < n || busy) return;
+      busy = true;
+      const r = window.TitviPin ? await window.TitviPin.check(inp.value, title || 'ॲप लॉक') : { ok: inp.value === pinOf() };
+      busy = false;
+      if (r.ok) { el.remove(); onOk && onOk(); return; }
+      const er = el.querySelector('.app-lock-err'); inp.value = ''; if (navigator.vibrate) navigator.vibrate(120);
+      if (r.wait) { er.textContent = 'खूप चुकीचे प्रयत्न — ' + Math.ceil(r.wait / 60000) + ' मिनिटांनी पुन्हा प्रयत्न करा'; inp.disabled = true; setTimeout(() => { inp.disabled = false; er.textContent = ''; inp.focus(); }, r.wait); }
+      else er.textContent = 'PIN चुकीचा आहे' + (r.left != null ? ' — अजून ' + r.left + ' प्रयत्न' : '');
     });
     const fg = document.createElement('button'); fg.className = 'app-lock-cancel'; fg.textContent = 'PIN विसरलात?';
     fg.onclick = () => window.TitviPin && window.TitviPin.forgot(() => { el.remove(); onOk && onOk(); });
@@ -231,7 +239,16 @@
       c.onclick = () => el.remove(); el.querySelector('.app-lock-box').appendChild(c);
     }
   }
+  // ॲप मागे गेल्यावर ठरलेल्या वेळेनंतर परत आल्यास पुन्हा PIN
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!S.appLock || !hiddenAt || document.querySelector('.app-lock')) return;
+    const mins = +S.autoLock || 0; if (Date.now() - hiddenAt >= mins * 60000) lockScreen(null);
+    hiddenAt = 0;
+  });
   document.addEventListener('DOMContentLoaded', () => {
+    window.titviSecureAlways = !!S.secureScreen; window.TitviPin && window.TitviPin.secure(false, 'init');
     if (S.appLock) lockScreen(null);
     try { const h = JSON.parse(localStorage.getItem('titvi_login_hist_v1') || '[]'); h.unshift(Date.now()); localStorage.setItem('titvi_login_hist_v1', JSON.stringify(h.slice(0, 30))); } catch (e) {}
   });
@@ -254,15 +271,23 @@
       if (v === null) return; localStorage.setItem('titvi_contact_v1', v.trim()); rerender();
     },
     changePin: () => window.changeChatPin && window.changeChatPin(),
+    pinFails: () => { const f = window.TitviPin ? window.TitviPin.failures() : []; alert(f.length ? '⚠️ चुकीचे PIN प्रयत्न (नवीन आधी):\n\n' + f.slice(0, 15).map((x) => '• ' + new Date(x.t).toLocaleString('mr-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + (x.w ? ' — ' + x.w : '')).join('\n') : 'एकही चुकीचा प्रयत्न नाही ✓'); },
     pinQuestion: () => window.TitviPin && window.TitviPin.ask('खात्री करण्यासाठी PIN', () => window.TitviPin.question(() => rerender && rerender())),
     openVault: () => lockScreen(() => { vaultOpen = true; window.openTab && window.openTab('chats'); setTimeout(() => window.chatRevealHidden && window.chatRevealHidden(), 80); }, 'लपवलेले चॅट'),
     safetyCheck: () => {
-      const tips = [];
-      if (!S.appLock) tips.push('• ॲप लॉक बंद आहे — चालू करा');
-      if (pinOf() === '1234') tips.push('• PIN अजून 1234 आहे — बदला');
-      if (S.lastSeen === 'all') tips.push('• लास्ट सीन सगळ्यांना दिसतो');
-      if (!S.spamGuard) tips.push('• स्पॅम संरक्षण बंद आहे');
-      alert(tips.length ? '🛡️ सुरक्षा तपासणी:\n\n' + tips.join('\n') : '🛡️ सगळं सुरक्षित आहे ✅');
+      const P = window.TitviPin;
+      const items = [
+        [P && P.has(), 'स्वतःचा PIN ठेवला आहे', 'सेटिंग्ज → PIN बदला'],
+        [P && P.len() === 6, '६ अंकी मजबूत PIN', 'PIN बदलताना "६ अंकी PIN" निवडा'],
+        [P && P.hasRec(), 'सुरक्षा प्रश्न ठेवला आहे (PIN विसरल्यास)', 'सेटिंग्ज → सुरक्षा प्रश्न'],
+        [!!S.appLock, 'ॲप लॉक चालू', 'ॲप लॉक चालू करा'],
+        [S.appLock && +S.autoLock <= 1, 'मागे गेल्यावर लगेच/१ मिनिटात पुन्हा लॉक', 'पुन्हा लॉक: लगेच किंवा १ मिनिट'],
+        [!!S.spamGuard, 'स्पॅम / फसवणूक संरक्षण चालू', 'स्पॅम संरक्षण चालू करा'],
+        [S.lastSeen !== 'all', 'लास्ट सीन सगळ्यांना दिसत नाही', 'गोपनीयता → लास्ट सीन: संपर्क'],
+        [!(P && P.failures().some((f) => f.t > Date.now() - 7 * 864e5)), 'या आठवड्यात चुकीचे PIN प्रयत्न नाहीत', 'कोणी PIN ओळखायचा प्रयत्न केला — PIN बदला']
+      ];
+      const ok = items.filter((x) => x[0]).length, score = Math.round(ok / items.length * 100);
+      alert(`🛡️ सुरक्षा तपासणी — ${score}%\n\n` + items.map((x) => (x[0] ? '✅ ' + x[1] : '⚠️ ' + x[1] + '\n     → ' + x[2])).join('\n') + '\n\nकायम चालू: लॉक/लपवलेले चॅट सांकेतिक (AES-256), PIN फोनमध्ये साध्या अक्षरांत नाही, चुकीच्या प्रयत्नांवर मर्यादा.');
     },
     downloadData: () => {
       const data = {};
@@ -426,6 +451,9 @@
     ] },
     { id: 'security', ic: '🛡️', t: 'सुरक्षा', s: 'ॲप लॉक, व्हॉल्ट, PIN, संरक्षण', items: () => [
       T('appLock', 'ॲप लॉक', 'टिटवी उघडताना PIN विचारा'),
+      C('autoLock', 'ॲप मागे गेल्यावर पुन्हा लॉक', [[0, 'लगेच'], [1, '१ मिनिटानंतर'], [5, '५ मिनिटांनंतर'], [30, '३० मिनिटांनंतर']]),
+      T('secureScreen', 'स्क्रीनशॉट बंद व रीसेंट ॲप्समध्ये लपवा', 'लॉक/लपवलेले चॅट उघडे असताना हे आपोआप चालू असतं (APK)'),
+      X('pinFails', 'चुकीचे PIN प्रयत्न', (window.TitviPin && window.TitviPin.failures().length ? window.TitviPin.failures().length + ' नोंदी — पाहा' : 'एकही नाही ✓')),
       X('openVault', '🔐 लपवलेले चॅट', 'PIN टाकून उघडा • चॅटवर बोट दाबून ठेवा → लपवा'),
       T('bioUnlock', 'फिंगरप्रिंट / फेस अनलॉक', 'ॲप लॉक उघडताना बोट लावा (PIN ऐवजी)'),
       X('changePin', 'PIN / पासवर्ड बदला', 'सध्या ••••'),
@@ -679,7 +707,14 @@
     box.innerHTML = tmp.querySelector('#setList').innerHTML;
   };
   window.titviSettingsReset = () => { openSection = null; searchText = ''; };
-  window.titviSetting = (k, v) => { S[k] = v; save(); rerender(); };
+  window.titviSetting = (k, v) => {
+    // ॲप लॉक चालू करताना स्वतःचा PIN असायलाच हवा (1234 नको)
+    if (k === 'appLock' && v && window.TitviPin && !window.TitviPin.has()) { window.TitviPin.ensure(() => { S.appLock = true; save(); rerender(); }); rerender(); return; }
+    if (k === 'appLock' && !v && window.TitviPin && window.TitviPin.has()) { window.TitviPin.ask('ॲप लॉक बंद करण्यासाठी PIN', () => { S.appLock = false; save(); rerender(); }); rerender(); return; }
+    S[k] = v; save();
+    if (k === 'secureScreen') { window.titviSecureAlways = !!v; window.TitviPin && window.TitviPin.secure(false, 'setting'); }
+    rerender();
+  };
   window.titviSettings = () => ({ ...S });
 
   document.addEventListener('DOMContentLoaded', apply);
