@@ -5518,3 +5518,6 @@ body.theme-dark .pn-sh { background: #1a2038; color: #f1ecff; }
 #photoPrev .pp-form { display: flex; gap: 8px; align-items: center; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
 #photoPrev .pp-form input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); background: #1a2238; color: #fff; outline: none; font: inherit; font-size: 15px; }
 #photoPrev .pp-send { padding: 11px 18px; background: linear-gradient(135deg, #22d3ee, #c084fc); color: #060a13; }
+
+/* चॅट थ्रेड: तळाचा जुना राखीव जागा (नेव्हबार लपलेला असताना) काढा, टायपिंग पट्टी तळाशीच राहते */
+body #mainView:has(#chatMsgInput, #groupMsgInput) { padding-bottom: 0 !important; }
