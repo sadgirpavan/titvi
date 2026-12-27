@@ -273,8 +273,18 @@
     } catch (e) { stErr(kind === 'video' ? 'व्हिडिओ जोडता आला नाही' : 'फोटो जोडता आला नाही', e); } };
     filePick(inp);
   };
-  function shrink(f) {
+  async function shrink(f) {
     const max = SET.dataLimit ? 720 : 1280, q = SET.dataLimit ? 0.62 : 0.84;
+    // जड कॅमेरा फोटो जलद लहान करा (जास्त वेळ लागत होता)
+    try {
+      if (window.createImageBitmap) {
+        const bmp = await createImageBitmap(f, { resizeQuality: 'medium' });
+        const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); if (bmp.close) bmp.close();
+        return await new Promise((r) => c.toBlob((b) => r(b || null), 'image/jpeg', q));
+      }
+    } catch (e) { /* जुन्या पद्धतीकडे */ }
     return new Promise((res) => { const img = new Image(); const u = URL.createObjectURL(f); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b) => res(b || f), 'image/jpeg', q); }; img.onerror = () => { URL.revokeObjectURL(u); res(null); }; img.src = u; });
   }
   function pickedView() {
