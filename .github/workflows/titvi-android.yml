@@ -7,6 +7,8 @@ on:
     branches: [titvi-new]
     paths-ignore:
       - 'www/**'
+      - 'src/**'
+      - 'tools/**'
   workflow_dispatch:
 
 permissions:

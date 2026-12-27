@@ -1,50 +1,34 @@
-const CACHE_NAME = 'titvi-pwa-v12'; // v11: नवीन groups.js (+ खर्च सह)
-
-// सगळ्या फाइल्स इथे हव्यात: एकही नसेल तर cache.addAll पूर्ण फेल होते.
-const ASSETS = [
-  './',
-  './index.html',
-  './app.html',
-  './style.css',
-  './utils.js',
-  './app.js',
-  './chats.js',
-  './translate.js',
-  './groups.js',
-  './status.js',
-  './calls.js',
-  './profile.js',
-  './tophub.js',
-  './games.js',
-  './posts.js',
-  './ai.js',
-  './music.js',
-  './manifest.json',
-  './icon-512.png'
-];
+// टिटवी — वेब/PWA साठी service worker (Android ॲपमध्ये वापरत नाही).
+// आधी इंटरनेटवरून नवीन आवृत्ती; नेट नसेल तेव्हाच जपलेली प्रत. त्यामुळे जुनी आवृत्ती अडकून राहत नाही.
+const CACHE_NAME = 'titvi-pwa-v13';
+const ASSETS = ['./', './index.html', './app.html', './style.css', './titvi.bundle.js', './manifest.json', './icon-512.png', './img/logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => Promise.all(ASSETS.map((u) => cache.add(u).catch(() => {}))))
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
   );
   self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).catch(() => caches.match('./index.html'));
-    })
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok && res.type === 'basic' && !/\.(mp4|webm|mp3)$/i.test(new URL(req.url).pathname)) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || (req.mode === 'navigate' ? caches.match('./app.html') : undefined)))
   );
 });
-<!-- Tue Dec 22 08:07:21 UTC 2026 -->
