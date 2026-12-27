@@ -2,6 +2,7 @@
 (function () {
   const PS = window.PS; const D = PS.D; const DATA = PS.DATA; const V = PS.V;
   const { esc, jsq, MR, I, toast, uid } = PS;
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
   const TYPES = [['text', 'nw/n_quote', 'विचार'], ['photo', 'nw/l_photo', 'फोटो'], ['card', 'p_card', 'कार्ड'], ['poll', 'vd/g_poll', 'मत'], ['thread', 'p_thread', 'साखळी'], ['voice', 'nw/mic', 'आवाज'], ['ba', 'p_ba', 'आधी–नंतर'], ['help', 'r_namaste', 'मदत हवी']];
   const MAXT = 500;
   const blank = () => ({ type: 'text', text: '', media: [], parts: ['', ''], poll: { opts: ['', ''], hours: 24 }, card: { tpl: 'sunrise', big: '', small: '' }, ba: { a: null, b: null, la: 'आधी', lb: 'आता' }, help: { kind: 'blood' }, voice: null, quote: null, edit: null, vis: D.set.vis || 'all', reply: D.set.reply || 'all', place: D.me.place || '', alt: '', sens: false, at: '', draftId: null });
@@ -52,7 +53,7 @@
       if (m) {
         const q = m[1].toLowerCase();
         const us = Object.keys(DATA.users).filter((x) => DATA.users[x].h.includes(q) || DATA.users[x].name.includes(q)).sort((a, b) => (D.follows.includes(b) ? 1 : 0) - (D.follows.includes(a) ? 1 : 0)).slice(0, 5);
-        box.innerHTML = us.map((x) => `<button class="nb" onmousedown="event.preventDefault()" onclick="PS.putMention('${x}')">${PS.av(x, 26)}<b>${esc(DATA.users[x].name)}</b><small>@${esc(DATA.users[x].h)}</small></button>`).join('');
+        box.innerHTML = us.map((x) => `<button class="nb" onmousedown="event.preventDefault()" onclick="PS.putMention('${x}')">${PS.av(x, 26)}<b>${U(DATA.users[x].name)}</b><small>@${U(DATA.users[x].h)}</small></button>`).join('');
         box.classList.toggle('on', us.length > 0);
       } else { box.innerHTML = ''; box.classList.remove('on'); }
     }
@@ -108,7 +109,7 @@ ${C.edit ? '' : `<label class="ps-row">${I('nw/cal', 32)}<span><b>नंतर �
     const ai = T === 'voice' ? '' : `<div class="ps-ai">${I('mu/ai', 26)}<b>टिटवी AI</b><button class="ps-chip xs" onclick="PS.aiDo('fix')">${I('nw/b_edit', 15)}सुधारा</button><button class="ps-chip xs" onclick="PS.aiDo('line')">${I('nw/n_quote', 15)}ओळ सुचवा</button><button class="ps-chip xs" onclick="PS.aiDo('tags')">${I('p_hash', 15)}#सुचवा</button><button class="ps-chip xs" onclick="PS.aiDo('tr')">${I('nw/b_globe', 15)}भाषांतर</button></div>`;
     const off = navigator.onLine === false ? `<div class="ps-tip">${I('nw/m_offline', 24)}<span>नेट नाही — पोस्ट फोनमध्ये जतन होईल आणि नेट आल्यावर जाईल.</span></div>` : '';
     return `<div class="ps-top">${PS.rb('nw/b_close', 'बंद करा', 'PS.composeBack()', 22)}<div class="ps-ttl"><b>${ttl}</b></div>${C.edit ? '' : `<button class="ps-chip" onclick="PS.saveDraft()">${I('nw/l_note', 20)}मसुदा</button>`}<button class="ps-chip on" onclick="PS.publish()">${I('nw/g_send', 20)}${C.at ? 'ठरवा' : C.edit ? 'जतन करा' : 'पोस्ट करा'}</button></div>
-${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>${esc(PS.me().name)}</b><span class="ps-h">@${esc(PS.me().h)}</span></div>${ed}${quote}${ai}${rowsOpt}${off}</div>`;
+${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>${U(PS.me().name)}</b><span class="ps-h">@${U(PS.me().h)}</span></div>${ed}${quote}${ai}${rowsOpt}${off}</div>`;
   };
   PS.after.compose = () => { const t = document.getElementById('psTx'); if (t && !t.value) setTimeout(() => t.focus(), 80); };
   PS.pickPlace = () => { const p = prompt('जागा (गाव / तालुका):', C.place || D.me.place || ''); if (p == null) return; C.place = p.trim().slice(0, 40); PS.render(); };

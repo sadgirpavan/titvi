@@ -2,13 +2,14 @@
 (function () {
   const PS = window.PS; const D = PS.D; const DATA = PS.DATA; const V = PS.V; const S = PS.S;
   const { esc, jsq, MR, I, toast, uid, k, ago } = PS;
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
   const TAGCAT = { 'कापूसभाव': 'शेती', 'शेती': 'शेती', 'ठिबक': 'शेती', 'पाणलोट': 'शेती', 'पशुधन': 'शेती', 'जत्रा२०२६': 'सण', 'सण': 'सण', 'थंडी': 'हवामान', 'पाऊस': 'हवामान', 'दहावी': 'शिक्षण', 'शिक्षण': 'शिक्षण', 'झाडं': 'शिक्षण', 'कबड्डी': 'खेळ', 'खेळ': 'खेळ', 'किल्ले': 'गाव', 'अडावद': 'गाव', 'गाव': 'गाव', 'रविवार': 'गाव', 'भक्ती': 'भक्ती' };
   const CATIC = { 'शेती': 'mu/m_tractor', 'सण': 'mu/m_diya', 'हवामान': 'vd/v_sun', 'शिक्षण': 'vd/v_course', 'खेळ': 'mu/m_trophy', 'गाव': 'nw/n_house', 'भक्ती': 'mu/m_lotus' };
   const visible = () => PS.all().filter((p) => p.type !== 'repost' && PS.okPost(p));
 
   // ---------- मुख्य मेनू ----------
   PS.menuMain = () => {
-    const rows = [['me', 'माझं प्रोफाइल', '@' + esc(PS.me().h), "PS.closeSheet();PS.go('profile','me')"], ['p_list', 'याद्या, सेव्ह व मसुदे', '', "PS.closeSheet();PS.go('lists','lists')"],
+    const rows = [['me', 'माझं प्रोफाइल', '@' + U(PS.me().h), "PS.closeSheet();PS.go('profile','me')"], ['p_list', 'याद्या, सेव्ह व मसुदे', '', "PS.closeSheet();PS.go('lists','lists')"],
       ['vd/v_pin', 'जवळपास', 'गाव-तालुक्यातल्या पोस्ट', "PS.closeSheet();PS.go('near')"], ['r_namaste', 'मदत बोर्ड', 'कोणाला मदत हवी?', "PS.closeSheet();PS.go('help')"],
       ['p_note', 'गावकऱ्यांच्या टिपा', 'खोट्या पोस्टवर खरी माहिती', "PS.closeSheet();PS.go('notes')"], ['nw/m_shield', 'सुरक्षा व सेटिंग', 'शब्द, ब्लॉक, शांत फीड', "PS.closeSheet();PS.go('safety')"],
       ['vd/v_home', 'टिटवी होम', 'चॅट्सवर परत', 'PS.closeSheet();PS.exit()']];
@@ -35,7 +36,7 @@
       const qt = S.qt || 'posts';
       const tabs = PS.tabs([['posts', 'nw/n_quote', 'पोस्ट ' + MR(posts.length)], ['users', 'mu/group', 'लोक ' + MR(users.length)], ['tags', 'p_hash', '# ' + MR(tags.length)]], qt, 'PS.setQt');
       let body = '';
-      if (qt === 'posts') body = posts.length ? posts.map((p) => PS.card(p)).join('') : PS.empty('nw/b_search', '“' + esc(q) + '” सापडलं नाही', 'दुसरा शब्द वापरून बघा');
+      if (qt === 'posts') body = posts.length ? posts.map((p) => PS.card(p)).join('') : PS.empty('nw/b_search', '“' + U(q) + '” सापडलं नाही', 'दुसरा शब्द वापरून बघा');
       if (qt === 'users') body = users.length ? users.map((u) => PS.userRow(u)).join('') : PS.empty('mu/group', 'कोणी सापडलं नाही');
       if (qt === 'tags') body = tags.length ? tags.map((x, i) => trendRow(x, i)).join('') : PS.empty('p_hash', 'असा विषय नाही');
       return bar + `<div class="ps-panel">${tabs}${body}</div>`;
@@ -55,7 +56,7 @@ ${sug.length ? PS.sec('p_follow', 'कोणाला जोडायचं?') +
   }
   PS.userRow = (u) => {
     const x = PS.user(u);
-    return `<div class="ps-urow" onclick="PS.go('profile','${u}')">${PS.av(u, 44)}<span><b>${esc(x.name)} ${PS.badges(x)}</b><small>@${esc(x.h)}${x.bio ? ' • ' + esc(x.bio.split('•')[0]) : ''}</small></span>${u === 'me' ? '' : `<button class="ps-fol${PS.follows(u) ? ' on' : ''}" onclick="event.stopPropagation();PS.follow('${u}')">${I('p_follow', 18)}${PS.follows(u) ? 'जोडलेले' : 'जोडा'}</button>`}</div>`;
+    return `<div class="ps-urow" onclick="PS.go('profile','${u}')">${PS.av(u, 44)}<span><b>${U(x.name)} ${PS.badges(x)}</b><small>@${U(x.h)}${x.bio ? ' • ' + U(x.bio.split('•')[0]) : ''}</small></span>${u === 'me' ? '' : `<button class="ps-fol${PS.follows(u) ? ' on' : ''}" onclick="event.stopPropagation();PS.follow('${u}')">${I('p_follow', 18)}${PS.follows(u) ? 'जोडलेले' : 'जोडा'}</button>`}</div>`;
   };
   V.tag = (t) => {
     const ps = visible().filter((p) => PS.tags(p.text).includes(t)); const n = (PS.trends().find((x) => x.t === t) || {}).n || ps.length;
@@ -94,9 +95,9 @@ ${pins.map((p, i) => `<button class="ps-pin nb" style="left:${pos[i][0] / 3.3}%;
     const rooms = (DATA.rooms || []).concat(D.myRooms);
     const live = rooms.filter((r) => r.live); const up = rooms.filter((r) => !r.live);
     return `<div class="ps-top">${PS.rb('nw/b_back', 'मागे', 'PS.back()||PS.home()')}<div class="ps-ttl"><b>चावडी</b><small>गावच्या चावडीसारख्या आवाजातल्या गप्पा</small></div><button class="ps-chip on" onclick="PS.newRoom()">${I('nw/b_plus', 18)}ठरवा</button></div>
-<div class="ps-panel pad">${live.map((r) => `<div class="ps-livecard" onclick="PS.go('room','${r.id}')"><div class="ps-lch">${I('p_chavadi', 52)}<span><em class="ps-live">थेट</em><small>#${esc(r.tag)} • ${MR(r.mins)} मिनिटं</small><b>${esc(r.title)}</b></span></div>
+<div class="ps-panel pad">${live.map((r) => `<div class="ps-livecard" onclick="PS.go('room','${r.id}')"><div class="ps-lch">${I('p_chavadi', 52)}<span><em class="ps-live">थेट</em><small>#${esc(r.tag)} • ${MR(r.mins)} मिनिटं</small><b>${U(r.title)}</b></span></div>
 <div class="ps-lcf"><span>${r.spk.slice(0, 5).map((x, i) => PS.av(x, 32, 'margin-left:' + (i ? -9 : 0) + 'px;border:2px solid #fff')).join('')}<small>${MR(r.lis)} जण ऐकत आहेत</small></span><button class="ps-chip sm">${I('nw/b_play', 16)}ऐका</button></div></div>`).join('')}
-${PS.sec('nw/cal', 'पुढच्या चावड्या')}${up.map((r) => `<div class="ps-uprow">${PS.av(r.host, 44)}<span><b>${esc(r.title)}</b><small>${esc(r.when || '')} • यजमान: ${esc(PS.user(r.host).name)}${r.mine ? ' (तुम्ही)' : ''}</small></span><button class="ps-chip sm${D.chavRem[r.id] ? ' on' : ''}" onclick="PS.chavRemind('${r.id}')">${I('nw/b_bell', 16)}${D.chavRem[r.id] ? 'आठवण लावली' : 'आठवण करा'}</button></div>`).join('') || PS.empty('nw/cal', 'पुढची चावडी ठरलेली नाही')}
+${PS.sec('nw/cal', 'पुढच्या चावड्या')}${up.map((r) => `<div class="ps-uprow">${PS.av(r.host, 44)}<span><b>${U(r.title)}</b><small>${esc(r.when || '')} • यजमान: ${U(PS.user(r.host).name)}${r.mine ? ' (तुम्ही)' : ''}</small></span><button class="ps-chip sm${D.chavRem[r.id] ? ' on' : ''}" onclick="PS.chavRemind('${r.id}')">${I('nw/b_bell', 16)}${D.chavRem[r.id] ? 'आठवण लावली' : 'आठवण करा'}</button></div>`).join('') || PS.empty('nw/cal', 'पुढची चावडी ठरलेली नाही')}
 <div class="ps-tip">${I('mu/ai', 24)}<span>चावडीत बोललेलं "थेट मजकूर" म्हणून दिसतं — ऐकू न येणाऱ्यांनाही समजतं. थेट आवाजासाठी टिटवीचा सर्व्हर जोडावा लागेल; आत्ता नमुना चावडी दिसते.</span></div></div>`;
   };
   PS.chavRemind = (id) => { if (D.chavRem[id]) delete D.chavRem[id]; else { D.chavRem[id] = 1; toast('चावडी सुरू होताना आठवण दिसेल'); } PS.save(); PS.render(); };
@@ -115,13 +116,13 @@ ${PS.sec('nw/cal', 'पुढच्या चावड्या')}${up.map((r) =
   let roomT = null, capI = 0, spkI = 0;
   V.room = (id) => {
     const r = (DATA.rooms || []).concat(D.myRooms).find((x) => x.id === id); if (!r) return PS.head('चावडी') + PS.empty('p_chavadi', 'चावडी सापडली नाही');
-    if (!r.live) return PS.head('चावडी', esc(r.when || '')) + `<div class="ps-panel pad center">${I('p_chavadi', 96)}<h3 class="ps-h3">${esc(r.title)}</h3><p class="ps-p">ही चावडी ${esc(r.when || '')} सुरू होईल • यजमान: ${esc(PS.user(r.host).name)}</p>${PS.btn(D.chavRem[r.id] ? 'आठवण लावली ✓' : 'आठवण करा', 'nw/b_bell', `PS.chavRemind('${r.id}')`, D.chavRem[r.id] ? 'ghost' : 'grad')}</div>`;
+    if (!r.live) return PS.head('चावडी', esc(r.when || '')) + `<div class="ps-panel pad center">${I('p_chavadi', 96)}<h3 class="ps-h3">${U(r.title)}</h3><p class="ps-p">ही चावडी ${esc(r.when || '')} सुरू होईल • यजमान: ${U(PS.user(r.host).name)}</p>${PS.btn(D.chavRem[r.id] ? 'आठवण लावली ✓' : 'आठवण करा', 'nw/b_bell', `PS.chavRemind('${r.id}')`, D.chavRem[r.id] ? 'ghost' : 'grad')}</div>`;
     const hand = D.hands[id];
     const cap = r.caps[capI % r.caps.length];
     return `<div class="ps-top">${PS.rb('nw/b_back', 'मागे', 'PS.back()')}<div class="ps-ttl"><b>चावडी</b><small>आवाजातल्या गप्पा • #${esc(r.tag)}</small></div><em class="ps-live big">थेट</em>${PS.rb('nw/b_share', 'शेअर', `PS.copyText('टिटवी चावडी: ${jsq(r.title)}')`)}</div>
-<div class="ps-panel pad room"><h3 class="ps-h3">${esc(r.title)}</h3><small class="ps-p">${I('nw/b_clock', 15)}${MR(r.mins)} मिनिटं चालू • ${MR(r.lis + 1)} जण ऐकत आहेत</small>
-<div class="ps-spk">${r.spk.map((x, i) => `<div class="${i === spkI % r.spk.length ? 'talk' : ''}" data-i="${i}"><span>${PS.av(x, 64)}<i>${I('nw/mic', 16, i > 2 ? 'opacity:.35;filter:grayscale(1)' : '')}</i></span><b>${esc(PS.user(x).name.split(' ')[0])}</b><small>${x === r.host ? 'यजमान' : PS.user(x).role || 'बोलणारे'}</small></div>`).join('')}</div>
-<div class="ps-caps">${I('mu/ai', 22)}<span><small>थेट मजकूर • ऐकू न येणाऱ्यांसाठी</small><p id="psCap"><b>${esc(PS.user(cap[0]).name.split(' ')[0])}:</b> ${esc(cap[1])}</p></span></div>
+<div class="ps-panel pad room"><h3 class="ps-h3">${U(r.title)}</h3><small class="ps-p">${I('nw/b_clock', 15)}${MR(r.mins)} मिनिटं चालू • ${MR(r.lis + 1)} जण ऐकत आहेत</small>
+<div class="ps-spk">${r.spk.map((x, i) => `<div class="${i === spkI % r.spk.length ? 'talk' : ''}" data-i="${i}"><span>${PS.av(x, 64)}<i>${I('nw/mic', 16, i > 2 ? 'opacity:.35;filter:grayscale(1)' : '')}</i></span><b>${U(PS.user(x).name.split(' ')[0])}</b><small>${x === r.host ? 'यजमान' : PS.user(x).role || 'बोलणारे'}</small></div>`).join('')}</div>
+<div class="ps-caps">${I('mu/ai', 22)}<span><small>थेट मजकूर • ऐकू न येणाऱ्यांसाठी</small><p id="psCap"><b>${U(PS.user(cap[0]).name.split(' ')[0])}:</b> ${esc(cap[1])}</p></span></div>
 ${PS.sec('mu/group', 'ऐकणारे • ' + MR(r.lis + 1))}<div class="ps-lis">${PS.av('me', 40)}${['vd/a_aai', 'vd/a_amol', 'vd/a_rohit', 'av-kiran', 'av-amit'].map((a) => `<img class="ps-av" src="${PS.PH(a)}" alt="" style="width:40px;height:40px">`).join('')}<span>+${MR(Math.max(0, r.lis - 5))}</span></div>
 ${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हात वर केलाय — यजमानांनी परवानगी दिली की बोलता येईल.</span></div>` : ''}</div>
 <div class="ps-dock room"><button class="ps-btn ${hand ? 'grad' : 'ghost'}" onclick="PS.hand('${id}')">${I('p_hand', 28)}${hand ? 'हात खाली' : 'हात वर करा'}</button><button class="ps-rb" aria-label="आवडलं" onclick="PS.heartFly()">${I('nw/b_heart', 28)}</button><button class="ps-btn red" onclick="PS.back()">${I('nw/b_close', 20)}निघा</button></div>`;
@@ -133,7 +134,7 @@ ${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हा�
       if (PS.S.view !== 'room') { clearInterval(roomT); return; }
       capI++; spkI = r.spk.indexOf(r.caps[capI % r.caps.length][0]); if (spkI < 0) spkI = 0;
       const c = r.caps[capI % r.caps.length]; const el = document.getElementById('psCap');
-      if (el) el.innerHTML = `<b>${esc(PS.user(c[0]).name.split(' ')[0])}:</b> ${esc(c[1])}`;
+      if (el) el.innerHTML = `<b>${U(PS.user(c[0]).name.split(' ')[0])}:</b> ${esc(c[1])}`;
       document.querySelectorAll('.ps-spk > div').forEach((d) => d.classList.toggle('talk', +d.dataset.i === spkI));
     }, 4200);
   };
@@ -172,11 +173,11 @@ ${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हा�
     const row = (ic, avs, txt, sub, on, t, btn) => `<div class="ps-nrow${t > (PS._nr || 0) ? ' new' : ''}" onclick="${on}">${I(ic, 34)}<div class="ps-tc">${avs.length ? `<div class="ps-nav2"><span class="avs">${avs.map((a, i) => PS.av(a, 30, 'margin-left:' + (i ? -8 : 0) + 'px;border:2px solid var(--card)')).join('')}</span>${btn || ''}</div>` : ''}<p>${txt}</p>${sub ? `<small>${sub}</small>` : ''}<em>${ago(t)}</em></div></div>`;
     const html = list.map((n) => {
       if (n.k === 'mention') { const p = PS.get(n.post); return p ? `<div class="ps-ctx pad">${I('p_at', 16)}तुमचा उल्लेख</div>` + PS.card(p) : ''; }
-      if (n.k === 'chav') { const r = DATA.rooms.find((x) => x.id === n.room) || {}; return row('p_chavadi', [r.host], `<b>${esc(PS.user(r.host).name)}</b> चावडीवर थेट आहेत — ${esc(r.title || '')}`, '', `PS.go('room','${n.room}')`, n.t, `<button class="ps-chip on xs">${I('nw/b_play', 14)}ऐका</button>`); }
+      if (n.k === 'chav') { const r = DATA.rooms.find((x) => x.id === n.room) || {}; return row('p_chavadi', [r.host], `<b>${U(PS.user(r.host).name)}</b> चावडीवर थेट आहेत — ${esc(r.title || '')}`, '', `PS.go('room','${n.room}')`, n.t, `<button class="ps-chip on xs">${I('nw/b_play', 14)}ऐका</button>`); }
       if (n.k === 'note') return row('p_note', [], 'एका खोट्या पोस्टवर गावकऱ्यांनी टीप जोडली — तुम्हीही उपयोगी आहे का ते सांगा', 'बँका ७ दिवस बंद?', `PS.go('post','${n.post}')`, n.t);
       if (n.k === 'mynote') return row('p_note', ['me'], 'तुमची टीप तपासणीत आहे — वेगवेगळ्या लोकांनी उपयोगी म्हटलं की सगळ्यांना दिसेल', '', "PS.go('notes')", n.t);
-      if (n.k === 'follow') return row('p_follow', n.us, `<b>${esc(PS.user(n.us[0]).name)}</b> व ${MR(n.us.length - 1)} जणांनी तुम्हाला जोडलं`, '', `PS.go('profile','${n.us[0]}')`, n.t);
-      if (n.k === 'help') { const p = PS.get(n.post); if (!p) return ''; return row('r_namaste', [p.u], PS.mine(p) ? 'तुमच्या "मदत हवी" पोस्टवर लोक प्रतिसाद देतायत' : `<b>${esc(PS.user(p.u).name)}</b> यांना मदत हवी आहे`, esc((p.text || '').slice(0, 70)), `PS.go('post','${n.post}')`, n.t); }
+      if (n.k === 'follow') return row('p_follow', n.us, `<b>${U(PS.user(n.us[0]).name)}</b> व ${MR(n.us.length - 1)} जणांनी तुम्हाला जोडलं`, '', `PS.go('profile','${n.us[0]}')`, n.t);
+      if (n.k === 'help') { const p = PS.get(n.post); if (!p) return ''; return row('r_namaste', [p.u], PS.mine(p) ? 'तुमच्या "मदत हवी" पोस्टवर लोक प्रतिसाद देतायत' : `<b>${U(PS.user(p.u).name)}</b> यांना मदत हवी आहे`, esc((p.text || '').slice(0, 70)), `PS.go('post','${n.post}')`, n.t); }
       if (n.k === 'sched') return row('nw/cal', ['me'], 'तुमची ठरवलेली पोस्ट प्रसिद्ध झाली', esc(n.txt || ''), "PS.go('profile','me')", n.t);
       return '';
     }).join('');
@@ -207,7 +208,7 @@ ${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हा�
     }
     if (pt === 'replies') {
       const rs = []; Object.keys(D.replies).forEach((pid) => (D.replies[pid] || []).forEach((r) => rs.push([pid, r])));
-      body = rs.length ? rs.sort((a, b) => b[1].t - a[1].t).map(([pid, r]) => { const p = PS.get(pid); return `<div class="ps-myrep" onclick="PS.go('post','${pid}')"><small>${p ? '@' + esc(PS.user(p.u).h) + ' यांच्या पोस्टवर' : ''} • ${ago(r.t)}</small><p>${PS.rich(r.text)}</p></div>`; }).join('') : PS.empty('nw/chat', 'अजून उत्तरं दिली नाहीत');
+      body = rs.length ? rs.sort((a, b) => b[1].t - a[1].t).map(([pid, r]) => { const p = PS.get(pid); return `<div class="ps-myrep" onclick="PS.go('post','${pid}')"><small>${p ? '@' + U(PS.user(p.u).h) + ' यांच्या पोस्टवर' : ''} • ${ago(r.t)}</small><p>${PS.rich(r.text)}</p></div>`; }).join('') : PS.empty('nw/chat', 'अजून उत्तरं दिली नाहीत');
     }
     if (pt === 'liked') { const ls = Object.keys(D.rx).filter((x) => !x.startsWith('r:')).map((x) => PS.get(x)).filter(Boolean); body = ls.length ? ls.map((p) => PS.card(p)).join('') : PS.empty('nw/b_heart', 'अजून कोणत्याही पोस्टवर प्रतिक्रिया नाही'); }
     const mem = me ? memory(mine) : '';
@@ -215,7 +216,7 @@ ${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हा�
     const fol = me ? 0 : u.fol + (PS.follows(id) ? 1 : 0);
     return `<div class="ps-prof">${cov}<div class="ps-ptop">${PS.rb('nw/b_back', 'मागे', 'PS.back()||PS.home()')}<span></span>${me ? PS.rb('nw/m_shield', 'सुरक्षा', "PS.go('safety')") : PS.rb('nw/b_more', 'आणखी', `PS.userMenu('${id}')`)}</div>
 <div class="ps-pbody"><div class="ps-prow">${PS.av(id, 88, 'border:4px solid var(--card)')}${me ? `<button class="ps-chip" onclick="PS.editProfile()">${I('nw/b_edit', 20)}प्रोफाइल बदला</button>` : `<button class="ps-fol big${PS.follows(id) ? ' on' : ''}" onclick="PS.follow('${id}')">${I('p_follow', 20)}${PS.follows(id) ? 'जोडलेले' : 'जोडा'}</button>`}</div>
-<h2 class="ps-pn">${esc(u.name)} ${PS.badges(u)}</h2><div class="ps-h">@${esc(u.h)}</div>${u.bio ? `<p class="ps-bio">${esc(u.bio)}</p>` : me ? `<p class="ps-bio dim" onclick="PS.editProfile()">तुमच्याबद्दल दोन ओळी लिहा ✏️</p>` : ''}
+<h2 class="ps-pn">${U(u.name)} ${PS.badges(u)}</h2><div class="ps-h">@${U(u.h)}</div>${u.bio ? `<p class="ps-bio">${U(u.bio)}</p>` : me ? `<p class="ps-bio dim" onclick="PS.editProfile()">तुमच्याबद्दल दोन ओळी लिहा ✏️</p>` : ''}
 <div class="ps-pmeta">${u.place ? `<span>${I('vd/v_pin', 15)}${esc(u.place)}</span>` : ''}<span>${I('nw/cal', 15)}${me ? 'टिटवीवर डिसेंबर २०२६ पासून' : 'टिटवीवर'}</span></div>
 <div class="ps-cnts"><span onclick="${me ? "PS.go('lists','follows')" : ''}"><b>${MR(me ? D.follows.length : u.ing)}</b> जोडलेले</span><span><b>${me ? '०' : k(fol)}</b> जोडणारे</span><span><b>${MR(mine.length)}</b> पोस्ट</span></div></div>
 ${mem}${PS.tabs(tabs, pt, 'PS.setPt')}<div class="ps-panel flat">${body}</div></div>`;
@@ -228,7 +229,7 @@ ${mem}${PS.tabs(tabs, pt, 'PS.setPt')}<div class="ps-panel flat">${body}</div></
   }
   PS.userMenu = (id) => {
     const u = PS.user(id);
-    PS.sheet(esc(u.name), `<div class="ps-menu">${PS.row('p_list', 'यादीत जोडा', '', '', `PS.addToList('${id}')`)}${PS.row('nw/b_link', 'प्रोफाइल कॉपी', '@' + esc(u.h), '', `PS.closeSheet();PS.copyText('टिटवीवर @${jsq(u.h)} (${jsq(u.name)})')`)}${PS.row('p_block', 'ब्लॉक करा', 'पोस्ट व उत्तरं दिसणार नाहीत', '', `PS.block('${id}')`)}</div>`);
+    PS.sheet(esc(u.name), `<div class="ps-menu">${PS.row('p_list', 'यादीत जोडा', '', '', `PS.addToList('${id}')`)}${PS.row('nw/b_link', 'प्रोफाइल कॉपी', '@' + U(u.h), '', `PS.closeSheet();PS.copyText('टिटवीवर @${jsq(u.h)} (${jsq(u.name)})')`)}${PS.row('p_block', 'ब्लॉक करा', 'पोस्ट व उत्तरं दिसणार नाहीत', '', `PS.block('${id}')`)}</div>`);
   };
   PS.editProfile = () => {
     PS.sheet('प्रोफाइल बदला', `<label class="ps-lbl">नाव<input id="psPn" class="ps-in" maxlength="30" value="${esc(PS.me().name)}"></label>
@@ -254,7 +255,7 @@ ${mem}${PS.tabs(tabs, pt, 'PS.setPt')}<div class="ps-panel flat">${body}</div></
     sub = sub || 'lists';
     const tabs = `<div class="ps-chips">${PS.chip('p_list', 'याद्या', sub === 'lists', "PS.S.arg='lists';PS.render()")}${PS.chip('nw/bmk', 'सेव्ह', sub === 'saved', "PS.S.arg='saved';PS.render()")}${PS.chip('nw/l_note', 'मसुदे ' + MR(D.drafts.length + D.sched.length), sub === 'drafts', "PS.S.arg='drafts';PS.render()")}${PS.chip('mu/group', 'जोडलेले', sub === 'follows', "PS.S.arg='follows';PS.render()")}</div>`;
     let body = '';
-    if (sub === 'lists') body = D.lists.map((l) => `<div class="ps-lcard" onclick="PS.go('list','${l.id}')"><span class="t">${I(l.ic || 'p_list', 38)}</span><span><b>${esc(l.n)} ${l.priv ? `<em class="ps-badge">${I('nw/lock', 12)}खाजगी</em>` : ''}</b><small>${MR(l.m.length)} जण</small></span><i>${l.m.slice(0, 3).map((x, i) => PS.av(x, 24, 'margin-left:' + (i ? -8 : 0) + 'px;border:2px solid var(--card)')).join('')}</i></div>`).join('') + `<button class="ps-lcard dash" onclick="PS.newList()">${I('nw/b_plus', 40)}<span><b>नवी यादी बनवा</b><small>उदा. नातेवाईक, क्रिकेट टीम</small></span></button>`;
+    if (sub === 'lists') body = D.lists.map((l) => `<div class="ps-lcard" onclick="PS.go('list','${l.id}')"><span class="t">${I(l.ic || 'p_list', 38)}</span><span><b>${U(l.n)} ${l.priv ? `<em class="ps-badge">${I('nw/lock', 12)}खाजगी</em>` : ''}</b><small>${MR(l.m.length)} जण</small></span><i>${l.m.slice(0, 3).map((x, i) => PS.av(x, 24, 'margin-left:' + (i ? -8 : 0) + 'px;border:2px solid var(--card)')).join('')}</i></div>`).join('') + `<button class="ps-lcard dash" onclick="PS.newList()">${I('nw/b_plus', 40)}<span><b>नवी यादी बनवा</b><small>उदा. नातेवाईक, क्रिकेट टीम</small></span></button>`;
     if (sub === 'saved') {
       const sc = S.sc || 'all';
       const ids = Object.keys(D.saved).filter((x) => sc === 'all' || D.saved[x] === sc);
@@ -273,13 +274,13 @@ ${mem}${PS.tabs(tabs, pt, 'PS.setPt')}<div class="ps-panel flat">${body}</div></
   V.list = (id) => {
     const l = D.lists.find((x) => x.id === id); if (!l) return PS.head('यादी') + PS.empty('p_list', 'यादी सापडली नाही');
     const ps = visible().filter((p) => l.m.includes(p.u) && !(p.thread && p.part > 1));
-    return PS.head(esc(l.n), MR(l.m.length) + ' जण' + (l.priv ? ' • खाजगी' : ''), PS.rb('nw/b_edit', 'यादी बदला', `PS.editList('${id}')`)) + `<div class="ps-panel">${ps.length ? ps.map((p) => PS.card(p)).join('') : PS.empty('p_list', 'या यादीतल्या लोकांच्या पोस्ट नाहीत', 'यादीत लोक जोडा')}</div>`;
+    return PS.head(U(l.n), MR(l.m.length) + ' जण' + (l.priv ? ' • खाजगी' : ''), PS.rb('nw/b_edit', 'यादी बदला', `PS.editList('${id}')`)) + `<div class="ps-panel">${ps.length ? ps.map((p) => PS.card(p)).join('') : PS.empty('p_list', 'या यादीतल्या लोकांच्या पोस्ट नाहीत', 'यादीत लोक जोडा')}</div>`;
   };
   PS.newList = (u) => PS.editList(null, u);
   PS.editList = (id, preU) => {
     const l = id ? D.lists.find((x) => x.id === id) : { n: '', m: preU ? [preU] : [], priv: 0 };
     PS.sheet(id ? 'यादी बदला' : 'नवी यादी', `<input id="psLn" class="ps-in" maxlength="30" placeholder="यादीचं नाव" value="${esc(l.n)}"><label class="ps-check"><input id="psLp" type="checkbox" ${l.priv ? 'checked' : ''}>खाजगी — फक्त मला दिसेल</label>
-<div class="ps-picks">${Object.keys(DATA.users).filter((u) => !D.blocked.includes(u)).map((u) => `<label>${PS.av(u, 34)}<span><b>${esc(DATA.users[u].name)}</b><small>@${esc(DATA.users[u].h)}</small></span><input type="checkbox" value="${u}" ${l.m.includes(u) ? 'checked' : ''}></label>`).join('')}</div>
+<div class="ps-picks">${Object.keys(DATA.users).filter((u) => !D.blocked.includes(u)).map((u) => `<label>${PS.av(u, 34)}<span><b>${U(DATA.users[u].name)}</b><small>@${U(DATA.users[u].h)}</small></span><input type="checkbox" value="${u}" ${l.m.includes(u) ? 'checked' : ''}></label>`).join('')}</div>
 <div class="ps-two">${id ? `<button class="ps-btn ghost" onclick="PS.delList('${id}')">${I('nw/b_trash', 22)}हटवा</button>` : ''}<button class="ps-btn grad" onclick="PS.saveList('${id || ''}')">${I('nw/b_check', 22)}जतन करा</button></div>`);
   };
   PS.saveList = (id) => {
@@ -311,7 +312,7 @@ ${t('blur', 'p_hide', 'संवेदनशील फोटो धूसर द
 ${PS.sec('p_chai', 'शांत फीड')}<div class="ps-card0">${t('quiet', 'p_chai', '"आज इतकंच" खूण', 'नवीन पोस्ट संपल्या की फीडमध्ये सांगतो')}
 <div class="ps-row">${I('nw/b_clock', 32)}<span><b>रोजची वेळ मर्यादा</b><small>आज ${MR(used)} मिनिटं पोस्ट बघितल्या</small></span></div><div class="ps-chips nopad">${[[0, 'बंद'], [15, '१५ मि'], [30, '३० मि'], [60, '१ तास']].map(([m, l]) => PS.chip('', l, s.limit === m, `PS.setLimit(${m})`)).join('')}</div></div>
 ${PS.sec('p_block', 'लपवलेलं व ब्लॉक')}<div class="ps-card0">${PS.row('p_hide', 'लपवलेल्या पोस्ट', MR(D.hidden.length) + ' पोस्ट', D.hidden.length ? `<button class="ps-chip xs" onclick="PS.unhideAll()">परत आणा</button>` : '')}
-${D.blocked.length ? D.blocked.map((u) => `<div class="ps-row">${PS.av(u, 32)}<span><b>${esc(PS.user(u).name)}</b><small>@${esc(PS.user(u).h)}</small></span><button class="ps-chip xs" onclick="PS.unblock('${u}')">ब्लॉक काढा</button></div>`).join('') : PS.row('p_block', 'ब्लॉक केलेले', 'कोणी नाही', '')}</div>
+${D.blocked.length ? D.blocked.map((u) => `<div class="ps-row">${PS.av(u, 32)}<span><b>${U(PS.user(u).name)}</b><small>@${U(PS.user(u).h)}</small></span><button class="ps-chip xs" onclick="PS.unblock('${u}')">ब्लॉक काढा</button></div>`).join('') : PS.row('p_block', 'ब्लॉक केलेले', 'कोणी नाही', '')}</div>
 <p class="ps-p">पोस्ट, फोटो व आवाज सध्या याच फोनमध्ये जपले जातात. टिटवीचा सर्व्हर जोडल्यावर तुमच्या लोकांपर्यंत पोहोचतील.</p></div>`;
   };
 

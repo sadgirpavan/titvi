@@ -6,6 +6,7 @@
   const DATA = (NW.DATA = window.NW_DATA || { papers: [], districts: [], issue: {} });
   const KEY = 'titvi_news_v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
   const jsq = (s) => esc(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
   const MR = (n) => String(n).replace(/[0-9]/g, (d) => '०१२३४५६७८९'[d]);
   const PH = (n) => (String(n).startsWith('./') || String(n).startsWith('blob:') || String(n).startsWith('data:') ? n : './img/nw/' + n + '.webp');
@@ -194,7 +195,7 @@
     const mast = `<div class="nw-hm"><div class="nw-hmeta"><span>${mrDate(d)}</span><span>तुमचं रोजचं वर्तमानपत्र</span></div>
       <div class="nw-hmr">${ear('flame', sn ? MR(sn) + ' दिवस' : 'आज सुरू', 'सलग वाचन', "NW.go('routine')")}<div class="nw-hname">वर्तमानपत्र</div>${ear('v_sun', 'हवामान', 'IMD अंदाज', "NW.go('daily')")}</div>
       <div class="nw-hslog">शांत • तपासलेलं • आपलं</div></div>`;
-    const q = ids.map((x) => { const p = NW.paper(x); return `<span class="nw-qp${done.includes(x) ? ' done' : ''}">${NW.ptile(p, 32)}<b>${esc(p.name)}</b>${done.includes(x) ? I('b_check', 15) : ''}</span>`; }).join('');
+    const q = ids.map((x) => { const p = NW.paper(x); return `<span class="nw-qp${done.includes(x) ? ' done' : ''}">${NW.ptile(p, 32)}<b>${U(p.name)}</b>${done.includes(x) ? I('b_check', 15) : ''}</span>`; }).join('');
     const lead = ids.length ? `<div class="nw-lead"><div class="nw-kick">माझा सकाळचा पेपर</div>
       <div class="nw-lh">${left ? `आजचे ${MR(ids.length)} पेपर तयार — ${esc(nm)}` : 'आजचे सगळे पेपर वाचून झाले!'}</div>
       <div class="nw-ld">${left ? (done.length ? `${MR(done.length)} वाचून झाले. उरलेले ${MR(left)} वाचायचे आहेत.` : 'तुमच्या क्रमाने एकामागून एक उघडतील.') : `सलग ${MR(sn)} दिवस वाचन — छान! उद्या पुन्हा भेटू.`}</div>
@@ -203,9 +204,9 @@
       : `<div class="nw-lead"><div class="nw-lh">तुमचा सकाळचा पेपर निवडा</div><button class="nw-cta" onclick="NW.go('routine')">${I('b_plus', 22)}पेपर निवडा</button></div>`;
     const pins = D.pins.map((x) => NW.paper(x)).filter(Boolean);
     const list = (pins.length ? pins : NW.papers()).slice(0, 4);
-    const lc = `<div class="nw-hc"><div class="nw-hch">पेपर स्टँड</div>${list.map((p) => `<button class="nw-hrow" onclick="NW.go('paper','${jsq(p.id)}')">${NW.ptile(p, 28)}<span>${esc(p.name)}</span>${NW.readToday().includes(p.id) ? I('b_check', 15) : ''}</button>`).join('')}<button class="nw-more" onclick="NW.go('stand')">सर्व ${MR(NW.papers().length)} पेपर ›</button></div>`;
+    const lc = `<div class="nw-hc"><div class="nw-hch">पेपर स्टँड</div>${list.map((p) => `<button class="nw-hrow" onclick="NW.go('paper','${jsq(p.id)}')">${NW.ptile(p, 28)}<span>${U(p.name)}</span>${NW.readToday().includes(p.id) ? I('b_check', 15) : ''}</button>`).join('')}<button class="nw-more" onclick="NW.go('stand')">सर्व ${MR(NW.papers().length)} पेपर ›</button></div>`;
     const L = DATA.issue.p1 ? DATA.issue.p1.lead : null;
-    const rc = L ? `<button class="nw-hc nw-ht" onclick="NW.go(D_fold())"><div class="nw-hch">टिटवी साप्ताहिक</div><img src="${PH(L.photo)}" alt="" class="nw-hti"><b>${esc(L.title.split(';')[0])}</b><small>${esc(DATA.issue.date.split(',')[0])}चा अंक • ${MR(DATA.issue.pages)} पानं</small><span class="nw-more">पेपर उघडा ›</span></button>` : '';
+    const rc = L ? `<button class="nw-hc nw-ht" onclick="NW.go(D_fold())"><div class="nw-hch">टिटवी साप्ताहिक</div><img src="${PH(L.photo)}" alt="" class="nw-hti"><b>${U(L.title.split(';')[0])}</b><small>${esc(DATA.issue.date.split(',')[0])}चा अंक • ${MR(DATA.issue.pages)} पानं</small><span class="nw-more">पेपर उघडा ›</span></button>` : '';
     const T12 = [['v_sun', 'रोजचं पान', 'daily'], ['n_cross', 'कोडी', 'puzzle'], ['n_job', 'जाहिराती', 'ads'], ['n_cake', 'शुभेच्छा', 'greet'], ['n_gov', 'सरकारी बातमी', 'gov'], ['n_cycle', 'घरपोच पेपर', 'delivery'], ['n_check', 'खरं की खोटं?', 'fact'], ['n_press', 'तुम्हीही पत्रकार', 'reporter'], ['n_letter', 'वाचकांची पत्रं', 'letters'], ['n_archive', 'जुने अंक', 'archive'], ['t_kids', 'बालगाथा', 'kids'], ['l_photo', 'गावचे क्षण', 'photos']];
     const idx = `<div class="nw-idx"><div class="nw-idxh">आतल्या पानांवर</div><div class="nw-tiles">${T12.map(([ic, l, v]) => NW.tile(ic, l, `NW.go('${v}')`)).join('')}</div></div>`;
     const calm = `<div class="nw-calm">${I('m_shield', 30)}<span><b>शांत पेपर.</b> रील्स नाहीत, ब्रेकिंगचा गोंगाट नाही. ई-पेपर फक्त अधिकृत साइटवर, गावची बातमी तपासूनच.</span></div>`;
@@ -220,7 +221,7 @@
     const t = NW.readToday();
     const row = (p) => {
       const pin = D.pins.includes(p.id);
-      return `<div class="nw-prow" data-name="${esc(p.name)}" onclick="NW.go('paper','${jsq(p.id)}')">${NW.ptile(p, 48)}<span><b>${esc(p.name)}</b><small>${esc(NW.edOf(p) ? NW.edOf(p) + ' आवृत्ती' : 'तुम्ही जोडलेला')} • ${esc(NW.host(p.url))}</small><em class="${t.includes(p.id) ? 'rd' : ''}">${t.includes(p.id) ? I('b_check', 14) + 'आज वाचला' : 'अधिकृत साइटवर उघडेल'}</em></span><button class="nw-star${pin ? ' on' : ''}" aria-label="${pin ? 'पिन काढा' : 'पिन करा'}" onclick="event.stopPropagation();NW.pin('${jsq(p.id)}')">${I('b_star', 26)}</button></div>`;
+      return `<div class="nw-prow" data-name="${esc(p.name)}" onclick="NW.go('paper','${jsq(p.id)}')">${NW.ptile(p, 48)}<span><b>${U(p.name)}</b><small>${esc(NW.edOf(p) ? NW.edOf(p) + ' आवृत्ती' : 'तुम्ही जोडलेला')} • ${esc(NW.host(p.url))}</small><em class="${t.includes(p.id) ? 'rd' : ''}">${t.includes(p.id) ? I('b_check', 14) + 'आज वाचला' : 'अधिकृत साइटवर उघडेल'}</em></span><button class="nw-star${pin ? ' on' : ''}" aria-label="${pin ? 'पिन काढा' : 'पिन करा'}" onclick="event.stopPropagation();NW.pin('${jsq(p.id)}')">${I('b_star', 26)}</button></div>`;
     };
     let ps = NW.papers();
     if (S.sf === 'pin') ps = ps.filter((p) => D.pins.includes(p.id));
@@ -255,7 +256,7 @@
     const days = [];
     for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); days.push(`<button class="nw-day${S.pday === i ? ' on' : ''}" onclick="NW.S.pday=${i};NW.render()"><b>${MR(d.getDate())}</b><span>${i ? WDS[d.getDay()] : 'आज'}</span></button>`); }
     const ed = (p.ed || []).map((e) => NW.chip(e === NW.edOf(p) ? 'g_pin' : null, esc(e), e === NW.edOf(p), `NW.setEd('${jsq(id)}','${jsq(e)}')`)).join('');
-    const head = `<div class="nw-card nw-ph">${NW.ptile(p, 72)}<span><b>${esc(p.name)}</b><small>मराठी दैनिक • ${esc(NW.host(p.url))}</small><span class="nw-tags">${NW.ok('अधिकृत साइट')}${D.pins.includes(id) ? NW.tag('पिन केलेला') : ''}</span></span></div>`;
+    const head = `<div class="nw-card nw-ph">${NW.ptile(p, 72)}<span><b>${U(p.name)}</b><small>मराठी दैनिक • ${esc(NW.host(p.url))}</small><span class="nw-tags">${NW.ok('अधिकृत साइट')}${D.pins.includes(id) ? NW.tag('पिन केलेला') : ''}</span></span></div>`;
     const resume = D.resume[id] ? `<div class="nw-note">${I('bmk', 24)}<span>मागच्या वेळी <b>पान ${MR(D.resume[id].p)}</b> वर थांबला होता.</span></div>` : '';
     const opts = `<div class="nw-card">${NW.row('flame', 'माझ्या सकाळच्या पेपरमध्ये', inR ? 'क्रम: ' + MR(D.routine.ids.indexOf(id) + 1) : 'जोडला नाही', NW.tog(inR, `NW.inRoutine('${jsq(id)}')`, 'सकाळचा पेपर'))}${NW.row('b_clock', 'रोज आठवण', 'ॲप उघडल्यावर • ' + MR(D.routine.time), NW.tog(D.routine.remind, "NW.toggle('routine.remind')", 'आठवण'))}${p.mine ? NW.row('b_trash', 'हा पेपर काढा', 'तुम्ही जोडलेला', `<button class="nw-sbtn" onclick="NW.delPaper('${jsq(id)}')">काढा</button>`) : ''}</div>`;
     const note = `<div class="nw-note">${I('m_shield', 26)}<span>टिटवी पेपरची पानं कॉपी किंवा साठवत नाही. <b>वाचन पेपरच्या स्वतःच्या साइटवर</b> होतं — टिटवी फक्त आवृत्ती, जागा आणि आठवण लक्षात ठेवतं. ${S.pday ? 'जुना अंक पेपरच्या साइटवर तारीख निवडून पाहा.' : ''}</span></div>`;
@@ -270,15 +271,15 @@
     const p = NW.paper(id); if (!p) return NW.head('ई-पेपर', '') + NW.empty('n_stand', 'पेपर सापडला नाही');
     const ids = D.routine.ids; const k = ids.indexOf(id); const done = NW.readToday();
     const nx = ids.find((x) => x !== id && !done.includes(x));
-    const url = `<div class="nw-url">${I('lock', 18)}<span><b>${esc(p.name)} • अधिकृत ई-पेपर</b><small>${esc(NW.host(p.url))} • पेपरची स्वतःची साइट</small></span></div>`;
+    const url = `<div class="nw-url">${I('lock', 18)}<span><b>${U(p.name)} • अधिकृत ई-पेपर</b><small>${esc(NW.host(p.url))} • पेपरची स्वतःची साइट</small></span></div>`;
     const q = k >= 0 ? `<div class="nw-queue">${I('flame', 20)}<span>माझा सकाळचा पेपर: <b>${MR(k + 1)} / ${MR(ids.length)}</b></span><span class="nw-qmini">${ids.map((x) => NW.ptile(NW.paper(x), 22, done.includes(x) ? 'dim' : '')).join('')}</span></div>` : '';
     const r = D.resume[id];
-    const card = `<div class="nw-card nw-rc">${NW.ptile(p, 76)}<b class="nw-rct">${esc(p.name)}</b><small>${esc(NW.edOf(p) ? NW.edOf(p) + ' आवृत्ती • ' : '')}${mrDate(new Date())}</small>
+    const card = `<div class="nw-card nw-rc">${NW.ptile(p, 76)}<b class="nw-rct">${U(p.name)}</b><small>${esc(NW.edOf(p) ? NW.edOf(p) + ' आवृत्ती • ' : '')}${mrDate(new Date())}</small>
       ${r ? `<div class="nw-resume">${I('bmk', 22)}<span>मागच्या वेळी <b>पान ${MR(r.p)}</b> वर थांबला होता — साइटवर तिथून पुढे वाचा.</span></div>` : ''}
       <button class="nw-cta" onclick="NW.openPaper('${jsq(id)}')">${I('n_epaper', 26)}${done.includes(id) ? 'पुन्हा उघडा' : 'अधिकृत साइटवर उघडा'}</button>
       <div class="nw-hint">पेपर त्याच्या स्वतःच्या साइटवर उघडेल. वाचून झाल्यावर टिटवीत परत या.</div></div>`;
     const tools = `<div class="nw-tools"><button onclick="NW.markPage('${jsq(id)}')">${I('bmk', 28)}<span>इथे थांबलो</span></button><button onclick="NW.share('${jsq(p.name)} — आजचा ई-पेपर','${jsq(p.url)}')">${I('b_share', 28)}<span>लिंक शेअर</span></button><button onclick="NW.go('paper','${jsq(id)}')">${I('g_pin', 28)}<span>आवृत्ती</span></button><button onclick="NW.go('routine')">${I('b_edit', 28)}<span>क्रम</span></button></div>`;
-    const nxt = nx ? `<button class="nw-next" onclick="${nx === 'titvi' ? "NW.markRead('titvi');NW.go(D_fold())" : `NW.go('reader','${jsq(nx)}')`}"><span>पुढे: <b>${esc(NW.paper(nx).name)}</b></span>›</button>` : (k >= 0 && done.includes(id) ? `<div class="nw-note">${I('m_trophy', 26)}<span>आजचा सकाळचा पेपर पूर्ण! सलग <b>${MR(NW.streakN())} दिवस</b>.</span></div>` : '');
+    const nxt = nx ? `<button class="nw-next" onclick="${nx === 'titvi' ? "NW.markRead('titvi');NW.go(D_fold())" : `NW.go('reader','${jsq(nx)}')`}"><span>पुढे: <b>${U(NW.paper(nx).name)}</b></span>›</button>` : (k >= 0 && done.includes(id) ? `<div class="nw-note">${I('m_trophy', 26)}<span>आजचा सकाळचा पेपर पूर्ण! सलग <b>${MR(NW.streakN())} दिवस</b>.</span></div>` : '');
     return `<div class="nw-top">${NW.rb('b_back', 'मागे', 'NW.back()||NW.home()')}${url}</div>` + q + card + tools + nxt;
   };
   NW.markPage = (id) => NW.sheet('कोणत्या पानावर थांबलात?', `<div class="nw-grid6">${Array.from({ length: 24 }, (_, i) => `<button class="nw-chip${D.resume[id] && D.resume[id].p === i + 1 ? ' on' : ''}" onclick="NW.setPage('${jsq(id)}',${i + 1})">${MR(i + 1)}</button>`).join('')}</div>`, 'पुढच्या वेळी आठवण करून देऊ');
@@ -287,7 +288,7 @@
   // ---------- माझा सकाळचा पेपर ----------
   V.routine = () => {
     const ids = D.routine.ids.filter((x) => NW.paper(x)); const done = NW.readToday();
-    const items = ids.map((x, i) => { const p = NW.paper(x); return `<div class="nw-ritem"><b class="nw-rn">${MR(i + 1)}</b>${NW.ptile(p, 42)}<span><b>${esc(p.name)}</b><small>${p.titvi ? 'टिटवी साप्ताहिक • मंगळवारचा अंक' : esc(NW.edOf(p) + ' आवृत्ती')}</small></span>${done.includes(x) ? NW.ok('वाचला') : ''}<span class="nw-ud"><button aria-label="वर" onclick="NW.moveR(${i},-1)" ${i ? '' : 'disabled'}>▲</button><button aria-label="खाली" onclick="NW.moveR(${i},1)" ${i < ids.length - 1 ? '' : 'disabled'}>▼</button></span><button class="nw-x" aria-label="काढा" onclick="NW.inRoutine('${jsq(x)}')">${I('b_close', 18)}</button></div>`; }).join('');
+    const items = ids.map((x, i) => { const p = NW.paper(x); return `<div class="nw-ritem"><b class="nw-rn">${MR(i + 1)}</b>${NW.ptile(p, 42)}<span><b>${U(p.name)}</b><small>${p.titvi ? 'टिटवी साप्ताहिक • मंगळवारचा अंक' : esc(NW.edOf(p) + ' आवृत्ती')}</small></span>${done.includes(x) ? NW.ok('वाचला') : ''}<span class="nw-ud"><button aria-label="वर" onclick="NW.moveR(${i},-1)" ${i ? '' : 'disabled'}>▲</button><button aria-label="खाली" onclick="NW.moveR(${i},1)" ${i < ids.length - 1 ? '' : 'disabled'}>▼</button></span><button class="nw-x" aria-label="काढा" onclick="NW.inRoutine('${jsq(x)}')">${I('b_close', 18)}</button></div>`; }).join('');
     const lst = `<div class="nw-card">${items || '<div class="nw-hint">अजून पेपर निवडला नाही.</div>'}${ids.length < 5 ? `<button class="nw-addp in" onclick="NW.addRoutine()">${I('b_plus', 20)}पेपर जोडा (जास्तीत जास्त ५)</button>` : ''}</div>`;
     const days = D.routine.days.map((on, i) => `<button class="nw-wd${on ? ' on' : ''}" onclick="NW.D.routine.days[${i}]=NW.D.routine.days[${i}]?0:1;NW.save();NW.render()">${WDS[i]}</button>`);
     const time = `<div class="nw-card"><div class="nw-trow">${I('b_clock', 42)}<span><small>रोज आठवण (ॲप उघडल्यावर)</small><input type="time" class="nw-time" value="${esc(D.routine.time)}" onchange="NW.D.routine.time=this.value;NW.save()" aria-label="आठवणीची वेळ"></span>${NW.tog(D.routine.remind, "NW.toggle('routine.remind')", 'आठवण')}</div><div class="nw-wds">${days.slice(1).concat(days[0]).join('')}</div></div>`;
@@ -301,7 +302,7 @@
   NW.moveR = (i, dir) => { const a = D.routine.ids; const j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; save(); render(); };
   NW.addRoutine = () => {
     const ps = [TITVI].concat(NW.papers()).filter((p) => !D.routine.ids.includes(p.id));
-    NW.sheet('पेपर जोडा', ps.length ? `<div class="nw-menu">${ps.map((p) => `<button class="nw-mi" onclick="NW.closeSheet();NW.inRoutine('${jsq(p.id)}')">${NW.ptile(p, 36)}<span><b>${esc(p.name)}</b><small>${p.titvi ? 'टिटवी साप्ताहिक' : esc(NW.host(p.url))}</small></span></button>`).join('')}</div>` : NW.empty('n_stand', 'सगळे पेपर आधीच जोडलेत'));
+    NW.sheet('पेपर जोडा', ps.length ? `<div class="nw-menu">${ps.map((p) => `<button class="nw-mi" onclick="NW.closeSheet();NW.inRoutine('${jsq(p.id)}')">${NW.ptile(p, 36)}<span><b>${U(p.name)}</b><small>${p.titvi ? 'टिटवी साप्ताहिक' : esc(NW.host(p.url))}</small></span></button>`).join('')}</div>` : NW.empty('n_stand', 'सगळे पेपर आधीच जोडलेत'));
   };
 
   // ---------- सूचना व सेटिंग्ज ----------

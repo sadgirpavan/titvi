@@ -5,6 +5,7 @@
   const MAX_SEC = 300, MAX_MB = 150;
   const IC = (n) => `./img/rl/rl_${n}.webp`;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
   const VIS = {
     pub: ['globe', 'सर्वांसाठी', 'टिटवीवर कोणालाही दिसेल'],
     fr: ['friends', 'फक्त मित्र', 'तुमच्या मित्रांनाच दिसेल'],
@@ -81,7 +82,7 @@
   const avHtml = (r, cls) => r.mine
     ? `<span class="${cls}" data-avmid="${esc(r.avMid)}"><b>${esc((r.name || '?').charAt(0))}</b></span>`
     : `<span class="${cls}"><img src="${esc(r.av)}" alt="" /></span>`;
-  const capHtml = (t) => esc(t).replace(/(#[^\s#]+)/g, '<span class="rl-tag">$1</span>');
+  const capHtml = (t) => '<span data-notr>' + esc(t).replace(/(#[^\s#]+)/g, '<span class="rl-tag">$1</span>') + '</span>';
   const SVG = {
     back: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
     on: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
@@ -124,7 +125,7 @@
         <button class="rl-disc" onclick="RL.music('${r.id}')" aria-label="आवाज"><img src="${IC('disc')}" alt="" /></button>
       </div>
       <div class="rl-info">
-        <div class="rl-who"><b onclick="RL.user('${r.id}')">${esc(r.name)}</b><span>@${esc(r.handle)}</span>
+        <div class="rl-who"><b onclick="RL.user('${r.id}')">${U(r.name)}</b><span>@${U(r.handle)}</span>
           ${r.mine ? `<em class="rl-vis" onclick="RL.privacy('${r.id}')"><img src="${IC(v[0])}" alt="" />${v[1]}</em>` : fol ? '' : `<button class="rl-follow" onclick="RL.follow('${r.handle}')">फॉलो</button>`}</div>
         ${r.cap ? `<div class="rl-cap" onclick="this.classList.toggle('open')">${capHtml(r.cap)}</div>` : ''}
         <div class="rl-music"><img src="${IC('disc')}" alt="" /><div class="rl-mq"><span>${esc(r.music)}</span></div></div>
@@ -146,15 +147,15 @@
     const likeSum = mine.reduce((a, r) => a + (st.likes[r.id] ? 1 : 0), 0);
     const tiles = arr.map((r, i) => `<button class="rl-tile" onclick="RL.openList('${seg}',${i})">
         ${r.mine ? `<img data-pmid="${esc(r.pmid || '')}" alt="" />` : `<img src="${esc(r.poster)}" alt="" />`}
-        ${r.mine ? `<em class="rl-tvis"><img src="${IC((VIS[r.vis] || VIS.pub)[0])}" alt="" /></em>` : `<em class="rl-tby">@${esc(r.handle)}</em>`}
+        ${r.mine ? `<em class="rl-tvis"><img src="${IC((VIS[r.vis] || VIS.pub)[0])}" alt="" /></em>` : `<em class="rl-tby">@${U(r.handle)}</em>`}
         <span class="rl-tl"><img src="${IC('heart')}" alt="" />${fmt(likesOf(r))}</span></button>`).join('');
     const empty = seg === 'saved'
       ? `<div class="rl-gempty"><img src="${IC('save')}" alt="" /><b>अजून काही सेव्ह केलं नाही</b><span>रील पाहताना 🔖 सेव्ह दाबा.</span></div>`
       : `<div class="rl-gempty"><img src="${IC('gallery')}" alt="" /><b>तुमचं पहिलं रील टाका</b><span>फोनमधला व्हिडिओ निवडा किंवा आत्ता शूट करा.</span><button class="rl-cta" onclick="RL.newReel()">नवीन रील</button></div>`;
     return `<div class="rl-gwrap">
       <div class="rl-mecard">
-        <span class="rl-meav" data-avmid="${esc(m.av)}"><b>${esc(m.name.charAt(0))}</b></span>
-        <div class="rl-mename"><b>${esc(m.name)}</b><span>@${esc(m.handle)}</span></div>
+        <span class="rl-meav" data-avmid="${esc(m.av)}"><b>${U(m.name.charAt(0))}</b></span>
+        <div class="rl-mename"><b>${U(m.name)}</b><span>@${U(m.handle)}</span></div>
         <div class="rl-stats"><div><b>${mine.length}</b><span>रील्स</span></div><div><b>${likeSum}</b><span>लाइक्स</span></div><div><b>${saved.length}</b><span>सेव्ह</span></div></div>
         <button class="rl-cta wide" onclick="RL.newReel()"><img src="${IC('camera')}" alt="" />नवीन रील टाका</button>
       </div>
@@ -287,7 +288,7 @@
         <div class="rl-cbody"><b>${esc(c.mine ? m.name : c.n)}</b><p>${esc(c.t)}</p>${c.mine ? `<button onclick="RL.delComment('${id}','${c.id}')">काढा</button>` : ''}</div>
         <button class="rl-clike${st.cl[c.id] ? ' on' : ''}" onclick="RL.likeComment('${id}','${c.id}')"><img src="${IC('heart')}" alt="" /></button></div>`).join('');
     return `<h3 class="rl-sh-t">कमेंट्स <small>${arr.length}</small></h3><div class="rl-cms">${li || '<div class="rl-sempty"><b>पहिली कमेंट तुम्ही लिहा 🙂</b></div>'}</div>
-      <form class="rl-cform" onsubmit="RL.addComment(event,'${id}')"><span class="rl-cav me">${esc(m.name.charAt(0))}</span><input id="rlCmIn" maxlength="300" placeholder="${esc(m.name)} म्हणून कमेंट लिहा..." autocomplete="off" /><button aria-label="पाठवा">${SVG.send}</button></form>`;
+      <form class="rl-cform" onsubmit="RL.addComment(event,'${id}')"><span class="rl-cav me">${U(m.name.charAt(0))}</span><input id="rlCmIn" maxlength="300" placeholder="${esc(m.name)} म्हणून कमेंट लिहा..." autocomplete="off" /><button aria-label="पाठवा">${SVG.send}</button></form>`;
   }
   function privacyHtml(id) {
     const r = byId(id) || {};
@@ -405,7 +406,7 @@
     },
     toChat: (id) => {
       const chats = (window.titviChatList && window.titviChatList()) || [];
-      openSheet(`<h3 class="rl-sh-t">कोणाला पाठवायचं?</h3><div class="rl-chats">${chats.length ? chats.map((c) => `<button class="rl-crow" onclick="RL.sendTo('${id}','${esc(c.id)}')"><span class="rl-cav">${esc((c.initials || c.name || '?').charAt(0))}</span><b>${esc(c.name)}</b>${SVG.send}</button>`).join('') : '<div class="rl-sempty"><b>अजून कोणतीही चॅट नाही</b></div>'}</div>`);
+      openSheet(`<h3 class="rl-sh-t">कोणाला पाठवायचं?</h3><div class="rl-chats">${chats.length ? chats.map((c) => `<button class="rl-crow" onclick="RL.sendTo('${id}','${esc(c.id)}')"><span class="rl-cav">${esc((c.initials || c.name || '?').charAt(0))}</span><b>${U(c.name)}</b>${SVG.send}</button>`).join('') : '<div class="rl-sempty"><b>अजून कोणतीही चॅट नाही</b></div>'}</div>`);
     },
     sendTo: (id, cid) => { const r = byId(id); if (r && window.titviSendToChat && window.titviSendToChat(cid, shareText(r))) { closeSheet(); toast('✅ चॅटमध्ये पाठवलं'); } },
     sysShare: async (id) => { const r = byId(id); if (!r) return; try { if (navigator.share) { await navigator.share({ title: 'टिटवी रील', text: shareText(r) }); closeSheet(); return; } } catch (e) { return; } RL.copy(id); },
@@ -447,7 +448,7 @@
       const r = byId(id); if (!r) return;
       const theirs = all().filter((x) => x.handle === r.handle && (!x.mine || true));
       const fol = !!st.follows[r.handle];
-      openSheet(`<div class="rl-ucard">${avHtml(r, 'rl-uav')}<b>${esc(r.name)}</b><span>@${esc(r.handle)}</span>
+      openSheet(`<div class="rl-ucard">${avHtml(r, 'rl-uav')}<b>${U(r.name)}</b><span>@${U(r.handle)}</span>
         <div class="rl-ustats"><div><b>${theirs.length}</b><small>रील्स</small></div><div><b>${fmt(theirs.reduce((a, x) => a + likesOf(x), 0))}</b><small>लाइक्स</small></div></div>
         ${r.mine ? '' : `<button class="rl-cta${fol ? ' ghost' : ''}" onclick="RL.follow('${r.handle}')">${fol ? '✓ फॉलो करत आहात' : '+ फॉलो करा'}</button>`}</div>
         <div class="rl-grid mini">${theirs.map((x, i) => `<button class="rl-tile" onclick="RL.openUser('${r.handle}',${i})">${x.mine ? `<img data-pmid="${esc(x.pmid || '')}" alt="" />` : `<img src="${esc(x.poster)}" alt="" />`}</button>`).join('')}</div>`);

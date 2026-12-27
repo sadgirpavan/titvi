@@ -4,6 +4,7 @@
   const DAY = 864e5;
   const IMG = './img/st/';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
   const MR = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d]);
   const getJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const setJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('फोनमध्ये जागा कमी आहे'); return false; } };
@@ -54,7 +55,7 @@
   const myPic = () => { const i = document.querySelector('.avatar-ring img'); return (i && i.src) || IMG + ME.a; };
   const avatar = (n, size, ring) => {
     const p = n === ME.n ? ME : person(n); const z = size || 48;
-    const inner = n === ME.n ? `<img src="${myPic()}" alt="">` : p.a ? `<img src="${IMG + p.a}" alt="">` : p.icon ? `<span class="st-avi">${I('trend', z * 0.45)}</span>` : `<span class="st-avl">${esc(n.charAt(0))}</span>`;
+    const inner = n === ME.n ? `<img src="${myPic()}" alt="">` : p.a ? `<img src="${IMG + p.a}" alt="">` : p.icon ? `<span class="st-avi">${I('trend', z * 0.45)}</span>` : `<span class="st-avl">${U(n.charAt(0))}</span>`;
     return `<span class="st-av" style="width:${z}px;height:${z}px;${ring ? 'background:' + ring : ''}">${inner}</span>`;
   };
 
@@ -118,23 +119,23 @@
       const box = L.box ? `background:${L.box};padding:6px 12px;border-radius:12px;` : '';
       return `<div ${common}><div class="st-txt" style="font-family:${f};font-size:${L.size || 26}px;color:${L.color || '#fff'};${sh}${box}${neon ? `text-shadow:0 0 6px ${L.color},0 0 16px ${L.color};` : ''}">${esc(L.text).replace(/\n/g, '<br>')}</div></div>`;
     }
-    if (L.t === 'sticker') { const c = STK[L.style] || null; return `<div ${common}><div class="st-stk" style="font-size:${L.size || 30}px;${c ? `color:${c[1]};-webkit-text-stroke:1.2px ${c[0]};text-shadow:3px 3px 0 ${c[0]}` : ''}">${esc(L.text)}</div></div>`; }
-    if (L.t === 'emoji') return `<div ${common}><div style="font-size:${L.size || 44}px">${esc(L.text)}</div></div>`;
-    if (L.t === 'loc') return `<div ${common}><div class="st-chipL">${I('pin', 15)} ${esc(L.text)}</div></div>`;
+    if (L.t === 'sticker') { const c = STK[L.style] || null; return `<div ${common}><div class="st-stk" style="font-size:${L.size || 30}px;${c ? `color:${c[1]};-webkit-text-stroke:1.2px ${c[0]};text-shadow:3px 3px 0 ${c[0]}` : ''}">${U(L.text)}</div></div>`; }
+    if (L.t === 'emoji') return `<div ${common}><div style="font-size:${L.size || 44}px">${U(L.text)}</div></div>`;
+    if (L.t === 'loc') return `<div ${common}><div class="st-chipL">${I('pin', 15)} ${U(L.text)}</div></div>`;
     if (L.t === 'count') { const d = Math.max(0, Math.ceil((L.date - Date.now()) / DAY)); return `<div ${common}><div class="st-count"><small>${esc(L.label)}</small><b>${MR(d)}</b><span>दिवस बाकी</span></div></div>`; }
     if (L.t === 'link') return `<div ${common}><a class="st-link" href="${esc(L.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${I('globe', 16)} <span>${esc(L.title || L.url)}</span></a></div>`;
-    if (L.t === 'weather') return `<div ${common}><div class="st-weather"><b>${esc(L.temp)}°</b><div><span>${esc(L.desc)}</span><small>${esc(L.city)}</small></div></div></div>`;
+    if (L.t === 'weather') return `<div ${common}><div class="st-weather"><b>${esc(L.temp)}°</b><div><span>${U(L.desc)}</span><small>${esc(L.city)}</small></div></div></div>`;
     if (L.t === 'poll') {
       const tot = (L.votes || [0, 0]).reduce((a, b) => a + b, 0) || 1; const voted = L.mine != null || (st && st.mine && !edit);
-      return `<div ${common}><div class="st-poll"><b>${esc(L.q)}</b>${L.opts.map((o, k) => voted
-        ? `<div class="po done ${L.mine === k ? 'me' : ''}"><i style="width:${Math.round((L.votes[k] || 0) * 100 / tot)}%"></i><span>${esc(o)}</span><em>${MR(Math.round((L.votes[k] || 0) * 100 / tot))}%</em></div>`
-        : `<button class="po" ${edit ? '' : `onclick="event.stopPropagation();stVote(${i},${k})"`}>${esc(o)}</button>`).join('')}${voted ? `<small>${MR(tot === 1 && !L.votes[0] && !L.votes[1] ? 0 : tot)} मतं</small>` : ''}</div></div>`;
+      return `<div ${common}><div class="st-poll"><b>${U(L.q)}</b>${L.opts.map((o, k) => voted
+        ? `<div class="po done ${L.mine === k ? 'me' : ''}"><i style="width:${Math.round((L.votes[k] || 0) * 100 / tot)}%"></i><span>${U(o)}</span><em>${MR(Math.round((L.votes[k] || 0) * 100 / tot))}%</em></div>`
+        : `<button class="po" ${edit ? '' : `onclick="event.stopPropagation();stVote(${i},${k})"`}>${U(o)}</button>`).join('')}${voted ? `<small>${MR(tot === 1 && !L.votes[0] && !L.votes[1] ? 0 : tot)} मतं</small>` : ''}</div></div>`;
     }
     if (L.t === 'quiz') {
       const done = L.mine != null;
-      return `<div ${common}><div class="st-poll quiz"><b>❓ ${esc(L.q)}</b>${L.opts.map((o, k) => `<button class="po ${done ? (k === L.correct ? 'ok' : k === L.mine ? 'bad' : '') : ''}" ${edit || done ? '' : `onclick="event.stopPropagation();stQuiz(${i},${k})"`}>${esc(o)}</button>`).join('')}</div></div>`;
+      return `<div ${common}><div class="st-poll quiz"><b>❓ ${U(L.q)}</b>${L.opts.map((o, k) => `<button class="po ${done ? (k === L.correct ? 'ok' : k === L.mine ? 'bad' : '') : ''}" ${edit || done ? '' : `onclick="event.stopPropagation();stQuiz(${i},${k})"`}>${U(o)}</button>`).join('')}</div></div>`;
     }
-    if (L.t === 'ask') return `<div ${common}><div class="st-ask"><b>${esc(L.q)}</b>${edit ? '<span>इथे उत्तर लिहा…</span>' : st && st.mine ? `<span>${MR((L.answers || []).length)} उत्तरे आली</span>` : `<button onclick="event.stopPropagation();stAsk(${i})">उत्तर लिहा…</button>`}</div></div>`;
+    if (L.t === 'ask') return `<div ${common}><div class="st-ask"><b>${U(L.q)}</b>${edit ? '<span>इथे उत्तर लिहा…</span>' : st && st.mine ? `<span>${MR((L.answers || []).length)} उत्तरे आली</span>` : `<button onclick="event.stopPropagation();stAsk(${i})">उत्तर लिहा…</button>`}</div></div>`;
     return '';
   }
   const FILTERS = { none: 'none', gold: 'saturate(1.2) sepia(.18) contrast(1.05)', fresh: 'saturate(1.5) brightness(1.05)', cool: 'hue-rotate(-12deg) brightness(1.08)', bw: 'grayscale(1)', fade: 'contrast(.85) brightness(1.12) saturate(.7)', drama: 'contrast(1.35) brightness(.92)' };
@@ -151,12 +152,12 @@
     let center = '';
     if (st.kind === 'voice') {
       const bars = [10, 18, 28, 16, 36, 24, 44, 30, 20, 40, 52, 34, 26, 46, 20, 32, 50, 38, 22, 36, 48, 28, 18, 40, 24, 34];
-      center = `<div class="st-voice"><button class="st-vplay" onclick="event.stopPropagation();stVoicePlay()" aria-label="ऐका">${I('play', 28)}</button><div class="st-vwave">${bars.map((b) => `<i style="height:${b}px"></i>`).join('')}</div><b>${MR(Math.floor((st.voice.dur || 0) / 60))}:${MR(String(Math.round((st.voice.dur || 0) % 60)).padStart(2, '0'))}</b>${st.voice.caption ? `<p>${esc(st.voice.caption)}</p>` : ''}</div>`;
+      center = `<div class="st-voice"><button class="st-vplay" onclick="event.stopPropagation();stVoicePlay()" aria-label="ऐका">${I('play', 28)}</button><div class="st-vwave">${bars.map((b) => `<i style="height:${b}px"></i>`).join('')}</div><b>${MR(Math.floor((st.voice.dur || 0) / 60))}:${MR(String(Math.round((st.voice.dur || 0) % 60)).padStart(2, '0'))}</b>${st.voice.caption ? `<p>${U(st.voice.caption)}</p>` : ''}</div>`;
     }
     if (st.kind === 'rate' && st.rate) {
-      center = `<div class="st-rate"><div class="rh"><b>${esc(st.rate.title)}</b><small>${esc(st.rate.unit || '')}</small></div>${st.rate.rows.map(([n, v, c]) => { const d = +c || 0; return `<div class="rr"><span>${esc(n)}</span><b>₹${Number(v).toLocaleString('en-IN')}</b><i class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + Math.abs(d) : '—'}</i></div>`; }).join('')}<small class="rf">${new Date(st.time || Date.now()).toLocaleDateString('mr-IN', { day: 'numeric', month: 'long' })} • टिटवी</small></div>`;
+      center = `<div class="st-rate"><div class="rh"><b>${U(st.rate.title)}</b><small>${esc(st.rate.unit || '')}</small></div>${st.rate.rows.map(([n, v, c]) => { const d = +c || 0; return `<div class="rr"><span>${U(n)}</span><b>₹${Number(v).toLocaleString('en-IN')}</b><i class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + Math.abs(d) : '—'}</i></div>`; }).join('')}<small class="rf">${new Date(st.time || Date.now()).toLocaleDateString('mr-IN', { day: 'numeric', month: 'long' })} • टिटवी</small></div>`;
     }
-    return `<div class="st-stage ${st.dark ? 'darktext' : ''}" id="stStage" style="background:${st.bg || '#111'}">${bg}${center}${strokesSvg(st.strokes)}${(st.layers || []).map((L, i) => layerHtml(L, i, edit, st)).join('')}${st.music ? `<div class="st-musicchip">${I('music', 14)} ${esc(st.music.name)}</div>` : ''}</div>`;
+    return `<div class="st-stage ${st.dark ? 'darktext' : ''}" id="stStage" style="background:${st.bg || '#111'}">${bg}${center}${strokesSvg(st.strokes)}${(st.layers || []).map((L, i) => layerHtml(L, i, edit, st)).join('')}${st.music ? `<div class="st-musicchip">${I('music', 14)} ${U(st.music.name)}</div>` : ''}</div>`;
   }
 
   // ---------- १. होम ----------
@@ -164,12 +165,12 @@
     if (st.kind === 'photo') return `<div class="st-cprev photo ${st.blur || SET.dataLimit ? 'blur' : ''}">${st.mediaId ? `<img data-media="${esc(st.mediaId)}" alt="">` : `<img src="${esc(st.img)}" alt="" loading="lazy">`}${(st.layers || []).find((l) => l.t === 'text') ? `<span>${esc(st.layers.find((l) => l.t === 'text').text)}</span>` : ''}${st.once ? '<em>एकदाच पाहता येईल</em>' : ''}</div>`;
     if (st.kind === 'video') return `<div class="st-cprev photo"><div class="st-vidph">${I('play', 26)}</div><span>${esc(st.caption || 'व्हिडिओ स्टेटस')}</span></div>`;
     if (st.kind === 'voice') { const bars = [8, 14, 10, 20, 16, 24, 12, 18, 22, 10, 16, 26, 14, 20, 12, 8, 18, 24, 16, 10, 22, 14, 18, 12, 20, 26, 10, 16, 22, 12]; return `<div class="st-cprev voice"><div class="t">${esc((st.voice.caption || 'व्हॉईस स्टेटस').slice(0, 60))}</div><div class="w"><span class="pb">${I('play', 12)}</span>${bars.map((b, k) => `<i style="height:${b}px;${k > 10 ? 'opacity:.45' : ''}"></i>`).join('')}<small>${MR(Math.floor(st.voice.dur / 60))}:${MR(String(Math.round(st.voice.dur % 60)).padStart(2, '0'))}</small></div></div>`; }
-    if (st.kind === 'rate') return `<div class="st-cprev rate"><b>${esc(st.rate.title)}</b>${st.rate.rows.slice(0, 3).map((r) => `<div><span>${esc(r[0])}</span><b>₹${esc(r[1])}</b></div>`).join('')}</div>`;
+    if (st.kind === 'rate') return `<div class="st-cprev rate"><b>${U(st.rate.title)}</b>${st.rate.rows.slice(0, 3).map((r) => `<div><span>${esc(r[0])}</span><b>₹${esc(r[1])}</b></div>`).join('')}</div>`;
     const poll = (st.layers || []).find((l) => l.t === 'poll'); const txt = (st.layers || []).find((l) => l.t === 'text'); const cnt = (st.layers || []).find((l) => l.t === 'count');
     let h = `<div class="st-cprev text" style="background:${st.dark ? st.bg : 'linear-gradient(90deg,#fff7e6,#fdf0f7)'}">`;
-    if (txt) h += `<div class="t" style="${st.dark ? '' : ''}">${esc(txt.text)}</div>`;
+    if (txt) h += `<div class="t" style="${st.dark ? '' : ''}">${U(txt.text)}</div>`;
     if (cnt) h += `<div class="t">⏳ ${esc(cnt.label)} — ${MR(Math.max(0, Math.ceil((cnt.date - Date.now()) / DAY)))} दिवस बाकी</div>`;
-    if (poll) { const tot = poll.votes.reduce((a, b) => a + b, 0) || 1; h += poll.opts.map((o, k) => `<div class="pr"><span>${esc(o)} (${MR(Math.round(poll.votes[k] * 100 / tot))}%)</span><div><i style="width:${Math.round(poll.votes[k] * 100 / tot)}%"></i></div></div>`).join(''); }
+    if (poll) { const tot = poll.votes.reduce((a, b) => a + b, 0) || 1; h += poll.opts.map((o, k) => `<div class="pr"><span>${U(o)} (${MR(Math.round(poll.votes[k] * 100 / tot))}%)</span><div><i style="width:${Math.round(poll.votes[k] * 100 / tot)}%"></i></div></div>`).join(''); }
     return h + '</div>';
   }
   function homeView() {
@@ -211,7 +212,7 @@
       <div class="st-sec2"><b>${S.chip === 'mute' ? 'म्यूट / स्नूझ केलेले' : 'अलीकडील अपडेट्स'}<i></i></b>${authors.length > 6 ? `<button onclick="stShowAll()">${S.showAll ? 'कमी पहा' : 'सर्व पहा'} ${I('chev', 16)}</button>` : ''}</div>
       ${authors.length ? `<div class="st-rlist">${shown.map(({ a, arr, last, unseen }) => `<div class="st-row2 ${unseen ? 'new' : 'seen'}" onclick="stOpenAuthor('${esc(a)}')">
           ${avatar(a, 62, ring(unseen, arr.length))}
-          <div class="st-rt"><b>${esc(a)}${SET.fav.includes(a) ? ' ' + I('star', 14, 'style="color:#f59e0b;fill:#f59e0b;display:inline;vertical-align:-1px"') : ''}</b><small>${esc(snip(last).slice(0, 48))}</small></div>
+          <div class="st-rt"><b>${U(a)}${SET.fav.includes(a) ? ' ' + I('star', 14, 'style="color:#f59e0b;fill:#f59e0b;display:inline;vertical-align:-1px"') : ''}</b><small>${(() => { const t = snip(last).slice(0, 48); const own = (last.layers || []).some((l) => l.t === 'text') || last.caption || (last.voice && last.voice.caption); return own ? U(t) : esc(t); })()}</small></div>
           <div class="st-rm"><small>${ago(last.time)}</small>${unseen ? '<i></i>' : ''}</div>
           <button class="st-ib sm" onclick="event.stopPropagation();stAuthorMenu('${esc(a)}')" aria-label="पर्याय">${I('more', 18)}</button>
         </div>`).join('')}</div>` : `<div class="st-empty">${S.chip === 'mute' ? 'कोणालाही म्यूट केलेलं नाही.' : S.q ? 'काही सापडलं नाही.' : 'अजून कोणाचा स्टेटस नाही.'}</div>`}
@@ -462,7 +463,7 @@
   // ---------- म्युझिक ----------
   window.stMusic = () => {
     const st = ED(); const m = st.music;
-    sheet('पार्श्वसंगीत', `${m ? `<div class="st-musicrow">${I('music', 18)} <b>${esc(m.name)}</b><button class="st-pill red" onclick="stMusicDel()">काढा</button></div>
+    sheet('पार्श्वसंगीत', `${m ? `<div class="st-musicrow">${I('music', 18)} <b>${U(m.name)}</b><button class="st-pill red" onclick="stMusicDel()">काढा</button></div>
       <label class="st-lab">गाण्याची सुरुवात: <b id="mS">${MR(m.start)}</b> सेकंद<input type="range" min="0" max="${Math.max(0, (m.dur || 60) - 15)}" value="${m.start}" oninput="stMusicSet('start',+this.value)"></label>
       <div class="st-row">${[15, 30].map((v) => `<button class="st-pill ${m.len === v ? 'on' : ''}" onclick="stMusicSet('len',${v},1)">${MR(v)} सेकंद</button>`).join('')}<button class="st-pill" onclick="stMusicPreview()">${I('play', 14)} ऐका</button></div>
       <label class="st-lab">आवाज: <b id="mV">${MR(Math.round(m.vol * 100))}%</b><input type="range" min="0.1" max="1" step="0.05" value="${m.vol}" oninput="stMusicSet('vol',+this.value)"></label>` : '<div class="st-note">फोनमधलं गाणं निवडा — स्टेटससोबत १५ किंवा ३० सेकंद वाजेल.</div>'}
@@ -610,7 +611,7 @@
   window.stCapTag = () => { const t = prompt('टॅग (उदा. सह्याद्री):'); if (t) { S.share.caption = (S.share.caption + ' #' + t.replace(/\s+/g, '')).trim(); render(); } };
   window.stHidePick = () => {
     const names = PEOPLE.map((p) => p.n).concat((window.titviChatList ? window.titviChatList() : []).map((c) => c.name)).filter((n, k, a) => a.indexOf(n) === k);
-    sheet('यांच्यापासून लपवा', `<div class="st-checklist">${names.map((n) => `<label><input type="checkbox" value="${esc(n)}" ${S.share.hide.includes(n) ? 'checked' : ''}> ${avatar(n, 34)} <span>${esc(n)}</span></label>`).join('')}</div>`, (d) => { S.share.hide = [...d.querySelectorAll('input:checked')].map((x) => x.value); render(); }, 'जतन करा');
+    sheet('यांच्यापासून लपवा', `<div class="st-checklist">${names.map((n) => `<label><input type="checkbox" value="${esc(n)}" ${S.share.hide.includes(n) ? 'checked' : ''}> ${avatar(n, 34)} <span>${U(n)}</span></label>`).join('')}</div>`, (d) => { S.share.hide = [...d.querySelectorAll('input:checked')].map((x) => x.value); render(); }, 'जतन करा');
   };
 
   // ---------- ७. अपलोड ----------
@@ -697,7 +698,7 @@
         <button class="st-ib w" onclick="stViewMenu()" aria-label="पर्याय">${I('more', 20)}</button>
       </div>
       <div class="st-vstage">${stageHtml(st, false)}<div class="st-tapl" onclick="stPrev()"></div><div class="st-tapr" onclick="stNext()"></div></div>
-      ${st.caption ? `<div class="st-vcaption">${esc(st.caption)}</div>` : ''}
+      ${st.caption ? `<div class="st-vcaption">${U(st.caption)}</div>` : ''}
       ${V.posted ? `<div class="st-posted">${I('check', 18)}<div><b>तुमचा स्टेटस पोस्ट झाला!</b><small>${AUD[st.aud || 'fam'][0]}ना दिसेल • २४ तासांनी ${SET.archive ? 'आठवणीत जाईल' : 'जाईल'}</small></div></div>` : ''}
       <div class="st-vbottom">
         ${mine ? `<div class="st-row"><button class="st-insbtn" onclick="stInsights()">${I('eye', 19)} <b>${MR(st.views || 0)}</b> व्ह्यूज • इनसाइट्स ${I('chev', 16)}</button><button class="st-ib w box" onclick="stReshare()" aria-label="चॅटमध्ये शेअर">${I('share', 19)}</button><button class="st-ib w box" onclick="stDownload()" aria-label="डाउनलोड">${I('down', 19)}</button></div>`
@@ -779,7 +780,7 @@
   window.stReshare = () => {
     const st = curSt(); const chats = window.titviChatList ? window.titviChatList() : [];
     if (!st.mine && SET.ssAlert) { /* दुसऱ्याचा स्टेटस शेअर केल्याची नोंद */ st.shared = (st.shared || 0) + 1; save(); }
-    sheet('कोणाला पाठवायचा?', chats.length ? `<div class="st-menu">${chats.map((c) => `<button onclick="stCloseSheet();stShareTo('${c.id}')">${avatar(c.name, 32)} ${esc(c.name)}</button>`).join('')}</div>` : '<div class="st-note">चॅट्स सापडल्या नाहीत.</div>', null, null, () => stPause(false));
+    sheet('कोणाला पाठवायचा?', chats.length ? `<div class="st-menu">${chats.map((c) => `<button onclick="stCloseSheet();stShareTo('${c.id}')">${avatar(c.name, 32)} ${U(c.name)}</button>`).join('')}</div>` : '<div class="st-note">चॅट्स सापडल्या नाहीत.</div>', null, null, () => stPause(false));
   };
   window.stShareTo = async (cid) => {
     const st = curSt(); const blob = await composeImage(st);
@@ -794,9 +795,9 @@
     sheet('इनसाइट्स', `<div class="st-insgrid"><div class="v"><b>${MR(st.views || 0)}</b><small>व्ह्यूज</small></div><div class="r"><b>${MR(rx.reduce((a, x) => a + x[1], 0))}</b><small>रिॲक्शन्स</small></div><div class="g"><b>${MR((st.replies || []).length)}</b><small>रिप्लाय</small></div><div class="b"><b>${MR(st.shared || 0)}</b><small>री-शेअर</small></div></div>
       ${st.shared && SET.ssAlert ? `<div class="st-alert">⚠️ तुमचा स्टेटस ${MR(st.shared)} वेळा पुढे शेअर झाला</div>` : ''}
       ${rx.length ? `<div class="st-rxrow">${rx.map(([e, n]) => `<span>${e} ${MR(n)}</span>`).join('')}</div>` : ''}
-      ${polls.map((L) => { const tot = (L.votes || []).reduce((a, b) => a + b, 0) || 0; return `<div class="st-inscard"><b>${L.t === 'quiz' ? '❓' : '📊'} ${esc(L.q)}</b>${L.opts.map((o, k) => `<div class="pr"><span>${esc(o)}</span><em>${L.votes ? MR(L.votes[k] || 0) + ' मतं' : k === L.correct ? '✓ बरोबर' : ''}</em></div>`).join('')}<small>${MR(tot)} एकूण मतं</small></div>`; }).join('')}
-      ${asks.map((L) => `<div class="st-inscard"><b>💬 ${esc(L.q)}</b>${(L.answers || []).length ? L.answers.map((a) => `<div class="ans">"${esc(a.text)}" <button onclick="stCloseSheet();stTextNew('${esc(a.text).replace(/'/g, '')}',undefined,[{t:'sticker',text:'${esc(L.q).replace(/'/g, '')}',style:'purple',size:18,x:50,y:16}])">स्टेटसवर टाका</button></div>`).join('') : '<small>अजून उत्तरे नाहीत</small>'}</div>`).join('')}
-      ${(st.replies || []).length ? `<div class="st-inscard"><b>रिप्लाय</b>${st.replies.map((r) => `<div class="ans">${esc(r.text)}</div>`).join('')}</div>` : ''}
+      ${polls.map((L) => { const tot = (L.votes || []).reduce((a, b) => a + b, 0) || 0; return `<div class="st-inscard"><b>${L.t === 'quiz' ? '❓' : '📊'} ${U(L.q)}</b>${L.opts.map((o, k) => `<div class="pr"><span>${U(o)}</span><em>${L.votes ? MR(L.votes[k] || 0) + ' मतं' : k === L.correct ? '✓ बरोबर' : ''}</em></div>`).join('')}<small>${MR(tot)} एकूण मतं</small></div>`; }).join('')}
+      ${asks.map((L) => `<div class="st-inscard"><b>💬 ${U(L.q)}</b>${(L.answers || []).length ? L.answers.map((a) => `<div class="ans">"${U(a.text)}" <button onclick="stCloseSheet();stTextNew('${esc(a.text).replace(/'/g, '')}',undefined,[{t:'sticker',text:'${esc(L.q).replace(/'/g, '')}',style:'purple',size:18,x:50,y:16}])">स्टेटसवर टाका</button></div>`).join('') : '<small>अजून उत्तरे नाहीत</small>'}</div>`).join('')}
+      ${(st.replies || []).length ? `<div class="st-inscard"><b>रिप्लाय</b>${st.replies.map((r) => `<div class="ans">${U(r.text)}</div>`).join('')}</div>` : ''}
       <div class="st-note">कोणी कोणी पाहिलं ही यादी आणि खरे व्ह्यूज सर्व्हर (Firebase) जोडल्यावर दिसतील.</div>`, null, null, () => stPause(false));
   };
 
@@ -854,7 +855,7 @@
           <div class="st-srow"><div><b>फक्त पुढचे ३ स्टेटस प्री-लोड</b><small>डेटा बचत, फोन गरम होत नाही</small></div>${sw('preload')}</div>
           <div class="st-srow"><div><b>डेटा लिमिट मोड</b><small>फोटो आपोआप लहान, धूसर हलका प्रिव्ह्यू</small></div>${sw('dataLimit')}</div>
           <div class="st-lh2">स्नूझ / म्यूट केलेले (${MR(muted.length)})</div>
-          ${muted.length ? muted.map((n) => `<div class="st-srow">${avatar(n, 34)}<div><b>${esc(n)}</b><small>${SET.muted.includes(n) ? 'म्यूट' : 'स्नूझ — ' + left(SET.snooze[n] - DAY)}</small></div><button class="st-pill" onclick="stUnmute('${esc(n)}')">काढा</button></div>`).join('') : '<div class="st-note l">कोणीही नाही</div>'}
+          ${muted.length ? muted.map((n) => `<div class="st-srow">${avatar(n, 34)}<div><b>${U(n)}</b><small>${SET.muted.includes(n) ? 'म्यूट' : 'स्नूझ — ' + left(SET.snooze[n] - DAY)}</small></div><button class="st-pill" onclick="stUnmute('${esc(n)}')">काढा</button></div>`).join('') : '<div class="st-note l">कोणीही नाही</div>'}
         </div>
         <div class="st-note">स्क्रीनशॉट ओळखणं आणि खरे व्ह्यूज सर्व्हर (Firebase) जोडल्यावर चालू होतील.</div>
       </div></div>`;
@@ -862,7 +863,7 @@
   window.stSet = (k) => { SET[k] = !SET[k]; saveSet(); render(); };
   window.stSetAud = (k) => { SET.aud = k; saveSet(); render(); };
   window.stUnmute = (n) => { SET.muted = SET.muted.filter((x) => x !== n); delete SET.snooze[n]; saveSet(); render(); };
-  window.stHideDefault = () => { const names = PEOPLE.map((p) => p.n); sheet('यांच्यापासून लपवा', `<div class="st-checklist">${names.map((n) => `<label><input type="checkbox" value="${esc(n)}" ${SET.hide.includes(n) ? 'checked' : ''}> ${avatar(n, 34)} <span>${esc(n)}</span></label>`).join('')}</div>`, (d) => { SET.hide = [...d.querySelectorAll('input:checked')].map((x) => x.value); saveSet(); render(); }, 'जतन करा'); };
+  window.stHideDefault = () => { const names = PEOPLE.map((p) => p.n); sheet('यांच्यापासून लपवा', `<div class="st-checklist">${names.map((n) => `<label><input type="checkbox" value="${esc(n)}" ${SET.hide.includes(n) ? 'checked' : ''}> ${avatar(n, 34)} <span>${U(n)}</span></label>`).join('')}</div>`, (d) => { SET.hide = [...d.querySelectorAll('input:checked')].map((x) => x.value); saveSet(); render(); }, 'जतन करा'); };
   function memoriesView() {
     const mem = getJ(MEM_KEY, []);
     return `<div class="st-lt"><div class="st-top"><button class="st-ib" onclick="stBack()" aria-label="मागे">${I('back', 23)}</button><div class="st-tt"><b>माझ्या आठवणी</b><small>फक्त तुम्हाला दिसतात</small></div></div>

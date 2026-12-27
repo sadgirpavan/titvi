@@ -4,9 +4,11 @@
   const LANG_KEY = 'titvi_translate_lang_v1';
 
   const esc = (s) =>
+
     window.escapeHtml
       ? window.escapeHtml(String(s ?? ''))
       : String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
 
   // नमुना चॅट्स — Pavan च्या फोटोप्रमाणे
   const DEFAULT_CHATS = [
@@ -69,7 +71,7 @@
   let filterMode = 'all';
   // 📁 चॅट फोल्डर्स
   const FOLDERS = [['all', 'सगळे'], ['family', '👨‍👩‍👧 कुटुंब'], ['friends', '🧑‍🤝‍🧑 मित्र'], ['work', '💼 काम'], ['study', '📚 अभ्यास']];
-  let folder = 'all';
+  let folder = 'all'; // फोल्डर चिप्स काढल्या — होमवर नेहमी सगळे चॅट
   window.setChatFolder = (f) => { folder = f; window.renderChatsModule(); };
   let searchText = '';
   let searchOpen = false; // होमवर सर्च पट्टी लपलेली; वरच्या 🔍 ने उघडते
@@ -414,13 +416,13 @@
           </div>
           <div class="row-main">
             <div class="row-top">
-              <span class="row-name">${esc(c.name)}</span>
+              <span class="row-name">${U(c.name)}</span>
               ${c.starred ? '<span style="color:#f59e0b;">★</span>' : ''}
               ${c.locked ? '<span>🔒</span>' : ''}
               <span class="row-time">${esc(/^yesterday$/i.test(c.time || '') ? 'काल' : c.time)}</span>
             </div>
             <div class="row-bottom">
-              <span class="row-last">${ticks}${esc(lastMsg)}</span>
+              <span class="row-last">${ticks}${U(lastMsg)}</span>
               ${voice}
               ${c.unread > 0 ? `<span class="row-unread">${c.unread}</span>` : ''}
             </div>
@@ -437,7 +439,6 @@
         <button class="search-filter-btn2" type="button" onclick="window.cycleChatFilter()" title="फिल्टर"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
         <button class="search-close-btn" type="button" onclick="window.closeChatSearch()" title="सर्च बंद करा" aria-label="सर्च बंद करा"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>` : ''}
-      <div class="folder-chips">${FOLDERS.map(([f, t]) => `<button class="pill-btn ${folder === f ? 'active' : ''}" onclick="window.setChatFolder('${f}')">${t}${f !== 'all' ? ` <small>${chats.filter((c) => c.folder === f).length}</small>` : ''}</button>`).join('')}</div>
       ${rows || `<div class="shell-card" style="text-align:center;color:#6b7280;">${folder !== 'all' ? 'या फोल्डरमध्ये अजून चॅट नाही.<br>चॅट उघडा → ⋮ → "फोल्डरमध्ये टाका"' : 'कोणतेही संवाद सापडले नाहीत.'}</div>`}
       <button class="fab-compose" onclick="window.createNewChat()" title="नवीन चॅट"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8l-3.8.9.9-3.8z"/></svg></button>
     `;
@@ -475,8 +476,8 @@
         <div style="display:flex;justify-content:${isMe ? 'flex-end' : 'flex-start'};margin-bottom:8px;">
           <div onclick="window.selectChatMsg(${idx})" style="max-width:82%;padding:10px 12px;border-radius:16px;background:${isMe ? 'rgba(34,211,238,0.18)' : 'rgba(30,41,59,0.92)'};border:1px solid ${isSel ? '#c084fc' : 'rgba(255,255,255,0.12)'};cursor:pointer;">
             ${window.titviMsgMedia ? window.titviMsgMedia(m) : ''}
-            ${m.text && m.type !== 'file' && m.type !== 'contact' ? `<div style="font-size:14px;" data-notr>${esc(m.text)}</div>` : ''}
-            ${trans ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.2);font-size:12px;color:#34d399;">${esc(trans)}</div>` : ''}
+            ${m.text && m.type !== 'file' && m.type !== 'contact' ? `<div style="font-size:14px;" data-notr>${U(m.text)}</div>` : ''}
+            ${trans ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.2);font-size:12px;color:#34d399;">${U(trans)}</div>` : ''}
             <div style="font-size:10px;color:#94a3b8;text-align:right;margin-top:4px;">${esc(m.time)}</div>
             ${isSel ? `
               <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;" onclick="event.stopPropagation()">
@@ -494,7 +495,7 @@
       <div class="shell-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
           <button class="back-btn" onclick="window.closeChatThread()" title="मागे" aria-label="मागे"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
-          <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(chat.name)}</strong>
+          <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${U(chat.name)}</strong>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <button type="button" class="thread-call-btn" onclick="window.titviCallCall && window.titviCallCall(window.titviChatName('${chat.id}'),'video')" title="व्हिडिओ कॉल" aria-label="व्हिडिओ कॉल"><img src="./img/cl/cl_video.webp" alt="" /></button>
@@ -510,11 +511,6 @@
                 </select>
               </label>
               <button type="button" class="thread-menu-item" onclick="window.toggleChatStar('${chat.id}')">${chat.starred ? '★ Star काढा' : '☆ Star करा'}</button>
-              <label class="thread-menu-item">📁 फोल्डरमध्ये टाका
-                <select onchange="window.setChatFolderOf('${chat.id}', this.value)">
-                  ${FOLDERS.map(([f, t]) => `<option value="${f === 'all' ? '' : f}" ${(chat.folder || '') === (f === 'all' ? '' : f) ? 'selected' : ''}>${f === 'all' ? 'कोणत्याही फोल्डरमध्ये नाही' : t}</option>`).join('')}
-                </select>
-              </label>
               <button type="button" class="thread-menu-item" onclick="window.scheduleChatMessage('${chat.id}')">⏰ शेड्यूल मेसेज (टाइम-कॅप्सूल)</button>
               ${(chat.scheduled || []).length ? `<div class="thread-menu-note">⏳ ${chat.scheduled.length} मेसेज ठरलेल्या वेळी जातील</div>` : ''}
             </div>

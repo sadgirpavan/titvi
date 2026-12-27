@@ -5,6 +5,7 @@
   const MISS_KEY = 'titvi_mistakes';
   const BM_KEY = 'titvi_ch_bookmarks';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
   const MR = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d]);
 
   // ---------- प्रकार (कॅटेगरी) ----------
@@ -153,7 +154,7 @@
     const z = size || 48;
     const bg = `background:linear-gradient(135deg,hsl(${hue(c.name)},72%,58%),hsl(${(hue(c.name) + 50) % 360},70%,52%))`;
     if (c.logo) return `<div class="chn-av" style="width:${z}px;height:${z}px;${bg}"><img data-media="${esc(c.logo)}" alt=""></div>`;
-    return `<div class="chn-av" style="width:${z}px;height:${z}px;font-size:${z / 2.5}px;${bg}">${esc((c.name || '?').trim().charAt(0))}</div>`;
+    return `<div class="chn-av" style="width:${z}px;height:${z}px;font-size:${z / 2.5}px;${bg}">${U((c.name || '?').trim().charAt(0))}</div>`;
   };
   const ver = (c) => c.verified ? `<span class="chn-ver" title="सत्यापित">${I('check', 11)}</span>` : '';
   const sw = (on, fn) => `<button type="button" class="chn-sw ${on ? 'on' : ''}" onclick="event.stopPropagation();${fn}" role="switch" aria-checked="${!!on}"><i></i></button>`;
@@ -183,10 +184,10 @@
       <div class="chn-chips">${[['सगळे', '🌐'], ['माझे', '⭐'], ...CATS.map((x) => [x[0], x[1]])].map(([k, e]) => `<button class="${S.cat === k ? 'on' : ''}" onclick="chnCat('${k}')">${e} ${k}</button>`).join('')}</div>
       <div id="chnList">${list.length ? list.map((c) => {
         const last = c.posts[0];
-        const lt = !last ? esc(c.desc) : last.type === 'quiz' ? '✅ क्विझ: ' + esc(last.question) : last.type === 'poll' ? '📊 पोल: ' + esc(last.question) : last.type === 'product' ? '🛍️ ' + esc(last.title) + ' — ₹' + esc(last.price) : last.type === 'rate' ? '📈 ' + esc(last.title) : esc(last.text);
+        const lt = !last ? U(c.desc) : last.type === 'quiz' ? '✅ क्विझ: ' + U(last.question) : last.type === 'poll' ? '📊 पोल: ' + U(last.question) : last.type === 'product' ? '🛍️ ' + U(last.title) + ' — ₹' + esc(last.price) : last.type === 'rate' ? '📈 ' + U(last.title) : U(last.text);
         return `<div class="chn-card chn-row" onclick="chnOpen('${c.id}')">
           ${avatar(c)}
-          <div class="chn-info"><div class="n">${esc(c.name)} ${ver(c)}${c.mine ? ' <span class="chn-mine">माझा</span>' : ''}</div>
+          <div class="chn-info"><div class="n">${U(c.name)} ${ver(c)}${c.mine ? ' <span class="chn-mine">माझा</span>' : ''}</div>
             <div class="m">${catOf(c)[1]} ${esc(c.cat)} • ${fmt(c.followers)} फॉलोअर्स${c.privacy === 'private' ? ' • 🔒' : ''}</div>
             <div class="m last">${lt}</div></div>
           ${c.mine ? '' : `<button class="chn-follow ${c.following ? 'on' : ''}" onclick="chnFollow(event,'${c.id}')">${c.following ? 'फॉलो केले' : c.requested ? 'विनंती पाठवली' : '+ फॉलो'}</button>`}
@@ -238,13 +239,13 @@
       const tel = String(p.contact || c.contact || '').replace(/[^0-9]/g, '');
       body = `${p.mediaId ? `<img class="chn-pimg" data-media="${esc(p.mediaId)}" alt="" onclick="openMediaFull('${esc(p.mediaId)}')">` : ''}
         <span class="chn-badge biz">🛍️ ${c.cat === 'व्यवसाय' ? 'सेवा / ऑफर' : 'उत्पादन / ऑफर'}</span>
-        <div class="chn-q">${esc(p.title)}</div>
+        <div class="chn-q">${U(p.title)}</div>
         <div class="chn-price">₹${Number(p.price || 0).toLocaleString('en-IN')} ${off ? `<s>₹${Number(p.mrp).toLocaleString('en-IN')}</s><em>${MR(off)}% सूट</em>` : ''}</div>
         ${p.desc ? `<div class="chn-text">${linkify(p.desc)}</div>` : ''}
         ${tel ? `<div class="chn-row2"><a class="chn-btn green" href="tel:${tel}">${I('phone', 16)} कॉल करा</a><a class="chn-btn wa" href="https://wa.me/${tel.length === 10 ? '91' + tel : tel}?text=${encodeURIComponent('नमस्कार, टिटवीवर पाहिलं: ' + p.title)}" target="_blank" rel="noopener">${I('chat', 16)} WhatsApp</a></div>` : ''}`;
     } else if (p.type === 'rate') {
-      body = `<span class="chn-badge farm">📈 बाजारभाव • ${esc(p.unit || '₹')}</span><div class="chn-q">${esc(p.title)}</div>
-        <div class="chn-rates">${p.rows.map(([n, v, ch]) => { const d = +ch || 0; return `<div><span>${esc(n)}</span><b>₹${Number(v).toLocaleString('en-IN')}</b><i class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + Math.abs(d) : '—'}</i></div>`; }).join('')}</div>`;
+      body = `<span class="chn-badge farm">📈 बाजारभाव • ${esc(p.unit || '₹')}</span><div class="chn-q">${U(p.title)}</div>
+        <div class="chn-rates">${p.rows.map(([n, v, ch]) => { const d = +ch || 0; return `<div><span>${U(n)}</span><b>₹${Number(v).toLocaleString('en-IN')}</b><i class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + Math.abs(d) : '—'}</i></div>`; }).join('')}</div>`;
     } else {
       body = `${p.mediaId ? `<img class="chn-pimg" data-media="${esc(p.mediaId)}" alt="" onclick="openMediaFull('${esc(p.mediaId)}')">` : ''}<div class="chn-text">${linkify(p.text || '')}</div>`;
     }
@@ -271,22 +272,22 @@
     else opts = `<div class="chn-opts">${p.options.map((o, i) => {
       let cls = ''; if (answered) { if (i === p.correct) cls = 'ok'; else if (i === p.selected) cls = 'bad'; }
       const pct = Math.round((p.votes[i] || 0) * 100 / total);
-      return `<button class="chn-opt ${cls}" ${answered ? 'disabled' : ''} onclick="chnAnswer('${c.id}','${p.id}',${i})">${answered ? `<i style="width:${pct}%"></i>` : ''}<span>${esc(o)}</span>${answered ? `<b>${MR(pct)}%</b>` : ''}</button>`;
+      return `<button class="chn-opt ${cls}" ${answered ? 'disabled' : ''} onclick="chnAnswer('${c.id}','${p.id}',${i})">${answered ? `<i style="width:${pct}%"></i>` : ''}<span>${U(o)}</span>${answered ? `<b>${MR(pct)}%</b>` : ''}</button>`;
     }).join('')}</div>${tm && started ? `<div class="chn-timer" id="tmr_${p.id}">⏱ ${MR(Math.max(0, Math.ceil((started - Date.now()) / 1000)))} सेकंद</div>` : ''}`;
     return `<span class="chn-badge">✅ क्विझ • ${esc(p.tag || 'सराव')}${p.anon ? ' • गोपनीय' : ''}</span>
-      <div class="chn-q">${esc(p.question)}</div>${opts}
-      ${answered ? `<div class="chn-exp">${p.selected === p.correct ? '🎉 बरोबर! +१० गुण' : p.selected === -1 ? '⏱ वेळ संपली — योग्य उत्तर: <b>' + esc(p.options[p.correct]) + '</b>' : '❌ चुकलं — योग्य उत्तर: <b>' + esc(p.options[p.correct]) + '</b>'}${p.explanation ? '<br>' + esc(p.explanation) : ''}</div>` : ''}`;
+      <div class="chn-q">${U(p.question)}</div>${opts}
+      ${answered ? `<div class="chn-exp">${p.selected === p.correct ? '🎉 बरोबर! +१० गुण' : p.selected === -1 ? '⏱ वेळ संपली — योग्य उत्तर: <b>' + U(p.options[p.correct]) + '</b>' : '❌ चुकलं — योग्य उत्तर: <b>' + U(p.options[p.correct]) + '</b>'}${p.explanation ? '<br>' + esc(p.explanation) : ''}</div>` : ''}`;
   }
   function pollBody(c, p) {
     const voted = Array.isArray(p.mine) && p.mine.length;
     const total = p.votes.reduce((a, b) => a + b, 0) || 1;
     const pick = (p._pick || []);
     return `<span class="chn-badge poll">📊 पोल${p.multi ? ' • एकापेक्षा जास्त निवडा' : ''}${p.anon ? ' • गोपनीय मतदान' : ''}</span>
-      <div class="chn-q">${esc(p.question)}</div>
+      <div class="chn-q">${U(p.question)}</div>
       <div class="chn-poll">${p.options.map((o, i) => {
         const pct = Math.round(p.votes[i] * 100 / total);
-        if (voted) return `<div class="po done ${p.mine.includes(i) ? 'me' : ''}"><i style="width:${pct}%"></i><span>${p.mine.includes(i) ? '✓ ' : ''}${esc(o)}</span><b>${MR(pct)}%</b></div>`;
-        return `<button class="po ${pick.includes(i) ? 'pick' : ''}" onclick="chnPoll('${c.id}','${p.id}',${i})"><span class="rd"></span><span>${esc(o)}</span></button>`;
+        if (voted) return `<div class="po done ${p.mine.includes(i) ? 'me' : ''}"><i style="width:${pct}%"></i><span>${p.mine.includes(i) ? '✓ ' : ''}${U(o)}</span><b>${MR(pct)}%</b></div>`;
+        return `<button class="po ${pick.includes(i) ? 'pick' : ''}" onclick="chnPoll('${c.id}','${p.id}',${i})"><span class="rd"></span><span>${U(o)}</span></button>`;
       }).join('')}</div>
       ${!voted && p.multi ? `<button class="chn-grad sm" onclick="chnPollSubmit('${c.id}','${p.id}')">मत द्या</button>` : ''}
       <div class="chn-mut">${MR(p.votes.reduce((a, b) => a + b, 0))} मतं${voted ? ' • तुम्ही मत दिलं' : ''}</div>`;
@@ -302,10 +303,10 @@
     const posts = S.tab === 'all' ? c.posts : c.posts.filter((p) => p.type === S.tab);
     const alertP = (c.alert && c.alert.until > Date.now()) ? c.alert : null;
     const right2 = `<button class="chn-ib" onclick="chnGo('info')" aria-label="माहिती">${I('info')}</button>${c.mine ? `<button class="chn-ib" onclick="chnGo('admin')" aria-label="अ‍ॅडमिन">${I('gear')}</button>` : ''}`;
-    return `${topbar(esc(c.name) + ' ' + ver(c), `${fmt(c.followers)} फॉलोअर्स • ${catOf(c)[1]} ${esc(c.cat)}`, right2, { logo: c })}
+    return `${topbar(U(c.name) + ' ' + ver(c), `${fmt(c.followers)} फॉलोअर्स • ${catOf(c)[1]} ${esc(c.cat)}`, right2, { logo: c })}
       <div class="chn-pad">
-      ${alertP ? `<div class="chn-flash">⚡ <div><b>${esc(alertP.text)}</b><small>फक्त ${until(alertP.until)} बाकी</small></div></div>` : ''}
-      ${c.pinned ? `<div class="chn-pin" ${c.mine ? `onclick="chnEditPin()"` : ''}>${I('pin', 18)}<div><b>पिन केलेला संदेश:</b> ${esc(c.pinned)}</div></div>` : ''}
+      ${alertP ? `<div class="chn-flash">⚡ <div><b>${U(alertP.text)}</b><small>फक्त ${until(alertP.until)} बाकी</small></div></div>` : ''}
+      ${c.pinned ? `<div class="chn-pin" ${c.mine ? `onclick="chnEditPin()"` : ''}>${I('pin', 18)}<div><b>पिन केलेला संदेश:</b> ${U(c.pinned)}</div></div>` : ''}
       ${quizzes.length ? `<div class="chn-score"><div><b>${MR(right)}/${MR(done.length)}</b> बरोबर</div><div class="bar"><i style="width:${done.length * 100 / quizzes.length}%"></i></div><div>${MR(done.length)}/${MR(quizzes.length)} सोडवले</div></div>` : ''}
       <div class="chn-chips">
         <button class="${S.tab === 'all' ? 'on' : ''}" onclick="chnTab('all')">सगळं</button>
@@ -329,14 +330,14 @@
     const links = []; c.posts.forEach((p) => ((p.text || p.desc || '').match(/https?:\/\/[^\s]+/g) || []).forEach((u) => links.push(u)));
     let media = '';
     if (S.atab === 'media') media = photos.length ? `<div class="chn-grid3">${photos.map((p) => `<img data-media="${esc(p.mediaId)}" onclick="openMediaFull('${esc(p.mediaId)}')" alt="">`).join('')}</div>` : '<div class="chn-empty sm">अजून फोटो नाहीत</div>';
-    else if (S.atab === 'files') media = c.notes.length ? c.notes.map((n) => `<div class="chn-frow" onclick="chnOpenNote('${n.id}')"><span class="fi">${n.mediaId ? 'PDF' : '📄'}</span><div><b>${esc(n.title)}</b><small>${sizeT(n.size || (n.body || '').length * 3)} • ${when(n.time || c.founded)}</small></div></div>`).join('') : '<div class="chn-empty sm">अजून फाईल्स नाहीत</div>';
-    else if (S.atab === 'quiz') media = quizzes.length ? quizzes.map((p) => `<div class="chn-frow" onclick="chnGo('feed');chnTab('${p.type}')"><span class="fi">${p.type === 'quiz' ? '✅' : '📊'}</span><div><b>${esc(p.question)}</b><small>${MR(p.votes.reduce((a, b) => a + b, 0))} उत्तरे</small></div></div>`).join('') : '<div class="chn-empty sm">अजून क्विझ नाहीत</div>';
+    else if (S.atab === 'files') media = c.notes.length ? c.notes.map((n) => `<div class="chn-frow" onclick="chnOpenNote('${n.id}')"><span class="fi">${n.mediaId ? 'PDF' : '📄'}</span><div><b>${U(n.title)}</b><small>${sizeT(n.size || (n.body || '').length * 3)} • ${when(n.time || c.founded)}</small></div></div>`).join('') : '<div class="chn-empty sm">अजून फाईल्स नाहीत</div>';
+    else if (S.atab === 'quiz') media = quizzes.length ? quizzes.map((p) => `<div class="chn-frow" onclick="chnGo('feed');chnTab('${p.type}')"><span class="fi">${p.type === 'quiz' ? '✅' : '📊'}</span><div><b>${U(p.question)}</b><small>${MR(p.votes.reduce((a, b) => a + b, 0))} उत्तरे</small></div></div>`).join('') : '<div class="chn-empty sm">अजून क्विझ नाहीत</div>';
     else media = links.length ? links.map((u) => `<a class="chn-frow" href="${esc(u)}" target="_blank" rel="noopener"><span class="fi">🔗</span><div><b>${esc(u)}</b></div></a>`).join('') : '<div class="chn-empty sm">अजून लिंक्स नाहीत</div>';
     const mt = [['media', 'मीडिया', photos.length], ['files', 'फाईल्स (PDF)', c.notes.length], ['quiz', 'क्विझ', quizzes.length], ['links', 'लिंक्स', links.length]];
     const curT = mt.find((x) => x[0] === S.atab) || mt[1];
     return `${topbar('चॅनल माहिती', '', `<button class="chn-ib" onclick="chnInfoMenu()">${I('more')}</button>`)}
       <div class="chn-pad">
-        <div class="chn-hero2">${avatar(c, 96)}<h2>${esc(c.name)} ${ver(c)}</h2><small>${fmt(c.followers)} फॉलोअर्स • ${catOf(c)[1]} ${esc(c.cat)}${c.privacy === 'private' ? ' • 🔒 खाजगी' : ''}</small>
+        <div class="chn-hero2">${avatar(c, 96)}<h2>${U(c.name)} ${ver(c)}</h2><small>${fmt(c.followers)} फॉलोअर्स • ${catOf(c)[1]} ${esc(c.cat)}${c.privacy === 'private' ? ' • 🔒 खाजगी' : ''}</small>
           <div class="chn-pills3">
             <button class="p1" onclick="chnMute()">${I(c.muted ? 'bell' : 'belloff', 16)} ${c.muted ? 'अनम्यूट' : 'म्यूट'}</button>
             <button class="p2" onclick="chnShareCh()">${I('share', 16)} शेअर</button>
@@ -375,7 +376,7 @@
     const cols = ['#93c5fd', '#d8b4fe', '#99f6e4', '#a5b4fc', '#93c5fd', '#d8b4fe', '#99f6e4'];
     const grow = prev ? Math.round((wk - prev) * 100 / prev) : (wk ? 100 : 0);
     const st = (cls, ic, l, v, g) => `<div class="chn-st ${cls}"><span class="si">${I(ic, 20)}</span><small>${l}</small><b>${v}</b><em>${g}</em></div>`;
-    return `${topbar(esc(c.name) + ' ' + ver(c), 'चॅनल अ‍ॅडमिन पॅनल', `<button class="chn-ib" onclick="chnGo('info')">${I('info')}</button><button class="chn-ib" onclick="chnGo('advanced')">${I('gear')}</button>`, { logo: c })}
+    return `${topbar(U(c.name) + ' ' + ver(c), 'चॅनल अ‍ॅडमिन पॅनल', `<button class="chn-ib" onclick="chnGo('info')">${I('info')}</button><button class="chn-ib" onclick="chnGo('advanced')">${I('gear')}</button>`, { logo: c })}
       <div class="chn-pad">
         <div class="chn-h3">चॅनल आकडेवारी (Analytics)</div>
         <div class="chn-grid2">
@@ -490,7 +491,7 @@
     const c = cur(); if (!c) return '';
     return `${topbar('नोट्स व फाईल्स', esc(c.name))}
       <div class="chn-pad">
-        ${c.notes.length ? c.notes.map((n) => `<div class="chn-card chn-frow" onclick="chnOpenNote('${n.id}')"><span class="fi">${n.mediaId ? 'PDF' : '📄'}</span><div><b>${esc(n.title)}</b><small>${sizeT(n.size || (n.body || '').length * 3)} • ${n.mediaId ? 'PDF फाइल' : 'वाचा व ऐका'}</small></div>${I('chev', 18)}</div>`).join('') : '<div class="chn-empty">अजून नोट्स नाहीत.</div>'}
+        ${c.notes.length ? c.notes.map((n) => `<div class="chn-card chn-frow" onclick="chnOpenNote('${n.id}')"><span class="fi">${n.mediaId ? 'PDF' : '📄'}</span><div><b>${U(n.title)}</b><small>${sizeT(n.size || (n.body || '').length * 3)} • ${n.mediaId ? 'PDF फाइल' : 'वाचा व ऐका'}</small></div>${I('chev', 18)}</div>`).join('') : '<div class="chn-empty">अजून नोट्स नाहीत.</div>'}
         ${c.mine ? `<div class="chn-row2"><button class="chn-grad" style="flex:1" onclick="chnNoteNew()">${I('edit', 16)} नोट्स लिहा</button><label class="chn-btn ghost" style="flex:1">${I('file', 16)} PDF जोडा<input type="file" accept="application/pdf,.pdf" hidden onchange="chnPdfPick(this)"></label></div>` : ''}
       </div>`;
   }
@@ -509,7 +510,7 @@
       if (bullet && !inList) { out += '<ul>'; inList = true; }
       if (!bullet && inList) { out += '</ul>'; inList = false; }
       if (head) out += `<h4>${esc(parts.length > 1 ? h : s2)}</h4>${parts.length > 1 ? `<p>${esc(r)}</p>` : ''}`;
-      else if (bullet) out += `<li>${parts.length > 1 ? `<b>${esc(h)}</b><br>${esc(r.trim())}` : esc(s2)}</li>`;
+      else if (bullet) out += `<li>${parts.length > 1 ? `<b>${U(h)}</b><br>${esc(r.trim())}` : esc(s2)}</li>`;
       else out += `<p>${esc(s2)}</p>`;
     });
     return out + (inList ? '</ul>' : '');
@@ -521,14 +522,14 @@
     const bm = bookmarks.some((b) => b.ch === c.id && b.note === n.id);
     const fs = S.font || c.safe.font || 16;
     const est = Math.max(1, Math.round(pages[S.page].join(' ').length / (14 * S.speed)));
-    return `${topbar(esc(n.title), `${esc(c.name)} • ${sizeT(n.size || (n.body || '').length * 3)} • पृष्ठ ${MR(S.page + 1)}/${MR(pages.length)}`, `<button class="chn-ib" onclick="chnFontStep()">${I('aa')}</button><button class="chn-ib ${bm ? 'on' : ''}" onclick="chnBmNote()">${I('bookmark')}</button><button class="chn-ib" onclick="chnNoteMenu()">${I('more')}</button>`)}
+    return `${topbar(U(n.title), `${U(c.name)} • ${sizeT(n.size || (n.body || '').length * 3)} • पृष्ठ ${MR(S.page + 1)}/${MR(pages.length)}`, `<button class="chn-ib" onclick="chnFontStep()">${I('aa')}</button><button class="chn-ib ${bm ? 'on' : ''}" onclick="chnBmNote()">${I('bookmark')}</button><button class="chn-ib" onclick="chnNoteMenu()">${I('more')}</button>`)}
       <div class="chn-pad has-audio">
         <div class="chn-ai"><span class="sp">✦</span><div><b>AI सारांश (AI Summary)</b><small>या नोट्समधील महत्त्वाचे मुद्दे एका क्लिकवर</small></div><button class="chn-grad" onclick="chnSummary()">थोडक्यात वाचा ✨</button></div>
         <div id="chnSum"></div>
         <div class="chn-paper ${c.safe.lock && !c.mine ? 'nosel' : ''}" style="font-size:${fs}px">
-          <div class="pp-head">${esc(c.name)} — ${esc(catOf(c)[0])}</div>
+          <div class="pp-head">${U(c.name)} — ${esc(catOf(c)[0])}</div>
           <div class="pp-wm">${avatar(c, 150)}</div>
-          ${S.page === 0 ? `<h3><mark>${esc(n.title)}</mark></h3>` : ''}${noteHtml(pages[S.page])}
+          ${S.page === 0 ? `<h3><mark>${U(n.title)}</mark></h3>` : ''}${noteHtml(pages[S.page])}
           ${pages.length > 1 ? `<div class="pp-nav"><button ${S.page === 0 ? 'disabled' : ''} onclick="chnPage(-1)">← मागील</button><span>पृष्ठ ${MR(S.page + 1)} / ${MR(pages.length)}</span><button ${S.page >= pages.length - 1 ? 'disabled' : ''} onclick="chnPage(1)">पुढील →</button></div>` : ''}
         </div>
       </div>
@@ -552,10 +553,10 @@
         const retry = S.retry === k;
         return `<div class="chn-card chn-miss">
           <div class="mh"><span class="chn-bdg ${stt[0]}">${stt[1]}</span><small>${when(m.time || Date.now())}</small></div>
-          <div class="chn-q">${esc(m.question)}</div><div class="chn-mut">${esc(m.tag || 'सराव')} • ${esc(m.chName || '')}</div>
-          ${retry ? `<div class="chn-opts">${m.options.map((o, i) => `<button class="chn-opt" onclick="chnRetry(${k},${i})"><span>${esc(o)}</span></button>`).join('')}</div>`
+          <div class="chn-q">${U(m.question)}</div><div class="chn-mut">${esc(m.tag || 'सराव')} • ${esc(m.chName || '')}</div>
+          ${retry ? `<div class="chn-opts">${m.options.map((o, i) => `<button class="chn-opt" onclick="chnRetry(${k},${i})"><span>${U(o)}</span></button>`).join('')}</div>`
             : `<div class="chn-ans bad">${I('x', 15)} तुमचे उत्तर: <s>${esc(m.picked != null && m.picked >= 0 ? m.options[m.picked] : 'वेळ संपली')}</s> (चुकले)</div>
-               <div class="chn-ans ok">${I('check', 15)} योग्य उत्तर: ${esc(m.options[m.correct])}</div>`}
+               <div class="chn-ans ok">${I('check', 15)} योग्य उत्तर: ${U(m.options[m.correct])}</div>`}
           ${S.exp === k && m.explanation ? `<div class="chn-exp">${esc(m.explanation)}</div>` : ''}
           <div class="chn-row2 sb">${m.explanation ? `<button class="chn-btn ghost" onclick="chnExp(${k})">${I('book', 15)} ${S.exp === k ? 'स्पष्टीकरण लपवा' : 'स्पष्टीकरण (Explanation)'}</button>` : '<span></span>'}
             ${m.state === 'ok' ? `<button class="chn-btn ghost" onclick="chnMissDel(${k})">${I('trash', 15)} काढा</button>` : `<button class="chn-grad sm" onclick="chnRetryOpen(${k})">${I('refresh', 15)} पुन्हा सोडवा</button>`}</div>
@@ -564,10 +565,10 @@
         : '<div class="chn-empty">🎉 एकही चुकलेला प्रश्न नाही!<br><small>चॅनेल्समधल्या क्विझ सोडवा — चुकलेले प्रश्न इथे आपोआप जमा होतील.</small></div>';
     } else if (S.stab === 'notes') {
       const ns = bookmarks.filter((b) => b.note).map((b) => { const c = find(b.ch); const n = c && c.notes.find((x) => x.id === b.note); return n ? [c, n] : null; }).filter(Boolean);
-      body = ns.length ? ns.map(([c, n]) => `<div class="chn-card chn-frow" onclick="chnOpenNoteOf('${c.id}','${n.id}')"><span class="fi">${n.mediaId ? 'PDF' : '📄'}</span><div><b>${esc(n.title)}</b><small>${esc(c.name)}</small></div>${I('chev', 18)}</div>`).join('') : '<div class="chn-empty">नोट्स वाचताना 🔖 दाबून सेव्ह करा.</div>';
+      body = ns.length ? ns.map(([c, n]) => `<div class="chn-card chn-frow" onclick="chnOpenNoteOf('${c.id}','${n.id}')"><span class="fi">${n.mediaId ? 'PDF' : '📄'}</span><div><b>${U(n.title)}</b><small>${U(c.name)}</small></div>${I('chev', 18)}</div>`).join('') : '<div class="chn-empty">नोट्स वाचताना 🔖 दाबून सेव्ह करा.</div>';
     } else {
       const ps = bookmarks.filter((b) => b.pid).map((b) => { const c = find(b.ch); const p = c && c.posts.find((x) => x.id === b.pid); return p ? [c, p] : null; }).filter(Boolean);
-      body = ps.length ? ps.map(([c, p]) => `<div class="chn-mut chn-from" onclick="chnOpen('${c.id}')">${avatar(c, 22)} ${esc(c.name)}</div>${postCard(c, p)}`).join('') : '<div class="chn-empty">पोस्टखाली "सेव्ह" दाबा — ती इथे दिसेल.</div>';
+      body = ps.length ? ps.map(([c, p]) => `<div class="chn-mut chn-from" onclick="chnOpen('${c.id}')">${avatar(c, 22)} ${U(c.name)}</div>${postCard(c, p)}`).join('') : '<div class="chn-empty">पोस्टखाली "सेव्ह" दाबा — ती इथे दिसेल.</div>';
     }
     return `${topbar('माझा अभ्यास संग्रह', 'टिटवी चॅनेल्स', '')}
       <div class="chn-pad"><div class="chn-chips big">${tabs.map(([k, l]) => `<button class="${S.stab === k ? 'on' : ''}" onclick="chnSTab('${k}')">${l}</button>`).join('')}</div>${body}</div>`;
@@ -589,17 +590,17 @@
     if (me.pts >= 50) badges.push(['t', '⭐ क्विझ मास्टर']);
     if (st >= 3) badges.push(['y', '🏅 नियमित विद्यार्थी']);
     const [a, b, d3] = all;
-    const pod = (x, n, cls) => `<div class="pd ${cls}"><div class="crown">${n === 1 ? '👑' : n === 2 ? '🥈' : '🥉'}</div><div class="pav ${x.me ? 'me' : ''}">${esc(x.n.charAt(0))}<i>${MR(n)}</i></div><b>${esc(x.n)}</b><small>${MR(x.p.toLocaleString('en-IN'))} गुण</small><div class="ped">${MR(n)}${n === 1 ? '<span>⭐</span>' : ''}</div></div>`;
+    const pod = (x, n, cls) => `<div class="pd ${cls}"><div class="crown">${n === 1 ? '👑' : n === 2 ? '🥈' : '🥉'}</div><div class="pav ${x.me ? 'me' : ''}">${U(x.n.charAt(0))}<i>${MR(n)}</i></div><b>${U(x.n)}</b><small>${MR(x.p.toLocaleString('en-IN'))} गुण</small><div class="ped">${MR(n)}${n === 1 ? '<span>⭐</span>' : ''}</div></div>`;
     return `${topbar('लीडरबोर्ड आणि प्रगती', esc(c.name) + ' ' + ver(c), `<button class="chn-ib" onclick="chnShareBoard(${rank},${myPts})">${I('share')}</button><button class="chn-ib" onclick="chnToast('बरोबर उत्तर = १० गुण, प्रयत्न = २ गुण')">${I('trophy')}</button>`)}
       <div class="chn-pad has-sticky">
         <div class="chn-streak"><div class="top"><span class="fire">🔥</span><div><b>${MR(st)} दिवस</b><small>सलग स्ट्रीक (Daily Streak)</small></div>
           <div class="dots"><small>${today ? 'तुमची आजची क्विझ पूर्ण! 🔥' : 'आज एक क्विझ सोडवा'}</small><div>${dots.map((x, i) => `<i class="${x ? 'on' : ''} ${i === 6 ? 'last' : ''}">${x && i === 6 ? '✓' : ''}</i>`).join('')}</div></div></div>
           <div class="bd"><small>मिळवलेले बॅज (Badges)</small><div>${badges.length ? badges.map(([k, t]) => `<span class="bg ${k}">${t}</span>`).join('') : '<span class="bg">पहिली क्विझ सोडवून बॅज मिळवा</span>'}</div></div></div>
         <div class="chn-podium2">${pod(b, 2, 's')}${pod(a, 1, 'g')}${pod(d3, 3, 'b')}</div>
-        <div class="chn-card chn-list">${all.slice(3).map((x, i) => `<div class="lr ${x.me ? 'me' : ''}"><span class="rk">${MR(i + 4)}</span><span class="pav sm">${esc(x.n.charAt(0))}</span><b>${esc(x.n)}</b><span>${MR(x.p.toLocaleString('en-IN'))} गुण ${i === 0 ? '🏅' : ''}</span></div>`).join('')}</div>
+        <div class="chn-card chn-list">${all.slice(3).map((x, i) => `<div class="lr ${x.me ? 'me' : ''}"><span class="rk">${MR(i + 4)}</span><span class="pav sm">${U(x.n.charAt(0))}</span><b>${U(x.n)}</b><span>${MR(x.p.toLocaleString('en-IN'))} गुण ${i === 0 ? '🏅' : ''}</span></div>`).join('')}</div>
         <div class="chn-mut center">बाकी खेळाडू नमुना आहेत; सर्व्हर जोडल्यावर खरे फॉलोअर्स दिसतील.</div>
       </div>
-      <div class="chn-myrank2"><small>तुमचा रँक: #${MR(rank)}</small><div><span class="pav me">तु</span><div class="nm"><b>तुम्ही</b><small>${esc(c.name)}</small></div><div class="pt"><b>${MR(myPts)} गुण</b><small>${rank > 1 ? 'पुढील रँकसाठी +' + MR(need) + ' गुण हवेत' : 'तुम्ही पहिले आहात! 👑'}</small></div></div></div>`;
+      <div class="chn-myrank2"><small>तुमचा रँक: #${MR(rank)}</small><div><span class="pav me">तु</span><div class="nm"><b>तुम्ही</b><small>${U(c.name)}</small></div><div class="pt"><b>${MR(myPts)} गुण</b><small>${rank > 1 ? 'पुढील रँकसाठी +' + MR(need) + ' गुण हवेत' : 'तुम्ही पहिले आहात! 👑'}</small></div></div></div>`;
   }
 
   // ---------- ११. चर्चा / सदस्य / कॉलॅब ----------
@@ -610,19 +611,19 @@
     if (!tabs.some((t) => t[0] === S.ctab)) S.ctab = 'qa';
     let body = '';
     if (S.ctab === 'qa') body = `<div class="chn-card"><b>प्रश्न / शंका विचारा</b><div class="chn-row2"><input id="qaIn" class="chn-in" style="margin:0;flex:1" placeholder="${c.cat === 'शिक्षण' ? 'तुमची शंका लिहा...' : 'तुमचा प्रश्न लिहा (किंमत, वेळ, माहिती...)'}" onkeydown="if(event.key==='Enter')chnAsk()"><button class="chn-grad" onclick="chnAsk()">पाठवा</button></div></div>
-      ${c.qa.length ? c.qa.map((q) => `<div class="chn-card"><div class="chn-mut">${esc(q.by || 'तुम्ही')} • ${ago(q.time)}</div><div class="chn-text" style="margin:4px 0">${esc(q.text)}</div>
+      ${c.qa.length ? c.qa.map((q) => `<div class="chn-card"><div class="chn-mut">${esc(q.by || 'तुम्ही')} • ${ago(q.time)}</div><div class="chn-text" style="margin:4px 0">${U(q.text)}</div>
         ${q.ans ? `<div class="chn-exp">✅ <b>अ‍ॅडमिन:</b> ${esc(q.ans)}</div>` : '<div class="chn-mut">⏳ अ‍ॅडमिन उत्तर प्रतीक्षेत</div>'}
         <div class="chn-row2"><button class="chn-btn ghost" onclick="chnQaUp('${q.id}')">👍 ${MR(q.up || 0)}</button>${c.mine ? `<button class="chn-btn ghost" onclick="chnQaAns('${q.id}')">✍️ ${q.ans ? 'उत्तर बदला' : 'उत्तर द्या'}</button>` : ''}<button class="chn-btn ghost" onclick="chnQaDel('${q.id}')">${I('trash', 15)}</button></div></div>`).join('') : '<div class="chn-empty">अजून कोणताही प्रश्न नाही.</div>'}`;
     else if (S.ctab === 'members') {
       c.members = c.members || JSON.parse(JSON.stringify(SAMPLE_MEMBERS));
-      body = `<div class="chn-card"><div class="chn-mut">${fmt(c.followers)} फॉलोअर्स • काही सदस्य</div>${c.members.map((m) => `<div class="chn-mem"><span class="pav sm">${esc(m.name.charAt(0))}</span><div><b>${esc(m.name)}</b><small>${esc(m.role)}${m.blocked ? ' • 🚫 ब्लॉक' : ''}</small></div>
+      body = `<div class="chn-card"><div class="chn-mut">${fmt(c.followers)} फॉलोअर्स • काही सदस्य</div>${c.members.map((m) => `<div class="chn-mem"><span class="pav sm">${U(m.name.charAt(0))}</span><div><b>${U(m.name)}</b><small>${esc(m.role)}${m.blocked ? ' • 🚫 ब्लॉक' : ''}</small></div>
         ${c.mine ? `<button class="chn-btn ghost" onclick="chnRole('${m.id}')">भूमिका</button><button class="chn-btn ghost ${m.blocked ? '' : 'red'}" onclick="chnBlock('${m.id}')">${m.blocked ? 'अनब्लॉक' : 'ब्लॉक'}</button>` : ''}</div>`).join('')}</div>
         ${c.mine ? '<div class="chn-mut center">"भूमिका" दाबून सदस्य → मॉडरेटर → को-अ‍ॅडमिन बदला.</div>' : ''}<div class="chn-mut center">सर्व्हर जोडल्यावर खरे सदस्य दिसतील; आत्ता नमुना नावं.</div>`;
     } else if (S.ctab === 'collab') body = `<div class="chn-card"><b>संयुक्त घोषणा (Collab)</b><div class="chn-mut" style="margin-bottom:8px">दोन्ही चॅनेल्समध्ये एकच पोस्ट जाईल.</div>
-        <select id="coCh" class="chn-in">${channels.filter((x) => x.id !== c.id).map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select>
+        <select id="coCh" class="chn-in">${channels.filter((x) => x.id !== c.id).map((x) => `<option value="${x.id}">${U(x.name)}</option>`).join('')}</select>
         <textarea id="coT" class="chn-in" rows="2" placeholder="उदा. रविवारी दोन्ही चॅनेलच्या सदस्यांसाठी खास ऑफर / सराव चाचणी"></textarea><button class="chn-grad big" onclick="chnCollab()">🤝 कॉलॅब पोस्ट करा</button></div>`;
     else body = `<div class="chn-card"><b>💾 ऑफलाइन पॅक</b><div class="chn-mut" style="margin:4px 0 10px">नेट नसतानाही या चॅनलच्या पोस्ट आणि नोट्स वाचता येतात.</div>
-        <div class="chn-mem"><div style="flex:1"><b>${esc(c.name)}</b><small>${MR(c.posts.length)} पोस्ट • ${MR(c.notes.length)} नोट्स • शेवटचं सिंक: ${c.synced ? when(c.synced) : 'अजून नाही'}</small></div><button class="chn-grad sm" onclick="chnSync()">सिंक करा</button></div></div>`;
+        <div class="chn-mem"><div style="flex:1"><b>${U(c.name)}</b><small>${MR(c.posts.length)} पोस्ट • ${MR(c.notes.length)} नोट्स • शेवटचं सिंक: ${c.synced ? when(c.synced) : 'अजून नाही'}</small></div><button class="chn-grad sm" onclick="chnSync()">सिंक करा</button></div></div>`;
     return `${topbar('चर्चा व सदस्य', esc(c.name))}<div class="chn-pad"><div class="chn-chips">${tabs.map(([k, l]) => `<button class="${S.ctab === k ? 'on' : ''}" onclick="chnCTab('${k}')">${l}</button>`).join('')}</div>${body}</div>`;
   }
 

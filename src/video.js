@@ -8,6 +8,7 @@
   const MUSET = new Set('ai b_back b_bell b_check b_chev b_clock b_close b_download b_edit b_gear b_globe b_heart b_heartoff b_link b_more b_next b_note b_pause b_pausew b_play b_playw b_plus b_prev b_repeat b_search b_share b_shuffle b_star b_trash b_wave bmk cal chat clean cloud cv_abhang cv_diwali cv_fort cv_love cv_moon cv_rain cv_sea cv_sunset cv_village flame group heat hero_stage hour lock m_diya m_eq m_gauge m_groupl m_heart m_kandil m_lotus m_lyrics m_night m_offline m_phone m_playlist m_queue m_radio m_rain m_shield m_sleep m_speaker m_trim m_trophy m_wheel mic ring x_phones'.split(' '));
   const ip = (n) => (String(n).startsWith('./') || String(n).startsWith('blob:') || String(n).startsWith('data:') ? n : (MUSET.has(n) ? './img/mu/' : './img/vd/') + n + '.webp');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
   const jsq = (s) => esc(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
   const MR = (n) => String(n).replace(/[0-9]/g, (d) => '०१२३४५६७८९'[d]);
   const I = (n, s, st) => `<img class="vd-i" src="${esc(ip(n))}" alt="" style="width:${s}px;height:${s}px${st ? ';' + st : ''}">`;
@@ -83,7 +84,7 @@
   };
   VD.avatar = (c, s, ring) => `<img class="vd-av" src="${esc(c.av && String(c.av).startsWith('idb:') ? './img/vd/a_you.webp' : c.av)}" ${c.av && String(c.av).startsWith('idb:') ? `data-vdimg="${esc(c.av.slice(4))}"` : ''} alt="" style="width:${s}px;height:${s}px${ring ? ';box-shadow:0 0 0 2.5px ' + ring : ''}">`;
   VD.badge = (c, sz) => (c.verified ? I('v_badge', sz || 15) : '');
-  VD.trust = (c) => (c.badge ? `<span class="vd-trust ${c.trust || ''}">${esc(c.badge)}</span>` : '');
+  VD.trust = (c) => (c.badge ? `<span class="vd-trust ${c.trust || ''}">${U(c.badge)}</span>` : '');
 
   // ---------- दृश्य व्यवस्था ----------
   const S = (VD.S = { view: 'home', stack: [], arg: null, cat: 'all' });
@@ -149,11 +150,11 @@
   };
   VD.vrow = (v, opt) => {
     opt = opt || {}; const c = VD.ch(v.ch);
-    return `<div class="vd-vrow">${VD.thumb(v, opt.w || 148, opt.h || 84, opt)}<div class="vd-vt" onclick="${opt.onclick || `VD.open('${jsq(v.id)}')`}"><b>${esc(v.title)}</b><small>${opt.meta || `${esc(c.short || c.name)} ${VD.badge(c, 13)} • ${num(v.views)} व्ह्यूज • ${ago(v.ago)}`}</small></div><button class="vd-more" aria-label="पर्याय" onclick="VD.vmenu('${jsq(v.id)}')">${I('b_more', 20)}</button></div>`;
+    return `<div class="vd-vrow">${VD.thumb(v, opt.w || 148, opt.h || 84, opt)}<div class="vd-vt" onclick="${opt.onclick || `VD.open('${jsq(v.id)}')`}"><b>${U(v.title)}</b><small>${opt.meta || `${U(c.short || c.name)} ${VD.badge(c, 13)} • ${num(v.views)} व्ह्यूज • ${ago(v.ago)}`}</small></div><button class="vd-more" aria-label="पर्याय" onclick="VD.vmenu('${jsq(v.id)}')">${I('b_more', 20)}</button></div>`;
   };
   VD.card = (v, w) => {
     const c = VD.ch(v.ch);
-    return `<div class="vd-vcard" style="width:${w}px">${VD.thumb(v, w, Math.round(w * 9 / 16))}<b onclick="VD.open('${jsq(v.id)}')">${esc(v.title)}</b><small>${esc(c.short || c.name)} • ${num(v.views)}</small></div>`;
+    return `<div class="vd-vcard" style="width:${w}px">${VD.thumb(v, w, Math.round(w * 9 / 16))}<b onclick="VD.open('${jsq(v.id)}')">${U(v.title)}</b><small>${U(c.short || c.name)} • ${num(v.views)}</small></div>`;
   };
 
   // खालची शीट / आच्छादन
@@ -353,7 +354,7 @@
     const nx = VD.nextOf(v);
     if (nx && (v.ent === 'series' ? D.set.autoEp : D.set.autoNext)) {
       let n = 5;
-      const o = VD.overlay(`<div class="vd-next"><small>पुढचा व्हिडिओ</small>${VD.img(nx, 'vd-nimg')}<b>${esc(nx.title)}</b><span id="vdNx">${MR(n)} सेकंदात सुरू</span><div class="vd-nbtns"><button class="vd-ghost" onclick="VD.closeOverlay()">रद्द करा</button><button class="vd-cta" onclick="VD.closeOverlay();VD.play('${jsq(nx.id)}')">${I('v_play', 26)}आत्ता पाहा</button></div></div>`, 'dim');
+      const o = VD.overlay(`<div class="vd-next"><small>पुढचा व्हिडिओ</small>${VD.img(nx, 'vd-nimg')}<b>${U(nx.title)}</b><span id="vdNx">${MR(n)} सेकंदात सुरू</span><div class="vd-nbtns"><button class="vd-ghost" onclick="VD.closeOverlay()">रद्द करा</button><button class="vd-cta" onclick="VD.closeOverlay();VD.play('${jsq(nx.id)}')">${I('v_play', 26)}आत्ता पाहा</button></div></div>`, 'dim');
       const tm = setInterval(() => { n--; const s = document.getElementById('vdNx'); if (!o.isConnected) { clearInterval(tm); return; } if (s) s.textContent = MR(n) + ' सेकंदात सुरू'; if (n <= 0) { clearInterval(tm); VD.closeOverlay(); VD.play(nx.id); } }, 1000);
     }
   }
@@ -500,7 +501,7 @@
     const v = VD.v(id); if (!v) return;
     const chats = (window.titviChatList && window.titviChatList()) || [];
     if (!chats.length) { toast('आधी एखादी चॅट सुरू करा'); return; }
-    VD.sheet(mode === 'together' ? 'कोणासोबत एकत्र पाहायचं?' : 'कोणाला पाठवायचं?', `<div class="vd-menu">${chats.slice(0, 40).map((c) => `<button class="vd-mi" onclick="VD.sendTo('${jsq(c.id)}','${jsq(id)}',${+at || 0},'${mode || ''}',${+end || 0})"><span class="vd-mav">${esc((c.name || '?').slice(0, 2))}</span><span><b>${esc(c.name)}</b></span></button>`).join('')}</div>`, esc(v.title) + (at ? ' • ' + fmt(at) + ' पासून' : ''));
+    VD.sheet(mode === 'together' ? 'कोणासोबत एकत्र पाहायचं?' : 'कोणाला पाठवायचं?', `<div class="vd-menu">${chats.slice(0, 40).map((c) => `<button class="vd-mi" onclick="VD.sendTo('${jsq(c.id)}','${jsq(id)}',${+at || 0},'${mode || ''}',${+end || 0})"><span class="vd-mav">${esc((c.name || '?').slice(0, 2))}</span><span><b>${U(c.name)}</b></span></button>`).join('')}</div>`, esc(v.title) + (at ? ' • ' + fmt(at) + ' पासून' : ''));
   };
   VD.sendTo = (chatId, id, at, mode, end) => {
     const v = VD.v(id); if (!v || !window.addChatAttachmentTo) return;
@@ -559,27 +560,27 @@
     const cats = `<div class="vd-chips">${CATS.map(([k, ic, l]) => VD.chip(ic, l, S.cat === k, `VD.cat('${k}')`)).join('')}</div>`;
     const flt = (v) => !v.ent && (S.cat === 'all' || v.cat === S.cat);
     const cont = VD.list((v) => D.hist[v.id] && !D.hist[v.id].done && D.hist[v.id].pos > 3).sort((a, b) => D.hist[b.id].at - D.hist[a.id].at).slice(0, 8);
-    const contH = cont.length ? VD.sec('b_clock', 'पुढे पाहत राहा', VD.all_("VD.go('list','hist')", 'सर्व')) + `<div class="vd-row">${cont.map((v) => { const left = Math.max(0, (v.dur || 0) - D.hist[v.id].pos); const extra = v.course ? ` • कोर्स ${MR(v.lesson)}/${MR((DATA.courses.find((c) => c.id === v.course) || { lessons: [] }).lessons.length)}` : v.steps ? ' • स्टेप मोड' : ''; return `<div class="vd-vcard" style="width:196px">${VD.thumb(v, 196, 110, { nob: 1 })}<b onclick="VD.open('${jsq(v.id)}')">${esc(v.title)}</b><small class="or">${fmt(left)} बाकी${extra}</small></div>`; }).join('')}</div>` : '';
+    const contH = cont.length ? VD.sec('b_clock', 'पुढे पाहत राहा', VD.all_("VD.go('list','hist')", 'सर्व')) + `<div class="vd-row">${cont.map((v) => { const left = Math.max(0, (v.dur || 0) - D.hist[v.id].pos); const extra = v.course ? ` • कोर्स ${MR(v.lesson)}/${MR((DATA.courses.find((c) => c.id === v.course) || { lessons: [] }).lessons.length)}` : v.steps ? ' • स्टेप मोड' : ''; return `<div class="vd-vcard" style="width:196px">${VD.thumb(v, 196, 110, { nob: 1 })}<b onclick="VD.open('${jsq(v.id)}')">${U(v.title)}</b><small class="or">${fmt(left)} बाकी${extra}</small></div>`; }).join('')}</div>` : '';
     const pool = VD.list(flt).sort((a, b) => (D.hist[a.id] ? 1 : 0) - (D.hist[b.id] ? 1 : 0) || a.ago - b.ago);
     const feat = pool.find((v) => !D.hist[v.id]) || pool[0];
     let featH = '';
     if (feat) {
       const c = VD.ch(feat.ch);
       featH = VD.sec('flame', S.cat === 'all' ? 'तुमच्यासाठी आज' : esc(S.cat)) + `<div class="vd-feat">${VD.thumb(feat, 358, 201, { badge: `${feat.ago < 72 ? '<span class="vd-badge g">नवीन</span>' : ''}${feat.quiz ? `<span class="vd-badge r">${I('l_target', 14)}क्विझ${feat.notesText ? ' + नोट्स' : ''}</span>` : ''}` })}
-        <div class="vd-fmeta">${VD.avatar(c, 40, '#22c55e')}<div onclick="VD.open('${jsq(feat.id)}')"><b>${esc(feat.title)}</b><small>${esc(c.name)} ${VD.badge(c)} ${c.badge ? `<span class="vd-gr">${esc(c.badge)}</span>` : ''} • ${num(feat.views)} व्ह्यूज • ${ago(feat.ago)}</small></div><button class="vd-more" aria-label="पर्याय" onclick="VD.vmenu('${jsq(feat.id)}')">${I('b_more', 22)}</button></div>
+        <div class="vd-fmeta">${VD.avatar(c, 40, '#22c55e')}<div onclick="VD.open('${jsq(feat.id)}')"><b>${U(feat.title)}</b><small>${U(c.name)} ${VD.badge(c)} ${c.badge ? `<span class="vd-gr">${U(c.badge)}</span>` : ''} • ${num(feat.views)} व्ह्यूज • ${ago(feat.ago)}</small></div><button class="vd-more" aria-label="पर्याय" onclick="VD.vmenu('${jsq(feat.id)}')">${I('b_more', 22)}</button></div>
         <div class="vd-pills">${feat.summary && feat.summary.length ? `<button class="vd-pill" onclick="VD.go('ask','${jsq(feat.id)}')">${I('ai', 18)}AI सारांश</button>` : ''}${feat.cc && feat.cc.length ? `<button class="vd-pill" onclick="VD.D.set.voice=true;VD.save();VD.open('${jsq(feat.id)}')">${I('v_dub', 18)}मराठी आवाज</button>` : ''}<button class="vd-pill" onclick="VD.D.set.audioOnly=true;VD.save();VD.open('${jsq(feat.id)}')">${I('x_phones', 18)}फक्त आवाज</button></div></div>`;
     }
     const subsC = VD.chans().filter((c) => D.subs[c.id]);
-    const subsH = VD.sec('v_subs', 'तुमचे चॅनल', VD.all_("VD.go('subs')", 'सर्व')) + (subsC.length ? `<div class="vd-row tight">${subsC.map((c) => { const live = DATA.live && DATA.live.ch === c.id; const fresh = VD.list((v) => v.ch === c.id && v.ago < 48 && !D.hist[v.id]).length; return `<button class="vd-subc" onclick="VD.go('channel','${jsq(c.id)}')">${VD.avatar(c, 58, live ? '#ef4444' : fresh ? '#fb923c' : '')}<span>${esc(c.short || c.name)}</span>${live ? '<em>आज लाईव्ह</em>' : ''}</button>`; }).join('')}</div>` : `<div class="vd-hint">चॅनलचे सदस्य व्हा — त्यांचे नवीन व्हिडिओ इथे दिसतील</div>`);
+    const subsH = VD.sec('v_subs', 'तुमचे चॅनल', VD.all_("VD.go('subs')", 'सर्व')) + (subsC.length ? `<div class="vd-row tight">${subsC.map((c) => { const live = DATA.live && DATA.live.ch === c.id; const fresh = VD.list((v) => v.ch === c.id && v.ago < 48 && !D.hist[v.id]).length; return `<button class="vd-subc" onclick="VD.go('channel','${jsq(c.id)}')">${VD.avatar(c, 58, live ? '#ef4444' : fresh ? '#fb923c' : '')}<span>${U(c.short || c.name)}</span>${live ? '<em>आज लाईव्ह</em>' : ''}</button>`; }).join('')}</div>` : `<div class="vd-hint">चॅनलचे सदस्य व्हा — त्यांचे नवीन व्हिडिओ इथे दिसतील</div>`);
     const L = DATA.live; let liveH = '';
     if (L && VD.allowed({ rating: 'U' })) {
       const c = VD.ch(L.ch); const rk = 'live_' + today();
-      liveH = VD.sec('v_live', 'आज लाईव्ह') + `<div class="vd-livec" onclick="VD.go('live')">${I('v_live', 50)}<span><b>${esc(L.title)}</b><small>${esc(c.short)} • आज संध्या ${MR(L.hour - 12)} वा.</small></span><button class="vd-rem ${D.reminders[rk] ? 'on' : ''}" onclick="event.stopPropagation();VD.remind('${rk}')">${I(D.reminders[rk] ? 'b_check' : 'b_bell', 18)}${D.reminders[rk] ? 'आठवण ठेवली' : 'आठवण'}</button></div>`;
+      liveH = VD.sec('v_live', 'आज लाईव्ह') + `<div class="vd-livec" onclick="VD.go('live')">${I('v_live', 50)}<span><b>${U(L.title)}</b><small>${U(c.short)} • आज संध्या ${MR(L.hour - 12)} वा.</small></span><button class="vd-rem ${D.reminders[rk] ? 'on' : ''}" onclick="event.stopPropagation();VD.remind('${rk}')">${I(D.reminders[rk] ? 'b_check' : 'b_bell', 18)}${D.reminders[rk] ? 'आठवण ठेवली' : 'आठवण'}</button></div>`;
     }
     const courses = DATA.courses.filter((c) => S.cat === 'all' || VD.ch(c.ch).cat === S.cat);
     const courseH = courses.length ? VD.sec('v_course', 'शिकण्यासाठी कोर्स', VD.all_("VD.go('courses')", 'सर्व')) + `<div class="vd-row">${courses.map((c) => VD.courseCard(c)).join('')}</div>` : '';
     const near = VD.list((v) => { const c = VD.ch(v.ch); return c.km > 0 && c.place === D.place && !v.ent; });
-    const nearH = near.length && (S.cat === 'all' || S.cat === 'near') ? VD.sec('v_pin', `जवळचे — ${esc(D.place)}`, VD.all_("VD.go('nearby')", 'नकाशा')) + near.slice(0, 3).map((v) => VD.vrow(v, { meta: `${esc(VD.ch(v.ch).name)} ${VD.trust(VD.ch(v.ch))} • ${MR(VD.ch(v.ch).km)} किमी • ${num(v.views)} व्ह्यूज` })).join('') : '';
+    const nearH = near.length && (S.cat === 'all' || S.cat === 'near') ? VD.sec('v_pin', `जवळचे — ${esc(D.place)}`, VD.all_("VD.go('nearby')", 'नकाशा')) + near.slice(0, 3).map((v) => VD.vrow(v, { meta: `${U(VD.ch(v.ch).name)} ${VD.trust(VD.ch(v.ch))} • ${MR(VD.ch(v.ch).km)} किमी • ${num(v.views)} व्ह्यूज` })).join('') : '';
     const shown = new Set([feat && feat.id].concat(cont.map((v) => v.id)).concat(near.map((v) => v.id)));
     const more = pool.filter((v) => !shown.has(v.id)).slice(0, 12);
     const moreH = more.length ? VD.sec('v_play', 'आणखी पाहा') + more.map((v) => VD.vrow(v)).join('') : (!feat ? VD.empty('v_play', 'या प्रकारात अजून व्हिडिओ नाहीत', 'पहिला व्हिडिओ तुम्हीच टाका!', `<button class="vd-btn" onclick="VD.go('upload')">${I('v_cam', 22)}व्हिडिओ टाका</button>`) : '');
@@ -587,7 +588,7 @@
   };
   VD.courseCard = (c) => {
     const p = VD.courseProg(c);
-    return `<button class="vd-course" onclick="VD.go('course','${jsq(c.id)}')"><span class="vd-cth"><img src="${esc(ip(c.thumb === 't_study' ? 't_study0' : c.thumb))}" alt=""><span class="vd-badge d">${I('v_course', 14)}${MR(c.lessons.length)} धडे${c.cert ? ' • प्रमाणपत्र' : ''}</span>${c.thumb === 't_study' ? `<span class="vd-board">व्याकरण</span>` : ''}</span><b>${esc(c.title)}</b><span class="vd-cprog"><span><i style="width:${p.pct}%"></i></span>${p.pct ? MR(p.pct) + '%' : 'सुरू करा'}</span></button>`;
+    return `<button class="vd-course" onclick="VD.go('course','${jsq(c.id)}')"><span class="vd-cth"><img src="${esc(ip(c.thumb === 't_study' ? 't_study0' : c.thumb))}" alt=""><span class="vd-badge d">${I('v_course', 14)}${MR(c.lessons.length)} धडे${c.cert ? ' • प्रमाणपत्र' : ''}</span>${c.thumb === 't_study' ? `<span class="vd-board">व्याकरण</span>` : ''}</span><b>${U(c.title)}</b><span class="vd-cprog"><span><i style="width:${p.pct}%"></i></span>${p.pct ? MR(p.pct) + '%' : 'सुरू करा'}</span></button>`;
   };
   VD.courseProg = (c) => {
     const done = c.lessons.filter((id) => D.hist[id] && D.hist[id].done).length;
@@ -615,7 +616,7 @@
 
   VD.notifs = () => {
     const list = VD.list((v) => D.subs[v.ch] && v.ago < 24 * 7).sort((a, b) => a.ago - b.ago).slice(0, 15);
-    VD.sheet('सूचना', list.length ? `<div class="vd-menu">${list.map((v) => `<button class="vd-mi" onclick="VD.closeSheet();VD.open('${jsq(v.id)}')">${VD.avatar(VD.ch(v.ch), 36)}<span><b>${esc(VD.ch(v.ch).short)}: ${esc(v.title)}</b><small>${ago(v.ago)} • ${D.hist[v.id] ? 'पाहिलेला' : 'नवीन'}</small></span></button>`).join('')}</div>` : VD.empty('b_bell', 'नवीन सूचना नाहीत', 'चॅनलच्या 🔔 बटणाने सूचना चालू करा'), 'तुमच्या सदस्य चॅनलचे नवीन व्हिडिओ');
+    VD.sheet('सूचना', list.length ? `<div class="vd-menu">${list.map((v) => `<button class="vd-mi" onclick="VD.closeSheet();VD.open('${jsq(v.id)}')">${VD.avatar(VD.ch(v.ch), 36)}<span><b>${U(VD.ch(v.ch).short)}: ${U(v.title)}</b><small>${ago(v.ago)} • ${D.hist[v.id] ? 'पाहिलेला' : 'नवीन'}</small></span></button>`).join('')}</div>` : VD.empty('b_bell', 'नवीन सूचना नाहीत', 'चॅनलच्या 🔔 बटणाने सूचना चालू करा'), 'तुमच्या सदस्य चॅनलचे नवीन व्हिडिओ');
   };
 
   // ---------- व्हिडिओ पान (बोर्ड २) ----------
@@ -628,24 +629,24 @@
     const likes = Math.round((v.views || 0) / 20) + (D.liked[id] ? 1 : 0);
     const act = (ill, label, on, fn, hl) => `<button class="vd-act ${on ? 'on' : ''}" onclick="${fn}">${I(ill, 26)}<span>${label}</span>${hl ? '<i></i>' : ''}</button>`;
     const actions = kidsM ? '' : `<div class="vd-acts"><div class="vd-likeg"><button class="vd-act ${D.liked[id] ? 'on' : ''}" onclick="VD.like('${jsq(id)}',1)">${I('v_like', 26)}<span>${num(likes)}</span></button><button class="vd-act ${D.disliked[id] ? 'on' : ''}" onclick="VD.like('${jsq(id)}',-1)" aria-label="नापसंत">${I('v_dislike', 26)}</button></div>${act('b_share', 'शेअर', 0, `VD.share('${jsq(id)}',VD.P.el().currentTime)`)}${v.mine ? '' : act('b_download', D.dl[id] ? 'डाउनलोड झालं' : 'डाउनलोड', D.dl[id], `VD.download('${jsq(id)}')`)}${act('m_trim', 'क्लिप', 0, `VD.clip('${jsq(id)}')`)}${act('bmk', D.later.includes(id) ? 'सेव्ह झालं' : 'सेव्ह', D.later.includes(id), `VD.later('${jsq(id)}')`)}${act('group', 'एकत्र', 0, `VD.go('together','${jsq(id)}')`)}</div>`;
-    const chRow = kidsM ? '' : `<div class="vd-chrowx">${VD.avatar(c, 44)}<div onclick="VD.go('channel','${jsq(c.id)}')"><b>${esc(c.name)} ${VD.badge(c, 16)}</b><small>${c.badge ? esc(c.badge) + ' • ' : ''}${num(c.subs + (D.subs[c.id] && !c.mine ? 1 : 0))} सदस्य</small></div>${c.mine ? `<button class="vd-subb on" onclick="VD.go('studio')">${I('v_chart', 18)}स्टुडिओ</button>` : `<button class="vd-subb ${D.subs[c.id] ? 'on' : ''}" onclick="VD.sub('${jsq(c.id)}')">${D.subs[c.id] ? I('b_check', 18) + 'सदस्य' : 'सदस्य व्हा'}</button>${VD.wbtn(D.bell[c.id] ? 'b_bell' : 'b_bell', 'सूचना', `VD.bellT('${jsq(c.id)}')`, 38)}`}</div>`;
+    const chRow = kidsM ? '' : `<div class="vd-chrowx">${VD.avatar(c, 44)}<div onclick="VD.go('channel','${jsq(c.id)}')"><b>${U(c.name)} ${VD.badge(c, 16)}</b><small>${c.badge ? esc(c.badge) + ' • ' : ''}${num(c.subs + (D.subs[c.id] && !c.mine ? 1 : 0))} सदस्य</small></div>${c.mine ? `<button class="vd-subb on" onclick="VD.go('studio')">${I('v_chart', 18)}स्टुडिओ</button>` : `<button class="vd-subb ${D.subs[c.id] ? 'on' : ''}" onclick="VD.sub('${jsq(c.id)}')">${D.subs[c.id] ? I('b_check', 18) + 'सदस्य' : 'सदस्य व्हा'}</button>${VD.wbtn(D.bell[c.id] ? 'b_bell' : 'b_bell', 'सूचना', `VD.bellT('${jsq(c.id)}')`, 38)}`}</div>`;
     const tools = [];
     if (!kidsM) tools.push(`<button class="vd-tool" onclick="VD.go('ask','${jsq(id)}')">${I('ai', 40)}<b>व्हिडिओला विचारा</b><small>${v.cc && v.cc.length ? 'उत्तर याच व्हिडिओतून' : 'सबटायटल जोडल्यावर'}</small></button>`);
     if (v.summary && v.summary.length) tools.push(`<button class="vd-tool" onclick="VD.summary('${jsq(id)}')">${I('m_lyrics', 40)}<b>AI सारांश</b><small>३० सेकंदात मुद्दे</small></button>`);
     if (v.quiz && v.quiz.length) tools.push(`<button class="vd-tool" onclick="VD.quizAll('${jsq(id)}')">${I('l_target', 40)}<b>क्विझ • ${MR(v.quiz.length)} प्रश्न</b><small>व्हिडिओमध्ये येतील</small></button>`);
     if (!kidsM) tools.push(`<button class="vd-tool" onclick="VD.go('notes','${jsq(id)}')">${I(v.notesText ? 'l_pdf' : 'l_note', 40)}<b>${v.notesText ? 'नोट्स' : 'माझ्या नोट्स'}</b><small>${v.notesText ? 'चॅनलच्या नोट्स + तुमच्या' : 'वेळेवर नोट लिहा'}</small></button>`);
     const stepH = v.steps ? `<div class="vd-card vd-stepc">${I('v_step', 40)}<span><b>स्टेप मोड</b><small>प्रत्येक पायरीनंतर व्हिडिओ थांबेल • ${MR(v.steps.length)} पायऱ्या</small></span>${VD.sw(D.set.step, 'VD.toggleStep()', 'स्टेप मोड')}</div>` : '';
-    const prod = v.product ? `<div class="vd-card vd-prod">${I('l_tag', 44)}<span><b>${esc(v.product.title)}</b><small><s>₹${MR(v.product.mrp)}</s> <em>₹${MR(v.product.price)}</em> • ${MR(Math.round((1 - v.product.price / v.product.mrp) * 100))}% सूट</small></span><button class="vd-btn sm" onclick="VD.contact('${jsq(v.ch)}')">${I('b_link', 18)}संपर्क</button></div>` : '';
+    const prod = v.product ? `<div class="vd-card vd-prod">${I('l_tag', 44)}<span><b>${U(v.product.title)}</b><small><s>₹${MR(v.product.mrp)}</s> <em>₹${MR(v.product.price)}</em> • ${MR(Math.round((1 - v.product.price / v.product.mrp) * 100))}% सूट</small></span><button class="vd-btn sm" onclick="VD.contact('${jsq(v.ch)}')">${I('b_link', 18)}संपर्क</button></div>` : '';
     const chs = v.chapters && v.chapters.length ? VD.sec('b_note', 'अध्याय', `<span class="vd-cnt">${MR(v.chapters.length)} भाग</span>`) + `<div class="vd-chlist">${v.chapters.map((x, i) => { const end = v.chapters[i + 1] ? v.chapters[i + 1][0] : v.dur; return `<button class="vd-chrow ${i === ci ? 'on' : ''}" onclick="VD.P.seek(${x[0]})"><span class="n">${MR(i + 1)}</span><span><b>${esc(x[1])}</b><small>${fmt(x[0])} • ${fmt(end - x[0])}</small></span></button>`; }).join('')}</div>` : '';
     const cm = VD.commentsOf ? VD.commentsOf(id) : [];
     const top = cm[0];
-    const cmH = kidsM ? '' : VD.sec('chat', 'लोक काय म्हणतात', VD.all_(`VD.go('comments','${jsq(id)}')`, `कमेंट्स ${MR(cm.length)}`)) + `<button class="vd-cmprev" onclick="VD.go('comments','${jsq(id)}')">${top ? `<img class="vd-av" src="${esc(ip(top.av || 'a_you'))}" alt="" style="width:32px;height:32px">${top.t != null ? `<em>${fmt(top.t)}</em>` : ''}<span>${esc(top.text)}</span>` : `${I('chat', 28)}<span>पहिली कमेंट लिहा</span>`}</button>`;
+    const cmH = kidsM ? '' : VD.sec('chat', 'लोक काय म्हणतात', VD.all_(`VD.go('comments','${jsq(id)}')`, `कमेंट्स ${MR(cm.length)}`)) + `<button class="vd-cmprev" onclick="VD.go('comments','${jsq(id)}')">${top ? `<img class="vd-av" src="${esc(ip(top.av || 'a_you'))}" alt="" style="width:32px;height:32px">${top.t != null ? `<em>${fmt(top.t)}</em>` : ''}<span>${U(top.text)}</span>` : `${I('chat', 28)}<span>पहिली कमेंट लिहा</span>`}</button>`;
     const nx = VD.nextOf(v);
     const rel = VD.list((x) => x.id !== id && (!nx || x.id !== nx.id) && !x.ent && (x.ch === v.ch || x.cat === v.cat)).slice(0, 6);
-    const nextH = VD.sec('v_play', 'पुढे पाहा', `<span class="vd-auto">आपोआप ${VD.sw(v.ent === 'series' ? D.set.autoEp : D.set.autoNext, `VD.toggleAuto('${v.ent === 'series' ? 'autoEp' : 'autoNext'}')`, 'आपोआप पुढचा')}</span>`) + (nx ? VD.vrow(nx, { meta: `${esc(VD.ch(nx.ch).short)} • ${nx.course ? 'पुढचा धडा' : nx.series ? 'पुढचा भाग' : 'पुढे'} • ${fmt(nx.dur)}` }) : '') + rel.map((x) => VD.vrow(x)).join('');
+    const nextH = VD.sec('v_play', 'पुढे पाहा', `<span class="vd-auto">आपोआप ${VD.sw(v.ent === 'series' ? D.set.autoEp : D.set.autoNext, `VD.toggleAuto('${v.ent === 'series' ? 'autoEp' : 'autoNext'}')`, 'आपोआप पुढचा')}</span>`) + (nx ? VD.vrow(nx, { meta: `${U(VD.ch(nx.ch).short)} • ${nx.course ? 'पुढचा धडा' : nx.series ? 'पुढचा भाग' : 'पुढे'} • ${fmt(nx.dur)}` }) : '') + rel.map((x) => VD.vrow(x)).join('');
     const tags = v.tags ? ` • <span class="vd-tag">${esc(v.tags)}</span>` : '';
     const stuck = !kidsM && v.cc && v.cc.length ? `<button class="vd-stuck" onclick="VD.stuck('${jsq(id)}')">${I('v_q', 20)}हे समजलं नाही?</button>` : '';
-    return `<div class="vd-pspace"></div>${chNow}<div class="vd-wt"><h2>${esc(v.title)}</h2><small>${num(v.views)} व्ह्यूज • ${ago(v.ago)}${tags}${v.rating && v.rating !== 'U' ? ` • <span class="vd-age">${esc(v.rating)}</span>` : ''}</small>${v.desc ? `<p class="vd-desc" onclick="this.classList.toggle('open')">${esc(v.desc)}</p>` : ''}</div>${actions}${stuck}${chRow}${tools.length ? `<div class="vd-tools">${tools.join('')}</div>` : ''}${stepH}${prod}${chs}${cmH}${nextH}`;
+    return `<div class="vd-pspace"></div>${chNow}<div class="vd-wt"><h2>${U(v.title)}</h2><small>${num(v.views)} व्ह्यूज • ${ago(v.ago)}${tags}${v.rating && v.rating !== 'U' ? ` • <span class="vd-age">${esc(v.rating)}</span>` : ''}</small>${v.desc ? `<p class="vd-desc" onclick="this.classList.toggle('open')">${U(v.desc)}</p>` : ''}</div>${actions}${stuck}${chRow}${tools.length ? `<div class="vd-tools">${tools.join('')}</div>` : ''}${stepH}${prod}${chs}${cmH}${nextH}`;
   };
   VD.after.watch = () => { P.lastCh = -2; };
   VD.toggleAuto = (k) => { D.set[k] = !D.set[k]; save(); render(); };

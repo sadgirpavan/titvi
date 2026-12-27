@@ -5,6 +5,7 @@
   const MIN = 6e4, HR = 36e5, DAY = 864e5;
   const IC = (n) => (n.includes('/') ? `./img/${n}.webp` : `./img/cl/cl_${n}.webp`);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
   const MR = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d]);
   const LOC = () => { const l = document.documentElement.lang || 'mr'; return l === 'mr' ? 'mr-IN' : l === 'en' ? 'en-IN' : l; };
   const toast = (m) => (window.titviToast ? window.titviToast(m) : alert(m));
@@ -60,7 +61,7 @@
     const p = person(name), s = size || 44;
     if (p.av && /\.(png|jpe?g|webp)$/i.test(p.av)) return `<span class="tc-av ${cls}" style="width:${s}px;height:${s}px"><img src="${esc(p.av)}" alt="" /></span>`;
     const h = hue(name);
-    return `<span class="tc-av ${cls}" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.42)}px;background:linear-gradient(135deg,hsl(${h},85%,68%),hsl(${(h + 40) % 360},75%,52%))">${esc(String(name).charAt(0))}</span>`;
+    return `<span data-notr class="tc-av ${cls}" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.42)}px;background:linear-gradient(135deg,hsl(${h},85%,68%),hsl(${(h + 40) % 360},75%,52%))">${esc(String(name).charAt(0))}</span>`;
   }
   const groupAv = (members, size) => `<span class="tc-gav" style="width:${size}px;height:${size}px">${members.slice(0, 3).map((m) => avatar(m, Math.round(size * 0.58))).join('')}</span>`;
 
@@ -99,7 +100,7 @@
       const d = DIR[c.dir] || DIR.out;
       list += `<div class="tc-row ${c.dir === 'missed' ? 'miss' : ''}" onclick="TC.who('${esc(c.id)}')">
         ${c.kind === 'group' ? groupAv(c.members || [], 42) : avatar(c.name, 42)}
-        <div class="tc-rmain"><b>${esc(c.name)}${c.n > 1 ? ` <em>(${MR(c.n)})</em>` : ''}</b>
+        <div class="tc-rmain"><b>${U(c.name)}${c.n > 1 ? ` <em>(${MR(c.n)})</em>` : ''}</b>
           <span><i class="tc-dir ${d[2]}">${d[1]}</i><em>${d[0]}</em> • <em>${KIND[c.kind] || ''}</em>${c.failed ? ' • <em>जोडला नाही</em>' : c.dur ? ' • ' + dur(c.dur) : ''}</span></div>
         <small class="tc-time">${clock(c.at)}</small>
         <button class="tc-mini" onclick="event.stopPropagation();TC.redo('${esc(c.id)}')" aria-label="पुन्हा कॉल"><img src="${IC(c.kind === 'video' ? 'video' : c.kind === 'group' ? 'group' : c.kind === 'sim' ? 'sim' : 'phone')}" alt="" /></button>
@@ -118,7 +119,7 @@
       ${missedNew ? `<div class="tc-miss" onclick="TC.filter('missed')"><img src="${IC('missed')}" alt="" /><div><b>${MR(missedNew)} मिस्ड कॉल</b><small>टॅप करून पाहा आणि परत कॉल करा</small></div><span>पाहा ›</span></div>` : ''}
       ${up.length ? `<div class="tc-sec"><b>पुढचे कॉल आणि आठवणी</b></div><div class="tc-ups">${up.map(upHtml).join('')}</div>` : ''}
       <div class="tc-sec"><b>आवडते</b><small>एका टॅपवर कॉल</small></div>
-      <div class="tc-favs">${favs.map((n) => `<button class="tc-fav" onclick="TC.whoName('${esc(n)}')">${avatar(n, 50)}<img class="st" src="${IC('star')}" alt="" /><span>${esc(n.split(' ')[0])}</span></button>`).join('')}
+      <div class="tc-favs">${favs.map((n) => `<button class="tc-fav" onclick="TC.whoName('${esc(n)}')">${avatar(n, 50)}<img class="st" src="${IC('star')}" alt="" /><span>${U(n.split(' ')[0])}</span></button>`).join('')}
         <button class="tc-fav add" onclick="TC.favAdd()"><span class="tc-av" style="width:50px;height:50px"><img src="${IC('adduser')}" alt="" /></span><span>जोडा</span></button></div>
       <div class="tc-chips">${chips}</div>
       <div class="tc-list">${list || `<div class="tc-empty"><img src="${IC('phone')}" alt="" /><b>${q ? 'काही सापडलं नाही' : 'इथे अजून कॉल नाहीत'}</b></div>`}</div>
@@ -141,9 +142,9 @@
     return [...D.sched.filter((s) => s.at > t).map((s) => Object.assign({ type: 'sched' }, s)), ...D.rem.filter((r) => r.at > t - 12 * HR).map((r) => Object.assign({ type: 'rem' }, r))].sort((a, b) => a.at - b.at).slice(0, 5);
   }
   function upHtml(u) {
-    if (u.type === 'rem') return `<div class="tc-up rem"><img src="${IC('alarm')}" alt="" /><div><b><span>${esc(u.name)}</span> <span>यांना कॉल करा</span></b><small>${until(u.at)}</small></div>
+    if (u.type === 'rem') return `<div class="tc-up rem"><img src="${IC('alarm')}" alt="" /><div><b><span>${U(u.name)}</span> <span>यांना कॉल करा</span></b><small>${until(u.at)}</small></div>
       <button onclick="TC.call('${esc(u.name)}','audio')"><img src="${IC('phone')}" alt="" /></button><button class="x" onclick="TC.remDel('${u.id}')">✕</button></div>`;
-    return `<div class="tc-up"><img src="${IC('sched')}" alt="" /><div><b>${esc(u.title)}</b><small>${until(u.at)} • ${u.kind === 'video' ? 'व्हिडिओ कॉल' : 'आवाज कॉल'} • ${esc(u.people.join(', '))}</small></div>
+    return `<div class="tc-up"><img src="${IC('sched')}" alt="" /><div><b>${U(u.title)}</b><small>${until(u.at)} • ${u.kind === 'video' ? 'व्हिडिओ कॉल' : 'आवाज कॉल'} • ${esc(u.people.join(', '))}</small></div>
       <button onclick="TC.schedCall('${u.id}')"><img src="${IC(u.kind === 'video' ? 'video' : u.people.length > 1 ? 'group' : 'phone')}" alt="" /></button><button onclick="TC.invite('${u.id}')"><img src="${IC('invite')}" alt="" /></button><button class="x" onclick="TC.schedDel('${u.id}')">✕</button></div>`;
   }
 
@@ -206,7 +207,7 @@
   function keypadHtml() {
     const known = Object.entries(D.phone).filter(([, p]) => keypad && p.replace(/\D/g, '').includes(keypad.replace(/\D/g, '')));
     return `<div class="tc-full" id="tcWrap"><div class="tc-bar"><button class="tc-hb" onclick="TC.go('home')" aria-label="मागे"><img src="${IC('mu/b_back')}" alt="" /></button><b>कीपॅड</b><span class="tc-badge"><img src="${IC('sim')}" alt="" />फोन (SIM)</span></div>
-      <div class="tc-num"><span id="tcNum">${esc(keypad) || '<em>नंबर टाका</em>'}</span>${known.length ? `<small>${known.slice(0, 2).map(([n, p]) => `<button onclick="TC.kset('${esc(p)}')">${esc(n)} • ${esc(p)}</button>`).join('')}</small>` : ''}</div>
+      <div class="tc-num"><span id="tcNum">${esc(keypad) || '<em>नंबर टाका</em>'}</span>${known.length ? `<small>${known.slice(0, 2).map(([n, p]) => `<button onclick="TC.kset('${esc(p)}')">${U(n)} • ${esc(p)}</button>`).join('')}</small>` : ''}</div>
       <div class="tc-keys">${KEYS.map(([k, l]) => `<button class="tc-key" onpointerdown="TC.key('${k}')"><b>${k}</b><small>${k === '0' ? '+' : MR(k) !== k ? MR(k) : l}</small></button>`).join('')}</div>
       <div class="tc-krow"><button class="tc-kside" onclick="TC.kAdd()" aria-label="संपर्कात जोडा"><img src="${IC('adduser')}" alt="" /></button>
         <button class="tc-kcall" onclick="TC.kCall()" aria-label="कॉल करा"><img src="${IC('phone')}" alt="" /></button>
@@ -288,8 +289,8 @@
   function pickHtml(kind, multi) {
     const ps = people().filter((p) => !D.block.includes(p.name));
     return `<h3 class="tc-sh">${multi ? 'ग्रुप कॉलमध्ये कोण?' : kind === 'video' ? 'कोणाला व्हिडिओ कॉल?' : 'कोणाला कॉल?'}</h3>
-      <div class="tc-plist">${ps.map((p) => multi ? `<label class="tc-prow">${avatar(p.name, 40)}<b>${esc(p.name)}</b><input type="checkbox" class="tc-pc" value="${esc(p.name)}" /></label>`
-        : `<button class="tc-prow" onclick="TC.close();TC.call('${esc(p.name)}','${kind}')">${avatar(p.name, 40)}<b>${esc(p.name)}</b><img src="${IC(kind === 'video' ? 'video' : 'phone')}" alt="" /></button>`).join('')}</div>
+      <div class="tc-plist">${ps.map((p) => multi ? `<label class="tc-prow">${avatar(p.name, 40)}<b>${U(p.name)}</b><input type="checkbox" class="tc-pc" value="${esc(p.name)}" /></label>`
+        : `<button class="tc-prow" onclick="TC.close();TC.call('${esc(p.name)}','${kind}')">${avatar(p.name, 40)}<b>${U(p.name)}</b><img src="${IC(kind === 'video' ? 'video' : 'phone')}" alt="" /></button>`).join('')}</div>
       ${multi ? `<input class="tc-in" id="tcGT" placeholder="ग्रुप कॉलचं नाव (ऐच्छिक)" /><div class="tc-2"><button class="tc-cta" onclick="TC.groupGo('audio')"><img src="${IC('phone')}" alt="" />आवाज कॉल</button><button class="tc-cta" onclick="TC.groupGo('video')"><img src="${IC('video')}" alt="" />व्हिडिओ कॉल</button></div>` : ''}`;
   }
   const checked = () => [...document.querySelectorAll('#tcWrap .tc-sheet input.tc-pc:checked')].map((x) => x.value);
@@ -322,7 +323,7 @@
     pick: (kind) => openSheet(pickHtml(kind, false)),
     pickGroup: () => openSheet(pickHtml('audio', true)),
     groupGo: (kind) => { const m = checked(); if (m.length < 2) { toast('किमान २ जण निवडा'); return; } const t = (document.getElementById('tcGT') || {}).value || ''; closeSheet(); TC.call(m[0], kind, m, t.trim()); },
-    who: (id) => { const c = D.log.find((x) => x.id === id); if (!c) return; if (c.kind === 'group') { openSheet(`<h3 class="tc-sh">${esc(c.name)}</h3><div class="tc-plist">${(c.members || []).map((m) => `<button class="tc-prow" onclick="TC.whoName('${esc(m)}')">${avatar(m, 40)}<b>${esc(m)}</b></button>`).join('')}</div><div class="tc-2"><button class="tc-cta" onclick="TC.close();TC.call('${esc(c.members[0])}','audio',${esc(JSON.stringify(c.members))},'${esc(c.name)}')"><img src="${IC('group')}" alt="" />पुन्हा ग्रुप कॉल</button></div>`); return; } openSheet(whoHtml(c.name)); },
+    who: (id) => { const c = D.log.find((x) => x.id === id); if (!c) return; if (c.kind === 'group') { openSheet(`<h3 class="tc-sh">${U(c.name)}</h3><div class="tc-plist">${(c.members || []).map((m) => `<button class="tc-prow" onclick="TC.whoName('${esc(m)}')">${avatar(m, 40)}<b>${esc(m)}</b></button>`).join('')}</div><div class="tc-2"><button class="tc-cta" onclick="TC.close();TC.call('${esc(c.members[0])}','audio',${esc(JSON.stringify(c.members))},'${esc(c.name)}')"><img src="${IC('group')}" alt="" />पुन्हा ग्रुप कॉल</button></div>`); return; } openSheet(whoHtml(c.name)); },
     whoName: (n) => openSheet(whoHtml(n)),
     redo: (id) => { const c = D.log.find((x) => x.id === id); if (!c) return; if (c.kind === 'sim') TC.sim(c.name); else if (c.kind === 'group') TC.call(c.members[0], 'audio', c.members, c.name); else TC.call(c.name, c.kind); },
     call: (name, kind, members, title) => {
@@ -368,7 +369,7 @@
       else toast('यांच्याशी अजून चॅट नाही — चॅट्समधून नवीन चॅट सुरू करा');
     },
     fav: (name) => { const k = D.fav.indexOf(name); if (k >= 0) D.fav.splice(k, 1); else D.fav.push(name); save(); toast(k >= 0 ? 'आवडत्यांतून काढलं' : '⭐ आवडत्यांत ठेवलं'); openSheet(whoHtml(name)); render(); },
-    favAdd: () => { const ps = people().filter((p) => !D.fav.includes(p.name)); openSheet(`<h3 class="tc-sh">आवडत्यांत कोण?</h3><div class="tc-plist">${ps.map((p) => `<button class="tc-prow" onclick="TC.fav('${esc(p.name)}');TC.close()">${avatar(p.name, 40)}<b>${esc(p.name)}</b><img src="${IC('star')}" alt="" /></button>`).join('') || '<p class="tc-note">सगळे आधीच आवडत्यांत आहेत</p>'}</div>`); },
+    favAdd: () => { const ps = people().filter((p) => !D.fav.includes(p.name)); openSheet(`<h3 class="tc-sh">आवडत्यांत कोण?</h3><div class="tc-plist">${ps.map((p) => `<button class="tc-prow" onclick="TC.fav('${esc(p.name)}');TC.close()">${avatar(p.name, 40)}<b>${U(p.name)}</b><img src="${IC('star')}" alt="" /></button>`).join('') || '<p class="tc-note">सगळे आधीच आवडत्यांत आहेत</p>'}</div>`); },
     block: (name) => { const k = D.block.indexOf(name); if (k >= 0) D.block.splice(k, 1); else { if (!confirm(`${name} यांना ब्लॉक करायचं?`)) return; D.block.push(name); } save(); openSheet(whoHtml(name)); render(); },
     histDel: (name) => { if (!confirm('यांच्यासोबतचा कॉल इतिहास काढायचा?')) return; D.log = D.log.filter((c) => c.name !== name); save(); closeSheet(); render(); },
     noteAdd: (name) => { const t = prompt('कॉलची नोट (काय बोललो, काय करायचं):'); if (!t || !t.trim()) return; (D.notes[name] = D.notes[name] || []).push({ t: t.trim().slice(0, 300), at: Date.now() }); save(); openSheet(whoHtml(name)); },
@@ -377,13 +378,13 @@
       const t = new Date(), eve = new Date(t); eve.setHours(19, 0, 0, 0); if (eve <= t) eve.setDate(eve.getDate() + 1);
       const mor = new Date(t); mor.setDate(mor.getDate() + 1); mor.setHours(9, 0, 0, 0);
       const opts = [[30 * MIN, '३० मिनिटांनी'], [HR, '१ तासाने'], [eve - t, 'संध्याकाळी ७ वाजता'], [mor - t, 'उद्या सकाळी ९ वाजता']];
-      openSheet(`<h3 class="tc-sh"><span>${esc(name)}</span> <span>यांना कधी कॉल करायचा?</span></h3>${opts.map(([d, l]) => `<button class="tc-srow" onclick="TC.remAdd('${esc(name)}',${Math.round(d)})"><img src="${IC('alarm')}" alt="" /><span><b>${l}</b></span></button>`).join('')}<p class="tc-note">ॲप उघडं असताना वेळ झाली की आठवण दिसेल.</p>`);
+      openSheet(`<h3 class="tc-sh"><span>${U(name)}</span> <span>यांना कधी कॉल करायचा?</span></h3>${opts.map(([d, l]) => `<button class="tc-srow" onclick="TC.remAdd('${esc(name)}',${Math.round(d)})"><img src="${IC('alarm')}" alt="" /><span><b>${l}</b></span></button>`).join('')}<p class="tc-note">ॲप उघडं असताना वेळ झाली की आठवण दिसेल.</p>`);
     },
     remAdd: (name, d) => { D.rem.push({ id: 'r' + Date.now(), name, at: Date.now() + d }); save(); closeSheet(); toast('⏰ आठवण ठेवली — ' + until(Date.now() + d)); view = 'home'; render(); },
     remDel: (id) => { D.rem = D.rem.filter((r) => r.id !== id); save(); render(); },
     ringSheet: (name) => {
       const cur = name ? D.ring[name] || D.defRing : D.defRing;
-      openSheet(`<h3 class="tc-sh">${name ? '<span>' + esc(name) + '</span> <span>यांचा रिंगटोन</span>' : 'मुख्य रिंगटोन'}</h3>${Object.entries(RINGS).map(([k, t]) => `<div class="tc-ring${cur === k ? ' on' : ''}"><button class="pl" onclick="TC.ringPlay('${k}')" aria-label="ऐका"><img src="${IC('bell')}" alt="" /></button><b onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${t}</b><i onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${cur === k ? '✓' : ''}</i></div>`).join('')}<p class="tc-note">हे आवाज टिटवी फोनमध्येच तयार करतं — कोणाचंही गाणं कॉपी केलेलं नाही.</p>`);
+      openSheet(`<h3 class="tc-sh">${name ? '<span>' + U(name) + '</span> <span>यांचा रिंगटोन</span>' : 'मुख्य रिंगटोन'}</h3>${Object.entries(RINGS).map(([k, t]) => `<div class="tc-ring${cur === k ? ' on' : ''}"><button class="pl" onclick="TC.ringPlay('${k}')" aria-label="ऐका"><img src="${IC('bell')}" alt="" /></button><b onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${t}</b><i onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${cur === k ? '✓' : ''}</i></div>`).join('')}<p class="tc-note">हे आवाज टिटवी फोनमध्येच तयार करतं — कोणाचंही गाणं कॉपी केलेलं नाही.</p>`);
     },
     ringPlay: playRing,
     ringSet: (name, k) => { if (name) D.ring[name] = k; else D.defRing = k; save(); playRing(k); if (name) openSheet(whoHtml(name)); else TC.ringSheet(''); },
@@ -399,7 +400,7 @@
       const ps = people().filter((p) => !D.block.includes(p.name));
       const d = new Date(Date.now() + HR); const ds = d.toISOString().slice(0, 10), ts = String(d.getHours()).padStart(2, '0') + ':00';
       openSheet(`<h3 class="tc-sh">कॉल ठरवा</h3><input class="tc-in" id="tcST" maxlength="60" placeholder="कशाबद्दल? (उदा. घरगुती बैठक)" />
-        <div class="tc-lbl">कोण कोण?</div><div class="tc-plist small">${ps.map((p) => `<label class="tc-prow">${avatar(p.name, 34)}<b>${esc(p.name)}</b><input type="checkbox" class="tc-pc" value="${esc(p.name)}" /></label>`).join('')}</div>
+        <div class="tc-lbl">कोण कोण?</div><div class="tc-plist small">${ps.map((p) => `<label class="tc-prow">${avatar(p.name, 34)}<b>${U(p.name)}</b><input type="checkbox" class="tc-pc" value="${esc(p.name)}" /></label>`).join('')}</div>
         <div class="tc-2"><label class="tc-t">दिवस<input type="date" id="tcSD" value="${ds}" /></label><label class="tc-t">वेळ<input type="time" id="tcSTm" value="${ts}" /></label></div>
         <div class="tc-2"><label class="tc-t">प्रकार<select id="tcSK"><option value="audio">आवाज कॉल</option><option value="video">व्हिडिओ कॉल</option></select></label><label class="tc-t">आठवण<select id="tcSR"><option value="5">५ मि. आधी</option><option value="10" selected>१० मि. आधी</option><option value="30">३० मि. आधी</option></select></label></div>
         <label class="tc-sw"><input type="checkbox" id="tcSI" checked /><span></span>चॅटमध्ये निमंत्रण पाठवा</label>
@@ -428,7 +429,7 @@
     kset: (p) => { keypad = p; render(); },
     kDel: () => { keypad = keypad.slice(0, -1); render(); },
     kCall: () => { if (!keypad) { toast('आधी नंबर टाका'); return; } const name = (Object.entries(D.phone).find(([, p]) => p.replace(/\D/g, '') === keypad.replace(/\D/g, '')) || [])[0]; TC.dial(keypad, name); },
-    kAdd: () => { if (!keypad) { toast('आधी नंबर टाका'); return; } const ps = people(); openSheet(`<h3 class="tc-sh">हा नंबर कोणाचा?</h3><div class="tc-plist">${ps.map((p) => `<button class="tc-prow" onclick="TC.kSave('${esc(p.name)}')">${avatar(p.name, 40)}<b>${esc(p.name)}</b></button>`).join('')}</div>`); },
+    kAdd: () => { if (!keypad) { toast('आधी नंबर टाका'); return; } const ps = people(); openSheet(`<h3 class="tc-sh">हा नंबर कोणाचा?</h3><div class="tc-plist">${ps.map((p) => `<button class="tc-prow" onclick="TC.kSave('${esc(p.name)}')">${avatar(p.name, 40)}<b>${U(p.name)}</b></button>`).join('')}</div>`); },
     kSave: (name) => { D.phone[name] = keypad; save(); closeSheet(); toast(`📱 ${name} यांचा नंबर जतन झाला`); render(); },
     lfx: (k) => { lobby = lobby || { facing: 'user' }; lobby.fx = k; const v = document.getElementById('tcLobby'); if (v) v.style.filter = FX[k][1]; document.querySelectorAll('#tcWrap .tc-fxs button').forEach((b) => b.classList.toggle('on', b.getAttribute('onclick').includes(`'${k}'`))); },
     lflip: () => { lobby = lobby || { fx: 'none' }; lobby.facing = lobby.facing === 'user' ? 'environment' : 'user'; render(); },

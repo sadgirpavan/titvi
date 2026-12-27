@@ -2,6 +2,7 @@
 (function () {
   const NW = window.NW; if (!NW) return;
   const { esc, jsq, MR, PH, I, toast, D, V, DATA } = NW;
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
   const IS = DATA.issue || {};
   const SW = (w, c) => `<svg viewBox="0 0 220 14" width="${w}" height="12" aria-hidden="true" class="np-sw"><path d="M3 10 C 70 1, 150 2, 217 7" stroke="${c || '#b3261e'}" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
   const CAM = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="#1c1915" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.6" fill="none" stroke="#1c1915" stroke-width="1.8"/></svg>';
@@ -40,9 +41,9 @@
         <span class="nf-in"><span class="nf-meta"><span>अंक ${IS.no}</span><span class="r">॥ गाव तेथे, बातमी तेथे ॥</span><span>मोफत</span></span>
         <span class="nf-mr">${I('ph_birds', 34, 'height:26px')}${name('fd')}<b>गावाचा<br>साप्ताहिक</b></span>${SW(110)}
         <span class="nf-strip"><span>सरपंच</span><span>पाणी</span><span>शेती</span><span>जत्रा</span><span>शिक्षण</span><span>मंडी भाव</span></span>
-        <span class="nf-h1">${esc(L.title.split(';')[0])}</span>
+        <span class="nf-h1">${U(L.title.split(';')[0])}</span>
         <span class="nf-row"><img src="${PH(L.photo)}" alt=""><span>टिटवी प्रतिनिधी, ${esc(IS.place)}: ${esc(L.text.slice(0, 110))}…</span></span>
-        <span class="nf-row s"><img src="${PH(S.photo)}" alt=""><span><b>${esc(S.title)}</b>${esc(S.text)}</span></span></span>
+        <span class="nf-row s"><img src="${PH(S.photo)}" alt=""><span><b>${U(S.title)}</b>${U(S.text)}</span></span></span>
         <i class="nf-shade"></i><i class="nf-band"></i></button>
       <div class="nf-btns"><button class="nw-cta light" onclick="NW.go('p1')">${I('n_paper', 28)}घडी उघडा, पेपर वाचा</button><span><button class="nw-ghost dark" onclick="NW.go('listen')">${I('n_audio', 24)}ऐका</button><button class="nw-ghost dark" onclick="NW.go('epaper')">${I('n_epaper', 24)}ई-पेपर</button></span></div></div>`;
   };
@@ -50,14 +51,14 @@
   // ---------- पान १ : मुखपृष्ठ ----------
   V.p1 = () => {
     const P = IS.p1, L = P.lead;
-    const lead = `${redl(L.kicker, 'गावातील ताज्या घडामोडी')}<button class="np-h" onclick="NW.go('p2')">${esc(L.title)}</button><div class="np-sub">${esc(L.sub)}</div>${ph(L.photo, 186, L.cap)}${para(`<b>टिटवी प्रतिनिधी, ${esc(IS.place)}:</b> ${esc(L.text)}`, 1, 'margin-top:7px')}<button class="np-more" onclick="NW.go('p2')">पुढील पानावर सविस्तर ▸</button>`;
+    const lead = `${redl(L.kicker, 'गावातील ताज्या घडामोडी')}<button class="np-h" onclick="NW.go('p2')">${U(L.title)}</button><div class="np-sub">${U(L.sub)}</div>${ph(L.photo, 186, L.cap)}${para(`<b>टिटवी प्रतिनिधी, ${esc(IS.place)}:</b> ${U(L.text)}`, 1, 'margin-top:7px')}<button class="np-more" onclick="NW.go('p2')">पुढील पानावर सविस्तर ▸</button>`;
     const side = `<div class="np-flex">${box('आजची ठळक', bul(P.thalak.map(([a, b]) => `<b>${a}:</b> ${b}`)), 0, 'flex:1.25')}${box('हवामान', `<div class="np-c">${I('v_sun', 40)}</div><div class="np-p" style="text-align:center">आजचा अधिकृत अंदाज भारतीय हवामान विभागाकडे.</div><button class="np-more c" onclick="NW.openUrl('https://mausam.imd.gov.in')">IMD चा अंदाज पहा ▸</button>`, 1, 'flex:1')}</div>`;
-    const sh = `<div>${rib('शेती')}<button class="np-sh" onclick="NW.go('story')">${esc(P.sheti.title)}</button>${ph(P.sheti.photo, 92)}${para(esc(P.sheti.text), 0, 'margin-top:5px')}<div class="np-red">शेती सल्ला: पान ५ वर</div></div>`;
-    const ja = `<div onclick="NW.go('p3')">${rib('जत्रा')}<div class="np-sh">${esc(P.jatra.title)}</div><div class="np-flex">${para(esc(P.jatra.text), 0, 'flex:1')}<img src="${PH(P.jatra.photo)}" alt="" class="np-temple"></div></div>`;
+    const sh = `<div>${rib('शेती')}<button class="np-sh" onclick="NW.go('story')">${U(P.sheti.title)}</button>${ph(P.sheti.photo, 92)}${para(esc(P.sheti.text), 0, 'margin-top:5px')}<div class="np-red">शेती सल्ला: पान ५ वर</div></div>`;
+    const ja = `<div onclick="NW.go('p3')">${rib('जत्रा')}<div class="np-sh">${U(P.jatra.title)}</div><div class="np-flex">${para(esc(P.jatra.text), 0, 'flex:1')}<img src="${PH(P.jatra.photo)}" alt="" class="np-temple"></div></div>`;
     const gb = `<div class="np-mt">${rib('गाव बातम्या')}${bul(P.gav.map(([a, b]) => `<b class="r">${a}:</b> ${b}`), 11)}</div>`;
     const tr = (DATA.mandi || []).map((r) => `<tr><td>${r[0]}</td><td>${MR(r[1].toLocaleString('en-IN'))}</td><td>${MR(r[2].toLocaleString('en-IN'))}</td><td>${MR(r[3].toLocaleString('en-IN'))}</td></tr>`).join('');
     const mandi = `<div class="np-mandi"><div class="np-mh"><span>मंडी भाव</span> (कालचे बाजारभाव)</div><table><tr><th>शेतमाल (क्विंटल)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th></tr>${tr}</table><small>* नमुना दर — खरे दर ${esc(IS.place)} बाजार समितीकडून, प्रति क्विंटल ₹</small></div>`;
-    const bottom = `<div class="np-flex np-mt"><button class="np-mini" style="flex:1.2" onclick="NW.go('p4')"><b>वाचक पत्र</b><i>“${esc(P.letter[0])}”</i><small>— ${esc(P.letter[1])}</small></button><button class="np-mini" onclick="NW.go('ads')"><b>जाहिरात</b><span class="np-flex"><span><b>विकणे:</b> ट्रॅक्टर, २०२१ मॉडेल<br><b>नोकरी:</b> शेतमजूर हवा</span>${I('m_tractor', 34)}</span></button></div>`;
+    const bottom = `<div class="np-flex np-mt"><button class="np-mini" style="flex:1.2" onclick="NW.go('p4')"><b>वाचक पत्र</b><i>“${U(P.letter[0])}”</i><small>— ${U(P.letter[1])}</small></button><button class="np-mini" onclick="NW.go('ads')"><b>जाहिरात</b><span class="np-flex"><span><b>विकणे:</b> ट्रॅक्टर, २०२१ मॉडेल<br><b>नोकरी:</b> शेतमजूर हवा</span>${I('m_tractor', 34)}</span></button></div>`;
     const inner = mast('शेती') + lead + side + `<div class="np-row2">${sh}<i class="np-vr"></i>${ja}</div>` + gb + mandi + bottom + foot();
     return dtop(`टिटवी • पान १ / ${MR(IS.pages)}`, `अंक ${IS.no} • ${esc(IS.place)} आवृत्ती`, NW.rb('n_audio', 'ऐका', "NW.go('listen')", 28) + NW.rb('n_epaper', 'ई-पेपर', "NW.go('epaper')", 26), "NW.back()||NW.home()") + sheet(inner, 'p2') + thumbs(0, listenBtn());
   };
@@ -68,10 +69,10 @@
   // ---------- पान २ : गावखबर ----------
   V.p2 = () => {
     const P = IS.p2, L = P.lead;
-    const lead = `${redl('गावखबर', 'पाणी • रस्ता • ग्रामसभा')}<button class="np-h s" onclick="NW.go('story')">${esc(L.title)}</button><div class="np-sub">${esc(L.sub)}</div>${ph(L.photo, 190, L.cap)}${para(`<b>टिटवी प्रतिनिधी, ${esc(IS.place)}:</b> ${esc(L.text)}`, 1, 'margin-top:7px')}<button class="np-more" onclick="NW.go('story')">सविस्तर बातमी वाचा ▸</button>`;
-    const col = (r, d, click) => `<div ${click ? `onclick="${click}"` : ''}>${rib(r)}<div class="np-sh">${esc(d.title)}</div>${ph(d.photo, 88, d.cap)}${para(esc(d.text), 0, 'margin-top:4px')}</div>`;
+    const lead = `${redl('गावखबर', 'पाणी • रस्ता • ग्रामसभा')}<button class="np-h s" onclick="NW.go('story')">${U(L.title)}</button><div class="np-sub">${U(L.sub)}</div>${ph(L.photo, 190, L.cap)}${para(`<b>टिटवी प्रतिनिधी, ${esc(IS.place)}:</b> ${U(L.text)}`, 1, 'margin-top:7px')}<button class="np-more" onclick="NW.go('story')">सविस्तर बातमी वाचा ▸</button>`;
+    const col = (r, d, click) => `<div ${click ? `onclick="${click}"` : ''}>${rib(r)}<div class="np-sh">${U(d.title)}</div>${ph(d.photo, 88, d.cap)}${para(esc(d.text), 0, 'margin-top:4px')}</div>`;
     const th = `<div class="np-mt">${rib('ग्रामसभेत मंजूर ठराव')}<div class="np-flex np-mt6"><div style="width:120px;flex-shrink:0">${ph('ph_gp', 96, 'ग्रामपंचायत कार्यालय.')}</div><div style="flex:1;min-width:0">${bul(P.tharav, 11)}</div></div></div>`;
-    const b = (t, d, extra) => `<div class="np-box np-pad" style="flex:1"><div class="np-c">${rib(t)}</div><div class="np-sh s">${esc(d.title)}</div>${ph(d.photo, 62)}<div class="np-red">${extra}</div></div>`;
+    const b = (t, d, extra) => `<div class="np-box np-pad" style="flex:1"><div class="np-c">${rib(t)}</div><div class="np-sh s">${U(d.title)}</div>${ph(d.photo, 62)}<div class="np-red">${extra}</div></div>`;
     const inner = cmast('२', 'पाणी') + lead + `<div class="np-row2">${col('पाणी', P.pani, "NW.go('story')")}<i class="np-vr"></i>${col('रस्ता', P.rasta)}</div>` + th + `<div class="np-flex np-mt">${b('शेती बातमी', P.sheti, 'शेतकरी सल्ला: पान ५ वर')}${b('शिक्षण', P.shala, esc(P.shala.text))}</div>` + foot();
     return dtop(`टिटवी • पान २ / ${MR(IS.pages)}`, 'गावखबर • पान उलटलं', NW.rb('n_audio', 'ऐका', "NW.go('listen')", 28)) + sheet(inner, 'p3', 'पान ३ →', 1) + thumbs(1, listenBtn());
   };
@@ -79,11 +80,11 @@
   // ---------- पान ३ : जत्रा, उत्सव, शाळा, क्रीडा ----------
   V.p3 = () => {
     const P = IS.p3, L = P.lead;
-    const lead = `<div class="np-h s">${esc(L.title)}</div><div class="np-sub">${esc(L.sub)}</div>${ph(L.photo, 200, L.cap)}<div class="np-flex np-mt">${para(`<b>टिटवी प्रतिनिधी, ${esc(IS.place)}:</b> ${esc(L.text)}`, 0, 'flex:1.2')}${box('आजची ठळक', bul(P.thalak.map(([a, b]) => `<b>${a}:</b> ${b}`), 10), 0, 'flex:1')}</div>`;
-    const col = (r, d) => `<div>${rib(r)}<div class="np-sh">${esc(d.title)}</div>${ph(d.photo, 86, d.cap)}</div>`;
+    const lead = `<div class="np-h s">${U(L.title)}</div><div class="np-sub">${U(L.sub)}</div>${ph(L.photo, 200, L.cap)}<div class="np-flex np-mt">${para(`<b>टिटवी प्रतिनिधी, ${esc(IS.place)}:</b> ${U(L.text)}`, 0, 'flex:1.2')}${box('आजची ठळक', bul(P.thalak.map(([a, b]) => `<b>${a}:</b> ${b}`), 10), 0, 'flex:1')}</div>`;
+    const col = (r, d) => `<div>${rib(r)}<div class="np-sh">${U(d.title)}</div>${ph(d.photo, 86, d.cap)}</div>`;
     const res = P.nikal.map(([a, b]) => `<div class="np-res"><b>${a}</b><span>${b}</span></div>`).join('');
-    const kr = `<div class="np-mt">${rib('क्रीडा')}<div class="np-sh l">${esc(P.krida.title)}</div><div class="np-flex"><div style="flex:1.3;min-width:0">${ph(P.krida.photo, 96, P.krida.cap)}${para(esc(P.krida.text), 0, 'margin-top:4px')}</div>${box('क्रीडा निकाल', res, 1, 'flex:1')}</div></div>`;
-    const bottom = `<div class="np-flex np-mt"><button class="np-mini" style="flex:1.2" onclick="NW.go('letters')"><b>वाचक पत्र</b><i>“${esc(P.letter[0])}”</i><small>— ${esc(P.letter[1])}</small></button><button class="np-mini" onclick="NW.go('ads')"><b>जाहिरात</b><span class="np-flex"><span>शालेय व क्रीडा साहित्य मिळेल. बसस्थानकाजवळ.</span>${I('m_trophy', 34)}</span></button></div>`;
+    const kr = `<div class="np-mt">${rib('क्रीडा')}<div class="np-sh l">${U(P.krida.title)}</div><div class="np-flex"><div style="flex:1.3;min-width:0">${ph(P.krida.photo, 96, P.krida.cap)}${para(esc(P.krida.text), 0, 'margin-top:4px')}</div>${box('क्रीडा निकाल', res, 1, 'flex:1')}</div></div>`;
+    const bottom = `<div class="np-flex np-mt"><button class="np-mini" style="flex:1.2" onclick="NW.go('letters')"><b>वाचक पत्र</b><i>“${U(P.letter[0])}”</i><small>— ${U(P.letter[1])}</small></button><button class="np-mini" onclick="NW.go('ads')"><b>जाहिरात</b><span class="np-flex"><span>शालेय व क्रीडा साहित्य मिळेल. बसस्थानकाजवळ.</span>${I('m_trophy', 34)}</span></button></div>`;
     const inner = cmast('३', 'जत्रा') + lead + `<div class="np-row2">${col('उत्सव', P.utsav)}<i class="np-vr"></i>${col('शाळा', P.shala)}</div>` + kr + bottom + foot();
     return dtop(`टिटवी • पान ३ / ${MR(IS.pages)}`, 'जत्रा • उत्सव • शाळा • क्रीडा', NW.rb('n_audio', 'ऐका', "NW.go('listen')", 28)) + sheet(inner, 'p4', 'पान ४ →') + thumbs(2, listenBtn());
   };
@@ -96,7 +97,7 @@
     const vp = `<div class="np-box np-pad">${hd('वाचक पत्रे', 'n_letter')}${letters}<div class="np-tip">${I('b_edit', 18)}<span>वाचकांनी आपली पत्रं १५० शब्दांत पाठवावीत. निवडक पत्रं प्रसिद्ध केली जातील. — संपादक</span></div><button class="np-more" onclick="NW.go('letters')">पत्र लिहा ▸</button></div>`;
     const ads = `<div class="np-box np-pad np-mt">${hd('जाहिरात', 'n_job')}<div class="np-g2">${P.ads.map(([ic, t, d], i) => `<div class="np-ad"><div>${I(ic, 40)}<b class="${i > 1 ? 'r' : ''}">${t}</b></div><p>${d}</p><button onclick="NW.go('ads')">${I('m_phone', 16)}संपर्क करा</button></div>`).join('')}</div></div>`;
     const s = P.shok;
-    const shok = `<div class="np-box np-pad np-mt">${hd('शोक संदेश', 'm_diya')}<div class="np-shok"><img src="${PH(s.photo)}" alt=""><div><b class="r">दुःखद निधन</b><small>आमचे गावचे ज्येष्ठ नागरिक</small><b>${esc(s.name)}</b><small>(वय ${s.age} वर्षे)</small><p>${esc(s.text)}</p><b class="s">${esc(s.from)}</b></div></div><button class="np-more l" onclick="NW.go('greet')">${I('m_diya', 18)}श्रद्धांजली वाहा ▸</button></div>`;
+    const shok = `<div class="np-box np-pad np-mt">${hd('शोक संदेश', 'm_diya')}<div class="np-shok"><img src="${PH(s.photo)}" alt=""><div><b class="r">दुःखद निधन</b><small>आमचे गावचे ज्येष्ठ नागरिक</small><b>${U(s.name)}</b><small>(वय ${s.age} वर्षे)</small><p>${U(s.text)}</p><b class="s">${esc(s.from)}</b></div></div><button class="np-more l" onclick="NW.go('greet')">${I('m_diya', 18)}श्रद्धांजली वाहा ▸</button></div>`;
     const su = `<div class="np-box np-pad np-mt">${hd('सूचना', 'b_bell')}${bul(P.suchana.map(([a, b, c]) => `<b class="r">${a}:</b> ${b} <i>— ${c}</i>`), 11)}</div>`;
     const ctas = `<div class="np-flex np-mt"><button class="nw-cta sm" onclick="NW.go('ads')">${I('b_plus', 22)}जाहिरात द्या</button><button class="nw-ghost sm" onclick="NW.go('reporter')">${I('n_press', 24)}बातमी पाठवा</button></div>`;
     const inner = cmast('४', 'वाचक पत्रे') + '<div style="height:10px"></div>' + vp + ads + shok + su + ctas + foot();
@@ -118,7 +119,7 @@
     const saved = D.saved.includes('story');
     const drop = `<span class="np-drop">${esc(s.paras[0].slice(0, 2))}</span>`;
     const glance = `<div class="np-gl"><div class="np-glh">${I('b_check', 18)}<b>पाणीपुरवठा: एका नजरेत</b><small>प्रस्तावित</small></div><div class="np-g3">${s.glance.map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>`;
-    const art = `<div class="ns">${cmast('२', 'पाणी')}<span class="np-kick">${esc(s.kicker)}</span><div class="np-h st">${esc(s.title)}</div><div class="np-c">${SW(200, '#1c1915')}</div><div class="np-sub l">${esc(s.sub)}</div>
+    const art = `<div class="ns">${cmast('२', 'पाणी')}<span class="np-kick">${esc(s.kicker)}</span><div class="np-h st">${U(s.title)}</div><div class="np-c">${SW(200, '#1c1915')}</div><div class="np-sub l">${U(s.sub)}</div>
       <div class="np-by"><span>${esc(s.by)}</span><span>${esc(s.date)}</span><span>${I('b_clock', 16)}वाचन: ${s.min} मिनिटं</span></div>
       <div class="np-mt">${ph(s.photo, 200, s.cap)}</div><div class="np-r">${NW.ok()}</div>
       <div class="ns-p">${drop}${wrapWords(s.paras[0].slice(2))}</div><div class="ns-p">${wrapWords(s.paras[1])}</div>
@@ -163,7 +164,7 @@
     const P = DATA.photos, w = P.week, liked = !!D.likes.week;
     const mine = D.myPhotos.map((p) => `<div class="nph-c"><img data-nwimg="${esc(p.mediaId)}" src="${PH('l_photo')}" alt=""><b>${esc(p.cap || 'माझा फोटो')}</b><small>${I('b_clock', 14)}संपादकाकडे पाठवला</small><button class="nw-x" aria-label="काढा" onclick="NW.delPhoto('${jsq(p.id)}')">${I('b_close', 16)}</button></div>`).join('');
     return NW.head('गावचे क्षण', 'फोटो पान • वाचकांनी पाठवलेले फोटो', 'l_photo', NW.rb('b_share', 'शेअर', `NW.share('टिटवी — गावचे क्षण: ${jsq(w.title)}')`)) +
-      `<div class="nph"><div class="np-box np-pad"><div class="nph-wh"><span>आठवड्याचा फोटो</span><small>विषय: पाऊस</small></div><img class="np-ph" src="${PH(w.photo)}" alt="" style="height:200px"><b class="nph-t">${esc(w.title)}</b><p class="nph-q">“${esc(w.quote)}”</p><div class="nph-by">${I('l_photo', 24)}<span><b>छाया:</b> ${esc(w.by)}</span><button class="nw-sbtn${liked ? ' on' : ''}" onclick="NW.D.likes.week=!NW.D.likes.week;NW.save();NW.render()">${I('b_heart', 18)}आवडला • ${MR(w.likes + (liked ? 1 : 0))}</button></div></div>
+      `<div class="nph"><div class="np-box np-pad"><div class="nph-wh"><span>आठवड्याचा फोटो</span><small>विषय: पाऊस</small></div><img class="np-ph" src="${PH(w.photo)}" alt="" style="height:200px"><b class="nph-t">${U(w.title)}</b><p class="nph-q">“${esc(w.quote)}”</p><div class="nph-by">${I('l_photo', 24)}<span><b>छाया:</b> ${esc(w.by)}</span><button class="nw-sbtn${liked ? ' on' : ''}" onclick="NW.D.likes.week=!NW.D.likes.week;NW.save();NW.render()">${I('b_heart', 18)}आवडला • ${MR(w.likes + (liked ? 1 : 0))}</button></div></div>
       <div class="nph-comp">${I('l_photo', 46)}<span><small>फोटो स्पर्धा • पुढचा अंक</small><b>विषय: “${esc(P.contest)}”</b><em>शेवटची तारीख: शनिवार • निवडक फोटो छापले जातील</em></span></div>
       ${mine ? `<div class="nw-lbl">माझे पाठवलेले फोटो</div><div class="nph-g">${mine}</div>` : ''}
       <div class="nw-lbl">या आठवड्याचे फोटो</div><div class="nph-g">${P.grid.map(([n, a, b]) => `<div class="nph-c"><img src="${PH(n)}" alt="" loading="lazy"><b>${esc(a)}</b><small>${CAM}छाया: ${esc(b)}</small></div>`).join('')}</div>
@@ -202,7 +203,7 @@
   NW.lSleep = () => { const o = [0, 15, 30, 60]; LS.sleep = o[(o.indexOf(LS.sleep) + 1) % o.length]; clearTimeout(LS.timer); if (LS.sleep) LS.timer = setTimeout(() => { LS.play = false; NW.hush(); NW.render(); toast('झोपेचा टायमर: ऐकणं थांबवलं'); }, LS.sleep * 60000); NW.render(); };
   NW.lVoice = () => {
     const vs = NW.voices();
-    NW.sheet('आवाज निवडा', vs.length ? `<div class="nw-menu">${vs.map((v) => `<button class="nw-mi" onclick="NW.T.voice='${jsq(v.name)}';NW.closeSheet();NW.render()">${I('mic', 30)}<span><b>${esc(v.name)}</b><small>${esc(v.lang)}</small></span>${NW.T.voice === v.name ? I('b_check', 20) : ''}</button>`).join('')}</div>` : NW.empty('mic', 'मराठी/हिंदी आवाज सापडला नाही', 'फोनच्या Settings › Text-to-speech मध्ये मराठी आवाज डाउनलोड करा'));
+    NW.sheet('आवाज निवडा', vs.length ? `<div class="nw-menu">${vs.map((v) => `<button class="nw-mi" onclick="NW.T.voice='${jsq(v.name)}';NW.closeSheet();NW.render()">${I('mic', 30)}<span><b>${U(v.name)}</b><small>${esc(v.lang)}</small></span>${NW.T.voice === v.name ? I('b_check', 20) : ''}</button>`).join('')}</div>` : NW.empty('mic', 'मराठी/हिंदी आवाज सापडला नाही', 'फोनच्या Settings › Text-to-speech मध्ये मराठी आवाज डाउनलोड करा'));
   };
   V.listen = () => {
     const st = STORIES(), s = st[LS.i];
@@ -210,7 +211,7 @@
     const prog = `<div class="nl-pr"><i style="width:${Math.round(((LS.i + (LS.play ? 0.5 : 0)) / st.length) * 100)}%"></i></div><div class="nl-pt"><span>बातमी ${MR(LS.i + 1)} / ${MR(st.length)}</span><span>सुमारे ${dur(s.text || '')} मिनिटं</span></div>`;
     const ctrl = `<div class="nl-c">${NW.rb('b_back', 'मागची बातमी', 'NW.lJump(-1)', 26)}<button class="nl-play" aria-label="${LS.play ? 'थांबवा' : 'ऐका'}" onclick="NW.lPlay()">${I(LS.play ? 'b_pausew' : 'b_playw', 44)}</button><button class="nw-rb" aria-label="पुढची बातमी" onclick="NW.lJump(1)">${I('b_back', 26, 'transform:scaleX(-1)')}</button></div>`;
     const opt = `<div class="nl-o">${NW.chip(null, MR(LS.rate) + '×', false, 'NW.lRate()')}${NW.chip('m_sleep', LS.sleep ? MR(LS.sleep) + ' मिनिटांनी बंद' : 'झोप टायमर', !!LS.sleep, 'NW.lSleep()')}${NW.chip('mic', 'आवाज', false, 'NW.lVoice()')}</div>`;
-    const list = `<div class="nw-card nl-l"><div class="nw-trow"><b>या अंकातल्या बातम्या</b><small>${MR(st.length)} बातम्या</small></div>${st.map((x, i) => `<button class="${i === LS.i ? 'on' : ''}" onclick="NW.lAt(${i})"><b>${MR(i + 1)}</b><span>${esc(x.title)}</span><small>${dur(x.text || '')}</small></button>`).join('')}</div>`;
-    return NW.head('आजचा पेपर ऐका', 'चहा घेताना, शेतात जाताना', '', '') + art + `<div class="nl-tt"><b>${esc(s.title)}</b><small>टिटवी साप्ताहिक • अंक ${IS.no}</small></div>` + prog + ctrl + opt + list;
+    const list = `<div class="nw-card nl-l"><div class="nw-trow"><b>या अंकातल्या बातम्या</b><small>${MR(st.length)} बातम्या</small></div>${st.map((x, i) => `<button class="${i === LS.i ? 'on' : ''}" onclick="NW.lAt(${i})"><b>${MR(i + 1)}</b><span>${U(x.title)}</span><small>${dur(x.text || '')}</small></button>`).join('')}</div>`;
+    return NW.head('आजचा पेपर ऐका', 'चहा घेताना, शेतात जाताना', '', '') + art + `<div class="nl-tt"><b>${U(s.title)}</b><small>टिटवी साप्ताहिक • अंक ${IS.no}</small></div>` + prog + ctrl + opt + list;
   };
 })();

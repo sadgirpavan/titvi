@@ -3,6 +3,7 @@
 (function () {
   const TL = window.TL; if (!TL) return;
   const { D, esc, MR, toast, I, ic, save, uid } = TL;
+  const U = (s) => '<span data-notr>' + esc(s) + '</span>'; // लोकांनी लिहिलेला मजकूर — भाषांतर नको
   let R = null;
   const STOP = new Set('आणि आहे आहेत होते होता होती त्या या ते हा ही हे की व किंवा म्हणजे असे असते असतो नाही पण तर मध्ये साठी एक आपण करून केले त्यांचे त्याचे त्याला यांनी त्यांनी जे जो जी काही सर्व अशी असा आता तसेच म्हणून यांच्या त्यांच्या त्याच्या याचा याची याचे the and of to is in a for on with as are was by an be this that from'.split(' '));
   const GLOSS = {
@@ -86,7 +87,7 @@
     const el = document.getElementById('libReader'); if (!el || !R) return;
     const it = R.it; const bm = isBm(); const modes = [['day', 'दिवस'], ['sepia', 'सेपिया'], ['night', 'रात्र'], ['sun', 'सूर्यप्रकाश']];
     el.className = 'lb-reader m-' + (D.set.mode || 'sepia') + (D.set.lowRam ? ' low' : '');
-    el.innerHTML = `<div class="lb-rhead"><button class="lb-rb" onclick="libClose()" aria-label="मागे">${ic('back', 22)}</button><div class="lb-rt"><b>${esc(it.title)}</b><small id="lbRCh">${esc(curChapter())}</small></div>
+    el.innerHTML = `<div class="lb-rhead"><button class="lb-rb" onclick="libClose()" aria-label="मागे">${ic('back', 22)}</button><div class="lb-rt"><b>${U(it.title)}</b><small id="lbRCh">${esc(curChapter())}</small></div>
         <button class="lb-rb" onclick="TL.rView()" aria-label="${R.view === 'page' ? 'मजकूर मोड' : 'पान मोड'}"><b class="lb-aa">${R.view === 'page' ? 'Aa' : '▤'}</b></button>
         <button class="lb-rb" onclick="TL.rIndex()" aria-label="क्विक इंडेक्स">${ic('list', 21)}</button>
         ${it.external ? '' : `<button class="lb-rb ${bm ? 'on' : ''}" id="lbRBm" onclick="TL.rBm()" aria-label="${bm ? 'बुकमार्क काढा' : 'बुकमार्क करा'}"><svg width="19" height="19" viewBox="0 0 24 24" fill="${bm ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>`}
@@ -221,7 +222,7 @@
     const step = () => {
       if (Q.i >= Q.qs.length) { TL.logAdd({ cards: Q.qs.length }); TL.sheet('सराव पूर्ण 🎉', `<div class="lb-qdone">${I('target', 90)}<b>${MR(Q.score)} / ${MR(Q.qs.length)} बरोबर</b><small>${Q.score === Q.qs.length ? 'शाबास! सगळे बरोबर.' : 'चुकलेले प्रश्न "माझ्या नोट्स → चुकलेले" मध्ये जतन झाले.'}</small></div>`, () => {}, 'झालं'); return; }
       const q = Q.qs[Q.i];
-      TL.sheet(title || ('सराव प्रश्न ' + MR(Q.i + 1) + ' / ' + MR(Q.qs.length)), `<div class="lb-qq">${esc(q.q)}</div><div class="lb-qopts">${q.opts.map((o, k) => `<button class="lb-qo" data-k="${k}">${esc(o)}</button>`).join('')}</div><div id="lbQF"></div>`);
+      TL.sheet(title || ('सराव प्रश्न ' + MR(Q.i + 1) + ' / ' + MR(Q.qs.length)), `<div class="lb-qq">${U(q.q)}</div><div class="lb-qopts">${q.opts.map((o, k) => `<button class="lb-qo" data-k="${k}">${esc(o)}</button>`).join('')}</div><div id="lbQF"></div>`);
       document.querySelectorAll('#lbSheet .lb-qo').forEach((b) => b.onclick = () => {
         const k = +b.dataset.k; const ok = k === q.correct;
         document.querySelectorAll('#lbSheet .lb-qo').forEach((x) => { x.disabled = true; const kk = +x.dataset.k; if (kk === q.correct) x.classList.add('ok'); else if (kk === k) x.classList.add('bad'); });
@@ -269,7 +270,7 @@
     const bms = D.notes.filter((x) => x.itemId === R.it.id && x.type === 'bookmark').sort((a, b) => a.page - b.page);
     const npages = [...new Set(D.notes.filter((x) => x.itemId === R.it.id && x.type !== 'bookmark').map((x) => x.page))].sort((a, b) => a - b);
     TL.sheet('क्विक इंडेक्स', `<div class="lb-row"><input id="lbGo" class="lb-in" type="number" inputmode="numeric" min="1" max="${R.pages}" placeholder="पान नंबर (१–${MR(R.pages)})" style="flex:1;margin:0"><button class="lb-pill on" onclick="TL.rGo(+document.getElementById('lbGo').value);TL.closeSheet(true)">जा</button></div>
-      ${R.outline && R.outline.length ? `<div class="lb-lab">प्रकरणे</div><div class="lb-menu">${R.outline.map((o) => `<button class="lb-mi ${o.page <= R.page ? '' : ''}" onclick="TL.closeSheet(true);TL.rGo(${o.page})"><span>${esc(o.title)}</span><small>पान ${MR(o.page)}</small></button>`).join('')}</div>` : ''}
+      ${R.outline && R.outline.length ? `<div class="lb-lab">प्रकरणे</div><div class="lb-menu">${R.outline.map((o) => `<button class="lb-mi ${o.page <= R.page ? '' : ''}" onclick="TL.closeSheet(true);TL.rGo(${o.page})"><span>${U(o.title)}</span><small>पान ${MR(o.page)}</small></button>`).join('')}</div>` : ''}
       <div class="lb-lab">बुकमार्क्स</div>${bms.length ? `<div class="lb-menu">${bms.map((b) => `<button class="lb-mi" onclick="TL.closeSheet(true);TL.rGo(${b.page})">${I('bmk', 24)}<span>पान ${MR(b.page)}</span><small>${TL.ago(b.time)}</small></button>`).join('')}</div>` : '<div class="lb-hint">वरचं 🔖 दाबून पान बुकमार्क करा.</div>'}
       ${npages.length ? `<div class="lb-lab">नोट्स असलेली पानं</div><div class="lb-row wrap">${npages.map((p) => `<button class="lb-pill" onclick="TL.closeSheet(true);TL.rGo(${p})">${MR(p)}</button>`).join('')}</div>` : ''}`);
   }
