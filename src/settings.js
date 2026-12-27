@@ -117,7 +117,7 @@
     b.classList.toggle('compact-list', !!S.compact);
     b.classList.toggle('reduce-motion', !!(S.reduceMotion || S.cooling));
     b.classList.toggle('high-contrast', !!S.highContrast);
-    b.classList.toggle('hide-locked', !!S.hideLocked && !vaultOpen);
+    b.classList.remove('hide-locked'); // आता चॅटवर बोट दाबून 'लपवा' निवडल्यावरच चॅट लपतो
     b.classList.toggle('no-mood-ring', !S.moodRing);
     const w = WALLS.find((x) => x[0] === S.wall) || WALLS[0];
     b.style.setProperty('--chat-wall', w[2]);
@@ -251,7 +251,7 @@
       if (v === null) return; localStorage.setItem('titvi_contact_v1', v.trim()); rerender();
     },
     changePin: () => window.changeChatPin && window.changeChatPin(),
-    openVault: () => lockScreen(() => { vaultOpen = true; apply(); window.openTab && window.openTab('chats'); alert('🔓 लपवलेल्या चॅट्स आता दिसत आहेत. ॲप बंद केल्यावर पुन्हा लपतील.'); }, 'लपवलेल्या चॅट्स'),
+    openVault: () => lockScreen(() => { vaultOpen = true; window.openTab && window.openTab('chats'); setTimeout(() => window.chatRevealHidden && window.chatRevealHidden(), 80); }, 'लपवलेले चॅट'),
     safetyCheck: () => {
       const tips = [];
       if (!S.appLock) tips.push('• ॲप लॉक बंद आहे — चालू करा');
@@ -422,8 +422,7 @@
     ] },
     { id: 'security', ic: '🛡️', t: 'सुरक्षा', s: 'ॲप लॉक, व्हॉल्ट, PIN, संरक्षण', items: () => [
       T('appLock', 'ॲप लॉक', 'टिटवी उघडताना PIN विचारा'),
-      T('hideLocked', 'चॅट लॉक: लॉक चॅट्स आपोआप लपवा', ''),
-      X('openVault', '🔐 लपवलेल्या चॅट्स (व्हॉल्ट)', 'PIN टाकून उघडा'),
+      X('openVault', '🔐 लपवलेले चॅट', 'PIN टाकून उघडा • चॅटवर बोट दाबून ठेवा → लपवा'),
       T('bioUnlock', 'फिंगरप्रिंट / फेस अनलॉक', 'ॲप लॉक उघडताना बोट लावा (PIN ऐवजी)'),
       X('changePin', 'PIN / पासवर्ड बदला', 'सध्या ••••'),
       T('twoStep', 'दोन टप्प्यांची पडताळणी', '', true),

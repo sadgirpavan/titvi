@@ -126,7 +126,7 @@ window.renderAiModule = function renderAiModule() {
       <div style="display:flex;justify-content:${isMe ? 'flex-end' : 'flex-start'};margin-bottom:8px;">
         <div style="max-width:82%;padding:9px 12px;border-radius:14px;background:${isMe ? 'rgba(192,132,252,0.22)' : 'rgba(19,27,46,0.92)'};border:1px solid rgba(255,255,255,0.12);font-size:13px;line-height:1.45;">
           ${m.type && window.titviMsgMedia ? `<div class="ai-media">${window.titviMsgMedia(m)}</div>` : ''}
-          ${m.text ? `<div style="white-space:pre-wrap;word-break:break-word;"${isMe ? ' data-notr' : ''}>${escapeHtml(m.text)}</div>` : ''}
+          ${m.text ? `<div class="sel-ok" style="white-space:pre-wrap;word-break:break-word;"${isMe ? ' data-notr' : ''}>${escapeHtml(m.text)}</div>` : ''}
           <div style="font-size:10px;color:#94a3b8;text-align:right;margin-top:3px;">${isMe ? 'तुम्ही' : 'Titvi AI'} • ${escapeHtml(m.time)}</div>
         </div>
       </div>
