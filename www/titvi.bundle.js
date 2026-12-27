@@ -13462,7 +13462,7 @@ ${title}
 <div class="ld-board${b.flat ? ' flat' : ''}" style="left:${b.cx - b.W / 2}px;top:${b.cy - b.W / 2}px;width:${b.W}px;height:${b.W}px;transform:perspective(${b.P}px) rotateX(${(b.TH * 180 / Math.PI).toFixed(1)}deg)">${G.N === 4 ? board4Svg() : board6Svg()}</div>
 <div class="ld-pcs">${pcs.join('')}</div><div class="ld-fx" id="ldFx"></div></div>
 ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
-<div class="lr-foot"><div class="ld-react">${['👏', '😂', '😮'].map(emo).join('')}</div><button class="lr-roll" id="lrRoll" onclick="LD.roll()">${I('b_dice', 34)}<b>फासा टाका</b></button><div class="ld-react">${['😡', '🙏', '🎉'].map(emo).join('')}</div></div>${dieHtml()}`;
+<div class="lr-foot"><div class="ld-react">${['👏', '😂', '😮'].map(emo).join('')}</div><button class="lr-roll" id="lrRoll" onclick="LD.roll()">${I('b_dice', 34)}<b>फासा टाका</b>${ST.prof.games < 2 ? '<em>👆</em>' : ''}</button><div class="ld-react">${['😡', '🙏', '🎉'].map(emo).join('')}</div></div>${dieHtml()}`;
   }
 
   function layout(animC, animI) {
@@ -13676,12 +13676,11 @@ ${T ? `<div class="ld-panel c-purple">${bracket}</div>` : `<div class="ld-panel 
   }
 
   // ---------- डावाची तयारी ----------
+  let sMode = 'bot', sMore = false;
   function setupHtml() {
     const s = ST.set; const md = modeOf(s); const N = boardFor(s.n); const palette = board(N).cols;
     if (!palette.includes(s.me)) s.me = 'r';
     const seats = seatsFor(s.n, s.me);
-    const pins = (n) => `<span class="ld-pins">${seatsFor(n, s.me).map((c) => `<span class="pin sm">${pawnSvg(c)}</span>`).join('')}</span>`;
-    const people = (k) => `<span class="ld-ppl">${'👤'.repeat(k)}</span>`;
     const list = seats.map((c, i) => {
       const human = i < s.h;
       const nm = human ? (i === 0 && s.h === 1 ? myName() : (i === 0 ? (s.names[0] || myName()) : (s.names[i] || 'खेळाडू ' + MR(i + 1)))) : BOTS[i - s.h] || 'टिटवी';
@@ -13690,20 +13689,14 @@ ${T ? `<div class="ld-panel c-purple">${bracket}</div>` : `<div class="ld-panel 
         : `<span class="bot">${I('b_robot', 30)}<b>${esc(nm)}</b><small>संगणक</small></span>`}
 <button class="ld-tg${human ? ' on' : ''}" onclick="LD.toggleSeat(${i})" aria-label="माणूस किंवा संगणक">${human ? '👤 माणूस' : '🤖 संगणक'}</button></div>`;
     }).join('');
-    const kinds = Object.entries(KINDS).map(([k, v]) => `<button class="ld-kind${s.kind === k ? ' sel' : ''}" onclick="LD.set('kind','${k}')"><span class="ki">${I(v.ic, 44)}</span><b>${v.t}</b><small>${v.sub}</small>${s.kind === k ? '<em class="ok">✓</em>' : ''}</button>`).join('');
-    const title = md === 'bot' ? 'संगणकासोबत' : 'पास अँड प्ले';
-    return `<div class="ld-setup"><div class="ld-flt">${['r', 'g', 'b', 'y', 'o', 'p'].map((c, i) => `<span class="f${i}">${pawnSvg(c)}</span>`).join('')}</div><div class="ld-card"><div class="ld-rib"><svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M18 22h22v38H0l12-19z" fill="#9f1239"/><path d="M282 22h-22v38h40l-12-19z" fill="#9f1239"/><path d="M30 8h240v46H30z" fill="#e11d48"/><path d="M30 8h240v12H30z" fill="#fff" opacity=".25"/></svg><b>${title}</b></div>
-<div class="ld-lbl">खेळाचा प्रकार</div><div class="ld-kinds">${kinds}</div>
-<div class="ld-lbl">एकूण किती खेळाडू? <span class="hint">${N === 6 ? '६ रंगांचा षटकोनी बोर्ड' : 'चौकोनी बोर्ड'}</span></div>
-<div class="ld-seg six">${[2, 3, 4, 5, 6].map((n) => `<button class="ld-opt${s.n === n ? ' sel' : ''}" onclick="LD.set('n',${n})">${pins(n)}<b>${MR(n)}</b></button>`).join('')}</div>
-<div class="ld-lbl">यातले माणसं किती? <span class="hint">बाकी संगणक खेळेल</span></div>
-<div class="ld-seg six">${[1, 2, 3, 4, 5, 6].map((k) => `<button class="ld-opt${s.h === k ? ' sel' : ''}${k > s.n ? ' dis' : ''}" onclick="LD.set('h',${k})">${people(Math.min(k, 3))}<b>${MR(k)}</b></button>`).join('')}</div>
-<div class="ld-lbl">तुमचा रंग</div><div class="ld-seg">${palette.map((c) => `<button class="ld-opt col${s.me === c ? ' sel' : ''}" style="--c:${HEX[c][1]}" onclick="LD.set('me','${c}')"><span class="pin big">${pawnSvg(c)}</span></button>`).join('')}</div>
-<div class="ld-lbl">खेळाडू</div><div class="ld-seats">${list}</div>
-${s.h < s.n ? `<div class="ld-lbl">संगणकाचा अवघडपणा</div><div class="ld-seg">${[['easy', 'सोपं', 1], ['mid', 'मध्यम', 2], ['hard', 'कठीण', 3]].map(([k, t, n]) => `<button class="ld-opt lv${s.lvl === k ? ' sel' : ''}" onclick="LD.set('lvl','${k}')"><span>${'⭐'.repeat(n)}</span><b>${t}</b></button>`).join('')}</div>` : ''}
-<div class="ld-lbl">बोर्ड</div><div class="ld-seg">${[[true, '३D तिरका'], [false, 'सरळ']].map(([v, t]) => `<button class="ld-opt bv${(s.v3d !== false) === v ? ' sel' : ''}" onclick="LD.set('v3d',${v})">${thumb(s.theme, v)}<b>${t}</b></button>`).join('')}<button class="ld-opt bv" onclick="LD.themes()">${I('b_paint', 40)}<b>${esc(TT().t)}</b></button></div>
-<button class="ld-cb gr big" onclick="LD.start()">${I('mu/b_play', 34)}<span>खेळा!</span></button>
-<p class="ld-foot">सगळं फोनमध्येच चालतं — इंटरनेट लागत नाही</p></div></div>`;
+    const bot = sMode === 'bot';
+    const big = [2, 3, 4, 5, 6].map((n) => `<button class="lr-n n${n}" onclick="LD.quick(${n})" aria-label="${MR(n)} खेळाडू, खेळ सुरू करा"><span class="ps">${seatsFor(n, s.me).map((c) => `<i>${pawnSvg(c)}</i>`).join('')}</span><b>${MR(n)}</b><small>खेळाडू</small></button>`).join('');
+    const more = !sMore ? '' : `<div class="lr-more"><div class="ld-lbl">खेळाचा प्रकार</div><div class="lr-kd">${Object.entries(KINDS).map(([k, v]) => `<button class="${s.kind === k ? 'on' : ''}" onclick="LD.set('kind','${k}')">${I(v.ic, 30)}<b>${v.t}</b></button>`).join('')}</div><p class="lr-ks">${KINDS[s.kind].sub}</p>
+${bot ? `<div class="ld-lbl">संगणक किती हुशार?</div><div class="lr-kd">${[['easy', 'सोपं', 1], ['mid', 'मध्यम', 2], ['hard', 'कठीण', 3]].map(([k, t, n]) => `<button class="${s.lvl === k ? 'on' : ''}" onclick="LD.set('lvl','${k}')"><span>${'⭐'.repeat(n)}</span><b>${t}</b></button>`).join('')}</div>` : ''}
+<div class="ld-lbl">तुमचा रंग</div><div class="lr-cl">${palette.map((c) => `<button class="${s.me === c ? 'on' : ''}" style="--c:${HEX[c][1]}" onclick="LD.set('me','${c}')" aria-label="${CN[c]}">${pawnSvg(c)}</button>`).join('')}</div>
+${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div><div class="ld-seats">${list}</div><button class="ld-cb gr big" onclick="LD.start()"><span>${MR(s.n)} जण खेळा!</span></button>`}</div>`;
+    return `<div class="ld-setup"><div class="ld-card lr-ez ${sMode}"><img class="hd" src="${PH(bot ? 'lr_robot' : 'lr_phone')}" alt=""><h2>${bot ? 'संगणकासोबत' : 'एकाच फोनवर'}</h2><p class="q">एकूण किती जण खेळणार?</p><p class="t">${bot ? 'तुम्ही एकटे, बाकी संगणक खेळेल' : 'पाळी आली की फोन पुढच्याला द्या'}</p><div class="lr-ns">${big}</div><p class="go">👆 आकडा दाबा, खेळ लगेच सुरू!</p>
+<button class="lr-mb" onclick="LD.more()">${sMore ? 'कमी दाखवा ▴' : 'आणखी पर्याय ▾'}</button>${more}</div></div>`;
   }
   // रंगरूपाचे छोटे चित्र
   function thumb(k, tilt) {
@@ -14008,12 +14001,14 @@ ${s.h < s.n ? `<div class="ld-lbl">संगणकाचा अवघडपण�
   LD.mode = (m) => {
     if (m === 'online') { toast('ऑनलाइन खेळ सर्व्हर जोडल्यावर सुरू होईल — तोपर्यंत संगणकासोबत किंवा एकाच फोनवर खेळा'); return; }
     if (m === 'room') { toast('मित्रांची खोली लवकरच — कोड पाठवून मित्रांना बोलवता येईल'); return; }
-    const s = ST.set; if (m === 'bot') s.h = 1; else { if (s.n < 2) s.n = 2; s.h = s.n; }
+    const s = ST.set; sMode = m === 'bot' ? 'bot' : 'pass'; sMore = false; if (m === 'bot') s.h = 1; else { if (s.n < 2) s.n = 2; s.h = s.n; }
     save(); view = 'setup'; render(); const sc = root.querySelector('.ld-setup'); if (sc) sc.scrollTop = 0;
   };
   LD.preset = (m) => LD.mode(m);
   LD.toggleSeat = (i) => { const s = ST.set; if (i === 0) { toast('पहिला खेळाडू नेहमी माणूस'); return; } s.h = i < s.h ? i : i + 1; if (s.h < 1) s.h = 1; save(); rerenderSetup(); };
   LD.name = (i, v) => { ST.set.names[i] = String(v).slice(0, 14); save(); };
+  LD.more = () => { sMore = !sMore; rerenderSetup(); };
+  LD.quick = (n) => { const s = ST.set; s.n = n; s.h = sMode === 'bot' ? 1 : n; if (!board(boardFor(n)).cols.includes(s.me)) s.me = 'b'; save(); LD.start(); };
   LD.start = () => { ac(); newGame(); view = 'game'; render(); later(() => turnStart(), 60); };
   LD.cont = () => { ac(); view = 'game'; render(); };
   LD.again = () => { ac(); newGame(); view = 'game'; render(); later(() => turnStart(), 60); };
