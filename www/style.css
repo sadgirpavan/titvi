@@ -6339,3 +6339,4 @@ body.reduce-motion #ldRoot *, body.reduce-motion #ldRoot *::before { animation: 
 #ldRoot .lr-cl { display: flex; gap: 7px; } #ldRoot .lr-cl button { flex: 1; height: 52px; padding: 5px !important; border-radius: 12px; background: rgba(255,255,255,.9); border: 3px solid transparent; } #ldRoot .lr-cl button.on { background: #fff; box-shadow: 0 0 0 2px var(--c); }
 #ldRoot .lr-roll { position: relative; } #ldRoot .lr-roll em { display: none; position: absolute; left: 50%; top: 82%; font-style: normal; font-size: 30px; pointer-events: none; } #ldRoot .lr-roll.on em { display: block; animation: lrPt .8s ease-in-out infinite alternate; } @keyframes lrPt { to { transform: translateY(9px); } }
 #ldRoot .lr-ez .hd { padding: 0 14px; background: #258f51; } #ldRoot .lr-ez.pass .hd { background: #dc8a1b; }
+#ldRoot .lr-kd.k4 { grid-template-columns: repeat(4,1fr); }

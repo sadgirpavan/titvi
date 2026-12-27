@@ -110,8 +110,8 @@
   }
 
   // ---------- सेटिंग व जतन ----------
-  const DEFSET = { n: 4, h: 1, me: 'b', lvl: 'mid', names: ['', 'खेळाडू २', 'खेळाडू ३', 'खेळाडू ४', 'खेळाडू ५', 'खेळाडू ६'], sound: true, auto: true, kind: 'classic', tmr: true, v3d: false, theme: 'raja', own: ['raja'], av: 'me', ownA: ['me'], dice: 'classic', ownD: ['classic'], pawn: 'stand', ownP: ['stand'] };
-  const DEFPROF = { coins: 300, free: '', xp: 0, games: 0, wins: 0, caps: 0, sixes: 0, streak: 0, best: 0, day: '', dst: 0, spin: '', md: '', mp: {}, mc: [], tw: 0, tp: 0 };
+  const DEFSET = { n: 4, h: 1, me: 'b', lvl: 'auto', names: ['', 'खेळाडू २', 'खेळाडू ३', 'खेळाडू ४', 'खेळाडू ५', 'खेळाडू ६'], sound: true, auto: true, kind: 'classic', tmr: true, v3d: false, theme: 'raja', own: ['raja'], av: 'me', ownA: ['me'], dice: 'classic', ownD: ['classic'], pawn: 'stand', ownP: ['stand'] };
+  const DEFPROF = { lose: 0, coins: 300, free: '', xp: 0, games: 0, wins: 0, caps: 0, sixes: 0, streak: 0, best: 0, day: '', dst: 0, spin: '', md: '', mp: {}, mc: [], tw: 0, tp: 0 };
   let ST = { set: Object.assign({}, DEFSET), game: null, prof: Object.assign({}, DEFPROF), tour: null };
   const load = () => {
     try {
@@ -122,6 +122,7 @@
       if (!Array.isArray(ST.set.own)) ST.set.own = ['raja'];
       if (!ST.set.own.includes('raja')) ST.set.own.unshift('raja');
       if (!THEMES[ST.set.theme] || !ST.set.own.includes(ST.set.theme)) ST.set.theme = 'raja';
+      if (!ST.set.lv2) { ST.set.lv2 = 1; if (ST.set.lvl === 'mid') ST.set.lvl = 'auto'; }
       if (!KINDS[ST.set.kind]) ST.set.kind = 'classic';
       if (ST.game && !KINDS[ST.game.kind]) ST.game.kind = 'classic';
       if (s && s.set && s.set.mode && s.set.h === undefined) ST.set.h = s.set.mode === 'pass' ? ST.set.n : 1;
@@ -289,9 +290,9 @@
     const order = board(N).cols;
     players.sort((a, z) => order.indexOf(a.c) - order.indexOf(z.c));
     const pw = {}; players.forEach((p) => { pw[p.c] = [-1, -1, -1, -1]; });
-    const first = players.findIndex((p) => p.me);
+    const first = Math.floor(Math.random() * players.length); // कोण आधी खेळणार ते दर डावाला चिठ्ठीने
     const kind = KINDS[s.kind] ? s.kind : 'classic';
-    ST.game = { N, h, players, pw, kind, turn: first < 0 ? 0 : first, dice: null, sixes: 0, phase: 'roll', rank: [], lvl: s.lvl, msg: '', t0: Date.now(), caps: {}, sixCount: {} };
+    ST.game = { N, h, players, pw, kind, turn: first < 0 ? 0 : first, dice: null, sixes: 0, phase: 'roll', rank: [], lvl: s.lvl === 'auto' || !s.lvl ? (h === 1 && ST.prof.lose >= 2 ? 'easy' : h === 1 && ST.prof.streak >= 2 ? 'hard' : 'mid') : s.lvl, msg: '', t0: Date.now(), caps: {}, sixCount: {} };
     if (kind === 'timed') ST.game.left = TIMED_MS;
     if (o && o.tour !== undefined) ST.game.tour = o.tour;
     save();
@@ -722,7 +723,7 @@ ${T ? `<div class="ld-panel c-purple">${bracket}</div>` : `<div class="ld-panel 
     const bot = sMode === 'bot';
     const big = [2, 3, 4, 5, 6].map((n) => `<button class="lr-n n${n}" onclick="LD.quick(${n})" aria-label="${MR(n)} खेळाडू, खेळ सुरू करा"><span class="ps">${seatsFor(n, s.me).map((c) => `<i>${pawnSvg(c)}</i>`).join('')}</span><b>${MR(n)}</b><small>खेळाडू</small></button>`).join('');
     const more = !sMore ? '' : `<div class="lr-more"><div class="ld-lbl">खेळाचा प्रकार</div><div class="lr-kd">${Object.entries(KINDS).map(([k, v]) => `<button class="${s.kind === k ? 'on' : ''}" onclick="LD.set('kind','${k}')">${I(v.ic, 30)}<b>${v.t}</b></button>`).join('')}</div><p class="lr-ks">${KINDS[s.kind].sub}</p>
-${bot ? `<div class="ld-lbl">संगणक किती हुशार?</div><div class="lr-kd">${[['easy', 'सोपं', 1], ['mid', 'मध्यम', 2], ['hard', 'कठीण', 3]].map(([k, t, n]) => `<button class="${s.lvl === k ? 'on' : ''}" onclick="LD.set('lvl','${k}')"><span>${'⭐'.repeat(n)}</span><b>${t}</b></button>`).join('')}</div>` : ''}
+${bot ? `<div class="ld-lbl">संगणक किती हुशार?</div><div class="lr-kd k4">${[['auto', 'आपोआप', 0], ['easy', 'सोपं', 1], ['mid', 'मध्यम', 2], ['hard', 'कठीण', 3]].map(([k, t, n]) => `<button class="${s.lvl === k ? 'on' : ''}" onclick="LD.set('lvl','${k}')"><span>${n ? '⭐'.repeat(n) : '⚖️'}</span><b>${t}</b></button>`).join('')}</div><p class="lr-ks">आपोआप: तुम्ही सलग हरलात तर संगणक सोपा खेळतो, सलग जिंकलात तर अवघड</p>` : ''}
 <div class="ld-lbl">तुमचा रंग</div><div class="lr-cl">${palette.map((c) => `<button class="${s.me === c ? 'on' : ''}" style="--c:${HEX[c][1]}" onclick="LD.set('me','${c}')" aria-label="${CN[c]}">${pawnSvg(c)}</button>`).join('')}</div>
 ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div><div class="ld-seats">${list}</div><button class="ld-cb gr big" onclick="LD.start()"><span>${MR(s.n)} जण खेळा!</span></button>`}</div>`;
     return `<div class="ld-setup"><div class="ld-card lr-ez ${sMode}"><img class="hd" src="${PH(bot ? 'lr_robot' : 'lr_phone')}" alt=""><h2>${bot ? 'संगणकासोबत' : 'एकाच फोनवर'}</h2><p class="q">एकूण किती जण खेळणार?</p><p class="t">${bot ? 'तुम्ही एकटे, बाकी संगणक खेळेल' : 'पाळी आली की फोन पुढच्याला द्या'}</p><div class="lr-ns">${big}</div><p class="go">👆 आकडा दाबा, खेळ लगेच सुरू!</p>
@@ -882,10 +883,20 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     }
     save();
   }
+  // न्याय्य फासा: प्रत्येक खेळाडूची स्वतःची पिशवी (१ ते ६ दोनदा, फेटून) — सगळ्यांना सारखेच आकडे, फक्त क्रम वेगळा.
+  // सगळ्या सोंगट्या घरात अडकल्या तर ५ व्या प्रयत्नाला ६ नक्की. नियम माणूस व संगणक दोघांना एकच.
+  const rnd = (n) => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } };
+  function fairDie(G, c) {
+    const F = (G.bag = G.bag || {}); const B = board(G.N); const f = (F[c] = F[c] || { b: [], miss: 0 });
+    if (f.b.length <= 3) { f.b = f.b.concat([1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6]); for (let i = f.b.length - 1; i > 0; i--) { const j = rnd(i + 1); [f.b[i], f.b[j]] = [f.b[j], f.b[i]]; } }
+    const stuck = G.pw[c].every((p) => p === -1 || p === B.FINP);
+    let i = f.b.length - 1; if (stuck && f.miss >= 4) { const k = f.b.indexOf(6); if (k >= 0) i = k; else { f.miss = 0; return 6; } }
+    const d = f.b.splice(i, 1)[0]; f.miss = stuck && d !== 6 ? f.miss + 1 : 0; return d;
+  }
   function doRoll() {
     const G = g(); if (!G || G.phase !== 'roll') return;
     stopTT(); G.phase = 'busy'; refreshPanels();
-    const d = 1 + Math.floor(Math.random() * 6);
+    const d = fairDie(G, cur().c);
     SND.roll(); showDie(0, true);
     later(() => { showDie(d); G.dice = d; afterRoll(d); }, 620);
   }
@@ -978,7 +989,7 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
       const myCaps = me ? (G.caps[me.c] || 0) : 0;
       const xp = me ? ([100, 60, 40][myRank] || 20) + 5 * myCaps : 0;
       P.xp += xp; addC(xp); P.games++; P.caps += myCaps; P.sixes += me ? (G.sixCount[me.c] || 0) : 0;
-      if (myRank === 0) { P.wins++; P.streak++; P.best = Math.max(P.best, P.streak); } else P.streak = 0;
+      if (myRank === 0) { P.wins++; P.lose = 0; P.streak++; P.best = Math.max(P.best, P.streak); } else { P.streak = 0; P.lose = (P.lose || 0) + 1; }
       const lv1 = levelOf(P.xp).lv;
       G.rw = { xp, up: lv1 > lv0 ? lv1 : 0, shown: false };
       if (me) { mAdd('play'); if (myRank === 0) mAdd('win'); mAdd('cap', myCaps); }
@@ -1077,11 +1088,11 @@ ${tgl('tmr', 'b_clock', 'चालीसाठी वेळ', 'वेळ सं�
     while (!over() && turns < maxT) {
       turns++; const pl = G.players[G.turn]; let again = true, six = 0;
       while (again) {
-        again = false; const d = 1 + Math.floor(Math.random() * 6); if (d === 6) six++; else six = 0;
+        again = false; const d = fairDie(G, pl.c); if (d === 6) six++; else six = 0;
         if (six === 3) { sixes3++; break; }
         const mv = legal(G, pl.c, d);
         if (!mv.length) { again = d === 6; continue; }
-        const i = botPick(G, pl.c, d, mv, lvl); const np = target(G.pw[pl.c][i], d);
+        const i = botPick(G, pl.c, d, mv, typeof lvl === 'object' ? lvl[pl.c] : lvl); const np = target(G.pw[pl.c][i], d);
         if (np > B.FINP || (G.pw[pl.c][i] === -1 && !opens(G, d))) throw new Error('बेकायदा चाल');
         G.pw[pl.c][i] = np; const v = victims(G, pl.c, np); v.forEach(([oc, j]) => { G.pw[oc][j] = -1; }); caps += v.length; if (v.length) G.caps[pl.c] = (G.caps[pl.c] || 0) + v.length;
         if (np === B.FINP && done(G, pl.c)) { G.rank.push(pl.c); break; }
