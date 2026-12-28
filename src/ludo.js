@@ -178,7 +178,7 @@
   let ttT = 0, clk = 0;
   function stopTT() { if (ttT) { clearTimeout(ttT); ttT = 0; } if (root) root.querySelectorAll('.ld-pan.tt').forEach((e) => e.classList.remove('tt')); }
   function startTT() {
-    stopTT(); const G = g(); if (!G || !root || view !== 'game' || !ST.set.tmr || G.phase === 'over' || cur().bot) return;
+    stopTT(); const G = g(); if (!G || !root || view !== 'game' || !(ST.set.tmr || G.net) || G.phase === 'over' || cur().bot || cur().net) return;
     const ms = kindOf(G) === 'timed' ? 12000 : TURN_MS;
     const pan = root.querySelector(`.ld-pan[data-seat="${cur().c}"]`);
     if (pan) { pan.style.setProperty('--tt', ms + 'ms'); void pan.offsetWidth; pan.classList.add('tt'); }
@@ -538,7 +538,7 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
     if (die && slot) {
       const r = slot.getBoundingClientRect(), rr = (die.offsetParent || root).getBoundingClientRect();
       die.style.left = (r.left - rr.left + r.width / 2) + 'px'; die.style.top = (r.top - rr.top + r.height / 2) + 'px';
-      die.classList.toggle('wait', G.phase === 'roll' && !cur().bot); const rb = root.querySelector('#lrRoll'); if (rb) rb.classList.toggle('on', G.phase === 'roll' && !cur().bot);
+      die.classList.toggle('wait', G.phase === 'roll' && !cur().bot && !cur().net); const rb = root.querySelector('#lrRoll'); if (rb) rb.classList.toggle('on', G.phase === 'roll' && !cur().bot && !cur().net);
       die.style.setProperty('--c', HEX[cur().c][1]);
     }
   }
@@ -586,6 +586,7 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
     if (!root) return;
     clearT(); paintTheme(); const sh = document.getElementById('ldSheet'); if (sh) sh.remove();
     if (view === 'game' && g()) {
+      if (g().net) netReplay(g());
       root.innerHTML = shell(gameHtml());
       layout(); refreshPanels(); say(g().msg || '');
       showDie(g().dice || 1);
@@ -608,7 +609,7 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
     if (!root || view !== 'game' || !g()) return;
     const keep = g(); paintTheme();
     root.querySelector('.ld-main').innerHTML = gameHtml(); layout(); refreshPanels(); say(keep.msg || ''); showDie(keep.dice || 1); hookAvatar();
-    if (keep.phase === 'move' && !cur().bot) marks(legal(keep, cur().c, keep.dice));
+    if (keep.phase === 'move' && !cur().bot && !cur().net) marks(legal(keep, cur().c, keep.dice));
     if (ttT) { const t = ttT; stopTT(); clearTimeout(t); startTT(); }
   }
   function hookAvatar() {
@@ -640,7 +641,7 @@ ${row(bot)}<div class="ld-msg" id="ldMsg"></div>
     return `<div class="lr-logo"><img class="cr" src="${PH('lr_crown')}" alt=""><img class="d1" src="${PH('lr_ldice')}" alt=""><img class="d2" src="${PH('lr_rdice')}" alt=""><h1 data-t="टिटवी लुडो">टिटवी <span>लुडो</span></h1><em>भव्य गेमिंग अनुभव!</em></div>
 <button class="lr-ban" onclick="LD.tab('tour')"><img class="l" src="${PH('lr_cup')}" alt=""><img class="r" src="${PH('lr_pawns')}" alt=""><span><b>✦ महासंग्राम ✦</b><small>रोज खेळा, बक्षिसे जिंका!</small></span><em>टूर्नामेंट सुरू आहे!</em></button>
 ${resumeB}
-<div class="lr-tiles">${tile('online', 'lr_online', 'ऑनलाइन खेळा', 'दूरचे खेळाडू', 'लवकरच', 'bl')}${tile('room', 'lr_friends', 'मित्रांसोबत', 'प्रायव्हेट रूम', 'लवकरच', 'rd')}${tile('bot', 'lr_robot', 'संगणकासोबत', 'संगणक खेळ', 'ऑफलाइन खेळा', 'gr')}${tile('pass', 'lr_phone', 'पास अँड प्ले', 'स्थानिक खेळ', 'एकाच फोनवर', 'or')}</div>
+<div class="lr-tiles">${tile('online', 'lr_online', 'कोड टाका', 'मित्राची खोली', 'ऑनलाइन', 'bl')}${tile('room', 'lr_friends', 'मित्रांसोबत', 'खोली बनवा', 'ऑनलाइन', 'rd')}${tile('bot', 'lr_robot', 'संगणकासोबत', 'संगणक खेळ', 'ऑफलाइन खेळा', 'gr')}${tile('pass', 'lr_phone', 'पास अँड प्ले', 'स्थानिक खेळ', 'एकाच फोनवर', 'or')}</div>
 <div class="lr-pills">${pill("LD.tab('tour')", 'lr_tour', 'टूर्नामेंट')}${pill('LD.wheel()', 'lr_wheel', 'फिरवा आणि जिंका', 'pu')}${pill('LD.rules()', 'lr_book', 'सोपे नियम')}</div>
 <button class="lr-free${ST.prof.free === today() ? ' got' : ''}" onclick="LD.free()">${`<img src="${PH('lr_chest')}" alt="">`}<b>मोफत कॉइन्स</b></button>`;
   }
@@ -875,11 +876,12 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     if (kindOf(G) === 'timed' && (G.left ?? TIMED_MS) <= 0) { finish('time'); return; }
     G.phase = 'roll'; G.dice = null; refreshPanels(); marks([]);
     const pl = cur();
-    if (pl.bot) { say(`${of(pl)} पाळी…`); later(() => doRoll(), 600); }
+    if (pl.net) { say(`${of(pl)} पाळी…`); later(netPump, 60); netIdle(); }
+    else if (pl.bot) { say(`${of(pl)} पाळी…`); later(() => doRoll(), 600); }
     else {
       say(solo() ? 'तुमची पाळी — फासा टॅप करा 🎲' : `<b style="color:${HEX[pl.c][0]}">${esc(pl.name)}</b> — तुमची पाळी, फासा टॅप करा 🎲`);
       if (!quiet) { banner(solo() ? 'तुमची पाळी!' : `${esc(pl.name)}ची पाळी!`, HEX[pl.c][1]); SND.turn(); }
-      startTT();
+      startTT(); if (G.net) later(netPump, 60);
     }
     save();
   }
@@ -893,10 +895,10 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     let i = f.b.length - 1; if (stuck && f.miss >= 4) { const k = f.b.indexOf(6); if (k >= 0) i = k; else { f.miss = 0; return 6; } }
     const d = f.b.splice(i, 1)[0]; f.miss = stuck && d !== 6 ? f.miss + 1 : 0; return d;
   }
-  function doRoll() {
+  function doRoll(fd) {
     const G = g(); if (!G || G.phase !== 'roll') return;
     stopTT(); G.phase = 'busy'; refreshPanels();
-    const d = fairDie(G, cur().c);
+    const d = fd || fairDie(G, cur().c); if (G.net && !fd) netPush('r' + d);
     SND.roll(); showDie(0, true);
     later(() => { showDie(d); G.dice = d; afterRoll(d); }, 620);
   }
@@ -913,16 +915,17 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
       later(() => { if (d === 6) turnStart(true); else nextTurn(); }, 750); return;
     }
     G.phase = 'move'; save();
+    if (pl.net) { marks([]); say(`फासा: ${MR(d)}`); later(netPump, 60); netIdle(); return; }
     if (pl.bot) { marks([]); later(() => doMove(botPick(G, pl.c, d, mv, G.lvl)), 440); return; }
     marks(mv);
     const same = mv.every((i) => G.pw[pl.c][i] === G.pw[pl.c][mv[0]]);
     if (ST.set.auto && (mv.length === 1 || (same && G.pw[pl.c][mv[0]] === -1))) { say(d === 6 ? 'सहा! 🎉' : `फासा: ${MR(d)}`); later(() => doMove(mv[0]), 420); }
     else { say(d === 6 ? 'सहा! 🎉 चमकणारी सोंगटी निवडा' : `फासा: ${MR(d)} — चमकणारी सोंगटी निवडा`); startTT(); }
   }
-  function doMove(i) {
+  function doMove(i, far) {
     const G = g(); if (!G || G.phase !== 'move') return;
     const pl = cur(), c = pl.c, d = G.dice, from = G.pw[c][i];
-    if (!legal(G, c, d).includes(i)) return;
+    if (!legal(G, c, d).includes(i)) return; if (G.net && !far) netPush('m' + i);
     stopTT(); G.phase = 'busy'; marks([]);
     const path = from === -1 ? [0] : Array.from({ length: d }, (_, k) => from + k + 1);
     const el = pawnEl(c, i);
@@ -1002,6 +1005,62 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     save(); refreshPanels();
     later(() => { SND.win(); view = 'result'; render(); }, why === 'time' ? 1100 : 1300);
   }
+  // ---------- मित्रांसोबत ऑनलाइन: प्रत्येकाचा फासा व चाल एका यादीत; सगळ्या फोनवर तीच यादी खेळली जाते ----------
+  let NET = { code: '', log: '', off: null, d: null };
+  const netX = () => window.TitviCloud && window.TitviCloud.callsReady && window.TitviCloud.x();
+  const netRef = (c) => { const x = netX(); return x.F.doc(x.db, 'gameRooms', c); }, evs = () => NET.log.match(/../g) || [];
+  function netPush(ev) { const G = g(); NET.log += ev; G.pos = evs().length; G.nlog = NET.log; const x = netX(); if (x) x.F.setDoc(netRef(G.net), { log: NET.log }, { merge: true }).catch(() => toast('नेट कमी आहे — चाल पोहोचली नाही')); }
+  function netPump() {
+    const G = g(); if (!G || !G.net || !root || view !== 'game' || G.phase === 'over') return; const e = evs(); if ((G.pos || 0) >= e.length) return;
+    if (e.length - G.pos > 8) { render(); return; } const ev = e[G.pos], v = +ev[1];
+    if (G.phase === 'roll' && ev[0] === 'r') { G.pos++; doRoll(v); } else if (G.phase === 'move' && ev[0] === 'm') { G.pos++; if (legal(G, cur().c, G.dice).includes(v)) doMove(v, 1); else render(); } else if (G.phase !== 'busy') G.pos++;
+  }
+  // मित्राचं नेट गेलं तर डाव अडकू नये: थोड्या वेळाने त्याची चाल दुसरा फोन खेळतो
+  function netIdle() { const G = g(), p = G.pos || 0, t = G.turn, k = G.players.filter((q) => q.net && q !== cur()).filter((q) => G.players.indexOf(q) < G.players.findIndex((z) => z.me)).length; later(() => { const H = g(); if (H !== G || (G.pos || 0) !== p || G.turn !== t || evs().length > p) return; toast(cur().name + ' यांचं नेट गेलं — त्यांची चाल आपोआप'); if (G.phase === 'roll') doRoll(); else if (G.phase === 'move') { const mv = legal(G, cur().c, G.dice); if (mv.length) doMove(botPick(G, cur().c, G.dice, mv, 'mid')); } }, 40000 + k * 9000); }
+  function netReplay(G) { // यादीवरून पट पुन्हा मांडणं
+    if (NET.code !== G.net) netSub(G.net, G.nlog || ''); const B = board(G.N), next = () => { G.sixes = 0; let n = 0; do { G.turn = (G.turn + 1) % G.players.length; n++; } while (G.rank.includes(cur().c) && n < 8); G.phase = 'roll'; G.dice = null; };
+    G.players.forEach((p) => { G.pw[p.c] = [-1, -1, -1, -1]; }); Object.assign(G, { turn: G.first, dice: null, sixes: 0, phase: 'roll', rank: [], caps: {}, sixCount: {} }); let over = false; const e = evs();
+    for (const ev of e) {
+      if (over) break; const c = cur().c, v = +ev[1];
+      if (ev[0] === 'r' && G.phase === 'roll') { if (v === 6) { G.sixes++; G.sixCount[c] = (G.sixCount[c] || 0) + 1; } else G.sixes = 0; if (G.sixes === 3) { next(); continue; } if (!legal(G, c, v).length) { if (v !== 6) next(); continue; } G.dice = v; G.phase = 'move'; }
+      else if (ev[0] === 'm' && G.phase === 'move' && legal(G, c, G.dice).includes(v)) {
+        const p = G.pw[c][v] = G.pw[c][v] === -1 ? 0 : G.pw[c][v] + G.dice, vic = victims(G, c, p); let ex = G.dice === 6 || vic.length > 0; vic.forEach(([o, j]) => { G.pw[o][j] = -1; }); if (vic.length) G.caps[c] = (G.caps[c] || 0) + vic.length;
+        if (p === B.FINP) { ex = true; if (done(G, c) && !G.rank.includes(c)) { G.rank.push(c); ex = false; } } if (G.players.length - G.rank.length <= 1) { over = true; break; } if (ex && !done(G, c)) { G.phase = 'roll'; G.dice = null; } else next();
+      }
+    }
+    G.pos = e.length; if (over) later(() => finish(), 400);
+  }
+  function netSub(code, log) {
+    if (NET.off) NET.off(); NET = { code, log: log || '', off: null, d: null }; const x = netX(); if (!x) { toast('इंटरनेट जोडत आहे…'); return; }
+    NET.off = x.F.onSnapshot(netRef(code), (s) => {
+      if (NET.code !== code) return; const d = s.exists() ? s.data() : null, G = g(); if (!d) { if (document.getElementById('ldRoom')) { LD.closeSheet(); toast('ही खोली बंद झाली'); } return; } NET.d = d;
+      if (d.status === 'waiting') { if (document.getElementById('ldRoom') || !(G && G.net === code)) roomSheet(); return; }
+      const lg = typeof d.log === 'string' && /^(r[1-6]|m[0-3])*$/.test(d.log) ? d.log : NET.log;
+      if (!(G && G.net === code)) { NET.log = lg; netBegin(d); return; } if (NET.log.startsWith(lg)) return; const okk = lg.startsWith(NET.log); NET.log = lg; G.nlog = lg; save(); if (view !== 'game' || !root) return; if (okk) netPump(); else render();
+    }, () => toast('खोली उघडता आली नाही'));
+  }
+  function netBegin(d) {
+    const x = netX(), pl = d.players.slice(0, 4), n = pl.length, N = boardFor(n), cols = seatsFor(n, 'b'), ord = board(N).cols;
+    const players = pl.map((p, i) => ({ c: cols[i], name: p.u === x.me ? myName() : x.cname(p.n), me: p.u === x.me, bot: false, net: p.u !== x.me })).sort((a, z) => ord.indexOf(a.c) - ord.indexOf(z.c)); if (!players.some((p) => p.me)) return;
+    const pw = {}; players.forEach((p) => { pw[p.c] = [-1, -1, -1, -1]; }); const first = Math.min(n - 1, Math.max(0, d.first | 0));
+    ST.game = { N, h: 1, players, pw, kind: 'classic', turn: first, first, dice: null, sixes: 0, phase: 'roll', rank: [], lvl: 'mid', msg: '', t0: Date.now(), caps: {}, sixCount: {}, net: NET.code, nlog: NET.log, pos: 0 }; save(); if (!root) return; LD.closeSheet(); ac(); view = 'game'; render();
+  }
+  function roomSheet() {
+    const d = NET.d, x = netX(); if (!d || !x || !root) return; const host = d.host === x.me, full = d.players.length >= d.max;
+    sheet(`<div id="ldRoom"><div class="ld-rh">मित्रांची खोली</div><div class="ld-code"><small>हा कोड मित्रांना पाठवा</small><b>${esc(NET.code)}</b></div><div class="ld-rpl">${d.players.map((p) => `<span>🎲 ${esc(p.u === x.me ? myName() : x.cname(p.n))}</span>`).join('')}${full ? '' : `<span class="w">अजून ${MR(d.max - d.players.length)} जणांची जागा…</span>`}</div>
+<button class="ld-cb pu" onclick="LD.roomShare()">${I('mu/b_share', 30)}<span>कोड पाठवा</span></button>${host ? (d.players.length > 1 ? `<button class="ld-cb gr" onclick="LD.roomStart()">${I('mu/b_play', 30)}<span>खेळ सुरू करा</span></button>` : '<p class="ld-dsub">मित्र आला की इथे "सुरू करा" बटण दिसेल</p>') : '<p class="ld-dsub">खोली बनवणाऱ्याने सुरू केलं की खेळ उघडेल</p>'}<button class="ld-cb or" onclick="LD.roomLeave()">${I('nw/b_close', 26)}<span>बाहेर पडा</span></button></div>`);
+  }
+  const netLogin = () => { if (netX()) return true; toast('आधी लॉगिन करा, मग मित्रांसोबत खेळता येईल'); LD.close(); window.openTab && window.openTab('chats'); window.TitviCloud && window.TitviCloud.friend(); return false; };
+  LD.roomNew = async (max) => { if (!netLogin()) return; const x = netX(), A = 'ABCDEFGHJKMNPQRSTUVWXYZ', code = Array.from({ length: 5 }, () => A[rnd(A.length)]).join(''); try { await x.F.setDoc(netRef(code), { host: x.me, uids: [x.me], players: [{ u: x.me, n: myName() }], max, status: 'waiting', log: '', at: Date.now(), g: 'ludo2' }); netSub(code, ''); } catch (e) { toast('खोली बनवता आली नाही. इंटरनेट पाहा.'); } };
+  LD.roomJoin = async () => {
+    if (!netLogin()) return; const code = String((document.getElementById('ldCode') || {}).value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (code.length !== 5) { toast('५ अक्षरी कोड टाका'); return; } const x = netX();
+    try { const s = await x.F.getDoc(netRef(code)), d = s.exists() ? s.data() : null; if (!d || d.g !== 'ludo2') { toast('असा कोड सापडला नाही'); return; } if (!d.uids.includes(x.me)) { if (d.status !== 'waiting') { toast('हा खेळ आधीच सुरू झाला'); return; } if (d.players.length >= d.max) { toast('खोली भरली आहे'); return; } await x.F.setDoc(netRef(code), { uids: [...d.uids, x.me], players: [...d.players, { u: x.me, n: myName() }] }, { merge: true }); } netSub(code, ''); } catch (e) { toast('खोलीत जाता आलं नाही. इंटरनेट पाहा.'); }
+  };
+  LD.roomStart = () => { const x = netX(); x && x.F.setDoc(netRef(NET.code), { status: 'play', first: rnd(NET.d.players.length), log: '' }, { merge: true }).catch(() => toast('सुरू झालं नाही')); };
+  LD.roomLeave = () => { const x = netX(), d = NET.d; if (x && d && d.status === 'waiting') { if (d.host === x.me) x.F.deleteDoc(netRef(NET.code)).catch(() => {}); else x.F.setDoc(netRef(NET.code), { uids: d.uids.filter((u) => u !== x.me), players: d.players.filter((p) => p.u !== x.me) }, { merge: true }).catch(() => {}); } if (NET.off) NET.off(); NET = { code: '', log: '', off: null, d: null }; LD.closeSheet(); };
+  LD.roomShare = () => { const t = `🎲 टिटवी लुडो खेळूया!\nकोड: ${NET.code}\nटिटवी → गेम्स → लुडो → कोड टाका`, l = ((window.titviChatList && window.titviChatList()) || []).filter((c) => /^[ng]2~/.test(c.id)); if (!l.length) { try { navigator.clipboard.writeText(t); toast('कोड कॉपी झाला'); } catch (e) {} return; }
+    sheet(`<div class="ld-rh">कोणाला पाठवायचा?</div>${l.slice(0, 30).map((c) => `<button class="ld-cb bl" onclick="LD.roomSend('${c.id}')"><span>${esc(c.name)}</span></button>`).join('')}`); LD._rt = t; };
+  LD.roomSend = (id) => { window.titviSendToChat(id, LD._rt); toast('कोड पाठवला ✓'); roomSheet(); };
   function nextTurn() {
     const G = g(); if (!G || G.phase === 'over') return;
     G.sixes = 0;
@@ -1040,8 +1099,8 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     save(); rerenderSetup();
   };
   LD.mode = (m) => {
-    if (m === 'online') { toast('ऑनलाइन खेळ सर्व्हर जोडल्यावर सुरू होईल — तोपर्यंत संगणकासोबत किंवा एकाच फोनवर खेळा'); return; }
-    if (m === 'room') { toast('मित्रांची खोली लवकरच — कोड पाठवून मित्रांना बोलवता येईल'); return; }
+    if (m === 'online') { sheet(`<div class="ld-rh">कोड टाका</div><input id="ldCode" class="ld-cin" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="ABCDE" /><button class="ld-cb gr" onclick="LD.roomJoin()">${I('mu/b_play', 30)}<span>खेळात सामील व्हा</span></button>`); return; }
+    if (m === 'room') { sheet(`<div class="ld-rh">किती जण खेळणार?</div>${[2, 3, 4].map((n) => `<button class="ld-cb ${['', '', 'gr', 'bl', 'pu'][n]}" onclick="LD.roomNew(${n})">${I('b_dice', 30)}<span>${MR(n)} मित्र</span></button>`).join('')}`); return; }
     const s = ST.set; sMode = m === 'bot' ? 'bot' : 'pass'; sMore = false; if (m === 'bot') s.h = 1; else { if (s.n < 2) s.n = 2; s.h = s.n; }
     save(); view = 'setup'; render(); const sc = root.querySelector('.ld-setup'); if (sc) sc.scrollTop = 0;
   };
@@ -1052,10 +1111,10 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
   LD.quick = (n) => { const s = ST.set; s.n = n; s.h = sMode === 'bot' ? 1 : n; if (!board(boardFor(n)).cols.includes(s.me)) s.me = 'b'; save(); LD.start(); };
   LD.start = () => { ac(); newGame(); view = 'game'; render(); later(() => turnStart(), 60); };
   LD.cont = () => { ac(); view = 'game'; render(); };
-  LD.again = () => { ac(); newGame(); view = 'game'; render(); later(() => turnStart(), 60); };
-  LD.home = () => { ST.game = null; save(); view = 'lobby'; tab = 'home'; render(); };
-  LD.roll = (c) => { const G = g(); if (!G || view !== 'game') return; if (G.phase !== 'roll' || cur().bot || (c && c !== cur().c)) return; ac(); doRoll(); };
-  LD.pick = (c, i) => { const G = g(); if (!G || G.phase !== 'move' || cur().bot || cur().c !== c) return; if (!legal(G, c, G.dice).includes(i)) return; doMove(i); };
+  LD.again = () => { if (g() && g().net) { LD.home(); LD.mode('room'); return; } ac(); newGame(); view = 'game'; render(); later(() => turnStart(), 60); };
+  LD.home = () => { if (g() && g().net && NET.off) { NET.off(); NET = { code: '', log: '', off: null, d: null }; } ST.game = null; save(); view = 'lobby'; tab = 'home'; render(); };
+  LD.roll = (c) => { const G = g(); if (!G || view !== 'game') return; if (G.phase !== 'roll' || cur().bot || cur().net || (c && c !== cur().c)) return; ac(); doRoll(); };
+  LD.pick = (c, i) => { const G = g(); if (!G || G.phase !== 'move' || cur().bot || cur().net || cur().c !== c) return; if (!legal(G, c, G.dice).includes(i)) return; doMove(i); };
   LD.react = (e) => { const G = g(); if (!G || view !== 'game') return; const me = solo() ? G.players.find((p) => p.me) : cur(); if (me) bubble(me.c, e); tone(880, 0.06, 'triangle', 0.06); };
   LD.sound = () => { ST.set.sound = !ST.set.sound; save(); const im = root && root.querySelector('.ld-top .bl img'); if (im) im.style.cssText += ST.set.sound ? ';opacity:1;filter:none' : ';opacity:.35;filter:grayscale(1)'; toast(ST.set.sound ? 'आवाज चालू' : 'आवाज बंद'); };
   LD.menu = (keep) => {

@@ -7,7 +7,7 @@ permissions:
 jobs:
   t:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +26,7 @@ jobs:
           echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"auth":{"port":9099},"firestore":{"port":8080},"ui":{"enabled":false},"singleProjectMode":false}}' > firebase.json
           for v in new old; do
             [ $v = old ] && cp tools/firebase/rules-18dec.txt firestore.rules
-            timeout 480 npx firebase emulators:exec --project titvi-54b53 --only auth,firestore "node tools/firebase/test.mjs $v" 2>&1 | tee fbout/$v.log || true
+            timeout 900 npx firebase emulators:exec --project titvi-54b53 --only auth,firestore "node tools/firebase/test.mjs $v; node tools/firebase/test2.mjs $v; node tools/firebase/test3.mjs $v" 2>&1 | tee fbout/$v.log || true
           done
       - name: Save results
         if: always()

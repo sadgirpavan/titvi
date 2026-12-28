@@ -49,6 +49,7 @@
     if (!m) return '';
     if (m.type === 'image') return '📷 फोटो';
     if (m.type === 'file') return '📄 ' + (m.name || 'फाइल');
+    if (m.type === 'voice') return '🎤 आवाजाचा मेसेज';
     if (m.type === 'location') return '📍 लोकेशन';
     if (m.type === 'contact') return '👤 ' + (m.name || 'संपर्क');
     return m.text || '';
@@ -220,7 +221,8 @@
   // ---------- मेसेजमध्ये दाखवणे ----------
   window.titviMsgMedia = (m) => {
     if (!m || !m.type) return '';
-    if ((m.type === 'image' || m.type === 'file') && !m.mediaId) return `<div class="cd-dl">${m.lost ? 'ही फाइल आता सर्व्हरवर नाही' : (m.type === 'image' ? 'फोटो येतोय…' : esc(m.name) + ' येतेय…')}</div>`;
+    if ((m.type === 'image' || m.type === 'file' || m.type === 'voice') && !m.mediaId) return `<div class="cd-dl">${m.lost ? 'ही फाइल आता सर्व्हरवर नाही' : (m.type === 'image' ? 'फोटो येतोय…' : m.type === 'voice' ? 'आवाज येतोय…' : esc(m.name) + ' येतेय…')}</div>`;
+    if (m.type === 'voice') return `<div class="cd-aud" onclick="event.stopPropagation()"><audio controls preload="metadata" data-maud="${esc(m.mediaId)}"></audio><small>🎤 ${Math.floor((m.dur || 0) / 60)}:${String((m.dur || 0) % 60).padStart(2, '0')}</small></div>`;
     if (m.type === 'image') return `<img class="msg-photo" data-media="${esc(m.mediaId)}" alt="फोटो" onclick="event.stopPropagation();window.openMediaFull('${esc(m.mediaId)}')" />`;
     if (m.type === 'file') return `
       <a class="msg-file" data-media-link="${esc(m.mediaId)}" data-name="${esc(m.name)}" onclick="event.stopPropagation()" href="#">
@@ -256,6 +258,7 @@
         }, { once: true });
       } else img.alt = 'फोटो सापडला नाही';
     });
+    root.querySelectorAll('audio[data-maud]:not([src])').forEach(async (a) => { const u = await url(a.dataset.maud); if (u && !a.src) a.src = u; });
     root.querySelectorAll('a[data-media-link]:not([data-ready])').forEach(async (a) => {
       a.dataset.ready = '1';
       const u = await url(a.dataset.mediaLink);

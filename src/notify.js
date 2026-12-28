@@ -72,8 +72,9 @@
     take('call', () => window.titviCallNotifs && window.titviCallNotifs());
     take('group', () => window.titviGroupNotifs && window.titviGroupNotifs());
     take('status', () => window.titviStatusNotifs && window.titviStatusNotifs());
-    take('post', () => window.PS && PS.notifItems && PS.notifItems());
-    take('channel', () => window.VD && VD.notifItems && VD.notifItems());
+    const real = window.TitviCloud && window.TitviCloud.logged(); // लॉगिननंतर नमुना पोस्ट/चॅनलच्या सूचना नकोत
+    if (!real) take('post', () => window.PS && PS.notifItems && PS.notifItems());
+    if (!real) take('channel', () => window.VD && VD.notifItems && VD.notifItems());
     take('news', () => [newsItem()].filter(Boolean));
     // नाव असलेल्या सूचनांना चॅटमधला फोटो
     let ppl = [];

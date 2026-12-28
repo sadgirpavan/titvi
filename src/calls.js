@@ -1,5 +1,5 @@
 // टिटवी कॉल्स — इतिहास, आवडते, कीपॅड (फोनचा SIM कॉल), कॅमेरा-तपासणी, ठरवलेले कॉल व निमंत्रण, आठवण, नोट्स,
-// स्वतःचे रिंगटोन, शांत वेळ, आठवड्याचा हिशोब. इंटरनेट (टिटवी) कॉल सर्व्हर जोडल्यावर जातील — तोपर्यंत हे प्रामाणिकपणे सांगतो.
+// स्वतःचे रिंगटोन, शांत वेळ, आठवड्याचा हिशोब. खरे इंटरनेट कॉल cloud-more.js (TitviRTC) मधून जातात.
 (function () {
   const KEY = 'titvi_calls_v2', OLD = 'titvi_calls_v1';
   const MIN = 6e4, HR = 36e5, DAY = 864e5;
@@ -46,20 +46,21 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { toast('फोनमध्ये जागा कमी आहे — कॉलची माहिती जतन झाली नाही'); return false; } };
   if (!localStorage.getItem(KEY)) save();
 
+  const REAL = () => !!(window.TitviCloud && window.TitviCloud.logged());
   let view = 'home', filter = 'all', q = '', searching = false, sheet = null, call = null, lobby = null, keypad = '';
 
   // ---------- लोक ----------
   function people() {
-    const l = (window.titviChatList && window.titviChatList()) || [];
+    const l = ((window.titviChatList && window.titviChatList()) || []).filter((c) => !c.group);
     const out = l.map((c) => ({ name: c.name, av: c.avatar || '', chat: c.id }));
-    ['आई', 'बाबा'].forEach((n) => { if (!out.some((p) => p.name === n)) out.push({ name: n, av: '', chat: '' }); });
+    (REAL() ? [] : ['आई', 'बाबा']).forEach((n) => { if (!out.some((p) => p.name === n)) out.push({ name: n, av: '', chat: '' }); });
     D.log.forEach((c) => { if (c.kind !== 'group' && !out.some((p) => p.name === c.name)) out.push({ name: c.name, av: '', chat: '' }); });
     return out;
   }
   const person = (name) => people().find((p) => p.name === name) || { name, av: '', chat: '' };
   function avatar(name, size, cls = '') {
     const p = person(name), s = size || 44;
-    if (p.av && /\.(png|jpe?g|webp)$/i.test(p.av)) return `<span class="tc-av ${cls}" style="width:${s}px;height:${s}px"><img src="${esc(p.av)}" alt="" /></span>`;
+    if (p.av && /\.(png|jpe?g|webp)$|^data:image\/jpeg;base64,/i.test(p.av)) return `<span class="tc-av ${cls}" style="width:${s}px;height:${s}px"><img src="${esc(p.av)}" alt="" /></span>`;
     const h = hue(name);
     return `<span data-notr class="tc-av ${cls}" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.42)}px;background:linear-gradient(135deg,hsl(${h},85%,68%),hsl(${(h + 40) % 360},75%,52%))">${esc(String(name).charAt(0))}</span>`;
   }
@@ -124,7 +125,7 @@
       <div class="tc-chips">${chips}</div>
       <div class="tc-list">${list || `<div class="tc-empty"><img src="${IC('phone')}" alt="" /><b>${q ? 'काही सापडलं नाही' : 'इथे अजून कॉल नाहीत'}</b></div>`}</div>
       ${statsHtml()}
-      <p class="tc-note">🔒 टिटवीचे इंटरनेट कॉल सर्व्हर जोडल्यावर जातील. तोपर्यंत कीपॅडवरून फोनचा (SIM) कॉल करता येतो.</p>
+      <p class="tc-note">${REAL() ? '🔐 टिटवी कॉल मोफत आणि सांकेतिक असतो. दोघांकडे इंटरनेट हवं.' : 'खरे कॉल करायला चॅट पानावरून लॉगिन करा. तोपर्यंत कीपॅडवरून फोनचा (SIM) कॉल करता येतो.'}</p>
     </div>`;
   }
   function statsHtml() {
@@ -174,25 +175,28 @@
     const ctl = (ic, t, fn, cls = '') => `<button class="tc-ctl ${cls}" onclick="${fn}"><img src="${IC(ic)}" alt="" /><span>${t}</span></button>`;
     const ph = c.members ? '' : D.phone[c.name];
     return `<div class="tc-call${vid ? ' vid' : ''}" id="tcCall">
-      ${vid ? '<video id="tcSelf" class="tc-self" playsinline muted autoplay></video>' : ''}
+      ${vid && c.real ? '<video id="tcFar" class="tc-far" playsinline muted autoplay></video>' : ''}${vid ? `<video id="tcSelf" class="tc-self${c.real && c.phase === 'live' ? ' pip' : ''}" playsinline muted autoplay></video>` : ''}
       <div class="tc-ctop"><span>🔒 टिटवी ${vid ? 'व्हिडिओ' : 'आवाज'} कॉल${members.length > 1 ? ' • ग्रुप' : ''}</span></div>
       <div class="tc-cmid">
         <div class="tc-pulse${c.phase === 'dial' ? ' go' : ''}">${members.length > 1 ? groupAv(members, 128) : avatar(c.name, 128)}</div>
         <h3>${esc(members.length > 1 ? c.title || 'ग्रुप कॉल' : c.name)}</h3>
-        <p id="tcStatus">${c.phase === 'dial' ? 'जोडत आहे<i class="tc-dots"><b>.</b><b>.</b><b>.</b></i>' : 'इंटरनेट कॉल अजून जात नाही'}</p>
+        <p id="tcStatus">${c.real ? realTxt(c) : c.phase === 'dial' ? 'जोडत आहे<i class="tc-dots"><b>.</b><b>.</b><b>.</b></i>' : 'हा कॉल जाऊ शकत नाही'}</p>
         ${members.length > 1 ? `<small class="tc-mem">${esc(members.join(', '))}</small>` : ''}
       </div>
-      ${c.phase === 'noserver' ? `<div class="tc-nos"><b>टिटवीचा सर्व्हर अजून जोडलेला नाही</b><p>इंटरनेटवरून टिटवी कॉल सर्व्हर (Firebase) जोडल्यावर लगेच चालू होतील. तोपर्यंत:</p>
+      ${c.phase === 'noserver' ? `<div class="tc-nos"><b>${c.members ? 'ग्रुप कॉल अजून जात नाही' : 'यांना टिटवी कॉल जाऊ शकत नाही'}</b><p>${c.members ? 'सध्या एका वेळी एकाच मित्राला कॉल करता येतो.' : REAL() ? 'यांना आधी चॅटमध्ये मित्र म्हणून जोडा.' : 'लॉगिन करून मित्र जोडा, मग खरा कॉल जाईल.'} तोपर्यंत:</p>
         <div class="tc-nbtns">${members.length === 1 ? `<button onclick="TC.sim('${esc(c.name)}')"><img src="${IC('sim')}" alt="" />${ph ? 'फोनने (SIM) कॉल' : 'नंबर जोडून फोन कॉल'}</button>` : ''}
         <button onclick="TC.end();TC.msg('${esc(members[0])}')"><img src="${IC('rl/rl_chat')}" alt="" />मेसेज करा</button>
         <button onclick="TC.end();TC.remSheet('${esc(members[0])}')"><img src="${IC('alarm')}" alt="" />नंतर आठवण</button></div></div>` : ''}
       <div class="tc-ctls">
         ${ctl(c.mute ? 'micoff' : 'mic', c.mute ? 'आवाज बंद' : 'माइक', 'TC.mute()', c.mute ? 'on' : '')}
-        ${ctl('speaker', c.spk ? 'स्पीकर चालू' : 'स्पीकर', 'TC.spk()', c.spk ? 'on' : '')}
-        ${vid ? ctl(c.camOff ? 'camoff' : 'video', c.camOff ? 'कॅमेरा बंद' : 'कॅमेरा', 'TC.cam()', c.camOff ? 'on' : '') + ctl('flip', 'फिरवा', 'TC.flip()') : ctl('keypad', 'कीपॅड', "TC.end();TC.go('keypad')")}
+        ${c.real ? '' : ctl('speaker', c.spk ? 'स्पीकर चालू' : 'स्पीकर', 'TC.spk()', c.spk ? 'on' : '')}
+        ${vid ? ctl(c.camOff ? 'camoff' : 'video', c.camOff ? 'कॅमेरा बंद' : 'कॅमेरा', 'TC.cam()', c.camOff ? 'on' : '') + ctl('flip', 'फिरवा', 'TC.flip()') : c.real ? '' : ctl('keypad', 'कीपॅड', "TC.end();TC.go('keypad')")}
         ${ctl('end', 'संपवा', 'TC.end()', 'end')}
       </div></div>`;
   }
+  const mmss = (t) => { const s = Math.max(0, Math.floor((Date.now() - t) / 1000)); return MR(Math.floor(s / 60)) + ':' + MR(String(s % 60).padStart(2, '0')); };
+  const realTxt = (c) => (c.phase === 'live' ? mmss(c.live) : c.phase === 'weak' ? 'नेट कमी आहे, पुन्हा जोडत आहे…' : c.phase === 'conn' ? 'जोडत आहे…' : c.ringing ? 'रिंग जात आहे…' : 'जोडत आहे…');
+  setInterval(() => { if (call && call.real) { const e = document.getElementById('tcStatus'); if (e) e.textContent = realTxt(call); } }, 1000);
   async function camOn(el, facing) {
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing || 'user' }, audio: false });
@@ -300,7 +304,8 @@
     v.innerHTML = view === 'keypad' ? keypadHtml() : view === 'lobby' ? lobbyHtml() : view === 'call' && call ? `<div class="tc-full" id="tcWrap">${callHtml()}</div>` : homeHtml();
     if (sheet) openSheet(sheet);
     if (view === 'lobby') lobbyStart();
-    if (view === 'call' && call && call.kind === 'video' && !call.camOff) { const el = document.getElementById('tcSelf'); if (el) { stop(call.cam); camOn(el, call.facing).then((s) => { call && (call.cam = s); }); } }
+    if (view === 'call' && call && call.real) { const a = window.TitviRTC.active(), s = document.getElementById('tcSelf'), f = document.getElementById('tcFar'); if (a && s && a.local) { s.srcObject = a.local; s.style.transform = a.facing === 'user' ? '' : 'none'; } if (a && f && a.rv) f.srcObject = a.remote; document.getElementById('tcCall')?.classList.toggle('far', !!(a && a.rv && call.phase === 'live')); }
+    else if (view === 'call' && call && call.kind === 'video' && !call.camOff) { const el = document.getElementById('tcSelf'); if (el) { stop(call.cam); camOn(el, call.facing).then((s) => { call && (call.cam = s); }); } }
     if (searching) setTimeout(() => { const i = document.getElementById('tcQ'); if (i && document.activeElement !== i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 30);
     return true;
   }
@@ -326,7 +331,23 @@
     who: (id) => { const c = D.log.find((x) => x.id === id); if (!c) return; if (c.kind === 'group') { openSheet(`<h3 class="tc-sh">${U(c.name)}</h3><div class="tc-plist">${(c.members || []).map((m) => `<button class="tc-prow" onclick="TC.whoName('${esc(m)}')">${avatar(m, 40)}<b>${esc(m)}</b></button>`).join('')}</div><div class="tc-2"><button class="tc-cta" onclick="TC.close();TC.call('${esc(c.members[0])}','audio',${esc(JSON.stringify(c.members))},'${esc(c.name)}')"><img src="${IC('group')}" alt="" />पुन्हा ग्रुप कॉल</button></div>`); return; } openSheet(whoHtml(c.name)); },
     whoName: (n) => openSheet(whoHtml(n)),
     redo: (id) => { const c = D.log.find((x) => x.id === id); if (!c) return; if (c.kind === 'sim') TC.sim(c.name); else if (c.kind === 'group') TC.call(c.members[0], 'audio', c.members, c.name); else TC.call(c.name, c.kind); },
+    callChat: (rid, kind) => { // खरा कॉल
+      const n = window.titviChatName ? window.titviChatName(rid) : ''; if (!n) return;
+      const back = document.getElementById('chatMsgs') ? rid : ''; lobbyStop(); if (window.openTab) window.openTab('calls'); closeSheet();
+      call = { name: n, rid, kind: kind === 'video' ? 'video' : 'audio', real: 1, phase: 'dial', t0: Date.now(), back }; view = 'call'; render(); window.TitviRTC.start(rid, call.kind);
+    },
+    _rt: (r) => { if (!r) return; if (!r.out && (!call || call.id !== r.id)) { if (r.phase === 'in') return; document.getElementById('tcIn')?.remove(); if (window.openTab) window.openTab('calls'); call = { id: r.id, name: r.name, rid: r.rid, kind: r.kind, real: 1, t0: r.t0 }; view = 'call'; } if (!call || !call.real) return; call.phase = r.phase; call.live = r.live; call.ringing = r.ready; render(); },
+    _end: (r, why) => {
+      const nm = r.name || (window.titviChatName ? window.titviChatName(r.rid) : '') || 'मित्र', missed = !r.out && !r.live;
+      D.log.unshift({ id: 'r' + r.id, name: nm, kind: r.kind, dir: r.out ? 'out' : missed ? 'missed' : 'in', at: r.t0, dur: r.live ? Math.round((Date.now() - r.live) / 1000) : 0, failed: r.out && !r.live || undefined }); D.log = D.log.slice(0, 300); save(); if (why) toast('📞 ' + why);
+      const b = call && call.back; if (call && call.real) { call = null; view = 'home'; document.body.classList.remove('tc-full-on'); if (b) { window.openTab('chats'); window.openChatThread(b); } else if (document.getElementById('tcWrap')) render(); }
+    },
+    _miss: (id, name, kind, at) => { if (D.log.some((x) => x.id === 'r' + id)) return; D.log.unshift({ id: 'r' + id, name, kind: kind === 'video' ? 'video' : 'audio', dir: 'missed', at: at || Date.now(), dur: 0 }); save(); toast('📞 मिस्ड कॉल: ' + name); if (view === 'home' && document.getElementById('tcWrap')) render(); },
+    _ring: (name) => playRing(D.ring[name] || D.defRing),
+    _quiet: () => { const Q = D.quiet; if (!Q.on) return false; const n = new Date(), t = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); return Q.from <= Q.to ? t >= Q.from && t < Q.to : t >= Q.from || t < Q.to; },
+    _real: () => { if (D.real) return; D.real = 1; D.log = D.log.filter((x) => !/^k\d$/.test(x.id)); D.fav = D.fav.filter((n) => !['राहुल देशमुख', 'प्रिया पाटील', 'आई'].includes(n) || D.phone[n]); save(); },
     call: (name, kind, members, title) => {
+      const pr = person(name); if (REAL() && !(members && members.length > 1) && pr.chat && /^n2~/.test(pr.chat)) { if (D.block.includes(name)) { toast('हे ब्लॉक केलेले आहेत — आधी अनब्लॉक करा'); return; } if (!SERVER()) { toast('थोडं थांबा, अजून जोडत आहे'); return; } TC.callChat(pr.chat, kind); return; }
       if (D.block.includes(name)) { toast('हे ब्लॉक केलेले आहेत — आधी अनब्लॉक करा'); return; }
       closeSheet(); lobbyStop();
       call = { name, kind: kind === 'video' ? 'video' : 'audio', members: members && members.length > 1 ? members : null, title: title || '', phase: 'dial', t0: Date.now(), facing: 'user' };
@@ -334,17 +355,16 @@
       const me = call;
       setTimeout(() => {
         if (call !== me) return;
-        if (SERVER()) return; // सर्व्हर आल्यावर इथे खरा कॉल जोडला जाईल
         me.phase = 'noserver';
         D.log.unshift({ id: 'c' + Date.now(), name: me.members ? (me.title || 'ग्रुप कॉल') : me.name, kind: me.members ? 'group' : me.kind, dir: 'out', at: me.t0, dur: 0, failed: true, members: me.members || undefined });
         save(); render();
       }, 2600);
     },
-    end: () => { if (call) { stop(call.cam); call = null; } view = 'home'; render(); },
-    mute: () => { if (!call) return; call.mute = !call.mute; render(); },
+    end: () => { if (call && call.real) { if (window.TitviRTC.active()) window.TitviRTC.end(); else { call = null; view = 'home'; render(); } return; } if (call) { stop(call.cam); call = null; } view = 'home'; render(); },
+    mute: () => { if (!call) return; call.mute = !call.mute; if (call.real) window.TitviRTC.mute(call.mute); render(); },
     spk: () => { if (!call) return; call.spk = !call.spk; render(); },
-    cam: () => { if (!call) return; call.camOff = !call.camOff; if (call.camOff) { stop(call.cam); call.cam = null; } render(); },
-    flip: () => { if (!call) return; call.facing = call.facing === 'user' ? 'environment' : 'user'; render(); },
+    cam: () => { if (!call) return; call.camOff = !call.camOff; if (call.real) { window.TitviRTC.cam(call.camOff); render(); return; } if (call.camOff) { stop(call.cam); call.cam = null; } render(); },
+    flip: () => { if (!call) return; if (call.real) { window.TitviRTC.flip(); return; } call.facing = call.facing === 'user' ? 'environment' : 'user'; render(); },
     sim: (name) => {
       const ph = D.phone[name];
       if (!ph) { TC.phoneEdit(name, true); return; }
@@ -393,7 +413,7 @@
       openSheet(`<h3 class="tc-sh">कॉल्ससाठी शांत वेळ</h3><label class="tc-sw"><input type="checkbox" ${Q.on ? 'checked' : ''} onchange="TC.quiet('on',this.checked)" /><span></span>शांत वेळ चालू</label>
         <div class="tc-2"><label class="tc-t">पासून<input type="time" value="${Q.from}" onchange="TC.quiet('from',this.value)" /></label><label class="tc-t">पर्यंत<input type="time" value="${Q.to}" onchange="TC.quiet('to',this.value)" /></label></div>
         <button class="tc-srow" onclick="TC.ringSheet('')"><img src="${IC('bell')}" alt="" /><span><b>मुख्य रिंगटोन</b><small>${RINGS[D.defRing]}</small></span></button>
-        <p class="tc-note">या वेळेत येणारे टिटवी कॉल वाजणार नाहीत — ते मिस्ड कॉलमध्ये दिसतील. (इंटरनेट कॉल सर्व्हर जोडल्यावर)</p>`);
+        <p class="tc-note">या वेळेत येणारे टिटवी कॉल वाजणार नाहीत — ते मिस्ड कॉलमध्ये दिसतील.</p>`);
     },
     quiet: (k, v) => { D.quiet[k] = v; save(); const b = document.querySelector('#tcWrap .tc-head .tc-hb'); if (b) b.classList.toggle('on', !!D.quiet.on); },
     schedSheet: () => {
@@ -454,11 +474,11 @@
   window.tcHandleBack = () => {
     if (!document.getElementById('tcWrap')) return false;
     if (sheet) { closeSheet(); return true; }
-    if (view === 'call') { TC.end(); return true; }
+    if (view === 'call') { if (call && call.real && call.live && !confirm('कॉल संपवायचा?')) return true; TC.end(); return true; }
     if (view !== 'home') { TC.go('home'); return true; }
     if (searching) { searching = false; q = ''; render(); return true; }
     return false;
   };
-  window.tcOnTab = (t) => { if (t !== 'calls') { lobbyStop(); if (call) { stop(call.cam); call = null; } view = 'home'; sheet = null; document.body.classList.remove('tc-full-on'); } };
+  window.tcOnTab = (t) => { if (t !== 'calls') { lobbyStop(); if (call && call.real) window.TitviRTC.end(); if (call) { stop(call.cam); call = null; } view = 'home'; sheet = null; document.body.classList.remove('tc-full-on'); } };
   window.renderCallsModule = () => { if (view === 'call' && !call) view = 'home'; return render(); };
 })();
