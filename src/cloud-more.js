@@ -162,8 +162,8 @@
 
   // ==================== ३. स्टेटस ====================
   const SA = () => window.titviStatusApi, RX = ['❤️', '😍', '😂', '😮', '🙏', '🔥'], MAXS = 8 * 1048576; let stOff = null; const busyS = new Set();
-  const FIELDS = ['kind', 'bg', 'font', 'dark', 'tag', 'layers', 'strokes', 'img', 'filter', 'adj', 'flip', 'fit', 'frame', 'caption', 'once', 'blur', 'noReply', 'trim', 'dur', 'speed', 'volOrig', 'rate', 'voice', 'music', 'mediaId'];
-  const TXT = new Set(['text', 'q', 'opts', 'label', 'title', 'name', 'caption', 'unit', 'desc', 'city', 'tag', 'emo', 'rows', 'temp']);
+  const FIELDS = ['kind', 'bg', 'font', 'dark', 'tag', 'layers', 'strokes', 'img', 'filter', 'adj', 'flip', 'fit', 'frame', 'caption', 'once', 'blur', 'noReply', 'trim', 'dur', 'speed', 'volOrig', 'rate', 'voice', 'music', 'mediaId', 'fs', 'asp', 'ov', 'bc', 'bw', 'vo'];
+  const TXT = new Set(['text', 'q', 'opts', 'label', 'title', 'name', 'caption', 'unit', 'desc', 'city', 'tag', 'emo', 'rows', 'temp', 'text2', 'by']);
   const soft = (s) => String(s).slice(0, 1500).replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/['`]/g, '’').replace(/&/g, '＆').replace(/\\/g, '');
   function san(v, key, d) { // मित्राकडून आलेल्या स्टेटसमधलं काहीही थेट पानात जात नाही
     if (d > 7) return null; if (typeof v === 'number') return Number.isFinite(v) ? v : 0; if (typeof v === 'boolean' || v == null) return v ?? null;

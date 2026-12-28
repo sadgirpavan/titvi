@@ -110,20 +110,23 @@
   const S = { view: 'home', chip: 'all', q: '', sheet: null, ed: null, vw: null, share: null, stack: [] };
 
   // ---------- सामग्री रेंडर (एडिटर व व्ह्यूअर दोन्हीत) ----------
-  const FONTS = { bold: "'Mukta',sans-serif", pretty: "'Tiro Devanagari Marathi',serif", hand: "'Kalam','Mukta',sans-serif", neon: "'Mukta',sans-serif", classic: "'Noto Sans Devanagari',sans-serif", baloo: "'Baloo 2','Mukta',sans-serif", rozha: "'Rozha One',serif", yatra: "'Yatra One','Mukta',sans-serif", modak: "'Modak','Mukta',sans-serif", khand: "'Khand','Mukta',sans-serif", gotu: "'Gotu','Mukta',sans-serif" };
-  let fontsOn = false; const needFonts = () => { if (fontsOn) return; fontsOn = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Gotu&family=Khand:wght@700&family=Modak&family=Yatra+One&display=swap'; document.head.appendChild(l); };
-  const ANIMS = [['', 'स्थिर'], ['type', 'टायपिंग'], ['pop', 'उडी'], ['wave', 'झुलणं'], ['slide', 'सरकणं'], ['pulse', 'धडधड'], ['blink', 'लुकलुक'], ['spin', 'गिरकी']];
+  const FONTS = { bold: "'Mukta',sans-serif", pretty: "'Tiro Devanagari Marathi',serif", hand: "'Kalam','Mukta',sans-serif", neon: "'Mukta',sans-serif", classic: "'Noto Sans Devanagari',sans-serif", baloo: "'Baloo 2','Mukta',sans-serif", rozha: "'Rozha One',serif", yatra: "'Yatra One','Mukta',sans-serif", modak: "'Modak','Mukta',sans-serif", khand: "'Khand','Mukta',sans-serif", gotu: "'Gotu','Mukta',sans-serif", calli: "'Amita','Kalam',serif", type: "'Courier Prime','Courier New',monospace" };
+  let fontsOn = false; const needFonts = () => { if (fontsOn) return; fontsOn = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Amita:wght@700&family=Courier+Prime:wght@700&family=Baloo+2:wght@800&family=Gotu&family=Khand:wght@700&family=Modak&family=Yatra+One&display=swap'; document.head.appendChild(l); };
+  const ANIMS = [['', 'स्थिर'], ['type', 'टायपिंग'], ['pop', 'उडी'], ['wave', 'झुलणं'], ['slide', 'सरकणं'], ['pulse', 'धडधड'], ['blink', 'लुकलुक'], ['spin', 'गिरकी'], ['fade', 'हळूच'], ['shake', 'थरथर']];
   const FXS = [['', 'साधं'], ['gold', 'सोनं'], ['rain', 'इंद्रधनू'], ['fire', 'आग'], ['ice', 'बर्फ'], ['neon', 'निऑन'], ['d3', '३D'], ['glit', 'चकाकी']];
   const STK = { green: ['#15803d', '#fff'], orange: ['#ea580c', '#fff'], purple: ['#7c3aed', '#fff'], amber: ['#d97706', '#fff'], dark: ['#111827', '#fde047'], pink: ['#e11d48', '#fff'], blue: ['#1d4ed8', '#fff'] };
+  const X = (f, d, ...a) => (window.StX && window.StX[f] ? window.StX[f](...a) : d); // st-edit.js मधली वाढीव साधनं
   function layerHtml(L, i, edit, st) {
+    if (L.hid) return '';
     const pos = `left:${L.x}%;top:${L.y}%;`;
     const sel = edit && S.ed && S.ed.sel === i ? ' sel' : '';
     const common = `class="st-l st-l-${L.t}${sel}" data-i="${i}" style="${pos}${(L.scale || L.rot) ? 'transform:' + tfm(L) + ';' : ''}${L.opacity != null && L.opacity < 1 ? 'opacity:' + L.opacity + ';' : ''}"`;
+    const own = X('layer', '', L, i, common, edit, st); if (own) return own;
     if (L.t === 'text') {
       const f = FONTS[L.font] || FONTS.bold; const neon = L.font === 'neon';
       const sh = (L.shadow ? 'text-shadow:0 2px 10px rgba(0,0,0,.5);' : '') + (L.outline ? `-webkit-text-stroke:2px ${L.box ? 'transparent' : (L.color === '#ffffff' || !L.color ? '#111827' : '#ffffff')};paint-order:stroke fill;` : '');
       const box = L.box ? `background:${L.box};padding:6px 12px;border-radius:12px;` : '';
-      return `<div ${common}><div class="st-txt" style="font-family:${f};font-size:${L.size || 26}px;text-align:${L.align || 'center'};color:${L.color || '#fff'};${sh}${box}${neon ? `text-shadow:0 0 6px ${L.color},0 0 16px ${L.color};` : ''}"><span class="st-an ${L.anim ? 'an-' + L.anim : ''}"><span class="${L.fx ? 'fx-' + L.fx : ''}" style="--tc:${L.color || '#fff'}">${esc(L.text).replace(/\n/g, '<br>')}</span></span></div></div>`;
+      return `<div ${common}><div class="st-txt" style="font-family:${f};font-size:${L.size || 26}px;text-align:${L.align || 'center'};color:${L.color || '#fff'} !important;${X('txtCss', '', L)}${sh}${box}${neon ? `text-shadow:0 0 6px ${L.color},0 0 16px ${L.color};` : ''}"><span class="st-an ${L.anim ? 'an-' + L.anim : ''}"><span class="${L.g1 && L.g2 ? 'fx-cg' : L.fx ? 'fx-' + L.fx : ''}" style="--tc:${L.color || '#fff'};${L.g1 && L.g2 ? `background-image:linear-gradient(95deg,${L.g1},${L.g2})` : ''}">${esc(L.text).replace(/\n/g, '<br>')}</span></span></div></div>`;
     }
     if (L.t === 'sticker') { const c = STK[L.style] || null; return `<div ${common}><div class="st-stk" style="font-size:${L.size || 30}px;${c ? `color:${c[1]};-webkit-text-stroke:1.2px ${c[0]};text-shadow:3px 3px 0 ${c[0]}` : ''}">${U(L.text)}</div></div>`; }
     if (L.t === 'emoji') return `<div ${common}><div style="font-size:${L.size || 44}px">${U(L.text)}</div></div>`;
@@ -160,10 +163,10 @@
   function stageHtml(st, edit) {
     let bg = '';
     const flipCss = st.flip ? 'transform:scaleX(-1);' : '';
-    const adj = st.adj || {}; const adjCss = adjF(adj);
+    const adj = st.adj || {}; const adjCss = adjF(adj); const fil = X('filt', FILTERS[st.filter || 'none'], FILTERS[st.filter || 'none'], st.fs); const aspC = X('asp', '', st);
     const vig = adj.v ? `<div class="st-vig" style="background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,${(adj.v / 100 * 0.75).toFixed(2)}) 100%)"></div>` : '';
-    if (st.kind === 'photo') bg = st.mediaId ? `<img class="st-bgimg" data-media="${esc(st.mediaId)}" style="filter:${FILTERS[st.filter || 'none']} ${adjCss};${flipCss}${st.fit ? 'object-fit:contain;' : ''}" alt="">` : `<img class="st-bgimg" src="${esc(mediaSrc(st))}" style="filter:${FILTERS[st.filter || 'none']} ${adjCss};${flipCss}${st.fit ? 'object-fit:contain;' : ''}" alt="">`;
-    if (st.kind === 'video') bg = `<video class="st-bgimg" id="stVid" playsinline ${edit ? 'muted' : ''} data-mid="${esc(st.mediaId || '')}" style="filter:${FILTERS[st.filter || 'none']}"></video>`;
+    if (st.kind === 'photo') bg = st.mediaId ? `<img class="st-bgimg" data-media="${esc(st.mediaId)}" style="filter:${fil} ${adjCss};${flipCss}${st.fit ? 'object-fit:contain;' : ''}${aspC}" alt="">` : `<img class="st-bgimg" src="${esc(mediaSrc(st))}" style="filter:${fil} ${adjCss};${flipCss}${st.fit ? 'object-fit:contain;' : ''}${aspC}" alt="">`;
+    if (st.kind === 'video') bg = `<video class="st-bgimg" id="stVid" playsinline ${edit ? 'muted' : ''} data-mid="${esc(st.mediaId || '')}" style="filter:${fil};${flipCss}${aspC}"></video>`;
     let center = '';
     if (st.kind === 'voice') {
       const bars = [10, 18, 28, 16, 36, 24, 44, 30, 20, 40, 52, 34, 26, 46, 20, 32, 50, 38, 22, 36, 48, 28, 18, 40, 24, 34];
@@ -172,7 +175,7 @@
     if (st.kind === 'rate' && st.rate) {
       center = `<div class="st-rate"><div class="rh"><b>${U(st.rate.title)}</b><small>${esc(st.rate.unit || '')}</small></div>${st.rate.rows.map(([n, v, c]) => { const d = +c || 0; return `<div class="rr"><span>${U(n)}</span><b>₹${Number(v).toLocaleString('en-IN')}</b><i class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + Math.abs(d) : '—'}</i></div>`; }).join('')}<small class="rf">${new Date(st.time || Date.now()).toLocaleDateString('mr-IN', { day: 'numeric', month: 'long' })} • टिटवी</small></div>`;
     }
-    return `<div class="st-stage ${st.dark ? 'darktext' : ''}" id="stStage" style="background:${st.bg || '#111'}">${st.fit && st.kind === 'photo' ? bg.replace('class="st-bgimg"', 'class="st-bgimg bk"') : ''}${bg}${vig}${frameHtml(st.frame)}${center}${strokesSvg(st.strokes)}${(st.layers || []).map((L, i) => layerHtml(L, i, edit, st)).join('')}${st.music ? `<div class="st-musicchip">${I('music', 14)} ${U(st.music.name)}</div>` : ''}</div>`;
+    return `<div class="st-stage ${st.dark ? 'darktext' : ''}" id="stStage" style="background:${st.bg || '#111'}">${(st.fit || aspC) && st.kind === 'photo' ? bg.replace('class="st-bgimg"', 'class="st-bgimg bk"').replace(aspC || '\u0000', '') : ''}${bg}${vig}${X('over', '', st, edit)}${frameHtml(st.frame)}${center}${strokesSvg(st.strokes)}${(st.layers || []).map((L, i) => layerHtml(L, i, edit, st)).join('')}${st.music ? `<div class="st-musicchip">${I('music', 14)} ${U(st.music.name)}</div>` : ''}</div>`;
   }
 
   // ---------- १. होम ----------
@@ -203,52 +206,49 @@
     const sched = items.filter((s) => s.mine && s.schedAt && s.schedAt > Date.now());
     const mem = getJ(MEM_KEY, []); const yr = mem.find((m) => { const d = new Date(m.time), t = new Date(); return d.getDate() === t.getDate() && d.getMonth() === t.getMonth() && d.getFullYear() < t.getFullYear(); });
     const drafts = getJ(DRAFT_KEY, []);
-    const chips = [['all', 'सगळे', ''], ['fam', 'कुटुंब', I('home', 15, 'style="color:#e11d48"')], ['fr', 'मित्र', I('users', 15, 'style="color:#2563eb"')], ['work', 'काम', I('bag', 15, 'style="color:#b45309"')], ['fav', 'फेव्हरेट्स', I('star', 15, 'style="color:#f59e0b;fill:#f59e0b"')], ['mute', 'म्यूट/स्नूझ', '']];
-    const ring = (n, total) => { if (!total) return 'linear-gradient(135deg,#8b3dff,#ec4899)'; if (total === 1) return n ? 'linear-gradient(135deg,#8b3dff,#ec4899)' : '#d0d5dd'; const seg = 360 / total; let g = []; for (let k = 0; k < total; k++) { const c = k < total - n ? '#d0d5dd' : ['#8b3dff', '#a855f7', '#ec4899', '#f59e0b'][k % 4]; g.push(`${c} ${k * seg + 4}deg ${(k + 1) * seg - 4}deg, transparent ${(k + 1) * seg - 4}deg ${(k + 1) * seg + 4}deg`); } return `conic-gradient(${g.join(',')})`; };
     const CHIP_L = { all: 'सगळे मित्र', fam: 'कुटुंब', fr: 'मित्र', work: 'काम', fav: 'फेव्हरेट्स', mute: 'म्यूट / स्नूझ' };
     const snip = (st) => { const t = (st.layers || []).find((l) => l.t === 'text'); if (t) return t.text; if (st.caption) return st.caption; if (st.kind === 'voice') return '🎙️ ' + (st.voice.caption || 'व्हॉईस स्टेटस'); if (st.kind === 'rate') return '📈 ' + st.rate.title; if (st.kind === 'video') return '🎬 व्हिडिओ'; const c = (st.layers || []).find((l) => l.t === 'count'); if (c) return '⏳ ' + c.label; const pl = (st.layers || []).find((l) => l.t === 'poll'); if (pl) return '📊 ' + pl.q; return '📷 फोटो'; };
-    const thumb = (st) => st.kind === 'photo' ? `<span class="st-rthumb ${st.blur || SET.dataLimit ? 'blur' : ''}">${st.mediaId ? `<img data-media="${esc(st.mediaId)}" alt="">` : `<img src="${esc(st.img)}" alt="" loading="lazy">`}</span>` : '';
-    const shown = S.showAll ? authors : authors.slice(0, 6);
-    return `<div class="st-top st-top2">
-        <div class="st-ttl"><b>स्टेटस</b><i></i></div>
-        <button class="st-fpill" onclick="stFilterSheet()">${I('users', 16)} ${CHIP_L[S.chip]} ▾</button>
-        <span style="flex:1"></span>
-        <button class="st-ib round" onclick="stSearch()" aria-label="शोधा">${I('search', 20)}</button>
-        <button class="st-ib round" onclick="stGo('settings')" aria-label="स्टेटस सेटिंग्ज">${I('more', 20)}</button>
-      </div>
+    // ---- गोधडी: प्रत्येक मित्राचा बुडबुडा, आतच त्याचा स्टेटस ----
+    const sun = (st) => { const h = Math.max(0.03, Math.min(1, 1 - (Date.now() - st.time) / DAY)), c = 2 * Math.PI * 21; return `<svg class="sq-sun" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle class="v" cx="23" cy="23" r="21" stroke-dasharray="${(c * h).toFixed(1)} ${c.toFixed(1)}"/></svg>`; }; // किती तास उरले
+    const face = (a, st) => `<span class="sq-av">${avatar(a, 38, '')}${sun(st)}</span>`;
+    const hue = (a) => [...a].reduce((k, c) => (k * 31 + c.charCodeAt(0)) % 997, 7) % 6;
+    const txt = (st) => ((st.layers || []).find((l) => l.t === 'text') || {}).text || '';
+    const inside = (st) => {
+      if (st.once) return `<div class="sq-in once"><img class="ic" src="./img/rl/rl_eyeoff.webp" alt=""><b>एकदाच पाहता येईल</b></div>`;
+      if (st.kind === 'photo') { const t = txt(st) || st.caption || ''; return `<div class="sq-in ph ${st.blur || SET.dataLimit ? 'blur' : ''}">${st.mediaId ? `<img class="cv" data-media="${esc(st.mediaId)}" alt="">` : `<img class="cv" src="${esc(st.img)}" alt="" loading="lazy">`}${t ? `<p>${U(t.slice(0, 60))}</p>` : ''}</div>`; }
+      if (st.kind === 'video') return `<div class="sq-in ph"><video class="cv" muted playsinline preload="metadata" data-vth="${esc(st.mediaId || '')}"></video><img class="pl" src="./img/vd/v_play.webp" alt="">${st.caption ? `<p>${U(st.caption.slice(0, 60))}</p>` : ''}</div>`;
+      if (st.kind === 'voice') return `<div class="sq-in vo"><div><img class="ic" src="./img/cl/cl_mic.webp" alt=""><span class="wv">${[9, 16, 24, 13, 28, 19, 26, 11, 20, 14].map((h) => `<i style="height:${h}px"></i>`).join('')}</span></div><b>${st.voice.caption ? U(st.voice.caption.slice(0, 44)) : 'आवाजाचा स्टेटस'}</b></div>`;
+      if (st.kind === 'rate' && st.rate) return `<div class="sq-in rt"><b>${U(st.rate.title)}</b>${st.rate.rows.slice(0, 3).map((r) => `<span>${U(r[0])}<em>₹${esc(r[1])}</em></span>`).join('')}</div>`;
+      const pl = (st.layers || []).find((l) => l.t === 'poll'), cn = (st.layers || []).find((l) => l.t === 'count'), t = txt(st) || (cn && cn.label) || (pl && pl.q) || st.caption || snip(st);
+      return `<div class="sq-in tx" style="background:${st.bg || '#4c1d95'};color:${st.dark ? '#2a1450' : '#fff'}"><b>${U(t.slice(0, 90))}</b>${pl ? '<small>📊 मत द्या</small>' : cn ? `<small>⏳ ${MR(Math.max(0, Math.ceil((cn.date - Date.now()) / DAY)))} दिवस बाकी</small>` : ''}</div>`;
+    };
+    const fresh = authors.filter((x) => x.unseen), old = authors.filter((x) => !x.unseen), shown = S.showAll ? fresh : fresh.slice(0, 12);
+    const card = ({ a, arr, last, unseen }) => { const st = arr.find((x) => !seen.includes(x.id)) || last; const cap = snip(st), own = txt(st) || st.caption || (st.voice && st.voice.caption);
+      return `<div class="sq-c h${hue(a)}" role="button" tabindex="0" onclick="stOpenAuthor('${esc(a)}')" onkeydown="if(event.key==='Enter')this.click()">
+        ${face(a, st)}<span class="sq-t"><b>${U(a)}${SET.fav.includes(a) ? ' ⭐' : ''}</b><p>${own ? U(cap.slice(0, 70)) : esc(cap)}</p><small>${ago(st.time)}${unseen > 1 ? ` <em>${MR(unseen)} नवीन</em>` : ''}</small></span>
+        ${inside(st)}<button class="sq-m" onclick="event.stopPropagation();stAuthorMenu('${esc(a)}')" aria-label="पर्याय">${I('more', 16)}</button></div>`; };
+    const noF = !L.length && !S.q && S.chip === 'all';
+    return `<div class="sq-home"><div class="sq-top"><h2>स्टेटस</h2><button class="sq-f" onclick="stFilterSheet()">${CHIP_L[S.chip]} ▾</button><span></span><button class="sq-o" onclick="stSearch()" aria-label="शोधा">${I('search', 19)}</button><button class="sq-o" onclick="stGo('settings')" aria-label="स्टेटस सेटिंग्ज">${I('more', 19)}</button></div>
       ${S.searching ? `<div class="st-searchw">${I('search', 17)}<input id="stQ" placeholder="नाव किंवा मजकूर शोधा…" value="${esc(S.q)}" oninput="stQ(this.value)"><button onclick="stSearch(0)" aria-label="बंद">${I('x', 16)}</button></div>` : ''}
-      <div class="st-mycard2" onclick="${mine.length ? "stOpenAuthor('" + ME.n + "')" : 'stNew()'}">
-        <span class="st-myav2 ${mine.length ? 'has' : ''}" ${mine.length ? `style="background:${ring(0, mine.length)}"` : ''}><img src="${myPic()}" alt=""><i>${I('plus', 11)}</i></span>
-        <div class="st-myt"><b>माझा स्टेटस</b><small>${mine.length ? MR(mine.length) + ' स्टेटस • ' + ago(mine[mine.length - 1].time) + ' • ' + MR(mine.reduce((a, s) => a + (s.views || 0), 0)) + ' व्ह्यूज' : 'टॅप करून फोटो / व्हिडिओ टाका'}</small></div>
-        <button class="st-plus" onclick="event.stopPropagation();stNew()" aria-label="नवीन स्टेटस">${I('plus', 24)}</button>
-      </div>
+      <div class="sq-me one" role="button" tabindex="0" onclick="stMine()" onkeydown="if(event.key==='Enter')this.click()">${mine.length ? `<span onclick="event.stopPropagation();stOpenAuthor('${ME.n}')">${face(ME.n, mine[mine.length - 1])}</span>` : `<span class="sq-av">${avatar(ME.n, 38, '')}</span>`}<b>माझा स्टेटस</b></div>
       ${sched.length || drafts.length ? `<div class="st-minirow">${sched.length ? `<button onclick="stGo('sched')">${I('cal', 15)} ${MR(sched.length)} शेड्यूल्ड</button>` : ''}${drafts.length ? `<button onclick="stGo('drafts')">${I('bookmark', 15)} ${MR(drafts.length)} ड्राफ्ट्स</button>` : ''}<button onclick="stGo('memories')">${I('heart', 15)} आठवणी</button></div>` : ''}
       ${yr ? `<div class="st-memcard" onclick="stViewMemory('${yr.id}')"><span>🕰️</span><div><b>मागच्या वर्षी आज</b><small>तुमचा स्टेटस पुन्हा पाहा आणि शेअर करा</small></div>${I('chev', 18)}</div>` : ''}
-      <div class="st-sec2"><b>${S.chip === 'mute' ? 'म्यूट / स्नूझ केलेले' : 'अलीकडील अपडेट्स'}<i></i></b>${authors.length > 6 ? `<button onclick="stShowAll()">${S.showAll ? 'कमी पहा' : 'सर्व पहा'} ${I('chev', 16)}</button>` : ''}</div>
-      ${authors.length ? `<div class="st-rlist">${shown.map(({ a, arr, last, unseen }) => `<div class="st-row2 ${unseen ? 'new' : 'seen'}" onclick="stOpenAuthor('${esc(a)}')">
-          ${avatar(a, 62, ring(unseen, arr.length))}
-          <div class="st-rt"><b>${U(a)}${SET.fav.includes(a) ? ' ' + I('star', 14, 'style="color:#f59e0b;fill:#f59e0b;display:inline;vertical-align:-1px"') : ''}</b><small>${(() => { const t = snip(last).slice(0, 48); const own = (last.layers || []).some((l) => l.t === 'text') || last.caption || (last.voice && last.voice.caption); return own ? U(t) : esc(t); })()}</small></div>
-          <div class="st-rm"><small>${ago(last.time)}</small>${unseen ? '<i></i>' : ''}</div>
-          <button class="st-ib sm" onclick="event.stopPropagation();stAuthorMenu('${esc(a)}')" aria-label="पर्याय">${I('more', 18)}</button>
-        </div>`).join('')}</div>` : `<div class="st-empty">${S.chip === 'mute' ? 'कोणालाही म्यूट केलेलं नाही.' : S.q ? 'काही सापडलं नाही.' : 'अजून कोणाचा स्टेटस नाही.'}</div>`}
-      <button class="st-morebtn" onclick="${authors.length > 6 && !S.showAll ? 'stShowAll()' : "openTab('chats')"}">${I('users', 18)} ${authors.length > 6 && !S.showAll ? 'आणखी मित्र पहा' : 'मित्रांना टिटवीवर बोलवा'} ${I('arrow', 17)}</button>
-      <div style="height:24px"></div>`;
+      ${shown.length ? `<div class="sq-h"><b>${S.chip === 'mute' ? 'म्यूट केलेले' : 'नवीन'}</b><i>${MR(fresh.length)}</i>${fresh.length > 12 ? `<button onclick="stShowAll()">${S.showAll ? 'कमी दाखवा' : 'सगळे दाखवा'}</button>` : ''}</div><div class="sq-g">${shown.map(card).join('')}</div>` : ''}
+      ${old.length ? `<div class="sq-h"><b>पाहिलेले</b></div><div class="sq-g seen">${old.map(card).join('')}</div>` : ''}
+      ${authors.length ? '' : noF ? `<div class="sq-no"><img src="./img/mu/group.webp" alt=""><b>मित्रांचे स्टेटस इथे दिसतील</b><small>आधी एक मित्र जोडा</small><button onclick="${REAL() ? 'TitviCloud.friend()' : "openTab('chats')"}">मित्र जोडा</button></div>` : `<div class="st-empty">${S.chip === 'mute' ? 'कोणालाही म्यूट केलेलं नाही.' : 'काही सापडलं नाही.'}</div>`}
+      <div style="height:76px"></div></div>`;
   }
 
   // ---------- २. नवीन स्टेटस (शीट) ----------
   function newSheet() {
     const drafts = getJ(DRAFT_KEY, []);
-    const row = (fn, bg, c, ic, t, s) => `<button class="st-opt" onclick="stCloseSheet();${fn}"><span style="background:${bg};color:${c}">${ic}</span><div><b>${t}</b><small>${s}</small></div>${I('chev', 18)}</button>`;
-    return `<div class="st-sheet" onclick="stCloseSheet()"><div class="st-sheetbox" onclick="event.stopPropagation()"><div class="st-handle"></div>
-      <div class="st-sh"><div><b>नवीन स्टेटस</b><small>कोणता स्टेटस टाकायचा आहे?</small></div><button class="st-x" onclick="stCloseSheet()" aria-label="बंद">${I('x', 18)}</button></div>
-      ${row("stPick('image')", '#e0ecff', '#2563eb', I('img', 25), 'फोटो', 'गॅलरीतून फोटो निवडा • एकावेळी १० पर्यंत')}
-      ${row("stPick('camera')", '#f3e8ff', '#7c3aed', I('cam', 25), 'कॅमेरा', 'आत्ता फोटो काढा')}
-      ${row("stPick('video')", '#fde4f1', '#e11d48', I('vid', 25), 'व्हिडिओ', 'गॅलरीतून व्हिडिओ, ३० सेकंदांपर्यंत ट्रिम')}
-      ${row("stGo('voice')", '#dcfce7', '#16a34a', I('mic', 25), 'व्हॉईस', 'आवाज रेकॉर्ड करा, मराठी कॅप्शनसह')}
-      ${row("stTextNew()", '#fef3c7', '#92400e', '<b style="font-family:Mukta,sans-serif;font-size:22px">“अ”</b>', 'मजकूर / सुविचार', 'विचार, सुविचार, शुभेच्छा, पोल, क्विझ')}
-      ${row("stTemplates()", '#ede9fe', '#6d28d9', I('trend', 25), 'टेम्प्लेट्स', 'बाजारभाव, सण शुभेच्छा, हवामान, काउंटडाउन')}
-      ${drafts.length ? `<button class="st-linkbtn" onclick="stCloseSheet();stGo('drafts')">${I('bookmark', 15)} ${MR(drafts.length)} ड्राफ्ट्स पूर्ण करा</button>` : ''}
-      <div class="st-note">स्टेटस २४ तासांनी आपोआप जाईल • तुम्ही कधीही काढू शकता</div></div></div>`;
+    const mine = live().filter((x) => x.mine).sort((a, b) => a.time - b.time), n = mine.length;
+    const mk = (fn, ic, t) => `<button class="sq-b" onclick="stCloseSheet();${fn}"><img src="./img/${ic}.webp" alt=""><b>${t}</b></button>`;
+    return `<div class="st-sheet" onclick="stCloseSheet()"><div class="st-sheetbox sq-sh" onclick="event.stopPropagation()"><div class="st-handle"></div>
+      ${n ? `<button class="sq-see" onclick="stCloseSheet();stOpenAuthor('${ME.n}')"><span class="sq-av">${avatar(ME.n, 40, '')}</span><span><b>माझा स्टेटस पाहा</b><small>${MR(n)} स्टेटस • 👀 ${MR(mine.reduce((a, x) => a + (x.views || 0), 0))} जणांनी पाहिलं • ${left(mine[n - 1].time)}</small></span>${I('chev', 18)}</button>` : ''}
+      <div class="sq-shh">${n ? 'आणखी एक टाका' : 'नवीन स्टेटस टाका'}</div>
+      <div class="sq-mk3">${mk("stPick('camera')", 'rl/rl_camera', 'कॅमेरा')}${mk("stPick('image')", 'rl/rl_gallery', 'फोटो')}${mk("stPick('video')", 'vd/v_play', 'व्हिडिओ')}${mk("stGo('voice')", 'cl/cl_mic', 'आवाज')}${mk('stTextNew()', 'rl/rl_pencil', 'लिहा')}${mk('stTemplates()', 'rl/rl_wand', 'तयार')}</div>
+      ${drafts.length ? `<button class="st-linkbtn" onclick="stCloseSheet();stGo('drafts')">${I('bookmark', 15)} ${MR(drafts.length)} ड्राफ्ट्स पूर्ण करा</button>` : ''}</div></div>`;
   }
   const QUOTES = ['मेहनतीला पर्याय नाही, सातत्य असेल तर यश नक्की!', 'प्रयत्नांती परमेश्वर.', 'जिथे इच्छा, तिथे मार्ग.', 'आजचा दिवस तुमचा आहे — मनापासून जगा!', 'छोटे छोटे प्रयत्न मोठे यश घडवतात.', 'वाचाल तर वाचाल.', 'हसत राहा, पुढे चालत राहा.', 'शिस्त हीच यशाची पहिली पायरी.', 'स्वप्नं मोठी ठेवा आणि मेहनत त्याहून मोठी.', 'चांगले विचार, चांगले दिवस.'];
   const FESTS = [['दीपावलीच्या हार्दिक शुभेच्छा! 🪔', '#7c2d12', '#ea580c'], ['गणपती बाप्पा मोरया! 🙏', '#9a3412', '#f59e0b'], ['गुढीपाडव्याच्या शुभेच्छा! 🚩', '#be185d', '#f97316'], ['मकर संक्रांतीच्या शुभेच्छा! तिळगूळ घ्या, गोड बोला 🪁', '#0e7490', '#f59e0b'], ['होळीच्या रंगीत शुभेच्छा! 🎨', '#7e22ce', '#ec4899'], ['दसऱ्याच्या हार्दिक शुभेच्छा! 🌼', '#b45309', '#facc15'], ['शिवजयंतीच्या शुभेच्छा! जय शिवराय 🚩', '#9a3412', '#dc2626'], ['नववर्षाच्या हार्दिक शुभेच्छा! 🎉', '#1e1b4b', '#7c3aed']];
@@ -269,9 +269,10 @@
   let pickedQueue = [];
   window.stPick = (kind) => {
     const inp = document.createElement('input'); inp.type = 'file';
-    inp.accept = kind === 'video' ? 'video/*' : 'image/*'; if (kind === 'camera') inp.capture = 'environment'; if (kind === 'image') inp.multiple = true;
+    inp.accept = kind === 'gallery' ? 'image/*,video/*' : kind === 'video' ? 'video/*' : 'image/*'; if (kind === 'camera') inp.capture = 'environment'; if (kind === 'image' || kind === 'gallery') inp.multiple = true;
     inp.onchange = async () => { try {
-      const fs = [...(inp.files || [])].slice(0, 10); if (!fs.length) return;
+      let fs = [...(inp.files || [])].slice(0, 10); if (!fs.length) return;
+      if (kind === 'gallery') { S.sheet = null; document.getElementById('stOverlay')?.remove(); const ph = fs.filter((f) => !/^video\//.test(f.type)); if (ph.length && ph.length < fs.length) toast('फोटो आधी घेतले. व्हिडिओ वेगळा निवडा.'); kind = ph.length ? 'image' : 'video'; if (ph.length) fs = ph; else if (fs.length > 1) toast('एका वेळी एकच व्हिडिओ घेतला'); }
       if (kind === 'video') {
         const f = fs[0]; if (f.size > 60 * 1048576) { alert('व्हिडिओ ६० MB पेक्षा लहान हवा.'); return; }
         toast('व्हिडिओ तयार होत आहे…'); const id = await window.TitviMedia.put(f); const url = URL.createObjectURL(f);
@@ -346,16 +347,18 @@
     if (L && L.t === 'text') {
       const T = E.tt || 'font'; let b = '';
       if (T === 'style') b = `<div class="st-fonts">${TSTYLES.map(([k, l]) => `<button onclick="stTextStyle('${k}')">${l}</button>`).join('')}</div>`;
-      if (T === 'font') b = `<div class="st-fonts">${[['bold', 'ठळक'], ['pretty', 'सुंदर'], ['hand', 'हाताक्षरी'], ['baloo', 'गुबगुबीत'], ['rozha', 'भारदस्त'], ['yatra', 'यात्रा'], ['modak', 'मोदक'], ['khand', 'उंच'], ['gotu', 'गोटू'], ['neon', 'निऑन'], ['classic', 'क्लासिक']].map(([k, l]) => `<button class="${L.font === k ? 'on' : ''}" style="font-family:${FONTS[k]}" onclick="stLayerSet('font','${k}')">${l}</button>`).join('')}</div>`;
+      if (T === 'font') b = `<div class="st-fonts">${[['bold', 'ठळक'], ['pretty', 'सुंदर'], ['hand', 'हाताक्षरी'], ['baloo', 'गुबगुबीत'], ['rozha', 'भारदस्त'], ['yatra', 'यात्रा'], ['modak', 'मोदक'], ['khand', 'उंच'], ['gotu', 'गोटू'], ['neon', 'निऑन'], ['classic', 'क्लासिक'], ['calli', 'सुलेखन'], ['type', 'टाइपरायटर']].map(([k, l]) => `<button class="${L.font === k ? 'on' : ''}" style="font-family:${FONTS[k]}" onclick="stLayerSet('font','${k}')">${l}</button>`).join('')}</div>`;
       if (T === 'color') b = swatches(L.color, 'stTxtColor');
       if (T === 'anim') b = `<div class="st-fonts">${ANIMS.map(([k, l]) => `<button class="${(L.anim || '') === k ? 'on' : ''}" onclick="stLayerSet('anim','${k}')">${l}</button>`).join('')}</div>`;
       if (T === 'fx') b = `<div class="st-fonts">${FXS.map(([k, l]) => `<button class="${(L.fx || '') === k ? 'on' : ''}" onclick="stLayerSet('fx','${k}')"><span class="${k ? 'fx-' + k : ''}" style="--tc:#fff">${l}</span></button>`).join('')}</div>`;
       if (T === 'box') b = `<div class="st-fonts"><button class="${!L.box ? 'on' : ''}" onclick="stLayerSet('box','')">बॉक्स नको</button>${[['rgba(255,255,255,.92)', '#111827'], ['rgba(17,24,39,.8)', '#ffffff'], ['linear-gradient(90deg,#7c3aed,#ec4899)', '#ffffff'], ['linear-gradient(90deg,#f59e0b,#ef4444)', '#ffffff'], ['linear-gradient(90deg,#10b981,#0ea5e9)', '#ffffff'], ['#fde047', '#422006']].map(([bg, c]) => `<button class="st-bxc" style="background:${bg}" onclick="stBoxStyle('${bg}','${c}')" aria-label="बॉक्सचा रंग"></button>`).join('')}<button class="${L.shadow ? 'on' : ''}" onclick="stLayerSet('shadow',${L.shadow ? 0 : 1})">सावली</button><button class="${L.outline ? 'on' : ''}" onclick="stLayerSet('outline',${L.outline ? 0 : 1})">बाह्यरेषा</button></div>`;
       if (T === 'pos') b = `<div class="st-fonts">${[['left', 'डावीकडे'], ['center', 'मध्ये'], ['right', 'उजवीकडे']].map(([a, l]) => `<button class="${(L.align || 'center') === a ? 'on' : ''}" onclick="stAlign('${a}')">${l}</button>`).join('')}<button onclick="stZ(1)">पुढे आणा</button><button onclick="stZ(-1)">मागे पाठवा</button><button onclick="stDupLayer()">कॉपी</button></div>${rng('पारदर्शकता', 20, 100, Math.round((L.opacity || 1) * 100), "stLayerSet('opacity',this.value/100,1)")}`;
-      return head('मजकूर', `<button class="st-pill" onclick="stEditText(${E.sel})">लिहा</button><button class="st-pill red" onclick="stDelLayer()" aria-label="काढा">${I('trash', 14)}</button>`) + rng('आकार', 14, 72, L.size || 26, "stLayerSet('size',+this.value,1)") + b + seg([['font', 'फॉन्ट'], ['color', 'रंग'], ['anim', 'हालचाल'], ['fx', 'चमक'], ['style', 'शैली'], ['box', 'बॉक्स'], ['pos', 'जागा']], T, 'stTt');
+      b = b || X('tab', '', T, L);
+      return head('मजकूर', `<button class="st-pill" onclick="stEditText(${E.sel})">लिहा</button><button class="st-pill red" onclick="stDelLayer()" aria-label="काढा">${I('trash', 14)}</button>`) + rng('आकार', 14, 72, L.size || 26, "stLayerSet('size',+this.value,1)") + b + seg([['font', 'फॉन्ट'], ['color', 'रंग'], ['anim', 'हालचाल'], ['fx', 'चमक'], ['style', 'शैली'], ['box', 'बॉक्स'], ['grad', 'दोन रंग'], ['gap', 'अंतर'], ['pos', 'जागा']], T, 'stTt');
     }
-    if (L) return head('स्टिकर', `${['poll', 'quiz', 'ask', 'count', 'loc', 'link', 'tag', 'meter'].includes(L.t) ? `<button class="st-pill" onclick="stEditSticker(${E.sel})">बदला</button>` : ''}<button class="st-pill" onclick="stDupLayer()">कॉपी</button><button class="st-pill red" onclick="stDelLayer()" aria-label="काढा">${I('trash', 14)}</button>`) + rng('आकार', 0.5, 3, L.scale || 1, "stLayerSet('scale',+this.value,1)", 0.05) + rng('फिरवा', -180, 180, L.rot || 0, "stLayerSet('rot',+this.value,1)") + `<div class="st-fonts"><button onclick="stZ(1)">पुढे आणा</button><button onclick="stZ(-1)">मागे पाठवा</button></div>`;
-    if (E.panel === 'fx') return head('इफेक्ट') + `<div class="st-filters">${Object.keys(FILTERS).map((k) => `<button class="${(st.filter || 'none') === k ? 'on' : ''}" onclick="stFilter('${k}')"><img src="${st.kind === 'photo' ? st.localUrl || st.img : IMG + 'sunrise.jpg'}" style="filter:${FILTERS[k]}" alt="">${FNAME[k]}</button>`).join('')}</div>`;
+    if (L) return head('स्टिकर', `${['poll', 'quiz', 'ask', 'count', 'loc', 'link', 'tag', 'meter'].includes(L.t) ? `<button class="st-pill" onclick="stEditSticker(${E.sel})">बदला</button>` : ''}<button class="st-pill" onclick="stDupLayer()">कॉपी</button><button class="st-pill red" onclick="stDelLayer()" aria-label="काढा">${I('trash', 14)}</button>`) + X('lpanel', '', L, E);
+    if (E.panel === 'x') return X('panel', '', head, E, st);
+    if (E.panel === 'fx') return head('इफेक्ट') + `<div class="st-filters">${Object.keys(FILTERS).map((k) => `<button class="${(st.filter || 'none') === k ? 'on' : ''}" onclick="stFilter('${k}')"><img src="${st.kind === 'photo' ? st.localUrl || st.img : IMG + 'sunrise.jpg'}" style="filter:${FILTERS[k]}" alt="">${FNAME[k]}</button>`).join('')}</div>` + (st.filter && st.filter !== 'none' ? rng('तीव्रता', 0, 100, st.fs == null ? 100 : st.fs, 'StX.fs(+this.value)') : '');
     if (E.panel === 'adj') { const A = ADJ.find((a) => a[0] === (E.ak || 'b')); const v = (st.adj || {})[A[0]]; return head('समायोजन', `<button class="st-pill" onclick="stResetPhoto()">मूळ</button>`) + rng(A[1], A[2], A[3], v == null ? A[4] : v, `stAdj('${A[0]}',+this.value)`) + `<div class="st-fonts"><button class="${st.flip ? 'on' : ''}" onclick="stFlip()">आरसा</button><button class="${st.fit ? 'on' : ''}" onclick="stFit()">पूर्ण फोटो दाखवा</button></div>` + seg(ADJ.map((a) => [a[0], a[1]]), A[0], 'stAk'); }
     if (E.panel === 'frame') return head('फ्रेम') + `<div class="st-fonts">${FRAMES.map(([k, l]) => `<button class="${(st.frame || '') === k ? 'on' : ''}" onclick="stFrame('${k}')">${l}</button>`).join('')}</div>`;
     if (E.panel === 'bg') return head('पार्श्वभूमी') + `<div class="st-bgs">${TBG.map((g) => `<button class="${st.bg === g ? 'on' : ''}" style="background:${g}" onclick="stBg('${g}')" aria-label="पार्श्वभूमी"></button>`).join('')}<button class="st-bgimgb" onclick="stAI('bg')" aria-label="AI पार्श्वभूमी">${I('spark', 16)}</button></div>`;
@@ -367,10 +370,10 @@
     const E = S.ed, st = E.st; const L = E.sel != null ? st.layers[E.sel] : null;
     const pan = panelHtml(E, st, L); const media = st.kind === 'photo' || st.kind === 'video';
     const tools = `<div class="st-etools"><button class="st-eb" onclick="stEdClose()" aria-label="बंद">${I('x', 20)}</button><span style="flex:1"></span>
-      ${(st.strokes && st.strokes.length) || (st.layers && st.layers.length) ? `<button class="st-eb" onclick="stUndo()" aria-label="पूर्ववत">${I('undo', 19)}</button>` : ''}
+      ${X('bar', '', st, I)}
       <button class="st-eb" onclick="stSaveDraft()" aria-label="ड्राफ्ट सेव्ह">${I('down', 19)}</button></div>`;
     const queue = E.queue.length > 1 ? `<div class="st-qstrip">${E.queue.map((q, k) => `<button class="${k === E.qi ? 'on' : ''}" onclick="stQueueGo(${k})"><img src="${q.localUrl}" alt=""></button>`).join('')}</div>` : '';
-    const dock = `<div class="st-dock">${DK('stAddText()', 'mu/b_edit', 'मजकूर', ['#8b5cf6', '#6d28d9'])}${DK('stStickers()', '😍', 'स्टिकर', ['#fb923c', '#ea580c'])}${media ? DK("stPanel('fx')", '✨', 'इफेक्ट', ['#22d3ee', '#0e7490']) : DK("stPanel('bg')", '🎨', 'पार्श्वभूमी', ['#22d3ee', '#0e7490'])}${st.kind === 'photo' ? DK("stPanel('adj')", 'mu/m_eq', 'समायोजन', ['#4ade80', '#15803d']) : ''}${st.kind === 'video' ? DK("stPanel('trim')", 'mu/m_trim', 'ट्रिम', ['#4ade80', '#15803d']) : ''}${st.kind === 'rate' ? DK('stTplRate(1)', '📈', 'दर बदला', ['#4ade80', '#15803d']) : ''}${DK('stDraw()', 'gm/b_paint', 'ब्रश', ['#f472b6', '#be185d'])}${DK("stPanel('frame')", '🖼️', 'फ्रेम', ['#fbbf24', '#b45309'])}${DK('stMusic()', 'mu/b_note', 'संगीत', ['#60a5fa', '#1d4ed8'])}${DK("stStickers('tag')", '🏷️', 'मेंशन', ['#a3e635', '#4d7c0f'])}${DK('stAI()', 'mu/ai', 'AI', ['#e879f9', '#7e22ce'])}</div>`;
+    const dock = `<div class="st-dock">${DK('StX.menu()', '🧰', '१०० साधनं', ['#fde047', '#f97316'])}${DK('stAddText()', 'mu/b_edit', 'मजकूर', ['#8b5cf6', '#6d28d9'])}${DK('stStickers()', '😍', 'स्टिकर', ['#fb923c', '#ea580c'])}${media ? DK("stPanel('fx')", '✨', 'इफेक्ट', ['#22d3ee', '#0e7490']) : DK("stPanel('bg')", '🎨', 'पार्श्वभूमी', ['#22d3ee', '#0e7490'])}${st.kind === 'photo' ? DK("stPanel('adj')", 'mu/m_eq', 'समायोजन', ['#4ade80', '#15803d']) : ''}${st.kind === 'video' ? DK("stPanel('trim')", 'mu/m_trim', 'ट्रिम', ['#4ade80', '#15803d']) : ''}${st.kind === 'rate' ? DK('stTplRate(1)', '📈', 'दर बदला', ['#4ade80', '#15803d']) : ''}${DK('stDraw()', 'gm/b_paint', 'ब्रश', ['#f472b6', '#be185d'])}${DK("stPanel('frame')", '🖼️', 'फ्रेम', ['#fbbf24', '#b45309'])}${DK('stMusic()', 'mu/b_note', 'संगीत', ['#60a5fa', '#1d4ed8'])}${DK("stStickers('tag')", '🏷️', 'मेंशन', ['#a3e635', '#4d7c0f'])}${DK('stAI()', 'mu/ai', 'AI', ['#e879f9', '#7e22ce'])}</div>`;
     return `<div class="st-editor v3"><div class="st-canvaswrap">${stageHtml(st, true)}<svg class="st-drawlive" id="stDrawSvg" viewBox="0 0 100 100" preserveAspectRatio="none" style="pointer-events:${E.mode === 'draw' ? 'auto' : 'none'}"></svg></div>${tools}${queue}
       <div class="st-ebottom ${pan ? 'pan' : ''}">${pan || `${dock}<div class="st-row end"><button class="st-aud" onclick="stShareGo()">${I('lock', 15)} ${AUD[SET.aud][0]} ▾</button><button class="st-post" onclick="stShareGo()"><img src="${myPic()}" alt="">${E.queue.length > 1 ? 'सर्व ' + MR(E.queue.length) + ' पुढे' : 'स्टेटस पोस्ट करा'} ${I('arrow', 17)}</button></div>`}</div></div>`;
   }
@@ -388,7 +391,7 @@
   window.stEdClose = () => {
     const st = ED(); const dirty = st && ((st.layers || []).some((l) => !l.placeholder) || (st.strokes || []).length || st.kind !== 'text');
     if (dirty && !confirm('हा स्टेटस सोडायचा? (ड्राफ्ट सेव्ह करायचा असेल तर ⬇ दाबा)')) return;
-    stopMedia(); S.ed = null; pickedQueue = []; S.view = 'home'; S.stack = []; render();
+    stopMedia(); S.ed = null; pickedQueue = []; setTimeout(() => X('clean', 0, items), 50); S.view = 'home'; S.stack = []; render();
   };
   window.stAddText = () => { const st = ED(); st.layers.push({ t: 'text', text: 'नवीन मजकूर', x: 50, y: 50, size: 28, color: st.dark ? '#24124a' : '#ffffff', font: 'bold', shadow: st.kind === 'photo' ? 1 : 0 }); S.ed.sel = st.layers.length - 1; S.ed.mode = 'move'; render(); stEditText(S.ed.sel); };
   window.stEditText = (i) => {
@@ -424,7 +427,7 @@
   window.stDraw = () => { S.ed.panel = ''; S.ed.mode = S.ed.mode === 'draw' ? 'move' : 'draw'; S.ed.sel = null; render(); };
   window.stColor = (c) => { S.ed.color = c; render(); };
   window.stBrush = (v) => { S.ed.brush = +v; };
-  window.stUndo = () => { const st = ED(); if (st.strokes && st.strokes.length) st.strokes.pop(); else if (st.layers && st.layers.length) { st.layers.pop(); S.ed.sel = null; } render(); };
+  window.stUndo = () => X('undo', 0);
   // शेवटचा मजकूर/स्टिकर/पोल कॉपी करा (थोडा सरकवून)
   window.stDupLayer = () => { const st = ED(); const L = st.layers[S.ed.sel]; if (!L) return; const c = JSON.parse(JSON.stringify(L)); c.x = Math.min(90, (c.x || 50) + 6); c.y = Math.min(90, (c.y || 50) + 6); st.layers.push(c); S.ed.sel = st.layers.length - 1; render(); };
   // फोटो आडवा फ्लिप (आरसा)
@@ -461,7 +464,7 @@
       if (E.mode === 'draw') return;
       ptrs.set(e.pointerId, [e.clientX, e.clientY]);
       if (drag && ptrs.size === 2) { const pts = [...ptrs.values()]; const L = st.layers[drag.i]; pinch = { i: drag.i, d0: dist(pts) || 1, a0: ang(pts), s0: L.scale || 1, r0: L.rot || 0 }; drag.moved = true; e.preventDefault(); return; }
-      const el = e.target.closest('.st-l'); if (!el) { if (E.sel != null) { E.sel = null; render(); } return; }
+      let el = e.target.closest('.st-l'); if (el && (st.layers[+el.dataset.i] || {}).lock) el = null; if (!el) { if (E.sel != null) { E.sel = null; render(); } return; }
       const i = +el.dataset.i; const r = stage.getBoundingClientRect();
       drag = { i, el, r, sx: e.clientX, sy: e.clientY, x0: st.layers[i].x, y0: st.layers[i].y, moved: false };
       el.setPointerCapture && el.setPointerCapture(e.pointerId); e.preventDefault();
@@ -472,9 +475,10 @@
       if (!drag) return; const dx = (e.clientX - drag.sx) / drag.r.width * 100, dy = (e.clientY - drag.sy) / drag.r.height * 100;
       if (Math.abs(dx) + Math.abs(dy) > 0.8) drag.moved = true;
       const L = st.layers[drag.i]; L.x = Math.max(4, Math.min(96, drag.x0 + dx)); L.y = Math.max(4, Math.min(96, drag.y0 + dy));
-      drag.el.style.left = L.x + '%'; drag.el.style.top = L.y + '%';
+      X('guide', 0, L, stage); drag.el.style.left = L.x + '%'; drag.el.style.top = L.y + '%';
     };
     stage.onpointerup = (e) => {
+      X('guide', 0, null, stage);
       ptrs.delete(e.pointerId);
       if (pinch) { if (ptrs.size === 0) { pinch = null; drag = null; render(); } return; }
       if (!drag) return; const d = drag; drag = null;
@@ -515,7 +519,7 @@
     else if (t === 'time') body = `<button class="st-grad big" onclick="stAddLayer({t:'sticker',text:'${new Date().toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit' })}',style:'dark',size:34})">आत्ताची वेळ जोडा</button><button class="st-grad big" style="margin-top:8px" onclick="stAddLayer({t:'sticker',text:'${new Date().toLocaleDateString('mr-IN', { weekday: 'long', day: 'numeric', month: 'long' })}',style:'purple',size:22})">आजची तारीख जोडा</button>`;
     sheet('स्टेटसमध्ये जोडा', `<div class="st-tabs">${tabs.map(([k, l]) => `<button class="${t === k ? 'on' : ''}" onclick="stStickers('${k}')">${l}</button>`).join('')}</div>${body}`);
   };
-  window.stAddLayer = (L) => { closeSheet(); const st = ED(); const used = st.layers.map((l) => l.y); let y = 58; for (const c of [58, 44, 30, 70, 18]) { if (!used.some((u) => Math.abs(u - c) < 12)) { y = c; break; } } st.layers.push(Object.assign({ x: 50, y }, L)); S.ed.sel = st.layers.length - 1; render(); };
+  window.stAddLayer = (L) => { closeSheet(); const st = ED(); const used = st.layers.map((l) => l.y); let y = 58; for (const c of [42, 28, 56, 16, 68]) { if (!used.some((u) => Math.abs(u - c) < 12)) { y = c; break; } } st.layers.push(Object.assign({ x: 50, y }, L)); S.ed.sel = st.layers.length - 1; render(); };
   const val = (id) => ((document.getElementById(id) || {}).value || '').trim();
   window.stMakePoll = () => { const q = val('kQ'); if (!q) { alert('प्रश्न लिहा'); return; } stAddLayer({ t: 'poll', q, opts: [val('kA') || 'हो', val('kB') || 'नाही'], votes: [0, 0] }); };
   window.stMakeQuiz = () => { const q = val('kQ'); const o = [0, 1, 2].map((k) => val('kO' + k)); const c = +(document.querySelector('input[name="kC"]:checked') || {}).value || 0; if (!q || o.filter(Boolean).length < 2 || !o[c]) { alert('प्रश्न, किमान २ पर्याय आणि बरोबर पर्याय निवडा'); return; } const keep = o.map((x, k) => [x, k]).filter((x) => x[0]); stAddLayer({ t: 'quiz', q, opts: keep.map((x) => x[0]), correct: keep.findIndex((x) => x[1] === c) }); };
@@ -719,7 +723,7 @@
       items.push(s); added.push(s); last = s;
     });
     if (!saveRoom()) { items = items.filter((x) => !added.includes(x)); S.view = 'share'; render(); alert('स्टेटस जतन करता आला नाही — फोनमध्ये जागा कमी आहे. सेटिंग्ज → स्टोरेज मधून थोडी जागा मोकळी करा आणि पुन्हा “स्टेटस पोस्ट करा” दाबा.'); return; }
-    stopMedia(); pickedQueue = [];
+    stopMedia(); pickedQueue = []; X('clean', 0, items);
     S.ed = null; S.share = null; S.stack = [];
     if (window.TitviStory) setTimeout(window.TitviStory.flush, 200);
     if (schedAt) { S.view = 'home'; render(); toast('शेड्यूल झालं ✓ ' + new Date(schedAt).toLocaleString('mr-IN', { dateStyle: 'medium', timeStyle: 'short' })); return; }
@@ -739,7 +743,7 @@
 
   // ---------- ८. व्ह्यूअर ----------
   let vTimer = null, vMedia = null, vMusic = null;
-  function stopMedia() { clearInterval(vTimer); vTimer = null; [vMedia, vMusic, prevAudio].forEach((m) => { try { m && m.pause(); } catch (e) {} }); vMedia = vMusic = prevAudio = null; }
+  function stopMedia() { X('stop', 0); clearInterval(vTimer); vTimer = null; [vMedia, vMusic, prevAudio].forEach((m) => { try { m && m.pause(); } catch (e) {} }); vMedia = vMusic = prevAudio = null; }
   function authorList(a) { return live().filter((s) => s.author === a).sort((x, y) => x.time - y.time); }
   function openViewer(a, idx, justPosted) {
     const arr = authorList(a); if (!arr.length) return;
@@ -769,7 +773,7 @@
     needFonts();
     const V = S.vw; const arr = authorList(V.a); const st = arr[V.i]; if (!st) { return homeView(); }
     const mine = st.mine;
-    return `<div class="st-viewer" id="stViewer">
+    return `<div class="st-viewer sv ${mine ? 'own' : ''}" id="stViewer"><div class="sv-bg" style="background:${st.kind === 'photo' || st.kind === 'video' ? '' : st.bg || ''}">${st.kind === 'photo' ? (st.mediaId ? `<img data-media="${esc(st.mediaId)}" alt="">` : `<img src="${esc(st.img)}" alt="">`) : ''}</div>
       <div class="st-vprog">${arr.map((s, k) => `<i><b id="stPb${k}" style="width:${k < V.i ? 100 : 0}%"></b></i>`).join('')}</div>
       <div class="st-vhead">
         <button class="st-ib w" onclick="closeStatusViewer()" aria-label="मागे">${I('back', 22)}</button>
@@ -792,6 +796,8 @@
     stopMedia();
     if (!st.mine && !seen.includes(st.id)) { st.views = (st.views || 0) + 1; save(); if (st.cid && window.TitviStory) window.TitviStory.seen(st); }
     markSeen(st.id);
+    // आडवा फोटो कापला न जाता पूर्ण दिसू दे
+    if (st.kind === 'photo') { const im = document.querySelector('#stStage .st-bgimg:not(.bk)'); const fit = () => { if (!st.asp && st.fit !== false && im.naturalWidth > im.naturalHeight * 1.05) { im.style.objectFit = 'contain'; const g = document.getElementById('stStage'); if (g) g.style.background = 'rgba(10,4,25,.35)'; } }; if (im) { if (im.complete && im.naturalWidth) fit(); else im.addEventListener('load', fit, { once: true }); } }
     // पुढचे ३ प्री-लोड
     if (SET.preload) arr.slice(V.i + 1, V.i + 4).forEach((s) => { if (s.img) { const im = new Image(); im.src = s.img; } });
     let dur = 5500;
@@ -802,11 +808,13 @@
     if (st.kind === 'voice') dur = Math.max(4000, (st.voice.dur || 5) * 1000 + 600);
     if (st.music) { const u = await window.TitviMedia.url(st.music.id); if (u) { vMusic = new Audio(u); vMusic.volume = st.music.vol || 0.8; vMusic.currentTime = st.music.start || 0; vMusic.play().catch(() => {}); dur = Math.max(dur, st.music.len * 1000); } }
     if (st.kind === 'voice' && st.voice.id) stVoicePlay();
+    dur = await X('play', dur, st, dur);
     V.dur = dur; V.elapsed = 0; let lastT = Date.now();
     vTimer = setInterval(() => {
       if (S.view !== 'viewer') { stopMedia(); return; }
       const t = Date.now(); if (!V.paused) V.elapsed += t - lastT; lastT = t;
       if (vMedia && st.kind === 'video' && vMedia.currentTime >= (st.trim || [0, 999])[1]) { V.elapsed = V.dur; }
+      X('tick', 0, st, V, vMedia, vMusic);
       const b = document.getElementById('stPb' + V.i); if (b) b.style.width = Math.min(100, V.elapsed / V.dur * 100) + '%';
       if (V.elapsed >= V.dur) stNext();
     }, 60);
@@ -819,10 +827,10 @@
     const nextA = V.a === ME.n ? null : authors.find((a) => a !== V.a && authorList(a).some((s) => !seen.includes(s.id)));
     if (nextA) { S.vw = { a: nextA, i: Math.max(0, authorList(nextA).findIndex((s) => !seen.includes(s.id))), paused: false }; render(); } else closeStatusViewer(); };
   window.stPrev = () => { const V = S.vw; if (V.i > 0) { V.i--; V.posted = false; render(); } else { V.elapsed = 0; } };
-  window.stPause = (p) => { if (S.vw) { S.vw.paused = p; if (vMedia) p ? vMedia.pause() : vMedia.play().catch(() => {}); if (vMusic) p ? vMusic.pause() : vMusic.play().catch(() => {}); } };
+  window.stPause = (p) => { if (S.vw) { S.vw.paused = p; X('pause', 0, p); if (vMedia) p ? vMedia.pause() : vMedia.play().catch(() => {}); if (vMusic) p ? vMusic.pause() : vMusic.play().catch(() => {}); } };
   window.stPauseToggle = () => { stPause(!S.vw.paused); const b = document.querySelector('.st-vhead button[aria-label="थांबवा"]'); if (b) b.innerHTML = I(S.vw.paused ? 'play' : 'pause', 18); };
   window.titviStatusApi = {
-    all: () => items, fav: () => SET.fav, save, render: () => { if (S.view === 'home' && document.querySelector('#mainView .st-mycard2')) render(); },
+    all: () => items, fav: () => SET.fav, save, render: () => { if (S.view === 'home' && document.querySelector('#mainView .sq-home')) render(); },
     add: (s) => { items.push(s); saveRoom(); window.titviStatusApi.render(); },
     drop: (id) => { const n = items.length; items = items.filter((s) => s.mine || s.cid !== id); if (items.length !== n) { save(); window.titviStatusApi.render(); } }
   };
@@ -891,6 +899,7 @@
   // स्टेटस → चित्र (शेअर/डाउनलोडसाठी)
   async function composeImage(st) {
     if (st.kind === 'video') return null;
+    if (window.StX) { const b = await window.StX.photo(st).catch(() => null); if (b) return b; }
     const Wd = 720, Ht = 1280; const c = document.createElement('canvas'); c.width = Wd; c.height = Ht; const x = c.getContext('2d');
     const grad = (bg) => { const m = String(bg || '').match(/#[0-9a-f]{6}/gi); const g = x.createLinearGradient(0, 0, Wd, Ht); g.addColorStop(0, (m && m[0]) || '#4c1d95'); g.addColorStop(1, (m && m[1]) || '#be185d'); return g; };
     x.fillStyle = grad(st.bg); x.fillRect(0, 0, Wd, Ht);
@@ -995,19 +1004,26 @@
     const v = document.getElementById('mainView'); if (!v) return;
     const full = S.view !== 'home';
     const dark = ['editor', 'viewer', 'voice'].includes(S.view);
+    // एडिटरमध्ये तोच फोटो/व्हिडिओ पुन्हा लोड होऊ नये (चमक आणि अडखळणं टाळायला)
+    const keep = S.view === 'editor' ? [...v.querySelectorAll('.st-editor #stStage img[data-media][src], .st-editor #stVid')] : [];
     v.innerHTML = `<div class="st-wrap ${dark ? 'dark' : ''}" data-view="${S.view}">${(VIEWS[S.view] || homeView)()}</div>`;
     v.querySelectorAll('button:not([class])').forEach((b) => { b.className = 'cb'; });
     document.body.classList.toggle('st-full', full); document.body.classList.toggle('st-home', !full);
     const ov = document.getElementById('stOverlay'); if (ov) ov.remove();
     if (S.sheet) { const d = document.createElement('div'); d.id = 'stOverlay'; d.innerHTML = S.sheet === 'tpl' ? templatesSheet() : newSheet(); document.body.appendChild(d); d.querySelectorAll('button:not([class])').forEach((b) => { b.className = 'cb'; }); }
-    if (S.view === 'editor') { bindStage(); const st = S.ed.st; if (st.kind === 'video') { const vid = document.getElementById('stVid'); if (vid) { const set = (u) => { vid.src = u; vid.currentTime = st.trim[0]; vid.loop = false; vid.playbackRate = st.speed || 1; vid.muted = true; vid.play().catch(() => {}); vid.ontimeupdate = () => { if (vid.currentTime >= st.trim[1]) vid.currentTime = st.trim[0]; }; }; if (st.localUrl) set(st.localUrl); else window.TitviMedia.url(st.mediaId).then((u) => u && set(u)); } } }
+    let vKept = false;
+    if (keep.length) v.querySelectorAll('.st-editor #stStage img[data-media], .st-editor #stVid').forEach((n) => { const i = keep.findIndex((o) => o.tagName === n.tagName && (n.id === 'stVid' ? o.dataset.mid === n.dataset.mid : o.dataset.media === n.dataset.media)); if (i < 0) return; const o = keep.splice(i, 1)[0]; o.className = n.className; o.style.cssText = n.style.cssText; n.replaceWith(o); if (o.id === 'stVid' && o.src) vKept = true; });
+    if (S.view === 'editor') { bindStage(); const st = S.ed.st; if (st.kind === 'video') { const vid = document.getElementById('stVid'); if (vid && vKept) { vid.playbackRate = st.speed || 1; vid.ontimeupdate = () => { if (!st.trim) return; if (vid.currentTime >= st.trim[1]) vid.currentTime = st.trim[0]; }; vid.play().catch(() => {}); } else if (vid) { const set = (u) => { vid.src = u; vid.currentTime = st.trim[0]; vid.loop = false; vid.playbackRate = st.speed || 1; vid.muted = true; vid.play().catch(() => {}); vid.ontimeupdate = () => { if (!st.trim) return; if (vid.currentTime >= st.trim[1]) vid.currentTime = st.trim[0]; }; }; if (st.localUrl) set(st.localUrl); else window.TitviMedia.url(st.mediaId).then((u) => u && set(u)); } } }
+    if (S.view === 'editor') X('after', 0);
     if (S.view === 'viewer') startViewer();
+    v.querySelectorAll('video[data-vth]').forEach(async (e) => { const u = e.dataset.vth && await window.TitviMedia.url(e.dataset.vth); if (u) e.src = u + '#t=0.4'; });
     v.scrollTop = 0;
   }
-  window.renderStatusModule = () => { if (!['home'].includes(S.view) && S.view !== 'viewer') { /* परत आल्यावर होम */ } stopMedia(); S.view = 'home'; S.stack = []; S.ed = null; S.vw = null; expire(); render(); return true; };
+  window.renderStatusModule = () => { if (!['home'].includes(S.view) && S.view !== 'viewer') { /* परत आल्यावर होम */ } stopMedia(); S.sheet = null; document.getElementById('stSheet')?.remove(); X('back', 0); S.view = 'home'; S.stack = []; S.ed = null; S.vw = null; expire(); render(); return true; };
   window.stGo = (v) => { if (S.view !== v) S.stack.push(S.view); S.view = v; render(); };
   window.stBack = () => { if (S.view === 'editor') { stEdClose(); return true; } if (S.view === 'upload') { S.upload.cancel = true; return true; } stopMedia(); S.view = S.stack.pop() || 'home'; render(); return true; };
   window.stNew = () => { S.sheet = 'new'; render(); };
+  window.stMine = () => { window.stNew(); window.stPick('gallery'); }; // थेट गॅलरी; गॅलरी बंद केली तर बाकीची बटणं समोर राहतात
   window.stChip = (k) => { S.chip = k; render(); };
   window.stShowAll = () => { S.showAll = !S.showAll; render(); };
   window.stFilterSheet = () => { const L = [['all', 'सगळे मित्र'], ['fam', 'कुटुंब'], ['fr', 'मित्र'], ['work', 'काम'], ['fav', 'फेव्हरेट्स'], ['mute', 'म्यूट / स्नूझ']]; sheet('कोणाचे स्टेटस?', `<div class="st-menu">${L.map(([k, l]) => `<button onclick="stCloseSheet();stChip('${k}')">${S.chip === k ? '✓ ' : ''}${l}</button>`).join('')}</div>`); };
@@ -1021,6 +1037,7 @@
   // बॅक बटण
   window.stHandleBack = () => {
     if (document.getElementById('stSheet')) { closeSheet(); return true; }
+    if (X('back', 0)) return true;
     if (S.sheet) { closeSheet(); return true; }
     const w = document.querySelector('#mainView .st-wrap'); if (!w) return false;
     if (S.view === 'viewer') { closeStatusViewer(); return true; }
@@ -1030,6 +1047,7 @@
     return false;
   };
   // शेड्यूल्ड स्टेटस वेळेवर, व मुदत संपलेले काढा
+window.StIn = { S, ED, U, I, MR, esc, toast, sheet, closeSheet, render, rng, seg, swatches, filePick, shrink, stageHtml, startEditor, bindStage, captionsFor, stErr, getJ, setJ, keepSc, FILTERS, FRAMES, FONTS, TBG, COLORS, DRAFT_KEY, MEM_KEY, needFonts };
   setInterval(() => { const before = live().length; expire(); if (document.querySelector('#mainView .st-wrap[data-view="home"]') && live().length !== before) render(); }, 30000);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-tab]')) { stopMedia(); stopRec(); document.body.classList.remove('st-full', 'st-home'); const o = document.getElementById('stOverlay'); if (o) o.remove(); S.sheet = null; } }, true);
 })();
