@@ -15969,7 +15969,7 @@ window.renderTopHubModule = function renderTopHubModule(tabName) {
     msg: ['rl/rl_comment', 'मेसेज पाठवा', () => { window.openTab('chats'); setTimeout(() => window.createNewChat && window.createNewChat(), 250); }],
     call: ['cl/cl_phone', 'कॉल करा', () => window.openTab('calls')],
     photo: ['rl/rl_camera', 'स्टेटस टाका', () => window.openTab('status')],
-    group: ['cl/cl_group', 'ग्रुप पाहा', () => window.openTab('groups')],
+    group: ['mu/group', 'ग्रुप पाहा', () => window.openTab('groups')],
     reel: ['vd/v_play', 'रील्स पाहा', () => window.openTab('reel')],
     music: ['mu/b_note', 'गाणी ऐका', () => window.openTab('music')],
     news: ['nw/n_epaper', 'पेपर वाचा', () => window.openTab('news')],
