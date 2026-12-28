@@ -128,7 +128,7 @@
       const box = L.box ? `background:${L.box};padding:6px 12px;border-radius:12px;` : '';
       return `<div ${common}><div class="st-txt" style="font-family:${f};font-size:${L.size || 26}px;text-align:${L.align || 'center'};color:${L.color || '#fff'} !important;${X('txtCss', '', L)}${sh}${box}${neon ? `text-shadow:0 0 6px ${L.color},0 0 16px ${L.color};` : ''}"><span class="st-an ${L.anim ? 'an-' + L.anim : ''}"><span class="${L.g1 && L.g2 ? 'fx-cg' : L.fx ? 'fx-' + L.fx : ''}" style="--tc:${L.color || '#fff'};${L.g1 && L.g2 ? `background-image:linear-gradient(95deg,${L.g1},${L.g2})` : ''}">${esc(L.text).replace(/\n/g, '<br>')}</span></span></div></div>`;
     }
-    if (L.t === 'sticker') { const c = STK[L.style] || null; return `<div ${common}><div class="st-stk" style="font-size:${L.size || 30}px;${c ? `color:${c[1]};-webkit-text-stroke:1.2px ${c[0]};text-shadow:3px 3px 0 ${c[0]}` : ''}">${U(L.text)}</div></div>`; }
+    if (L.t === 'sticker') { const c = STK[L.style] || null; return `<div ${common}><div class="st-stk" style="font-size:${L.size || 30}px;${c ? `color:${c[1]} !important;-webkit-text-stroke:1.2px ${c[0]};text-shadow:3px 3px 0 ${c[0]}` : ''}">${U(L.text)}</div></div>`; }
     if (L.t === 'emoji') return `<div ${common}><div style="font-size:${L.size || 44}px">${U(L.text)}</div></div>`;
     if (L.t === 'tag') return `<div ${common}><div class="st-tagL ${L.text.charAt(0) === '#' ? 'h' : ''}">${U(L.text)}</div></div>`;
     if (L.t === 'meter') return `<div ${common}><div class="st-meter"><b>${U(L.q)}</b><div class="mt" style="--v:${L.val == null ? 50 : L.val}%"><i></i><em>${L.emo || '😍'}</em>${edit || (st && st.mine) || L.val != null ? '' : `<input type="range" min="0" max="100" value="50" aria-label="${esc(L.q)}" onpointerdown="event.stopPropagation();stPause(true)" onclick="event.stopPropagation()" oninput="this.parentNode.style.setProperty('--v',this.value+'%')" onchange="stMeter(${i},+this.value)">`}</div></div></div>`;
@@ -267,11 +267,14 @@
 
   // ---------- ३. निवड (फोटो/व्हिडिओ) ----------
   let pickedQueue = [];
-  window.stPick = (kind) => {
+  window.stPick = (kind, onNone) => {
     const inp = document.createElement('input'); inp.type = 'file';
     inp.accept = kind === 'gallery' ? 'image/*,video/*' : kind === 'video' ? 'video/*' : 'image/*'; if (kind === 'camera') inp.capture = 'environment'; if (kind === 'image' || kind === 'gallery') inp.multiple = true;
+    // गॅलरी न निवडता बंद केली तर (onNone) बाकीची बटणं दाखवा; आधी ती क्षणभर चमकू नयेत
+    let got = false; const none = () => { if (got || !onNone) return; got = true; if (S.view === 'home') onNone(); };
+    if (onNone) { inp.addEventListener('cancel', none); const back = () => { if (document.hidden) return; window.removeEventListener('focus', back); document.removeEventListener('visibilitychange', back); setTimeout(() => { if (!(inp.files || []).length) none(); }, 1500); }; setTimeout(() => { window.addEventListener('focus', back); document.addEventListener('visibilitychange', back); }, 600); }
     inp.onchange = async () => { try {
-      let fs = [...(inp.files || [])].slice(0, 10); if (!fs.length) return;
+      let fs = [...(inp.files || [])].slice(0, 10); if (!fs.length) { none(); return; } got = true;
       if (kind === 'gallery') { S.sheet = null; document.getElementById('stOverlay')?.remove(); const ph = fs.filter((f) => !/^video\//.test(f.type)); if (ph.length && ph.length < fs.length) toast('फोटो आधी घेतले. व्हिडिओ वेगळा निवडा.'); kind = ph.length ? 'image' : 'video'; if (ph.length) fs = ph; else if (fs.length > 1) toast('एका वेळी एकच व्हिडिओ घेतला'); }
       if (kind === 'video') {
         const f = fs[0]; if (f.size > 60 * 1048576) { alert('व्हिडिओ ६० MB पेक्षा लहान हवा.'); return; }
@@ -373,7 +376,7 @@
       ${X('bar', '', st, I)}
       <button class="st-eb" onclick="stSaveDraft()" aria-label="ड्राफ्ट सेव्ह">${I('down', 19)}</button></div>`;
     const queue = E.queue.length > 1 ? `<div class="st-qstrip">${E.queue.map((q, k) => `<button class="${k === E.qi ? 'on' : ''}" onclick="stQueueGo(${k})"><img src="${q.localUrl}" alt=""></button>`).join('')}</div>` : '';
-    const dock = `<div class="st-dock">${DK('stAddText()', 'ed/text', 'मजकूर', ['#f5f3ff', '#ddd6fe'])}${DK('stStickers()', 'ed/sticker', 'स्टिकर', ['#fff1f2', '#fda4af'])}${media ? DK("stPanel('fx')", 'ed/fx', 'इफेक्ट', ['#eef2ff', '#a5b4fc']) : DK("stPanel('bg')", 'ed/bg', 'पार्श्वभूमी', ['#ecfeff', '#a5f3fc'])}${st.kind === 'photo' ? DK("stPanel('adj')", 'ed/adj', 'समायोजन', ['#fff7ed', '#fed7aa']) : ''}${st.kind === 'video' ? DK("stPanel('trim')", 'ed/trim', 'ट्रिम', ['#f0f9ff', '#bae6fd']) : ''}${st.kind === 'rate' ? DK('stTplRate(1)', 'ed/rate', 'दर बदला', ['#f0fdf4', '#bbf7d0']) : ''}${DK('stDraw()', 'ed/brush', 'ब्रश', ['#fffbeb', '#fde68a'])}${DK("stPanel('frame')", 'ed/frame', 'फ्रेम', ['#f0f9ff', '#93c5fd'])}${DK('stMusic()', 'ed/music', 'संगीत', ['#fdf2f8', '#fbcfe8'])}${DK("stStickers('tag')", 'ed/tag', 'मेंशन', ['#f7fee7', '#d9f99d'])}${DK('stAI()', 'ed/ai', 'AI', ['#fffbeb', '#fcd34d'])}</div>`;
+    const dock = `<div class="st-dock">${DK('stAddText()', 'ed/text', 'मजकूर', ['#f5f3ff', '#ddd6fe'])}${DK('stStickers()', 'ed/sticker', 'स्टिकर', ['#fff1f2', '#fda4af'])}${media ? DK("stPanel('fx')", 'ed/fx', 'इफेक्ट', ['#eef2ff', '#a5b4fc']) : DK("stPanel('bg')", 'ed/bg', 'पार्श्वभूमी', ['#ecfeff', '#a5f3fc'])}${st.kind === 'photo' ? DK("stPanel('adj')", 'ed/adj', 'समायोजन', ['#fff7ed', '#fed7aa']) : ''}${st.kind === 'video' ? DK("stPanel('trim')", 'ed/trim', 'ट्रिम', ['#f0f9ff', '#bae6fd']) : ''}${st.kind === 'rate' ? DK('stTplRate(1)', 'ed/rate', 'दर बदला', ['#f0fdf4', '#bbf7d0']) : ''}${DK('stDraw()', 'ed/brush', 'ब्रश', ['#fffbeb', '#fde68a'])}${DK("stPanel('frame')", 'ed/frame', 'फ्रेम', ['#f0f9ff', '#93c5fd'])}${DK('stMusic()', 'ed/music', 'संगीत', ['#fdf2f8', '#fbcfe8'])}${DK('StX.mention()', 'ed/tag', 'मेंशन', ['#f7fee7', '#d9f99d'])}${DK('stAI()', 'ed/ai', 'AI', ['#fffbeb', '#fcd34d'])}</div>`;
     return `<div class="st-editor v3"><div class="st-canvaswrap">${stageHtml(st, true)}<svg class="st-drawlive" id="stDrawSvg" viewBox="0 0 100 100" preserveAspectRatio="none" style="pointer-events:${E.mode === 'draw' ? 'auto' : 'none'}"></svg></div>${tools}${queue}${pan ? '' : dock}
       <div class="st-ebottom ${pan ? 'pan' : ''}">${pan || `${L && !E.full ? X('mini', '', L, E) : '<button class="st-upb" onclick="StX.menu()" aria-label="१०० साधनं"><i></i></button>'}<div class="st-row end"><button class="st-aud" onclick="stShareGo()">${I('lock', 15)} ${AUD[SET.aud][0]} ▾</button><button class="st-post" onclick="stShareGo()"><img src="${myPic()}" alt="">${E.queue.length > 1 ? 'सर्व ' + MR(E.queue.length) + ' पुढे' : 'स्टेटस पोस्ट करा'} ${I('arrow', 17)}</button></div>`}</div></div>`;
   }
@@ -486,7 +489,7 @@
       if (pinch) { const i = pinch.i; pinch = null; if (box) box.classList.remove('sx-mv'); if (E.sel !== i) E.full = 0; E.sel = i; E.panel = ''; if (ptrs.size) { ptrs.clear(); } render(); return; }
       if (!drag) { X('bgUp', 0, e, ptrs, stage); return; } const d = drag; drag = null; X('bin', 0, null, box); if (box) box.classList.remove('sx-mv');
       if (d.bin) { stDelLayerI(d.i); toast('काढलं ✓ परत हवं तर ↶ दाबा'); return; }
-      if (!d.moved && E.sel === d.i && st.layers[d.i].t === 'text') { stEditText(d.i); return; } if (E.sel !== d.i) E.full = 0; E.sel = d.i; E.panel = ''; render(); X('hint', 0);
+      if (!d.moved && E.sel === d.i && st.layers[d.i].t === 'text') { stEditText(d.i); return; } if (!d.moved && E.sel === d.i && st.layers[d.i].t === 'tag') { X('mention', 0, d.i); return; } if (E.sel !== d.i) E.full = 0; E.sel = d.i; E.panel = ''; render(); X('hint', 0);
     };
     stage.onpointercancel = stage.onpointerup;
     const svg = document.getElementById('stDrawSvg'); if (!svg) return;
@@ -508,7 +511,7 @@
   const EMO = ['😍', '😂', '🔥', '🙏', '👍', '❤️', '🎉', '🌾', '🚩', '☀️', '🌧️', '📚', '🎯', '🏏', '🪔', '🌼', '😎', '🥳', '💪', '🐦'];
   window.stStickers = (tab) => {
     S.ed.sel = null; S.ed.mode = 'move'; const t = tab || 'stk';
-    const tabs = [['stk', 'स्टिकर्स'], ['poll', 'पोल'], ['quiz', 'क्विझ'], ['ask', 'प्रश्न'], ['loc', 'ठिकाण'], ['tag', 'मेंशन / #'], ['meter', 'इमोजी मीटर'], ['count', 'काउंटडाउन'], ['link', 'लिंक'], ['time', 'वेळ']];
+    const tabs = [['stk', 'स्टिकर्स'], ['poll', 'पोल'], ['quiz', 'क्विझ'], ['ask', 'प्रश्न'], ['loc', 'ठिकाण'], ['meter', 'इमोजी मीटर'], ['count', 'काउंटडाउन'], ['link', 'लिंक'], ['time', 'वेळ']];
     let body = '';
     if (t === 'stk') body = `<div class="st-stkgrid">${TEXT_STK.map(([s, c]) => `<button onclick="stAddLayer({t:'sticker',text:'${s}',style:'${c}',size:28})"><span class="st-stk" style="font-size:19px;color:${STK[c][1]};-webkit-text-stroke:.8px ${STK[c][0]};text-shadow:2px 2px 0 ${STK[c][0]}">${s}</span></button>`).join('')}</div><div class="st-emogrid">${EMO.map((e) => `<button onclick="stAddLayer({t:'emoji',text:'${e}',size:48})">${e}</button>`).join('')}</div>`;
     else if (t === 'poll') body = `<input id="kQ" class="st-in" placeholder="प्रश्न (उदा. रविवारी ट्रेक करूया?)" maxlength="80"><div class="st-row"><input id="kA" class="st-in" placeholder="हो" maxlength="24" style="flex:1"><input id="kB" class="st-in" placeholder="नाही" maxlength="24" style="flex:1"></div><button class="st-grad big" onclick="stMakePoll()">पोल जोडा</button>`;
@@ -517,7 +520,6 @@
     else if (t === 'loc') body = `<input id="kL" class="st-in" placeholder="ठिकाण (उदा. येवला, नाशिक)" maxlength="40"><div class="st-row"><button class="st-pill" onclick="stGeo()">${I('pin', 14)} आत्ताचं ठिकाण</button></div><button class="st-grad big" onclick="stAddLayer({t:'loc',text:document.getElementById('kL').value||'माझं गाव'})">ठिकाण जोडा</button>`;
     else if (t === 'count') body = `<input id="kL" class="st-in" placeholder="कशाचं? (उदा. पोलीस भरती परीक्षा)" maxlength="40"><input id="kD" class="st-in" type="date"><button class="st-grad big" onclick="stMakeCount()">काउंटडाउन जोडा</button>`;
     else if (t === 'link') body = `<input id="kU" class="st-in" placeholder="https://…" inputmode="url"><input id="kT" class="st-in" placeholder="नाव (उदा. नवीन रील पाहा)" maxlength="40"><button class="st-grad big" onclick="stMakeLink()">लिंक जोडा</button>`;
-    else if (t === 'tag') body = `<div class="st-emogrid nm">${PEOPLE.filter((p) => !p.icon).map((p) => `<button class="st-pill" onclick="stAddLayer({t:'tag',text:'@${esc(p.n)}'})">@${esc(p.n)}</button>`).join('')}</div><input id="kG" class="st-in" placeholder="#हॅशटॅग (उदा. #माझंगाव)" maxlength="30"><button class="st-grad big" onclick="stMakeTag()">हॅशटॅग जोडा</button>`;
     else if (t === 'meter') body = `<input id="kQ" class="st-in" placeholder="प्रश्न (उदा. किती आवडलं?)" maxlength="50"><div class="st-emogrid">${['😍', '🔥', '😂', '👏', '🙏', '💯'].map((e) => `<button onclick="stAddLayer({t:'meter',emo:'${e}',q:document.getElementById('kQ').value.trim()||'किती आवडलं?'})">${e}</button>`).join('')}</div><div class="st-note">इमोजी निवडला की मीटर जोडला जाईल. मित्र तो ओढून उत्तर देतील.</div>`;
     else if (t === 'time') body = `<button class="st-grad big" onclick="stAddLayer({t:'sticker',text:'${new Date().toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit' })}',style:'dark',size:34})">आत्ताची वेळ जोडा</button><button class="st-grad big" style="margin-top:8px" onclick="stAddLayer({t:'sticker',text:'${new Date().toLocaleDateString('mr-IN', { weekday: 'long', day: 'numeric', month: 'long' })}',style:'purple',size:22})">आजची तारीख जोडा</button>`;
     sheet('स्टेटसमध्ये जोडा', `<div class="st-tabs">${tabs.map(([k, l]) => `<button class="${t === k ? 'on' : ''}" onclick="stStickers('${k}')">${l}</button>`).join('')}</div>${body}`);
@@ -526,7 +528,6 @@
   const val = (id) => ((document.getElementById(id) || {}).value || '').trim();
   window.stMakePoll = () => { const q = val('kQ'); if (!q) { alert('प्रश्न लिहा'); return; } stAddLayer({ t: 'poll', q, opts: [val('kA') || 'हो', val('kB') || 'नाही'], votes: [0, 0] }); };
   window.stMakeQuiz = () => { const q = val('kQ'); const o = [0, 1, 2].map((k) => val('kO' + k)); const c = +(document.querySelector('input[name="kC"]:checked') || {}).value || 0; if (!q || o.filter(Boolean).length < 2 || !o[c]) { alert('प्रश्न, किमान २ पर्याय आणि बरोबर पर्याय निवडा'); return; } const keep = o.map((x, k) => [x, k]).filter((x) => x[0]); stAddLayer({ t: 'quiz', q, opts: keep.map((x) => x[0]), correct: keep.findIndex((x) => x[1] === c) }); };
-  window.stMakeTag = () => { const v = val('kG').replace(/^#+/, '').replace(/\s+/g, '_'); if (!v) { alert('हॅशटॅग लिहा'); return; } stAddLayer({ t: 'tag', text: '#' + v }); };
   window.stMakeCount = () => { const d = val('kD'); if (!d) { alert('तारीख निवडा'); return; } stAddLayer({ t: 'count', label: val('kL') || 'मोठा दिवस', date: new Date(d + 'T09:00').getTime() }); };
   window.stMakeLink = () => { let u = val('kU'); if (!u) { alert('लिंक लिहा'); return; } if (!/^https?:\/\//.test(u)) u = 'https://' + u; stAddLayer({ t: 'link', url: u, title: val('kT') }); };
   window.stGeo = () => {
@@ -538,7 +539,7 @@
   };
   window.stEditSticker = (i) => {
     const L = ED().layers[i];
-    if (L.t === 'tag') { const q = prompt('मेंशन / हॅशटॅग:', L.text); if (q && q.trim()) { L.text = q.trim(); render(); } }
+    if (L.t === 'tag') window.StX.mention(i);
     else if (L.t === 'poll' || L.t === 'ask' || L.t === 'meter') { const q = prompt('प्रश्न:', L.q); if (q) { L.q = q; render(); } }
     else if (L.t === 'loc') { const q = prompt('ठिकाण:', L.text); if (q) { L.text = q; render(); } }
     else if (L.t === 'count') { const q = prompt('नाव:', L.label); if (q) { L.label = q; render(); } }
@@ -718,7 +719,7 @@
     S.upload = { pct: 0, title: (list[0].layers || []).find((l) => l.t === 'text')?.text || sh.caption || 'तुमचा स्टेटस', n: list.length, thumb: list[0].localUrl || list[0].img || '', bg: list[0].bg, cancel: false };
     S.view = 'upload'; render();
     // प्रगती (फोनमध्ये जतन होत आहे)
-    for (let p = 0; p <= 100; p += 5) { if (S.upload.cancel) { S.view = 'share'; render(); return; } S.upload.pct = p; const el = document.getElementById('stUpPct'); if (el) { el.textContent = MR(p) + '%'; document.getElementById('stUpRing').setAttribute('stroke-dasharray', `${(p / 100 * 591).toFixed(0)} 591`); document.getElementById('stUpBar').style.width = p + '%'; } await new Promise((r) => setTimeout(r, 40)); }
+    for (let p = 0; p <= 100; p += 10) { if (S.upload.cancel) { S.view = 'share'; render(); return; } S.upload.pct = p; const el = document.getElementById('stUpPct'); if (el) { el.textContent = MR(p) + '%'; document.getElementById('stUpRing').setAttribute('stroke-dasharray', `${(p / 100 * 591).toFixed(0)} 591`); document.getElementById('stUpBar').style.width = p + '%'; } await new Promise((r) => setTimeout(r, 32)); }
     const nowT = Date.now(); let last = null; const added = [];
     list.forEach((st, k) => {
       const s = Object.assign({}, st); delete s.localUrl;
@@ -785,7 +786,7 @@
         <button class="st-ib w" onclick="stPauseToggle()" aria-label="थांबवा">${I(V.paused ? 'play' : 'pause', 18)}</button>
         <button class="st-ib w" onclick="stViewMenu()" aria-label="पर्याय">${I('more', 20)}</button>
       </div>
-      <div class="st-vstage">${stageHtml(st, false)}<div class="st-tapl" onclick="stPrev()"></div><div class="st-tapr" onclick="stNext()"></div></div>
+      <div class="st-vstage">${stageHtml(st, false)}</div>
       ${st.caption ? `<div class="st-vcaption">${U(st.caption)}</div>` : ''}
       ${V.posted ? `<div class="st-posted">${I('check', 18)}<div><b>तुमचा स्टेटस पोस्ट झाला!</b><small>${AUD[st.aud || 'fam'][0]}ना दिसेल • २४ तासांनी ${SET.archive ? 'आठवणीत जाईल' : 'जाईल'}</small></div></div>` : ''}
       <div class="st-vbottom">
@@ -799,8 +800,7 @@
     stopMedia();
     if (!st.mine && !seen.includes(st.id)) { st.views = (st.views || 0) + 1; save(); if (st.cid && window.TitviStory) window.TitviStory.seen(st); }
     markSeen(st.id);
-    // आडवा फोटो कापला न जाता पूर्ण दिसू दे
-    if (st.kind === 'photo') { const im = document.querySelector('#stStage .st-bgimg:not(.bk)'); const fit = () => { if (!st.asp && st.fit !== false && im.naturalWidth > im.naturalHeight * 1.05) { im.style.objectFit = 'contain'; const g = document.getElementById('stStage'); if (g) g.style.background = 'rgba(10,4,25,.35)'; } }; if (im) { if (im.complete && im.naturalWidth) fit(); else im.addEventListener('load', fit, { once: true }); } }
+    X('focus', 0, st); X('hold', 0, st, V); // फोटो पूर्ण स्क्रीन; दाबून धरलं की न कापलेला फोटो
     // पुढचे ३ प्री-लोड
     if (SET.preload) arr.slice(V.i + 1, V.i + 4).forEach((s) => { if (s.img) { const im = new Image(); im.src = s.img; } });
     let dur = 5500;
@@ -824,12 +824,21 @@
   }
   function balance(v) { try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const s = ac.createMediaElementSource(v); const c = ac.createDynamicsCompressor(); c.threshold.value = -24; c.ratio.value = 4; s.connect(c); c.connect(ac.destination); } catch (e) {} }
   window.stVoicePlay = async () => { const V = S.vw; const st = V && authorList(V.a)[V.i]; if (!st || !st.voice) return; if (!st.voice.id) { toast('हा नमुना व्हॉईस आहे — खऱ्या व्हॉईससाठी स्वतः रेकॉर्ड करा'); return; } const u = await window.TitviMedia.url(st.voice.id); if (!u) return; if (vMedia) { vMedia.pause(); } vMedia = new Audio(u); vMedia.play().catch(() => {}); };
-  window.stNext = () => { const V = S.vw; const arr = authorList(V.a); if (V.i < arr.length - 1) { V.i++; V.posted = false; render(); return; }
-    // पुढचा माणूस
-    const authors = [...new Set(live().filter((s) => !s.mine && !SET.muted.includes(s.author)).sort((a, b) => b.time - a.time).map((s) => s.author))];
-    const nextA = V.a === ME.n ? null : authors.find((a) => a !== V.a && authorList(a).some((s) => !seen.includes(s.id)));
-    if (nextA) { S.vw = { a: nextA, i: Math.max(0, authorList(nextA).findIndex((s) => !seen.includes(s.id))), paused: false }; render(); } else closeStatusViewer(); };
-  window.stPrev = () => { const V = S.vw; if (V.i > 0) { V.i--; V.posted = false; render(); } else { V.elapsed = 0; } };
+  // पुढे/मागे: आधी त्याच मित्राचे, मग यादीतला पुढचा/मागचा मित्र. "एकदाच पाहा" वाला पाहिलेला पुन्हा उघडत नाही.
+  const vOk = (x) => !(x.once && !x.mine && seen.includes(x.id));
+  const vAuthors = () => [...new Set(live().filter((x) => !x.mine && !SET.muted.includes(x.author)).sort((a, b) => b.time - a.time).map((x) => x.author))];
+  const vGo = (a, i, dir) => { S.vw = Object.assign({}, S.vw, { a, i, paused: false, posted: false, elapsed: 0 }); render(); const g = document.querySelector('.sv .st-vstage'); if (g && dir) g.classList.add(dir > 0 ? 'sx-in' : 'sx-inl'); };
+  window.stNext = (man) => {
+    const V = S.vw; if (!V) return; const arr = authorList(V.a); for (let k = V.i + 1; k < arr.length; k++) if (vOk(arr[k])) { vGo(V.a, k, man ? 1 : 0); return; }
+    if (V.a === ME.n) { closeStatusViewer(); return; } const l = vAuthors(), at = l.indexOf(V.a);
+    if (man) { for (let q = at + 1; q < l.length; q++) { const r = authorList(l[q]), un = r.findIndex((x) => !seen.includes(x.id)), k = un >= 0 ? un : r.findIndex(vOk); if (k >= 0) { vGo(l[q], k, 1); return; } } closeStatusViewer(); return; }
+    const n = l.find((a) => a !== V.a && authorList(a).some((x) => !seen.includes(x.id))); if (n) vGo(n, Math.max(0, authorList(n).findIndex((x) => !seen.includes(x.id))), 1); else closeStatusViewer();
+  };
+  window.stPrev = () => {
+    const V = S.vw; if (!V) return; const arr = authorList(V.a); for (let k = V.i - 1; k >= 0; k--) if (vOk(arr[k])) { vGo(V.a, k, -1); return; }
+    if (V.a !== ME.n) { const l = vAuthors(); for (let q = l.indexOf(V.a) - 1; q >= 0; q--) { const r = authorList(l[q]); for (let k = r.length - 1; k >= 0; k--) if (vOk(r[k])) { vGo(l[q], k, -1); return; } } }
+    if (vOk(arr[V.i]) || arr[V.i].mine) vGo(V.a, V.i, 0); else V.elapsed = 0;
+  };
   window.stPause = (p) => { if (S.vw) { S.vw.paused = p; X('pause', 0, p); if (vMedia) p ? vMedia.pause() : vMedia.play().catch(() => {}); if (vMusic) p ? vMusic.pause() : vMusic.play().catch(() => {}); } };
   window.stPauseToggle = () => { stPause(!S.vw.paused); const b = document.querySelector('.st-vhead button[aria-label="थांबवा"]'); if (b) b.innerHTML = I(S.vw.paused ? 'play' : 'pause', 18); };
   window.titviStatusApi = {
@@ -1026,7 +1035,7 @@
   window.stGo = (v) => { if (S.view !== v) S.stack.push(S.view); S.view = v; render(); };
   window.stBack = () => { if (S.view === 'editor') { stEdClose(); return true; } if (S.view === 'upload') { S.upload.cancel = true; return true; } stopMedia(); S.view = S.stack.pop() || 'home'; render(); return true; };
   window.stNew = () => { S.sheet = 'new'; render(); };
-  window.stMine = () => { window.stNew(); window.stPick('gallery'); }; // थेट गॅलरी; गॅलरी बंद केली तर बाकीची बटणं समोर राहतात
+  window.stMine = () => { window.stPick('gallery', () => window.stNew()); }; // थेट गॅलरी; गॅलरी बंद केली तर बाकीची बटणं समोर राहतात
   window.stChip = (k) => { S.chip = k; render(); };
   window.stShowAll = () => { S.showAll = !S.showAll; render(); };
   window.stFilterSheet = () => { const L = [['all', 'सगळे मित्र'], ['fam', 'कुटुंब'], ['fr', 'मित्र'], ['work', 'काम'], ['fav', 'फेव्हरेट्स'], ['mute', 'म्यूट / स्नूझ']]; sheet('कोणाचे स्टेटस?', `<div class="st-menu">${L.map(([k, l]) => `<button onclick="stCloseSheet();stChip('${k}')">${S.chip === k ? '✓ ' : ''}${l}</button>`).join('')}</div>`); };
@@ -1050,7 +1059,7 @@
     return false;
   };
   // शेड्यूल्ड स्टेटस वेळेवर, व मुदत संपलेले काढा
-window.StIn = { adjF, S, ED, U, I, MR, esc, toast, sheet, closeSheet, render, rng, seg, swatches, filePick, shrink, stageHtml, startEditor, bindStage, captionsFor, stErr, getJ, setJ, keepSc, FILTERS, FRAMES, FONTS, TBG, COLORS, DRAFT_KEY, MEM_KEY, needFonts };
+window.StIn = { adjF, PEOPLE, avatar, S, ED, U, I, MR, esc, toast, sheet, closeSheet, render, rng, seg, swatches, filePick, shrink, stageHtml, startEditor, bindStage, captionsFor, stErr, getJ, setJ, keepSc, FILTERS, FRAMES, FONTS, TBG, COLORS, DRAFT_KEY, MEM_KEY, needFonts };
   setInterval(() => { const before = live().length; expire(); if (document.querySelector('#mainView .st-wrap[data-view="home"]') && live().length !== before) render(); }, 30000);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-tab]')) { stopMedia(); stopRec(); document.body.classList.remove('st-full', 'st-home'); const o = document.getElementById('stOverlay'); if (o) o.remove(); S.sheet = null; } }, true);
 })();

@@ -2,7 +2,7 @@
 // फोटो/फाइल्स फोनमध्येच (IndexedDB) साठवल्या जातात; मेसेजमध्ये फक्त त्यांचा id.
 (function () {
   const DB = 'titvi_media_v1';
-  const MAX_FILE = 25 * 1024 * 1024; // २५ MB
+  const MAX_FILE = 25 * 1024 * 1024, MAX_VID = 100 * 1024 * 1024; // २५ MB, व्हिडिओ १०० MB
 
   function db() {
     return new Promise((res, rej) => {
@@ -20,9 +20,12 @@
       tx.objectStore('files').put(blob, id);
       tx.oncomplete = res; tx.onerror = () => rej(tx.error);
     });
+    if (blob.size < 4194304) urlCache.set(id, URL.createObjectURL(blob)); // लगेच दाखवता यावा म्हणून
     return id;
   }
+  const isVid = (m) => m.type === 'file' && /^video\//.test(m.mime || '');
   const urlCache = new Map();
+  const peek = (id) => urlCache.get(id) || '';
   async function url(id) {
     if (urlCache.has(id)) return urlCache.get(id);
     const d = await db();
@@ -44,10 +47,11 @@
     if (urlCache.has(id)) { try { URL.revokeObjectURL(urlCache.get(id)); } catch (e) {} urlCache.delete(id); }
     return new Promise((res) => { const tx = d.transaction('files', 'readwrite'); tx.objectStore('files').delete(id); tx.oncomplete = () => res(true); tx.onerror = () => res(false); });
   }
-  window.TitviMedia = { put, url, get, del };
+  window.TitviMedia = { put, url, get, del, peek };
   window.titviMsgPreview = (m) => {
     if (!m) return '';
     if (m.type === 'image') return '📷 फोटो';
+    if (isVid(m)) return '🎬 व्हिडिओ';
     if (m.type === 'file') return '📄 ' + (m.name || 'फाइल');
     if (m.type === 'voice') return '🎤 आवाजाचा मेसेज';
     if (m.type === 'location') return '📍 लोकेशन';
@@ -70,7 +74,7 @@
         c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
         c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
         if (bmp.close) bmp.close();
-        return await new Promise((r) => c.toBlob((b) => r(b || file), 'image/jpeg', 0.85));
+        const w = c.width, h = c.height; return await new Promise((r) => c.toBlob((b) => { if (b) { b.tw = w; b.th = h; } r(b || file); }, 'image/jpeg', 0.85));
       }
     } catch (e) { /* नेहमीच्या पद्धतीकडे जा */ }
     return new Promise((res) => {
@@ -91,36 +95,24 @@
   const sizeText = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  // ---------- टायपिंग पट्टी (टिटवीची स्वतःची): वर मजकूर, खाली चित्रांची गोल बटणं ----------
+  const barBtn = ([fn, ic, l, k]) => `<button type="button" class="cb-t t${k}" onclick="${fn}" aria-label="${l}"><img src="./img/ed/${ic}.svg" alt=""></button>`;
+  window.titviBar = (o) => `<div class="cb-card"><textarea id="${o.id}" rows="1" autocomplete="off" placeholder="${o.ph}" aria-label="${o.ph}" oninput="window.titviBarFit(this);${o.input || ''}"></textarea><div class="cb-row">${o.tools.map(barBtn).join('')}<span class="cb-sp"></span>${(o.right || []).map(barBtn).join('')}<button type="submit" class="cb-send" aria-label="${o.send}"><img src="./img/ed/c_send.svg" alt=""></button></div></div>`;
+  // मजकूर वाढेल तशी पट्टी ५ ओळींपर्यंत वाढते; शेवटचा मेसेज तिच्या मागे लपत नाही
+  window.titviBarFit = (t) => {
+    if (!t || !t.closest) return; const c = t.closest('.cbar'); if (!c) return; t.style.height = 'auto'; t.style.height = Math.min(124, t.scrollHeight) + 'px'; t.style.overflowY = t.scrollHeight > 124 ? 'auto' : 'hidden'; c.classList.toggle('has', !!t.value.trim());
+    const v = document.getElementById('mainView'), h = c.offsetHeight; if (!v) return; const low = v.scrollHeight - v.scrollTop - v.clientHeight < 60; const p = h - 2 + 'px'; if (v.style.getPropertyValue('--cbh') !== p) { v.style.setProperty('--cbh', p); if (low) v.scrollTop = v.scrollHeight; }
+  };
+  // संगणकावर Enter = पाठवा, Shift+Enter = नवीन ओळ. फोनवर Enter = नवीन ओळ.
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.shiftKey || e.isComposing || !e.target.closest || !e.target.closest('.cbar textarea') || !matchMedia('(hover: hover) and (pointer: fine)').matches) return; e.preventDefault(); e.target.form.requestSubmit(); });
+  // स्टारमधून निवड: कॅमेरा, फोटो, व्हिडिओ, शूट, फाइल, ऑडिओ
+  let pickEl = null; const ACC = { photo: 'image/*', camera: 'image/*', video: 'video/*', shoot: 'video/*', audio: 'audio/*' };
+  window.titviPick = (k) => { const i = pickEl = document.createElement('input'); i.type = 'file'; if (ACC[k]) i.accept = ACC[k]; if (k === 'camera' || k === 'shoot') i.setAttribute('capture', 'environment'); else if (target !== 'ai' && (k === 'photo' || k === 'file')) i.multiple = true; i.onchange = () => { pickEl = null; window.attachPicked(i, ACC[k] === 'image/*' ? 'image' : ACC[k] === 'video/*' ? 'video' : 'file'); }; window.closeAttachSheet(); i.click(); };
+
   // ---------- 📎 मेन्यू ----------
   let target = null; // 'chat' | 'group'
-  const IC = {
-    photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
-    camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
-    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
-    location: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-    audio: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
-    contact: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6"/>'
-  };
-  const svg = (k) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-  function tile(k, label, hint, inner) {
-    return `<label class="att-tile att-${k}"><span class="att-ic">${svg(k)}</span><b>${label}</b><small>${hint}</small>${inner}</label>`;
-  }
-  function sheetBody() {
-    const ai = target === 'ai';
-    return `
-      <div class="att-handle"></div>
-      <div class="att-head"><b>${ai ? 'AI ला पाठवा' : 'शेअर करा'}</b><button type="button" class="att-x" onclick="window.closeAttachSheet()" aria-label="बंद">✕</button></div>
-      <div class="att-grid">
-        ${tile('photo', 'फोटो', 'गॅलरीतून', `<input type="file" accept="image/*" ${ai ? '' : 'multiple'} onchange="window.attachPicked(this,'image')" hidden />`)}
-        ${tile('camera', 'कॅमेरा', 'आत्ता फोटो काढा', `<input type="file" accept="image/*" capture="environment" onchange="window.attachPicked(this,'image')" hidden />`)}
-        ${tile('file', 'फाइल', 'PDF, डॉक्स, इतर', `<input type="file" ${ai ? '' : 'multiple'} onchange="window.attachPicked(this,'file')" hidden />`)}
-        ${ai ? '' : `
-        ${tile('location', 'लोकेशन', 'आत्ताची जागा', `<button type="button" hidden></button>`).replace('<label class="att-tile att-location"', '<label class="att-tile att-location" onclick="event.preventDefault();window.attachLocation()"')}
-        ${tile('audio', 'ऑडिओ', 'गाणी, रेकॉर्डिंग', `<input type="file" accept="audio/*" onchange="window.attachPicked(this,'file')" hidden />`)}
-        ${tile('contact', 'संपर्क', 'नाव व नंबर', '').replace('<label class="att-tile att-contact"', '<label class="att-tile att-contact" onclick="event.preventDefault();window.attachContact()"')}`}
-      </div>
-      ${ai ? '<div class="att-note">AI फोटो आणि फाइल पाहून उत्तर देईल</div>' : ''}`;
-  }
+  const TILES = [['camera', 'c_cam', 'कॅमेरा'], ['photo', 'c_photo', 'फोटो'], ['video', 'c_vid', 'व्हिडिओ'], ['shoot', 'c_shoot', 'शूट करा'], ['file', 'c_file', 'फाइल'], ['location', 'c_loc', 'लोकेशन'], ['audio', 'music', 'ऑडिओ'], ['contact', 'c_contact', 'संपर्क']];
+  const sheetBody = () => `<div class="sm-grid${target === 'ai' ? ' three' : ''}">${TILES.filter((t) => target !== 'ai' || ['camera', 'photo', 'file'].includes(t[0])).map(([k, ic, l], i) => `<button type="button" class="sm-t sm-${k}" style="--i:${i}" onclick="${k === 'location' ? 'window.attachLocation()' : k === 'contact' ? 'window.attachContact()' : `window.titviPick('${k}')`}"><span><img src="./img/ed/${ic}.svg" alt=""></span><b>${l}</b></button>`).join('')}</div>`;
   window.openAttachSheet = (t) => {
     target = t;
     let s = document.getElementById('attachSheet');
@@ -130,10 +122,12 @@
       s.innerHTML = `<div class="attach-backdrop" onclick="window.closeAttachSheet()"></div><div class="attach-panel att-panel"></div>`;
       document.body.appendChild(s);
     }
-    s.querySelector('.attach-panel').innerHTML = sheetBody();
-    requestAnimationFrame(() => s.classList.add('open'));
+    const p = s.querySelector('.attach-panel'), bar = document.querySelector('#mainView .cb-card'), ta = document.querySelector('.cbar textarea');
+    if (ta && document.activeElement === ta) ta.blur(); // कीबोर्ड बंद, मेनू पट्टीच्या वर
+    p.classList.remove('form'); p.innerHTML = sheetBody(); p.style.setProperty('--bh', (bar ? bar.offsetHeight : 0) + 'px');
+    requestAnimationFrame(() => { s.classList.add('open'); document.body.classList.add('star-on'); });
   };
-  window.closeAttachSheet = () => document.getElementById('attachSheet')?.classList.remove('open');
+  window.closeAttachSheet = () => { document.getElementById('attachSheet')?.classList.remove('open'); document.body.classList.remove('star-on'); };
 
   function send(payload) {
     window.closeAttachSheet();
@@ -141,20 +135,22 @@
   }
 
   // फोटो पाठवण्याआधी पाहणे: कॅप्शन लिहा, रद्द करा किंवा पाठवा. पाठवला तर {text}, रद्द केला तर null
-  async function photoPreview(src) {
+  async function photoPreview(src, vid, big) {
     let s = document.getElementById('photoPrev');
     if (!s) { s = document.createElement('div'); s.id = 'photoPrev'; document.body.appendChild(s); }
     return new Promise((resolve) => {
       const done = (ok) => {
         const cap = ok ? (s.querySelector('#ppCap').value || '').trim() : '';
+        const v = s.querySelector('video'), z = v ? { w: v.videoWidth, h: v.videoHeight, dur: isFinite(v.duration) ? Math.round(v.duration) : 0 } : {};
         s.classList.remove('open'); s.innerHTML = '';
-        resolve(ok ? { text: cap } : null);
+        resolve(ok ? Object.assign({ text: cap }, z) : null);
       };
       s.innerHTML = `
-        <div class="pp-bar"><button type="button" class="pp-btn pp-cancel">रद्द करा</button><b>फोटो पाठवा</b><span class="pp-sp"></span></div>
-        <div class="pp-img"><img alt="फोटो" /></div>
+        <div class="pp-bar"><button type="button" class="pp-btn pp-cancel">रद्द करा</button><b>${vid ? 'व्हिडिओ पाठवा' : 'फोटो पाठवा'}</b><span class="pp-sp"></span></div>
+        <div class="pp-img">${vid ? '<video controls playsinline preload="metadata"></video>' : '<img alt="फोटो" />'}</div><div class="pp-note" hidden>व्हिडिओ मोठा आहे. मित्राला सुरुवातीची ९० सेकंद दिसतील.</div>
         <form class="pp-form" autocomplete="off"><input id="ppCap" placeholder="कॅप्शन लिहा (ऐच्छिक)" maxlength="500" /><button type="submit" class="pp-btn pp-send">पाठवा</button></form>`;
-      s.querySelector('.pp-img img').src = src || '';
+      const md = s.querySelector('.pp-img img, .pp-img video'); if (vid && big) md.onloadedmetadata = () => { if (md.duration > 91) s.querySelector('.pp-note').hidden = false; };
+      md.src = (src || '') + (vid ? '#t=0.1' : '');
       s.querySelector('.pp-cancel').onclick = () => done(false);
       s.querySelector('form').onsubmit = (e) => { e.preventDefault(); done(true); };
       s.classList.add('open');
@@ -165,19 +161,27 @@
   window.attachPicked = async (input, kind) => {
     const files = Array.from(input.files || []);
     input.value = '';
-    for (const f of files) {
-      if (f.size > MAX_FILE) { alert(`"${f.name}" खूप मोठी आहे (२५ MB पेक्षा जास्त).`); continue; }
+    for (let f of files) {
+      const vid = target !== 'ai' && (kind === 'video' || /^video\//.test(f.type));
+      if (f.size > (vid ? MAX_VID : MAX_FILE)) { alert(vid ? 'व्हिडिओ खूप मोठा आहे (१०० MB पेक्षा जास्त). लहान व्हिडिओ निवडा.' : `"${f.name}" खूप मोठी आहे (२५ MB पेक्षा जास्त).`); continue; }
       try {
         if (kind === 'image' && f.type.startsWith('image/')) {
           // पूर्वावलोकन लगेच दाखवा (मूळ फाइलवरून); लहान करणे व साठवणे फक्त 'पाठवा' नंतर
           const pvUrl = URL.createObjectURL(f);
           window.closeAttachSheet();
+          const ready = window.TITVI_COMPRESS === false ? Promise.resolve(f) : shrinkImage(f); // कॅप्शन लिहीपर्यंत फोटो तयार होतो
           const ok = await photoPreview(pvUrl);
           try { URL.revokeObjectURL(pvUrl); } catch (e) {}
           if (!ok) continue;
-          const blob = window.TITVI_COMPRESS === false ? f : await shrinkImage(f);
-          const mediaId = await put(blob);
-          send({ type: 'image', mediaId, text: ok.text });
+          const slow = setTimeout(() => { window.titviToast ? window.titviToast('फोटो पाठवत आहे…') : 0; }, 500);
+          let blob, mediaId; try { blob = await ready; mediaId = await put(blob); } finally { clearTimeout(slow); }
+          send(Object.assign({ type: 'image', mediaId, text: ok.text }, blob.tw ? { w: blob.tw, h: blob.th } : {}));
+        } else if (vid) {
+          const name = f.name || 'video.mp4', mime = /^video\//.test(f.type) ? f.type : 'video/mp4'; if (f.type !== mime) f = new Blob([f], { type: mime });
+          const u = URL.createObjectURL(f), cur = window.titviChatsApi && window.titviChatsApi.cur && window.titviChatsApi.cur(); window.closeAttachSheet();
+          const ok = await photoPreview(u, 1, !!(cur && cur.cloud) && f.size > 6291456); try { URL.revokeObjectURL(u); } catch (e) {}
+          if (!ok) continue;
+          send(Object.assign({ type: 'file', mediaId: await put(f), name, size: f.size, mime }, ok));
         } else {
           send({ type: 'file', mediaId: await put(f), name: f.name, size: f.size, mime: f.type || '', text: f.name });
         }
@@ -200,8 +204,7 @@
   window.attachContact = () => {
     const panel = document.querySelector('#attachSheet .attach-panel');
     if (!panel) return;
-    panel.innerHTML = `
-      <div class="att-handle"></div>
+    panel.classList.add('form'); panel.innerHTML = `
       <div class="att-head"><button type="button" class="att-x" onclick="window.openAttachSheet(target_)" aria-label="मागे">←</button><b>संपर्क पाठवा</b><span style="width:34px"></span></div>
       <div class="att-form">
         <label>नाव</label><input id="attCName" placeholder="उदा. राहुल देशमुख" maxlength="40" />
@@ -221,9 +224,10 @@
   // ---------- मेसेजमध्ये दाखवणे ----------
   window.titviMsgMedia = (m) => {
     if (!m || !m.type) return '';
-    if ((m.type === 'image' || m.type === 'file' || m.type === 'voice') && !m.mediaId) return `<div class="cd-dl">${m.lost ? 'ही फाइल आता सर्व्हरवर नाही' : (m.type === 'image' ? 'फोटो येतोय…' : m.type === 'voice' ? 'आवाज येतोय…' : esc(m.name) + ' येतेय…')}</div>`;
+    if ((m.type === 'image' || m.type === 'file' || m.type === 'voice') && !m.mediaId) return `<div class="cd-dl">${m.lost ? 'ही फाइल आता सर्व्हरवर नाही' : (m.type === 'image' ? 'फोटो येतोय…' : isVid(m) ? 'व्हिडिओ येतोय…' : m.type === 'voice' ? 'आवाज येतोय…' : esc(m.name) + ' येतेय…')}</div>`;
     if (m.type === 'voice') return `<div class="cd-aud" onclick="event.stopPropagation()"><audio controls preload="metadata" data-maud="${esc(m.mediaId)}"></audio><small>🎤 ${Math.floor((m.dur || 0) / 60)}:${String((m.dur || 0) % 60).padStart(2, '0')}</small></div>`;
-    if (m.type === 'image') return `<img class="msg-photo" data-media="${esc(m.mediaId)}" alt="फोटो" onclick="event.stopPropagation();window.openMediaFull('${esc(m.mediaId)}')" />`;
+    if (m.type === 'image') return `<img class="msg-photo" data-media="${esc(m.mediaId)}"${peek(m.mediaId) ? ` src="${peek(m.mediaId)}"` : ''}${+m.w > 0 && +m.h > 0 ? ` style="aspect-ratio:${+m.w}/${+m.h}"` : ''} alt="फोटो" onclick="event.stopPropagation();window.openMediaFull('${esc(m.mediaId)}')" />`;
+    if (isVid(m)) return `<div class="msg-vid" role="button" aria-label="व्हिडिओ पाहा" onclick="event.stopPropagation();window.openMediaFull('${esc(m.mediaId)}',1)"${+m.w > 0 && +m.h > 0 ? ` style="aspect-ratio:${+m.w}/${+m.h}"` : ''}><video muted playsinline preload="metadata" data-mvid="${esc(m.mediaId)}"${peek(m.mediaId) ? ` src="${peek(m.mediaId)}#t=0.1"` : ''}></video><i></i>${+m.dur > 0 ? `<small>${Math.floor(m.dur / 60)}:${String(Math.floor(m.dur % 60)).padStart(2, '0')}</small>` : ''}</div>`;
     if (m.type === 'file') return `
       <a class="msg-file" data-media-link="${esc(m.mediaId)}" data-name="${esc(m.name)}" onclick="event.stopPropagation()" href="#">
         <span class="msg-file-ic">📄</span>
@@ -256,8 +260,9 @@
           const v = document.getElementById('mainView');
           if (v && document.getElementById('chatMsgInput') && v.scrollHeight - v.scrollTop - v.clientHeight < 600) v.scrollTop = v.scrollHeight;
         }, { once: true });
-      } else img.alt = 'फोटो सापडला नाही';
+      } else { img.alt = 'फोटो सापडला नाही'; img.classList.add('gone'); }
     });
+    root.querySelectorAll('video[data-mvid]:not([src])').forEach(async (a) => { const u = await url(a.dataset.mvid); if (u && !a.src) a.src = u + '#t=0.1'; });
     root.querySelectorAll('audio[data-maud]:not([src])').forEach(async (a) => { const u = await url(a.dataset.maud); if (u && !a.src) a.src = u; });
     root.querySelectorAll('a[data-media-link]:not([data-ready])').forEach(async (a) => {
       a.dataset.ready = '1';
@@ -265,19 +270,31 @@
       if (u) { a.href = u; a.download = a.dataset.name || 'file'; }
     });
   }
-  window.openMediaFull = async (id) => {
+  window.openMediaFull = async (id, vid) => {
     const u = await url(id);
     if (!u) return;
-    const v = document.createElement('div');
+    document.querySelector('.media-full')?.remove(); const v = document.createElement('div');
     v.className = 'media-full';
-    v.innerHTML = `<img src="${u}" alt="" /><button aria-label="बंद">✕</button>`;
-    v.onclick = () => v.remove();
-    document.body.appendChild(v);
+    if (vid) { v.innerHTML = `<video src="${u}" controls autoplay playsinline></video><button aria-label="बंद">✕</button>`; document.body.appendChild(v); v.querySelector('button').onclick = () => v.remove(); return; }
+    v.innerHTML = `<img src="${u}" alt="" draggable="false" /><button aria-label="बंद">✕</button>`;
+    document.body.appendChild(v); zoomable(v, v.querySelector('img')); v.querySelector('button').onclick = () => v.remove();
   };
+  // पूर्ण फोटो: दोन बोटांनी झूम, दोनदा टॅप = मोठा/मूळ, झूम असताना सरकवा, खाली ओढलं किंवा एकदा टॅप = बंद
+  function zoomable(v, im) {
+    let z = 1, x = 0, y = 0, g = null, tap = 0, tm = 0; const P = new Map();
+    const put2 = (an) => { im.style.transition = an ? 'transform .18s' : 'none'; im.style.transform = `translate(${x}px,${y}px) scale(${z})`; };
+    const lim = () => { const mx = Math.max(0, (im.clientWidth * z - v.clientWidth) / 2), my = Math.max(0, (im.clientHeight * z - v.clientHeight) / 2); x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)); };
+    const start = () => { const p = [...P.values()]; g = p.length > 1 ? { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1, c: [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], z, x, y, two: 1, mv: 1 } : p.length ? { c: p[0].slice(), x, y, mv: (g && g.mv) || 0 } : null; };
+    v.addEventListener('touchstart', (e) => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
+    v.onpointerdown = (e) => { if (e.target.closest('button')) return; e.preventDefault(); try { v.setPointerCapture(e.pointerId); } catch (q) {} P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) g = null; start(); };
+    v.onpointermove = (e) => { if (!P.has(e.pointerId) || !g) return; P.set(e.pointerId, [e.clientX, e.clientY]); const p = [...P.values()], ox = v.clientWidth / 2, oy = v.clientHeight / 2; if (g.two && p.length > 1) { const c = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2]; z = Math.max(0.8, Math.min(6, g.z * Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) / g.d)); const k = z / g.z; x = c[0] - ox - (g.c[0] - ox - g.x) * k; y = c[1] - oy - (g.c[1] - oy - g.y) * k; put2(); return; } const dx = p[0][0] - g.c[0], dy = p[0][1] - g.c[1]; if (!g.mv && Math.hypot(dx, dy) < 8) return; g.mv = 1; if (z > 1.02) { x = g.x + dx; y = g.y + dy; lim(); put2(); } else { y = Math.max(0, dy); v.style.background = `rgba(0,0,0,${Math.max(0.35, 1 - y / 500)})`; put2(); } };
+    const up = (e) => { if (!P.delete(e.pointerId)) return; const m = g && g.mv; if (P.size) { start(); return; } g = null; if (z <= 1.02) { if (y > 90 && m) { y = v.clientHeight; put2(1); v.style.transition = 'opacity .18s'; v.style.opacity = 0; v.style.pointerEvents = 'none'; setTimeout(() => v.remove(), 190); return; } z = 1; x = y = 0; v.style.background = ''; put2(1); } else { lim(); put2(1); } if (m || e.type !== 'pointerup') return; const t = Date.now(); if (t - tap < 300) { clearTimeout(tm); tap = 0; if (z > 1) { z = 1; x = y = 0; } else { z = 2.6; x = -(e.clientX - v.clientWidth / 2) * 1.6; y = -(e.clientY - v.clientHeight / 2) * 1.6; lim(); } put2(1); } else { tap = t; if (z === 1) tm = setTimeout(() => v.remove(), 310); } };
+    v.onpointerup = up; v.onpointercancel = up;
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
     const view = document.getElementById('mainView');
-    if (view) new MutationObserver(() => hydrate(view)).observe(view, { childList: true, subtree: true });
+    if (view) new MutationObserver(() => { hydrate(view); const t = view.querySelector('.cbar textarea'); if (t && !t._fit) { t._fit = 1; window.titviBarFit(t); } }).observe(view, { childList: true, subtree: true });
   });
 })();
 

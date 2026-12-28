@@ -99,7 +99,7 @@
       if (i.placeholder !== t('msg')) i.placeholder = t('msg');
       i.dir = RTL.has(lang) ? 'rtl' : 'auto';
       const btn = i.form && i.form.querySelector('button[type="submit"]');
-      if (btn && btn.textContent !== t('send')) btn.textContent = t('send');
+      if (btn && btn.classList.contains('cb-send')) btn.setAttribute('aria-label', t('send')); else if (btn && btn.textContent !== t('send')) btn.textContent = t('send');
     });
     const h = view.querySelector('[data-i18n="settings"]');
     if (h && h.textContent !== t('settings')) h.textContent = t('settings');

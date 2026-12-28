@@ -4,6 +4,7 @@
     const q = (s) => document.querySelector(s);
     if (q('.app-lock')) return true;                       // लॉक स्क्रीनवर बॅकने काही नाही
     if (window.TitviCloud && window.TitviCloud.back()) return true; // लॉगिन / मित्र जोडा
+    if (q('#crSheet')) { q('#crSheet').remove(); return true; } // दाबून धरल्यावरचा मेनू
     if (window.ezHandleBack && window.ezHandleBack()) return true; // सोपी मदत
     if (window.ntHandleBack && window.ntHandleBack()) return true; // सूचना पॅनल
     if (window.ldHandleBack && window.ldHandleBack()) return true; // लुडो (नंतर)

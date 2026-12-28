@@ -140,7 +140,8 @@
       if (o.type === 'location') { m.lat = +o.lat || 0; m.lon = +o.lon || 0; }
       if (o.type === 'contact' || o.type === 'file') m.name = str(o.name, 120);
       if (o.type === 'contact') m.phone = str(o.phone, 20).replace(/[^0-9+]/g, '');
-      if (o.type === 'voice') m.dur = Math.min(3600, Math.max(0, +o.dur || 0));
+      if (o.type === 'voice' || o.type === 'file') m.dur = Math.min(3600, Math.max(0, +o.dur || 0));
+      if (+o.w > 0 && +o.h > 0 && o.w < 2e4 && o.h < 2e4) { m.w = Math.round(+o.w); m.h = Math.round(+o.h); }
       if (o.type === 'file' || o.type === 'image' || o.type === 'voice') { m.size = +o.size || 0; m.mime = str(o.mime, 80); m.dl = Math.min(12, Math.max(1, +o.n || 1)); }
     }
     return m;
@@ -199,7 +200,7 @@
       const pk = G ? '' : await pkOf(u); if (!pk && !G) { m.st = 'w'; return; }
       const raw = G ? crypto.getRandomValues(new Uint8Array(32)) : null, gk = G ? await rawKey(raw) : null;
       if (!rooms.has(rid)) { const s = await F.getDoc(D('rooms', rid)); if (!s.exists()) await F.setDoc(D('rooms', rid), { t: 'd', m: [me, u].sort(), by: me, at: F.serverTimestamp(), v2: 1 }).catch(async (e) => { const z = await F.getDoc(D('rooms', rid)); if (!z.exists()) throw e; }); }
-      const o = {}; ['text', 'type', 'name', 'phone', 'lat', 'lon', 'size', 'mime', 'dur'].forEach((k) => { if (m[k] != null) o[k] = m[k]; });
+      const o = {}; ['text', 'type', 'name', 'phone', 'lat', 'lon', 'size', 'mime', 'dur', 'w', 'h'].forEach((k) => { if (m[k] != null) o[k] = m[k]; });
       if (m.mediaId) {
         let blob = await window.TitviMedia.get(m.mediaId); if (!blob) throw { code: 'nofile' };
         if (blob.size > MAX_UP && /^video\//.test(blob.type) && window.TitviShrink) { toast('व्हिडिओ लहान करून पाठवतो. ॲप उघडं ठेवा…'); blob = (await window.TitviShrink(blob).catch(() => null)) || blob; }

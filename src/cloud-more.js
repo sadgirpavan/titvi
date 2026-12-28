@@ -155,14 +155,16 @@
     gLeave: async (id) => { const x = X(); if (!confirm('या ग्रुपमधून बाहेर पडायचं?')) return; if (await setG(id, { m: x.rooms.get(id).m.filter((u) => u !== x.me) })) x.close(); },
     gDelete: async (id) => { const x = X(); if (!confirm('हा ग्रुप सगळ्यांसाठी बंद करायचा? जुने मेसेज प्रत्येकाच्या फोनवर राहतील.')) return; try { await x.F.deleteDoc(x.D('rooms', id)); x.close(); } catch (e) { alert('बंद करता आला नाही.'); } }
   };
-  function groupsHtml() { // ग्रुप्स पानावरचा "माझे ग्रुप" भाग
-    const l = window.TitviCloud.logged() ? window.titviChatsApi.all().filter((h) => h.cloud === 'g' && !h.hidden) : [];
-    return `<div class="cd-gs" id="cdGs"><div class="cd-gh"><b>माझे खाजगी ग्रुप</b><button onclick="TitviMore.groupNew()">+ नवीन</button></div>${l.map((h) => { const m = h.messages[h.messages.length - 1] || {}; return `<button class="cd-g" onclick="window.openChatThread('${h.id}')" onpointerdown="window.chatRowDown(event,'${h.id}')" oncontextmenu="event.preventDefault()"><i>👥</i><span><b data-notr>${esc(h.nick || h.name)}</b><small data-notr>${h.locked ? '🔒' : esc((m.by ? m.by + ': ' : '') + (window.titviMsgPreview ? window.titviMsgPreview(m) : m.text || '')).slice(0, 80)}</small></span>${h.unread ? `<em>${h.unread}</em>` : ''}</button>`; }).join('') || `<p>${window.TitviCloud.logged() ? 'घर, मित्र किंवा कामासाठी ग्रुप बनवा.' : 'लॉगिन केल्यावर मित्रांसोबत खरा ग्रुप बनवता येईल.'}</p>`}</div>`;
+  const myG = () => (window.TitviCloud.logged() ? window.titviChatsApi.all().filter((h) => h.cloud === 'g' && !h.hidden) : []);
+  const groupsArch = () => myG().filter((h) => h.archived).length;
+  function groupsHtml(arch) { // ग्रुप्स पानावरचा "माझे ग्रुप" भाग; ग्रुप नसेल तर काहीच दिसत नाही
+    const l = myG().filter((h) => !!h.archived === !!arch).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)); if (!l.length) return '<div id="cdGs" hidden></div>';
+    return `<div class="cd-gs" id="cdGs"><div class="cd-gh"><b>माझे खाजगी ग्रुप</b></div>${l.map((h) => { const m = h.messages[h.messages.length - 1] || {}; return `<button class="cd-g" onclick="window.chatRowTap('${h.id}')" onpointerdown="window.chatRowDown(event,'${h.id}')" oncontextmenu="event.preventDefault()"><i>👥</i><span><b data-notr>${esc(h.nick || h.name)}</b><small data-notr>${h.locked ? '🔒' : esc((m.by ? m.by + ': ' : '') + (window.titviMsgPreview ? window.titviMsgPreview(m) : m.text || '')).slice(0, 80)}</small></span><span class="gr-bd">${h.pinned ? '<img src="./img/vd/g_pin.webp" alt="पिन">' : ''}${h.muted === true || (h.mutedUntil || 0) > Date.now() ? '<img class="off" src="./img/cl/cl_bell.webp" alt="म्यूट">' : ''}</span>${h.unread ? `<em>${h.unread}</em>` : ''}</button>`; }).join('')}</div>`;
   }
 
   // ==================== ३. स्टेटस ====================
   const SA = () => window.titviStatusApi, RX = ['❤️', '😍', '😂', '😮', '🙏', '🔥'], MAXS = 8 * 1048576; let stOff = null; const busyS = new Set();
-  const FIELDS = ['kind', 'bg', 'font', 'dark', 'tag', 'layers', 'strokes', 'img', 'filter', 'adj', 'flip', 'fit', 'frame', 'caption', 'once', 'blur', 'noReply', 'trim', 'dur', 'speed', 'volOrig', 'rate', 'voice', 'music', 'mediaId', 'fs', 'asp', 'ov', 'bc', 'bw', 'vo', 'z', 'px', 'py'];
+  const FIELDS = ['kind', 'bg', 'font', 'dark', 'tag', 'layers', 'strokes', 'img', 'filter', 'adj', 'flip', 'fit', 'frame', 'caption', 'once', 'blur', 'noReply', 'trim', 'dur', 'speed', 'volOrig', 'rate', 'voice', 'music', 'mediaId', 'fs', 'asp', 'ov', 'bc', 'bw', 'vo', 'z', 'px', 'py', 'ox'];
   const TXT = new Set(['text', 'q', 'opts', 'label', 'title', 'name', 'caption', 'unit', 'desc', 'city', 'tag', 'emo', 'rows', 'temp', 'text2', 'by']);
   const soft = (s) => String(s).slice(0, 1500).replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/['`]/g, '’').replace(/&/g, '＆').replace(/\\/g, '');
   function san(v, key, d) { // मित्राकडून आलेल्या स्टेटसमधलं काहीही थेट पानात जात नाही
@@ -295,7 +297,7 @@
     Object.keys(o.rooms || {}).forEach((r) => { const a = x.R(r); a.last = Math.max(a.last || 0, o.rooms[r].last || 0); }); x.st.bkNo = 1; x.save(); x.api().save(); await new Promise((r) => setTimeout(r, 400)); return 'ok';
   }
 
-  window.TitviMore = Object.assign({ notify, groupNew, groupInfo, groupsHtml, voice, voiceEnd, backup, restore, openG }, G);
+  window.TitviMore = Object.assign({ notify, groupNew, groupInfo, groupsHtml, groupsArch, voice, voiceEnd, backup, restore, openG }, G);
   window.TitviCloud.hook((v) => {
     if (!v) { callOff && callOff(); stOff && stOff(); callOff = stOff = null; if (c) finish(''); return; }
     watchCalls(); watchSt(); setTimeout(flushSt, 1500); window.TC && window.TC._real && window.TC._real(); SA() && SA().render();

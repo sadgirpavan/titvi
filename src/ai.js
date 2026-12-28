@@ -152,11 +152,7 @@ window.renderAiModule = function renderAiModule() {
 
     <div id="aiBubbles" style="padding-bottom:8px;">${bubbles}</div>
 
-    <form onsubmit="window.sendAiMessage(event)" style="display:flex;gap:8px;">
-      <button type="button" class="attach-btn" onclick="window.openAttachSheet('ai')" aria-label="फोटो / फाइल"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg></button>
-      <input id="aiPromptInput" placeholder="AI ला प्रश्न विचारा..." autocomplete="off" style="flex:1;padding:10px 13px;border-radius:999px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.9);color:#fff;outline:none;" />
-      <button type="submit" style="padding:0 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#c084fc,#22d3ee);color:#070b14;font-weight:700;cursor:pointer;">विचारा</button>
-    </form>
+    <form class="cbar" onsubmit="window.sendAiMessage(event)">${window.titviBar({ id: 'aiPromptInput', ph: 'AI ला प्रश्न विचारा...', tools: [["window.openAttachSheet('ai')", 'c_star', 'फोटो किंवा फाइल पाठवा', 1]], send: 'विचारा' })}</form>
   `;
 
   const box = document.getElementById('aiBubbles');
