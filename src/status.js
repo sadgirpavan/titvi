@@ -45,17 +45,19 @@
   const DEF_SET = { aud: 'fam', hide: [], autoDel: true, archive: true, noReply: false, ssAlert: true, preload: true, dataLimit: false, snooze: {}, muted: [], fav: ['आई'] };
   let SET = Object.assign({}, DEF_SET, getJ(SET_KEY, {}));
   const saveSet = () => setJ(SET_KEY, SET);
-  const PEOPLE = getJ(PPL_KEY, null) || [
+  const REAL = () => !!(window.TitviCloud && window.TitviCloud.logged()); // लॉगिननंतर नमुना माणसं व स्टेटस दिसत नाहीत
+  const PEOPLE0 = getJ(PPL_KEY, null) || [
     { n: 'आई', a: 'av_aai.jpg', g: 'fam' }, { n: 'बाबा', a: 'av_baba.jpg', g: 'fam' }, { n: 'प्रिया', a: 'av_priya.jpg', g: 'fam' }, { n: 'आरव', a: 'av_aarav.jpg', g: 'fam' }, { n: 'दादा', a: 'av_dada.jpg', g: 'fam' },
     { n: 'रोहित पाटील', a: 'av_rohit.jpg', g: 'fr' }, { n: 'स्नेहा देशमुख', a: 'av_sneha.jpg', g: 'fr' }, { n: 'सागर पाटील', a: 'av_sagar.jpg', g: 'fr' }, { n: 'प्रियांका देशमुख', a: 'av_priyanka.jpg', g: 'fr' },
     { n: 'अमोल जाधव', a: 'av_amol.jpg', g: 'work' }, { n: 'कृषी सल्ला गट', a: '', g: 'work', icon: 1 }
   ];
+  const PEOPLE = { get list() { return REAL() && window.TitviStory ? window.TitviStory.people().map((f) => ({ n: f.n, a: '', src: f.av || '', g: 'fr' })) : PEOPLE0; }, map(f) { return this.list.map(f); }, filter(f) { return this.list.filter(f); }, find(f) { return this.list.find(f); } };
   const person = (n) => PEOPLE.find((p) => p.n === n) || { n, a: '', g: 'fr' };
   const ME = { n: 'तुम्ही', a: 'av_nikhil.jpg' };
   const myPic = () => { const i = document.querySelector('.avatar-ring img'); return (i && i.src) || IMG + ME.a; };
   const avatar = (n, size, ring) => {
     const p = n === ME.n ? ME : person(n); const z = size || 48;
-    const inner = n === ME.n ? `<img src="${myPic()}" alt="">` : p.a ? `<img src="${IMG + p.a}" alt="">` : p.icon ? `<span class="st-avi">${I('trend', z * 0.45)}</span>` : `<span class="st-avl">${U(n.charAt(0))}</span>`;
+    const inner = n === ME.n ? `<img src="${myPic()}" alt="">` : p.src || p.a ? `<img src="${p.src ? esc(p.src) : IMG + p.a}" alt="">` : p.icon ? `<span class="st-avi">${I('trend', z * 0.45)}</span>` : `<span class="st-avl">${U(n.charAt(0))}</span>`;
     return `<span class="st-av" style="width:${z}px;height:${z}px;${ring ? 'background:' + ring : ''}">${inner}</span>`;
   };
 
@@ -101,7 +103,8 @@
     if (ch) { setJ(MEM_KEY, mem.slice(0, 200)); save(); }
   }
   expire();
-  const live = () => items.filter((s) => !s.schedAt || s.schedAt <= Date.now());
+  const live = () => items.filter((s) => (!s.schedAt || s.schedAt <= Date.now()) && !(REAL() && !s.mine && /^s\d+$/.test(s.id)) && (s.mine || !s.cid || Date.now() - s.time < DAY));
+  const audKeys = () => (REAL() ? ['all', 'close'] : Object.keys(AUD));
 
   // ---------- स्थिती ----------
   const S = { view: 'home', chip: 'all', q: '', sheet: null, ed: null, vw: null, share: null, stack: [] };
@@ -656,7 +659,7 @@
   window.stShareGo = () => {
     const E = S.ed; if (!E) return;
     const st = E.st; if (st.kind === 'text' && st.layers.every((l) => l.placeholder)) { alert('आधी काहीतरी लिहा'); return; }
-    S.share = { caption: st.caption || '', aud: SET.aud, hide: SET.hide.slice(), sched: false, schedAt: '', once: !!st.once, blur: !!st.blur, noReply: SET.noReply };
+    S.share = { caption: st.caption || '', aud: audKeys().includes(SET.aud) ? SET.aud : 'all', hide: SET.hide.slice(), sched: false, schedAt: '', once: !!st.once, blur: !!st.blur, noReply: SET.noReply };
     S.stack.push('editor'); S.view = 'share'; render();
   };
   function shareView() {
@@ -670,7 +673,7 @@
         <div class="st-capcard">${thumb}<div><label class="st-capin"><span class="sr">कॅप्शन</span><textarea id="stCap" maxlength="220" placeholder="कॅप्शन लिहा…" oninput="stShare('caption',this.value);document.getElementById('stCapN').textContent=MRs(this.value.length)+' / २२०'">${esc(sh.caption)}</textarea><small id="stCapN">${MR(sh.caption.length)} / २२०</small></label>
           <div class="st-row"><button class="st-pill on" onclick="stCapAI()">${I('spark', 13)} AI कॅप्शन</button><button class="st-pill" onclick="stCapTag()">#टॅग</button></div></div></div>
         <div class="st-sech"><b>कोणाला दिसेल?</b><button class="st-linkbtn" onclick="stHidePick()">ठराविक लोकांपासून लपवा${sh.hide.length ? ' (' + MR(sh.hide.length) + ')' : ''}</button></div>
-        <div class="st-list">${Object.keys(AUD).map((k) => `<button class="st-audrow ${sh.aud === k ? 'on' : ''}" onclick="stShare('aud','${k}',1)"><span class="ic ${k}">${I(AUD[k][2], 21)}</span><div><b>${AUD[k][0]}</b><small>${k === 'fam' ? MR(PEOPLE.filter((p) => p.g !== 'work').length) + ' लोक' : k === 'work' ? MR(PEOPLE.filter((p) => p.g === 'work').length) + ' लोक' : k === 'close' ? MR(SET.fav.length) + ' फेव्हरेट्स' : AUD[k][1]}</small></div><span class="rd"></span></button>`).join('')}</div>
+        <div class="st-list">${audKeys().map((k) => `<button class="st-audrow ${sh.aud === k ? 'on' : ''}" onclick="stShare('aud','${k}',1)"><span class="ic ${k}">${I(AUD[k][2], 21)}</span><div><b>${AUD[k][0]}</b><small>${k === 'fam' ? MR(PEOPLE.filter((p) => p.g !== 'work').length) + ' लोक' : k === 'work' ? MR(PEOPLE.filter((p) => p.g === 'work').length) + ' लोक' : k === 'close' ? MR(SET.fav.length) + ' फेव्हरेट्स' : AUD[k][1]}</small></div><span class="rd"></span></button>`).join('')}</div>
         <div class="st-list">
           <div class="st-srow">${I('cal', 20)}<div><b>नंतर पोस्ट करा</b><small>वेळ ठरवून शेड्यूल करा</small></div>${sw(sh.sched, "stShare('sched',!S_share().sched,1)")}</div>
           ${sh.sched ? `<input type="datetime-local" class="st-in" value="${sh.schedAt || nowIso}" onchange="stShare('schedAt',this.value)" style="margin:0 0 10px">` : ''}
@@ -712,12 +715,13 @@
     const nowT = Date.now(); let last = null; const added = [];
     list.forEach((st, k) => {
       const s = Object.assign({}, st); delete s.localUrl;
-      Object.assign(s, { id: 'm' + nowT + k, author: ME.n, mine: true, time: schedAt || nowT + k, schedAt: schedAt || 0, caption: sh.caption, aud: sh.aud, hide: sh.hide, once: sh.once, blur: sh.blur, noReply: sh.noReply, views: 0, reacts: {}, replies: [], viewers: [] });
+      Object.assign(s, { id: 'm' + nowT + k, author: ME.n, mine: true, time: schedAt || nowT + k, schedAt: schedAt || 0, caption: sh.caption, aud: sh.aud, hide: sh.hide, once: sh.once, blur: sh.blur, noReply: sh.noReply, views: 0, reacts: {}, replies: [], viewers: [], net: REAL() ? 1 : 0 });
       items.push(s); added.push(s); last = s;
     });
     if (!saveRoom()) { items = items.filter((x) => !added.includes(x)); S.view = 'share'; render(); alert('स्टेटस जतन करता आला नाही — फोनमध्ये जागा कमी आहे. सेटिंग्ज → स्टोरेज मधून थोडी जागा मोकळी करा आणि पुन्हा “स्टेटस पोस्ट करा” दाबा.'); return; }
     stopMedia(); pickedQueue = [];
     S.ed = null; S.share = null; S.stack = [];
+    if (window.TitviStory) setTimeout(window.TitviStory.flush, 200);
     if (schedAt) { S.view = 'home'; render(); toast('शेड्यूल झालं ✓ ' + new Date(schedAt).toLocaleString('mr-IN', { dateStyle: 'medium', timeStyle: 'short' })); return; }
     openViewer(ME.n, authorList(ME.n).length - 1, true);
   }
@@ -751,7 +755,7 @@
     return Object.keys(byA).map((a) => {
       const arr = byA[a].sort((x, y) => x.time - y.time), un = arr.filter((s) => !seen.includes(s.id)); if (!un.length) return null;
       const p = person(a), last = un[un.length - 1];
-      return { id: 'st:' + last.id, src: 'status', tab: 'status', img: p.a ? IMG + p.a : '', letter: a.charAt(0), title: a,
+      return { id: 'st:' + last.id, src: 'status', tab: 'status', img: p.src || (p.a ? IMG + p.a : ''), letter: a.charAt(0), title: a,
         body: un.length > 1 ? `${un.length} नवीन स्टेटस टाकले` : 'नवीन स्टेटस टाकलं', t: last.time || 0, go: `window.stOpenAuthor(${JSON.stringify(a)})` };
     }).filter(Boolean);
   };
@@ -786,7 +790,7 @@
   async function startViewer() {
     const V = S.vw; if (!V) return; const arr = authorList(V.a); const st = arr[V.i]; if (!st) return;
     stopMedia();
-    if (!st.mine && !seen.includes(st.id)) { st.views = (st.views || 0) + 1; save(); }
+    if (!st.mine && !seen.includes(st.id)) { st.views = (st.views || 0) + 1; save(); if (st.cid && window.TitviStory) window.TitviStory.seen(st); }
     markSeen(st.id);
     // पुढचे ३ प्री-लोड
     if (SET.preload) arr.slice(V.i + 1, V.i + 4).forEach((s) => { if (s.img) { const im = new Image(); im.src = s.img; } });
@@ -817,13 +821,18 @@
   window.stPrev = () => { const V = S.vw; if (V.i > 0) { V.i--; V.posted = false; render(); } else { V.elapsed = 0; } };
   window.stPause = (p) => { if (S.vw) { S.vw.paused = p; if (vMedia) p ? vMedia.pause() : vMedia.play().catch(() => {}); if (vMusic) p ? vMusic.pause() : vMusic.play().catch(() => {}); } };
   window.stPauseToggle = () => { stPause(!S.vw.paused); const b = document.querySelector('.st-vhead button[aria-label="थांबवा"]'); if (b) b.innerHTML = I(S.vw.paused ? 'play' : 'pause', 18); };
+  window.titviStatusApi = {
+    all: () => items, fav: () => SET.fav, save, render: () => { if (S.view === 'home' && document.querySelector('#mainView .st-mycard2')) render(); },
+    add: (s) => { items.push(s); saveRoom(); window.titviStatusApi.render(); },
+    drop: (id) => { const n = items.length; items = items.filter((s) => s.mine || s.cid !== id); if (items.length !== n) { save(); window.titviStatusApi.render(); } }
+  };
   window.closeStatusViewer = () => { stopMedia(); S.vw = null; S.view = S.stack.pop() || 'home'; if (S.view === 'viewer' || S.view === 'upload' || S.view === 'share' || S.view === 'editor') S.view = 'home'; render(); };
   const curSt = () => S.vw && authorList(S.vw.a)[S.vw.i];
   window.stMeter = (li, v) => { const st = curSt(); if (!st) return; st.layers[li].val = v; save(); toast('तुमचं उत्तर नोंदवलं ✓'); stPause(false); render(); };
-  window.stVote = (li, k) => { const st = curSt(); if (!st) return; const L = st.layers[li]; if (L.mine != null) return; L.mine = k; L.votes[k] = (L.votes[k] || 0) + 1; save(); render(); };
+  window.stVote = (li, k) => { const st = curSt(); if (!st) return; const L = st.layers[li]; if (L.mine != null) return; L.mine = k; L.votes[k] = (L.votes[k] || 0) + 1; save(); if (st.cid && window.TitviStory) window.TitviStory.vote(st, li, k); render(); };
   window.stQuiz = (li, k) => { const st = curSt(); const L = st.layers[li]; if (L.mine != null) return; L.mine = k; save(); render(); toast(k === L.correct ? '🎉 बरोबर!' : '❌ चुकलं — बरोबर: ' + L.opts[L.correct]); };
-  window.stAsk = (li) => { stPause(true); const st = curSt(); const L = st.layers[li]; const a = prompt(L.q); stPause(false); if (a && a.trim()) { L.answers = L.answers || []; L.answers.push({ by: ME.n, text: a.trim(), time: Date.now() }); save(); toast('उत्तर पाठवलं ✓'); } };
-  window.stReact = (e) => { const st = curSt(); st.reacts = st.reacts || {}; if (st.myReact) st.reacts[st.myReact] = Math.max(0, (st.reacts[st.myReact] || 1) - 1); st.myReact = st.myReact === e ? null : e; if (st.myReact) { st.reacts[e] = (st.reacts[e] || 0) + 1; toast(e + ' पाठवलं'); } save(); render(); };
+  window.stAsk = (li) => { stPause(true); const st = curSt(); const L = st.layers[li]; const a = prompt(L.q); stPause(false); if (a && a.trim()) { L.answers = L.answers || []; L.answers.push({ by: ME.n, text: a.trim(), time: Date.now() }); save(); if (st.cid) { const c = (window.titviChatList ? window.titviChatList() : []).find((x) => x.name === st.author); if (c) window.titviSendToChat(c.id, '💬 स्टेटस: ' + L.q + '\n' + a.trim()); } toast('उत्तर पाठवलं ✓'); } };
+  window.stReact = (e) => { const st = curSt(); st.reacts = st.reacts || {}; if (st.myReact) st.reacts[st.myReact] = Math.max(0, (st.reacts[st.myReact] || 1) - 1); st.myReact = st.myReact === e ? null : e; if (st.myReact) { st.reacts[e] = (st.reacts[e] || 0) + 1; toast(e + ' पाठवलं'); } save(); if (st.cid && window.TitviStory) window.TitviStory.react(st, st.myReact); render(); };
   window.stReply = () => {
     const inp = document.getElementById('stReplyIn'); const t = (inp && inp.value || '').trim(); if (!t) return; const st = curSt();
     st.replies = st.replies || []; st.replies.push({ by: ME.n, text: t, time: Date.now() }); save();
@@ -853,7 +862,7 @@
   window.stSnooze = () => { SET.snooze[curSt().author] = Date.now() + DAY; saveSet(); toast('२४ तास स्नूझ केलं'); closeStatusViewer(); };
   window.stMute = () => { const a = curSt().author; const k = SET.muted.indexOf(a); if (k >= 0) SET.muted.splice(k, 1); else SET.muted.push(a); saveSet(); toast(k >= 0 ? 'अनम्यूट केलं' : 'म्यूट केलं'); closeStatusViewer(); };
   window.stReport = () => { const r = prompt('काय चुकीचं आहे? (अश्लील, फसवणूक, खोटी माहिती…)'); if (r) toast('तक्रार नोंदवली. धन्यवाद.'); stPause(false); };
-  window.stDeleteSt = () => { const st = curSt(); if (!confirm('हा स्टेटस काढायचा?')) { stPause(false); return; } items = items.filter((s) => s !== st); save(); toast('स्टेटस काढला'); if (!authorList(ME.n).length) closeStatusViewer(); else { S.vw.i = Math.max(0, S.vw.i - 1); render(); } };
+  window.stDeleteSt = () => { const st = curSt(); if (!confirm('हा स्टेटस काढायचा?')) { stPause(false); return; } items = items.filter((s) => s !== st); save(); if (st.mine && window.TitviStory) window.TitviStory.del(st); toast('स्टेटस काढला'); if (!authorList(ME.n).length) closeStatusViewer(); else { S.vw.i = Math.max(0, S.vw.i - 1); render(); } };
   window.stToMemory = () => { const st = curSt(); const m = getJ(MEM_KEY, []); if (!m.some((x) => x.id === st.id)) { m.unshift(Object.assign({}, st, { archivedAt: Date.now() })); setJ(MEM_KEY, m.slice(0, 200)); } toast('आठवणीत ठेवलं ✓'); stPause(false); };
   window.stReshare = () => {
     const st = curSt(); const chats = window.titviChatList ? window.titviChatList() : [];
@@ -876,7 +885,7 @@
       ${polls.map((L) => { const tot = (L.votes || []).reduce((a, b) => a + b, 0) || 0; return `<div class="st-inscard"><b>${L.t === 'quiz' ? '❓' : '📊'} ${U(L.q)}</b>${L.opts.map((o, k) => `<div class="pr"><span>${U(o)}</span><em>${L.votes ? MR(L.votes[k] || 0) + ' मतं' : k === L.correct ? '✓ बरोबर' : ''}</em></div>`).join('')}<small>${MR(tot)} एकूण मतं</small></div>`; }).join('')}
       ${asks.map((L) => `<div class="st-inscard"><b>💬 ${U(L.q)}</b>${(L.answers || []).length ? L.answers.map((a) => `<div class="ans">"${U(a.text)}" <button onclick="stCloseSheet();stTextNew('${esc(a.text).replace(/'/g, '')}',undefined,[{t:'sticker',text:'${esc(L.q).replace(/'/g, '')}',style:'purple',size:18,x:50,y:16}])">स्टेटसवर टाका</button></div>`).join('') : '<small>अजून उत्तरे नाहीत</small>'}</div>`).join('')}
       ${(st.replies || []).length ? `<div class="st-inscard"><b>रिप्लाय</b>${st.replies.map((r) => `<div class="ans">${U(r.text)}</div>`).join('')}</div>` : ''}
-      <div class="st-note">कोणी कोणी पाहिलं ही यादी आणि खरे व्ह्यूज सर्व्हर (Firebase) जोडल्यावर दिसतील.</div>`, null, null, () => stPause(false));
+      ${st.big ? '<div class="st-alert">हा स्टेटस खूप मोठा असल्यामुळे मित्रांना गेला नाही</div>' : ''}${(st.viewers || []).length && st.cid ? `<div class="st-inscard"><b>कोणी पाहिलं</b>${st.viewers.map((v) => `<div class="ans">${U(v.n)} ${esc(v.e || '')}</div>`).join('')}</div>` : `<div class="st-note">${st.cid ? 'अजून कोणी पाहिलं नाही.' : REAL() ? 'हा स्टेटस अजून मित्रांना गेलेला नाही.' : 'लॉगिन केल्यावर मित्रांना स्टेटस दिसेल आणि कोणी पाहिलं ते कळेल.'}</div>`}`, null, null, () => stPause(false));
   };
 
   // स्टेटस → चित्र (शेअर/डाउनलोडसाठी)
@@ -935,7 +944,7 @@
           <div class="st-lh2">स्नूझ / म्यूट केलेले (${MR(muted.length)})</div>
           ${muted.length ? muted.map((n) => `<div class="st-srow">${avatar(n, 34)}<div><b>${U(n)}</b><small>${SET.muted.includes(n) ? 'म्यूट' : 'स्नूझ — ' + left(SET.snooze[n] - DAY)}</small></div><button class="st-pill" onclick="stUnmute('${esc(n)}')">काढा</button></div>`).join('') : '<div class="st-note l">कोणीही नाही</div>'}
         </div>
-        <div class="st-note">स्क्रीनशॉट ओळखणं आणि खरे व्ह्यूज सर्व्हर (Firebase) जोडल्यावर चालू होतील.</div>
+        
       </div></div>`;
   }
   window.stSet = (k) => { SET[k] = !SET[k]; saveSet(); render(); };

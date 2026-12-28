@@ -65,6 +65,13 @@
     return crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(iv), additionalData: enc8(rid + '|' + aad) }, await secret(pub, rid), un64(c));
   }
 
+  // अनेकांसाठी: मजकूर एकाच नव्या किल्लीने, आणि ती किल्ली प्रत्येकासाठी वेगळी सांकेतिक (ग्रुप, स्टेटस)
+  const rawKey = (r) => crypto.subtle.importKey('raw', r, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  async function sealK(k, aad, bytes) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64(iv) + '.' + b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc8(aad) }, k, bytes)); }
+  async function openK(k, aad, s) { const [iv, c] = String(s).split('.'); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(iv), additionalData: enc8(aad) }, k, un64(c)); }
+  async function wrap(raw, scope, id, uids) { const w = {}; for (const u of uids) { const pk = await pkOf(u); if (pk) w[u] = { r: pk, k: await seal(pk, scope, id + '|' + me + '|' + u, raw) }; } return w; }
+  async function unwrap(p, scope, id, from) { const w = p && p.w && p.w[me]; if (!w || w.r !== keys.pub || typeof p.s !== 'string') return null; return new Uint8Array(await unseal(p.s, scope, id + '|' + from + '|' + me, w.k)); }
+
   // ---------- खोल्या ----------
   const ridOf = (u) => 'n2~' + [me, u].sort().join('~');
   const other = (rid) => { const m = RID.exec(rid); return m ? (m[1] === me ? m[2] : m[2] === me ? m[1] : '') : ''; };
@@ -75,10 +82,22 @@
   const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const R = (rid) => (st.rooms[rid] = st.rooms[rid] || { last: 0 });
   const find = (rid) => api().all().find((c) => c.id === rid);
+  // नावं बाहेरून येतात: कोड चालवू शकणारी चिन्हं काढा आणि दोन मित्रांचं नाव सारखं असेल तर क्रमांक लावा
+  const cname = (s, d) => String(s || '').replace(/[<>"'`\\&\u0000-\u001f\u200e\u200f\u202a-\u202e]/g, '').trim().slice(0, 40) || d || 'टिटवी मित्र';
+  const uniq = (n, rid) => { let k = n, i = 2; while (api().all().some((c) => c.cloud && c.id !== rid && c.name === k)) k = n + ' ' + i++; return k; };
+  const GID = /^g2~[A-Za-z0-9]{16,24}$/, UID = /^[A-Za-z0-9]{6,128}$/;
+  const mates = (rid) => ((rooms.get(rid) || {}).m || []).filter((u) => u !== me && UID.test(u));
+  const nameOf = (u) => (u === me ? 'तुम्ही' : cname((people.get(u) || {}).name));
+  const sys = (c, text) => c.messages.push({ id: 'k_' + Date.now() + Math.random().toString(36).slice(2, 5), from: 'sys', at: Date.now(), time: clock(Date.now()), text });
   function ensure(rid) {
     const u = other(rid), p = people.get(u) || {}; let c = find(rid);
+    if (!c && GID.test(rid)) {
+      const r = rooms.get(rid) || {}, name = uniq(cname(r.n, 'ग्रुप'), rid);
+      c = { id: rid, cloud: 'g', group: true, by: r.by || '', name, initials: '👥', ring: RING[rid.charCodeAt(4) % RING.length], time: clock(Date.now()), unread: 0, starred: false, locked: false, messages: [] };
+      sys(c, r.by === me ? '👥 तुम्ही हा ग्रुप बनवला' : '👥 तुम्हाला या ग्रुपमध्ये जोडलं'); api().add(c); return c;
+    }
     if (!c) {
-      const name = String(p.name || 'टिटवी मित्र').slice(0, 40);
+      const name = uniq(cname(p.name), rid);
       c = { id: rid, cloud: u, name, initials: window.nameInitials ? window.nameInitials(name) : name.slice(0, 2), avatar: okPh(p.ph), ring: RING[(u.charCodeAt(0) + u.charCodeAt(1)) % RING.length], time: '', unread: 0, starred: false, locked: false, messages: [] };
       api().add(c);
     }
@@ -88,7 +107,7 @@
 
   // ---------- मित्रांची नावं, फोटो, किल्ल्या ----------
   function watchPeople() {
-    const ids = [...new Set([me, ...[...rooms.keys()].map(other), ...api().all().filter((c) => c.cloud).map((c) => c.cloud)])].filter(Boolean).sort();
+    const ids = [...new Set([me, ...[...rooms.keys()].map(other), ...[...rooms.keys()].filter((r) => GID.test(r)).flatMap(mates), ...api().all().filter((c) => c.cloud && c.cloud !== 'g').map((c) => c.cloud)])].filter(Boolean).sort();
     if (ids.join() === pplKey) return; pplKey = ids.join(); pplOff.forEach((f) => f()); pplOff = [];
     for (let i = 0; i < ids.length; i += 30) pplOff.push(F.onSnapshot(F.query(C('people'), F.where(F.documentId(), 'in', ids.slice(i, i + 30))), (q) => {
       let ch = false;
@@ -99,7 +118,7 @@
         const r = R(rid);
         if (p.pk && r.pk && r.pk !== p.pk) { c.messages.push({ id: 'k_' + Date.now(), from: 'sys', at: Date.now(), time: clock(Date.now()), text: '🔐 मित्राने फोन बदलला किंवा ॲप पुन्हा टाकलं. नवीन सुरक्षा कोड तयार झाला.' }); ch = true; }
         if (p.pk) r.pk = p.pk;
-        const nm = String(p.name || '').slice(0, 40);
+        const nm = p.name ? uniq(cname(p.name), rid) : '';
         if (nm && nm !== c.name) { c.name = nm; c.initials = window.nameInitials ? window.nameInitials(nm) : nm.slice(0, 2); ch = true; }
         if (okPh(p.ph) !== (c.avatar || '')) { c.avatar = okPh(p.ph); ch = true; }
       });
@@ -112,7 +131,7 @@
   }
 
   // ---------- मेसेज येणं ----------
-  const T = { image: 1, file: 1, location: 1, contact: 1 };
+  const T = { image: 1, file: 1, location: 1, contact: 1, voice: 1 };
   const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
   function clean(o) { // मित्राकडून आलेली माहिती जशीच्या तशी वापरत नाही
     const m = { text: str(o.text, 8000) };
@@ -121,7 +140,8 @@
       if (o.type === 'location') { m.lat = +o.lat || 0; m.lon = +o.lon || 0; }
       if (o.type === 'contact' || o.type === 'file') m.name = str(o.name, 120);
       if (o.type === 'contact') m.phone = str(o.phone, 20).replace(/[^0-9+]/g, '');
-      if (o.type === 'file' || o.type === 'image') { m.size = +o.size || 0; m.mime = str(o.mime, 80); m.dl = Math.min(12, Math.max(1, +o.n || 1)); }
+      if (o.type === 'voice') m.dur = Math.min(3600, Math.max(0, +o.dur || 0));
+      if (o.type === 'file' || o.type === 'image' || o.type === 'voice') { m.size = +o.size || 0; m.mime = str(o.mime, 80); m.dl = Math.min(12, Math.max(1, +o.n || 1)); }
     }
     return m;
   }
@@ -131,15 +151,20 @@
     const c = find(rid), had = c && c.messages.find((m) => m.id === id);
     if (d.u === me) { if (had && !pend && (had.st === 'p' || !had.sat)) { if (had.st !== 'r') had.st = 's'; had.sat = at; return 1; } return; }
     if (d.x) { if (had && !had.gone) { Object.keys(had).forEach((k) => ['id', 'from', 'time', 'at'].includes(k) || delete had[k]); had.gone = 1; had.text = '🚫 हा मेसेज काढून टाकला'; return 1; } r.last = Math.max(r.last, at); return; }
-    if (had || at <= r.last || d.u !== other(rid)) return;
+    const G = GID.test(rid); if (had || at <= r.last || (G ? !UID.test(d.u) : d.u !== other(rid))) return;
     let m = null; const p = d.p || {};
-    if (p.r === keys.pub && typeof p.s === 'string') { try { m = clean(JSON.parse(new TextDecoder().decode(await unseal(p.s, rid, id + '|' + d.u, p.c)))); if (m.dl) m.sk = p.s; } catch (e) { m = null; } }
+    if (G) {
+      if (!(p.w && p.w[me])) { r.last = Math.max(r.last, at); return; } // मी ग्रुपमध्ये येण्याआधीचा मेसेज
+      if (!people.has(d.u)) await pkOf(d.u).catch(() => {});
+      try { const raw = await unwrap(p, rid, id, d.u); if (raw) { m = clean(JSON.parse(new TextDecoder().decode(await openK(await rawKey(raw), rid + '|' + id, p.c)))); if (m.dl) m.mk = b64(raw); } } catch (e) { m = null; }
+    } else if (p.r === keys.pub && typeof p.s === 'string') { try { m = clean(JSON.parse(new TextDecoder().decode(await unseal(p.s, rid, id + '|' + d.u, p.c)))); if (m.dl) m.sk = p.s; } catch (e) { m = null; } }
     r.last = Math.max(r.last, at);
     if (!m) { if (at < keys.at) return; m = { text: '🔐 हा मेसेज उघडता आला नाही. मित्राला पुन्हा पाठवायला सांगा.' }; }
     r.gone = 0; const cc = ensure(rid); if (cc.blocked) return;
-    Object.assign(m, { id, from: 'them', at, time: clock(at) }); cc.messages.push(m); cc.time = m.time; api().top(cc);
+    Object.assign(m, { id, from: 'them', at, time: clock(at) }, G ? { by: nameOf(d.u) } : null); cc.messages.push(m); cc.time = m.time; api().top(cc);
     if (m.dl) fetchMedia(cc, m);
-    if (active === rid && !document.hidden) seen(rid); else { cc.unread = (cc.unread || 0) + 1; if (Date.now() - at < 12e4 && !api().quiet(cc)) toast('💬 ' + (cc.nick || cc.name) + ': ' + (window.titviMsgPreview ? window.titviMsgPreview(m) : m.text).slice(0, 60)); }
+    if (document.hidden && Date.now() - at < 12e4 && !api().quiet(cc) && window.TitviMore) TitviMore.notify(cc.nick || cc.name, S().preview === false ? 'नवीन मेसेज' : (m.by ? m.by + ': ' : '') + (window.titviMsgPreview ? window.titviMsgPreview(m) : m.text).slice(0, 80));
+    if (active === rid && !document.hidden) seen(rid); else { cc.unread = (cc.unread || 0) + 1; if (Date.now() - at < 12e4 && !api().quiet(cc)) toast('💬 ' + (cc.nick || cc.name) + ': ' + (m.by ? m.by + ': ' : '') + (window.titviMsgPreview ? window.titviMsgPreview(m) : m.text).slice(0, 60)); }
     return 1;
   }
   function join(rid) {
@@ -154,11 +179,11 @@
   async function fetchMedia(c, m) {
     if (flying.has(m.id) || !m.dl) return; flying.add(m.id);
     try {
-      const parts = [];
-      for (let i = 0; i < m.dl; i++) { const s = await F.getDoc(D('pics', m.id + '~' + i)); if (!s.exists()) throw { code: 'gone' }; parts.push(new Uint8Array(await unseal(m.sk, c.id, m.id + '~' + i, s.data().d))); }
-      const mime = m.type === 'image' ? (/^image\/(jpeg|png|webp|gif)$/.test(m.mime) ? m.mime : 'image/jpeg') : /html|svg|xml|script/i.test(m.mime) || !m.mime ? 'application/octet-stream' : m.mime;
+      const parts = [], gk = m.mk ? await rawKey(un64(m.mk)) : null;
+      for (let i = 0; i < m.dl; i++) { const s = await F.getDoc(D('pics', m.id + '~' + i)); if (!s.exists()) throw { code: 'gone' }; parts.push(new Uint8Array(gk ? await openK(gk, c.id + '|' + m.id + '~' + i, s.data().d) : await unseal(m.sk, c.id, m.id + '~' + i, s.data().d))); }
+      const mime = m.type === 'image' ? (/^image\/(jpeg|png|webp|gif)$/.test(m.mime) ? m.mime : 'image/jpeg') : m.type === 'voice' ? (/^audio\/[\w.+-]+/.exec(m.mime) || ['audio/webm'])[0] : /html|svg|xml|script/i.test(m.mime) || !m.mime ? 'application/octet-stream' : m.mime;
       m.mediaId = await window.TitviMedia.put(new Blob(parts, { type: mime }));
-      const n = m.dl; delete m.dl; delete m.sk; delete m.lost; api().save(); api().render();
+      const n = gk ? 0 : m.dl; delete m.dl; delete m.sk; delete m.mk; delete m.lost; api().save(); api().render();
       for (let i = 0; i < n; i++) F.deleteDoc(D('pics', m.id + '~' + i)).catch(() => {});
     } catch (e) { if (e && e.code === 'gone') { m.lost = 1; delete m.dl; api().save(); api().render(); } } finally { flying.delete(m.id); }
   }
@@ -168,19 +193,22 @@
     try { await F.setDoc(ref, data); } catch (e) { const s = await F.getDoc(ref).catch(() => null); if (!(s && s.exists() && !s.metadata.hasPendingWrites)) throw e; }
   }
   async function send(c, m) {
-    const rid = c.id, u = other(rid); if (!u) return;
+    const rid = c.id, G = GID.test(rid), u = other(rid); if (!u && !G) return;
     try {
-      const pk = await pkOf(u); if (!pk) { m.st = 'w'; return; }
+      if (G && !rooms.has(rid)) { m.st = 'f'; return; }
+      const pk = G ? '' : await pkOf(u); if (!pk && !G) { m.st = 'w'; return; }
+      const raw = G ? crypto.getRandomValues(new Uint8Array(32)) : null, gk = G ? await rawKey(raw) : null;
       if (!rooms.has(rid)) { const s = await F.getDoc(D('rooms', rid)); if (!s.exists()) await F.setDoc(D('rooms', rid), { t: 'd', m: [me, u].sort(), by: me, at: F.serverTimestamp(), v2: 1 }).catch(async (e) => { const z = await F.getDoc(D('rooms', rid)); if (!z.exists()) throw e; }); }
-      const o = {}; ['text', 'type', 'name', 'phone', 'lat', 'lon', 'size', 'mime'].forEach((k) => { if (m[k] != null) o[k] = m[k]; });
+      const o = {}; ['text', 'type', 'name', 'phone', 'lat', 'lon', 'size', 'mime', 'dur'].forEach((k) => { if (m[k] != null) o[k] = m[k]; });
       if (m.mediaId) {
-        const blob = await window.TitviMedia.get(m.mediaId); if (!blob) throw { code: 'nofile' };
+        let blob = await window.TitviMedia.get(m.mediaId); if (!blob) throw { code: 'nofile' };
+        if (blob.size > MAX_UP && /^video\//.test(blob.type) && window.TitviShrink) { toast('व्हिडिओ लहान करून पाठवतो. ॲप उघडं ठेवा…'); blob = (await window.TitviShrink(blob).catch(() => null)) || blob; }
         if (blob.size > MAX_UP) { m.st = 'f'; m.why = 'big'; toast('फाइल ६ MB पेक्षा मोठी आहे. लहान फाइल पाठवा.'); return; }
         const buf = await blob.arrayBuffer(); o.n = Math.max(1, Math.ceil(buf.byteLength / CHUNK)); o.size = blob.size; o.mime = blob.type || m.mime || '';
-        for (let i = 0; i < o.n; i++) await put(D('pics', m.id + '~' + i), { u: me, k: rid, d: await seal(pk, rid, m.id + '~' + i, buf.slice(i * CHUNK, (i + 1) * CHUNK)) });
+        for (let i = 0; i < o.n; i++) await put(D('pics', m.id + '~' + i), { u: me, k: rid, d: G ? await sealK(gk, rid + '|' + m.id + '~' + i, buf.slice(i * CHUNK, (i + 1) * CHUNK)) : await seal(pk, rid, m.id + '~' + i, buf.slice(i * CHUNK, (i + 1) * CHUNK)) });
         m.n = o.n;
       }
-      await put(D('rooms', rid, 'msgs', m.id), { u: me, k: rid, at: F.serverTimestamp(), p: { s: keys.pub, r: pk, c: await seal(pk, rid, m.id + '|' + me, enc8(JSON.stringify(o))) } });
+      await put(D('rooms', rid, 'msgs', m.id), { u: me, k: rid, at: F.serverTimestamp(), p: G ? { s: keys.pub, w: await wrap(raw, rid, m.id, mates(rid)), c: await sealK(gk, rid + '|' + m.id, enc8(JSON.stringify(o))) } : { s: keys.pub, r: pk, c: await seal(pk, rid, m.id + '|' + me, enc8(JSON.stringify(o))) } });
       if (m.st !== 'r') m.st = 's';
     } catch (e) { const k = (e && e.code) || ''; console.warn('cloud send', k || e); m.st = k === 'permission-denied' || k === 'nofile' ? 'f' : 'p'; }
     finally { flying.delete(m.id); api().save(); api().render(); }
@@ -202,15 +230,29 @@
   }
   let seenT = {};
   function seen(rid) {
-    if (!on || S().readTicks === false || !rooms.has(rid) || Date.now() - (seenT[rid] || 0) < 1500) return; seenT[rid] = Date.now();
+    if (!on || S().readTicks === false || !rooms.has(rid) || GID.test(rid) || Date.now() - (seenT[rid] || 0) < 1500) return; seenT[rid] = Date.now();
     F.setDoc(D('rooms', rid, 'reads', me), { k: rid, u: me, at: F.serverTimestamp() }, { merge: true }).catch(() => {});
   }
+  let typT = 0, typSeen = 0;
+  function typing() { if (!on || !active || GID.test(active) || !rooms.has(active) || S().typingShow === false || Date.now() - typT < 4000) return; typT = Date.now(); F.setDoc(D('rooms', active, 'reads', me), { k: active, u: me, ty: typT }, { merge: true }).catch(() => {}); }
+  // ऑनलाइन: ॲप उघडं असताना दर ४ मिनिटांनी; "कोणीच नाही" निवडलं तर काहीच जात नाही
+  function here(v) { if (!on || moved) return; const hide = S().lastSeen === 'none'; if (hide && !st.shown) return; st.shown = hide ? 0 : 1; F.setDoc(D('people', me), hide ? { on: 0, ls: 0 } : { on: v ? Date.now() : 0, ls: Date.now() }, { merge: true }).catch(() => {}); }
+  function presence(rid) {
+    if (GID.test(rid)) return rooms.has(rid) ? [...mates(rid).map(nameOf), 'तुम्ही'].join(', ') : 'तुम्ही आता या ग्रुपमध्ये नाही';
+    if (Date.now() - typSeen < 6000) return 'टाइप करतोय…'; const p = people.get(other(rid)) || {};
+    if (+p.on && Date.now() - p.on < 3e5) return 'ऑनलाइन'; const l = +p.ls || 0; if (!l) return '';
+    const d = new Date(l), same = d.toDateString() === new Date().toDateString(); return 'शेवटचं: ' + (same ? '' : d.toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' }) + ', ') + clock(l);
+  }
+  const showP = () => { const e = document.getElementById('thSt'); if (e && active) e.textContent = presence(active); };
+  setInterval(showP, 5000); setInterval(() => !document.hidden && here(1), 24e4);
   let readOff = null, readRid = '';
   function watchReads() {
     if (readRid === active && (readOff || !active)) return;
     readOff && readOff(); readOff = null; readRid = active; const rid = active;
-    if (!on || !rid || !rooms.has(rid) || S().readTicks === false) { readRid = ''; return; }
+    if (!on || !rid || !rooms.has(rid) || GID.test(rid)) { readRid = ''; return; }
     readOff = F.onSnapshot(D('rooms', rid, 'reads', other(rid)), (s) => {
+      const ty = s.exists() ? +s.data().ty || 0 : 0; if (ty && Math.abs(Date.now() - ty) < 9000 && !s.metadata.fromCache) { typSeen = Date.now(); showP(); setTimeout(showP, 6200); }
+      if (S().readTicks === false) return;
       const t = s.exists() && s.data().at && s.data().at.toMillis ? s.data().at.toMillis() : 0, c = find(rid); let ch = 0;
       c && c.messages.forEach((m) => { if (m.from === 'me' && m.st === 's' && m.sat && m.sat <= t) { m.st = 'r'; ch = 1; } });
       if (ch) { api().save(); api().render(); }
@@ -223,16 +265,29 @@
     me = u.uid; keys = await myKeys(me); st.uid = me; st.email = u.email; on = true; moved = false;
     try { const k = STASH + me, old = JSON.parse(localStorage.getItem(k) || '[]'); old.forEach((c) => { if (!find(c.id)) api().add(c); }); localStorage.removeItem(k); } catch (e) {}
     // याच फोनवर आधी दुसरं खातं असेल तर त्याचे चॅट बाजूला जपून ठेवा
-    const alien = api().all().filter((c) => c.cloud && !other(c.id));
+    const alien = api().all().filter((c) => c.cloud && !other(c.id) && !(GID.test(c.id) && (st.prev || me) === me));
     if (alien.length) { try { if (st.prev) localStorage.setItem(STASH + st.prev, JSON.stringify(api().pack(alien))); } catch (e) {} api().drop((c) => alien.includes(c)); }
     st.prev = me; save(); api().save();
     offs.push(F.onSnapshot(F.query(C('rooms'), F.where('m', 'array-contains', me)), { includeMetadataChanges: true }, (q) => {
-      q.docs.forEach((d) => { if (d.metadata.hasPendingWrites || !d.data().v2 || !other(d.id)) return; rooms.set(d.id, d.data()); join(d.id); if (!R(d.id).gone && find(d.id) === undefined && R(d.id).last) ensure(d.id); });
+      if (!q.metadata.fromCache) { const ids = new Set(q.docs.map((d) => d.id)); [...rooms.keys()].forEach((id) => { if (ids.has(id)) return; rooms.delete(id); const f = roomOff.get(id); f && f(); roomOff.delete(id); const c = find(id); if (c && GID.test(id)) { sys(c, 'तुम्ही आता या ग्रुपमध्ये नाही'); api().save(); } }); }
+      q.docs.forEach((d) => {
+        if (d.metadata.hasPendingWrites || !d.data().v2 || !(other(d.id) || GID.test(d.id))) return;
+        if (GID.test(d.id)) {
+          const v = d.data(), was = rooms.get(d.id), known = find(d.id) || st.rooms[d.id];
+          if (!known && v.by !== me && S().groupAdd === 'none') { F.setDoc(D('rooms', d.id), { m: v.m.filter((u) => u !== me) }, { merge: true }).catch(() => {}); R(d.id).gone = 1; save(); return; }
+          rooms.set(d.id, v); join(d.id); if (R(d.id).gone) return; const c = ensure(d.id), nm = uniq(cname(v.n, 'ग्रुप'), d.id); c.by = v.by;
+          if (nm !== c.name) { c.name = nm; sys(c, '✏️ ग्रुपचं नाव बदललं: ' + nm); }
+          if (was) { const o = new Set(was.m), n = new Set(v.m); if (was.m.length > 1) v.m.filter((u) => !o.has(u)).forEach((u) => pkOf(u).catch(() => {}).then(() => { sys(c, '➕ ' + nameOf(u) + ' ग्रुपमध्ये आले'); api().save(); api().render(); })); was.m.filter((u) => !n.has(u)).forEach((u) => sys(c, '➖ ' + nameOf(u) + ' ग्रुपमधून बाहेर गेले')); }
+          save(); api().save(); return;
+        }
+        rooms.set(d.id, d.data()); join(d.id); if (!R(d.id).gone && find(d.id) === undefined && R(d.id).last) ensure(d.id);
+      });
       watchPeople(); watchReads(); api().render();
     }, (e) => console.warn('cloud rooms', e && e.code)));
-    watchPeople(); flush(); api().render();
+    watchPeople(); flush(); here(1); hooks.forEach((f) => { try { f(true); } catch (e) { console.warn('cloud hook', e); } }); api().render();
   }
-  function stop() { on = false; offs.concat(pplOff, [...roomOff.values()]).forEach((f) => f()); readOff && readOff(); readOff = null; readRid = ''; offs = []; pplOff = []; pplKey = ''; roomOff.clear(); rooms.clear(); people.clear(); shared.clear(); flying.clear(); }
+  const hooks = [];
+  function stop() { here(0); hooks.forEach((f) => { try { f(false); } catch (e) {} }); on = false; offs.concat(pplOff, [...roomOff.values()]).forEach((f) => f()); readOff && readOff(); readOff = null; readRid = ''; offs = []; pplOff = []; pplKey = ''; roomOff.clear(); rooms.clear(); people.clear(); shared.clear(); flying.clear(); }
   async function claim() { // हा फोन या खात्याचा मुख्य फोन
     keys = await myKeys(auth.currentUser.uid); await F.setDoc(D('people', auth.currentUser.uid), { pk: keys.pub, v2: 1 }, { merge: true }); moved = false;
   }
@@ -334,7 +389,7 @@
       if (!u || !/^[A-Za-z0-9]{6,128}$/.test(u)) { err.textContent = 'सापडलं नाही. मित्राने टिटवीत लॉगिन केलं आहे का?'; return; }
       if (u === me) { err.textContent = 'हे तुम्हीच आहात 🙂'; return; }
       const d = await F.getDoc(D('people', u)); if (!d.exists()) { err.textContent = 'सापडलं नाही. मित्राने टिटवीत लॉगिन केलं आहे का?'; return; }
-      const p = d.data(), ph = okPh(p.ph); people.set(u, p);
+      const p = d.data(), ph = okPh(p.ph); p.name = cname(p.name); people.set(u, p);
       q('#cdRes').innerHTML = `<div class="cd-hit">${ph ? `<img src="${ph}" alt="" />` : `<i data-notr>${esc(window.nameInitials ? window.nameInitials(p.name || '?') : '?')}</i>`}<span data-notr><b>${esc(p.name || 'टिटवी मित्र')}</b>${p.h ? `<small>@${esc(p.h)}</small>` : ''}</span><button class="pn-ok" id="cdT">मेसेज करा</button></div>`;
       q('#cdT').onclick = () => { const rid = ridOf(u); R(rid).gone = 0; if (p.pk) R(rid).pk = p.pk; save(); ensure(rid); api().save(); close(); watchPeople(); window.openTab && window.openTab('chats'); window.openChatThread(rid); };
     }); };
@@ -348,6 +403,7 @@
   async function logout() {
     if (!st.uid && !st.email) return login(false);
     if (!confirm('लॉगआउट करायचं? तुमचे चॅट या फोनमध्ये जपून राहतील आणि पुन्हा लॉगिन केल्यावर दिसतील.')) return;
+    here(0);
     try { await sdk(); await F.signOut(auth); } catch (e) { alert(say(e)); return; }
     const mine = api().all().filter((c) => c.cloud); try { if (st.uid && mine.length) localStorage.setItem(STASH + st.uid, JSON.stringify(api().pack(mine))); } catch (e) {}
     const keep = st.rooms; stop(); api().drop((c) => c.cloud); st = { rooms: keep, prev: st.uid }; save(); location.reload();
@@ -367,20 +423,24 @@
   }
 
   // ---------- बाहेरून वापर ----------
+  const bk = () => (st.bk && !st.bkNo && !api().all().some((c) => c.cloud && c.messages.some((m) => m.from !== 'sys')));
   window.TitviCloud = {
+    x: () => ({ F, db, D, C, me, keys, st, save, api, R, rooms, people, find, ensure, other, mates, nameOf, cname, pkOf, seal, unseal, sealK, openK, wrap, unwrap, rawKey, b64, un64, enc8, put, box, busy, close, toast, esc, okPh, GID, UID, CHUNK, moved, sys, flying }),
+    hook: (f) => hooks.push(f), typing, presence, here, get callsReady() { return on && !moved; }, isGroup: (id) => GID.test(id || ''), member: (id) => rooms.has(id),
     on: () => on, uid: () => me, email: () => (on || st.wait ? st.email : ''), flush, login, friend, logout, remove, syncMe, code, close,
     logged: () => !!st.uid,
     banner() {
       if (moved) return `<button class="cd-ban warn" onclick="TitviCloud.here()"><img src="./img/cl/cl_phone.webp" alt="" /><span><b>टिटवी दुसऱ्या फोनवर चालू आहे</b><small>या फोनवर वापरायचं असेल तर इथे दाबा</small></span></button>`;
       if (st.wait) return `<button class="cd-ban" onclick="TitviCloud.resume()"><img src="./img/cl/cl_note.webp" alt="" /><span><b>ईमेल तपासणं बाकी आहे</b><small>ईमेलवरची लिंक दाबा, मग इथे दाबा</small></span></button>`;
       if (!st.uid) return `<button class="cd-ban" onclick="TitviCloud.login(true)"><img src="./img/rl/rl_comment.webp" alt="" /><span><b>खऱ्या मित्रांशी बोला</b><small>खातं बनवा किंवा लॉगिन करा — मोफत</small></span><i>›</i></button>`;
+      if (bk()) return `<button class="cd-ban" onclick="TitviMore.restore()"><img src="./img/nw/n_archive.webp" alt="" /><span><b>तुमचा जुना बॅकअप सापडला</b><small>जुने मेसेज परत आणायला इथे दाबा</small></span><i>›</i></button>`;
       if (!api().all().some((c) => c.cloud)) return `<button class="cd-ban" onclick="TitviCloud.friend()"><img src="./img/rl/rl_comment.webp" alt="" /><span><b>पहिला मित्र जोडा</b><small>ईमेल किंवा @यूजरनेम ने शोधा</small></span><i>›</i></button>`;
       return '';
     },
     async resume() { try { await sdk(); if (!auth.currentUser) { st.wait = false; save(); return login(false, st.email); } await auth.currentUser.reload(); await after(); } catch (e) { alert(say(e)); } },
     async here() { if (!confirm('हे खातं आता या फोनवर वापरायचं? दुसऱ्या फोनवर नवीन मेसेज येणार नाहीत.')) return; try { await claim(); api().render(); flush(); } catch (e) { alert(say(e)); } },
-    opened(rid) { active = RID.test(rid || '') ? rid : ''; if (active) { seen(active); } if (on) watchReads(); },
-    gone(rid) { if (RID.test(rid)) { R(rid).gone = 1; save(); } },
+    opened(rid) { active = RID.test(rid || '') || GID.test(rid || '') ? rid : ''; typSeen = 0; setTimeout(showP, 30); if (active) { seen(active); } if (on) watchReads(); },
+    gone(rid) { if (GID.test(rid) && rooms.has(rid)) F.setDoc(D('rooms', rid), { m: rooms.get(rid).m.filter((u) => u !== me) }, { merge: true }).catch(() => {}); if (RID.test(rid) || GID.test(rid)) { R(rid).gone = 1; save(); } },
     block(rid, v) { if (on && rooms.has(rid)) F.setDoc(D('rooms', rid), { bl: { [me]: !!v } }, { merge: true }).catch(() => toast('इंटरनेट आल्यावर पुन्हा प्रयत्न करा')); },
     retry(m) { m.st = 'p'; delete m.why; flush(); },
     async unsend(rid, m) { // दोघांसाठी काढा
@@ -390,7 +450,7 @@
     back() { if (!document.getElementById('cloudBox')) return false; close(); return true; }
   };
   addEventListener('online', () => setTimeout(flush, 1500));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && on) { flush(); if (active) seen(active); } });
+  document.addEventListener('visibilitychange', () => { if (!on) return; here(!document.hidden); if (!document.hidden) { flush(); if (active) seen(active); } });
   setInterval(() => on && navigator.onLine !== false && flush(), 25000);
   if (st.uid) setTimeout(() => sdk().then(() => { if (!auth.currentUser) { const u = st.uid; st.uid = ''; st.email = st.email || ''; save(); console.warn('cloud: signed out', !!u); api().render(); return null; } return start().then(syncMe); }).catch((e) => console.warn('cloud', e && (e.code || e.message))), 600);
 })();

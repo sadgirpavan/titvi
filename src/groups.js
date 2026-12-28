@@ -181,6 +181,7 @@
     return `<div class="chn-dhead"><div><b>टिटवी ग्रुप्स</b><small>शिक्षण, व्यवसाय, शेती, बातम्या — सर्व प्रकार</small></div>
         <button class="chn-grad" onclick="grpGo('create')">${I('plus', 16)} नवीन ग्रुप</button></div>
       <div class="chn-seg"><button class="on">📢 ग्रुप्स</button><button onclick="grpGo('study')">🎯 माझा संग्रह${miss ? ` (${MR(miss)})` : ''}</button></div>
+      ${window.TitviMore ? window.TitviMore.groupsHtml() : ''}
       <div class="chn-searchw">${I('search', 18)}<input class="chn-search" placeholder="ग्रुप, व्यवसाय किंवा विषय शोधा..." value="${esc(S.q)}" oninput="grpSearch(this.value)"></div>
       <div class="chn-chips">${[['सगळे', '🌐'], ['माझे', '⭐'], ...CATS.map((x) => [x[0], x[1]])].map(([k, e]) => `<button class="${S.cat === k ? 'on' : ''}" onclick="grpCat('${k}')">${e} ${k}</button>`).join('')}</div>
       <div id="grpList">${list.length ? list.map((c) => {
@@ -647,7 +648,7 @@
   // सूचना केंद्रासाठी: फॉलो केलेल्या ग्रुप्समधील गेल्या ३ दिवसांच्या पोस्ट्स
   window.titviGroupNotifs = () => {
     const out = [], lim = Date.now() - 3 * 864e5;
-    channels.filter((c) => c.following && !c.mine && c.safe.notif !== false).forEach((c) => {
+    channels.filter((c) => !(SEED.has(c.id) && window.TitviCloud && window.TitviCloud.logged()) && c.following && !c.mine && c.safe.notif !== false).forEach((c) => {
       c.posts.filter((p) => (p.time || 0) > lim && !p.sched).slice(-2).forEach((p) => {
         const txt = p.type === 'quiz' ? '✅ नवीन क्विझ: ' + (p.question || '') : p.type === 'poll' ? '📊 मतदान: ' + (p.question || '') : p.type === 'product' ? '🛍️ ' + (p.title || '') + (p.price ? ' — ₹' + p.price : '') : p.type === 'rate' ? '📈 ' + (p.title || 'आजचे भाव') : (p.text || p.title || p.caption || 'नवीन पोस्ट');
         out.push({ id: 'grp:' + c.id + ':' + p.id, src: 'group', tab: 'groups', letter: (c.name || '?').trim().charAt(0), hue: hue(c.name), title: c.name, body: txt, t: p.time, go: `window.grpOpen('${c.id}')` });

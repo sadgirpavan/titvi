@@ -308,7 +308,8 @@
       const blob = new Blob([JSON.stringify({ app: 'Titvi', date: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'titvi-maza-data.json'; a.click();
     },
-    backupChats: () => A.downloadData(),
+    backupChats: () => window.TitviMore && window.TitviMore.backup(),
+    restoreChats: () => window.TitviMore && window.TitviMore.restore(),
     easy: () => window.titviEasy && window.titviEasy(),
     clearChats: () => {
       if (!confirm('सगळ्या चॅट्समधले मेसेज साफ करायचे? हे परत आणता येणार नाही.')) return;
@@ -341,13 +342,12 @@
       try { if (navigator.share) { await navigator.share({ title: 'Titvi', text }); return; } } catch (e) { return; }
       try { await navigator.clipboard.writeText(text); alert('आमंत्रणाचा मेसेज कॉपी झाला. WhatsApp/SMS मध्ये पेस्ट करा.'); } catch (e) { alert(text); }
     },
-    help: () => alert('❓ मदत\n\n• सेटिंग्समध्ये 🔍 शोधा वापरा\n• काही अडलं तर स्क्रीनशॉट काढून पाठवा\n• "सर्व्हरनंतर" लिहिलेल्या सेटिंग्स Firebase जोडल्यावर पूर्ण चालतील'),
+    help: () => alert('❓ मदत\n\n• सेटिंग्समध्ये 🔍 शोधा वापरा\n• काही अडलं तर स्क्रीनशॉट काढून पाठवा\n• "नंतर" लिहिलेल्या सेटिंग्ज अजून चालू नाहीत'),
     report: () => { const t = prompt('काय अडचण आली ते थोडक्यात लिहा:'); if (t) { const r = JSON.parse(localStorage.getItem('titvi_reports_v1') || '[]'); r.push({ t, d: Date.now() }); localStorage.setItem('titvi_reports_v1', JSON.stringify(r)); alert('धन्यवाद! तक्रार नोंदवली.'); } },
     terms: () => alert('📜 नियम व प्रायव्हसी\n\n• मित्रांशी केलेले चॅट सांकेतिक होऊन सर्व्हरमार्फत (Google Firebase) जातात; मजकूर फक्त तुम्हा दोघांना वाचता येतो.\n• सर्व्हरवर तुमचं नाव, यूजरनेम, ईमेल, प्रोफाइल फोटो आणि कोणाशी कधी बोललात एवढी माहिती असते.\n• गाणी, पुस्तकं आणि बाकीची माहिती फोनमध्येच राहते.\n• टिटवी तुमचा डेटा विकत नाही.\n• इतरांना त्रास देणारा, बेकायदेशीर कंटेंट पाठवू नका.\n• सविस्तर पॉलिसी Play Store प्रकाशनावेळी जोडली जाईल.'),
     logout: () => window.TitviCloud && window.TitviCloud.logout(),
     cloudLogin: () => window.TitviCloud && window.TitviCloud.friend(),
-    addAccount: () => alert('➕ दुसरं खातं जोडणं सर्व्हर (Firebase) जोडल्यावर चालेल.'),
-    sessions: () => alert('📱 सक्रिय डिव्हाइस:\n\n• हा फोन (आत्ता वापरात) ✅\n\nइतर डिव्हाइसची यादी सर्व्हर जोडल्यावर दिसेल.'),
+    sessions: () => alert('📱 या खात्याचे मेसेज एका वेळी एकाच फोनवर येतात.\n\nदुसऱ्या फोनवर लॉगिन केलं तर तिथे मेसेज सुरू होतात आणि इथे तसा इशारा दिसतो.'),
     blocked: () => {
       const list = JSON.parse(localStorage.getItem('titvi_blocked_v1') || '[]');
       const add = prompt((list.length ? 'ब्लॉक केलेले:\n' + list.join('\n') + '\n\n' : 'अजून कोणी ब्लॉक नाही.\n\n') + 'ब्लॉक करायचं नाव लिहा (रिकामं सोडलं तर काही बदल नाही):');
@@ -380,7 +380,6 @@
     editEmail: () => { const v = prompt('ईमेल:', localStorage.getItem('titvi_email_v1') || ''); if (v !== null) { if (v && !/^\S+@\S+\.\S+$/.test(v.trim())) { alert('ईमेल बरोबर टाका.'); return; } localStorage.setItem('titvi_email_v1', v.trim()); rerender(); } },
     qr: () => showQr(),
     loginHistory: () => { const h = JSON.parse(localStorage.getItem('titvi_login_hist_v1') || '[]'); alert('🕒 लॉगिन इतिहास (हा फोन):\n\n' + (h.slice(0, 10).map((t) => new Date(t).toLocaleString('mr-IN')).join('\n') || 'नोंद नाही')); },
-    verify: () => alert('✔️ खातं व्हेरिफिकेशन सर्व्हर (Firebase) जोडल्यावर चालेल.'),
     hiddenStatus: () => editList('titvi_hide_status_v1', 'स्टेटस कोणापासून लपवायचं'),
     mutedUsers: () => editList('titvi_muted_users_v1', 'म्यूट केलेले लोक'),
     starred: () => { window.openTab && window.openTab('chats'); setTimeout(() => window.setChatFilter && window.setChatFilter('starred'), 50); },
@@ -438,27 +437,24 @@
       X('qr', 'माझा QR कोड', 'स्कॅन करून लोक तुम्हाला जोडतील'),
       X('editPhone', 'मोबाइल नंबर (बदला)', ls('titvi_phone_v1', 'जोडा')),
       X('editEmail', 'ईमेल (बदला)', ls('titvi_email_v1', 'जोडा')),
-      X('addAccount', 'अनेक खाती', 'दुसरं खातं जोडा', false, true),
-      X('addAccount', 'खातं बदला (Switch)', '', false, true),
       X('sessions', 'लिंक केलेले डिव्हाइस', 'कुठे कुठे टिटवी उघडं आहे'),
       X('loginHistory', 'लॉगिन इतिहास', 'या फोनवर टिटवी कधी उघडलं'),
       X('downloadData', 'खात्याचा डेटा डाउनलोड करा', 'सगळ्या चॅट्स व सेटिंग्सची प्रत'),
-      X('verify', 'खातं व्हेरिफाय करा ✔️', 'नंबर/ईमेल पडताळणी', false, true),
       ...(window.TitviCloud && window.TitviCloud.email() ? [X('logout', '🚪 लॉगआउट', '', true)] : []),
       X('deleteAccount', 'खातं डिलीट करा', 'या फोनवरचा सगळा डेटा जाईल', true)
     ] },
     { id: 'privacy', ic: '🔒', t: 'गोपनीयता', s: 'कोण काय पाहू शकतो', items: () => [
-      C('lastSeen', 'लास्ट सीन व ऑनलाइन', WHO, true),
-      C('photoWho', 'प्रोफाइल फोटो कोण पाहू शकतो', WHO, true),
+      C('lastSeen', 'लास्ट सीन व ऑनलाइन', WHO),
+      C('photoWho', 'प्रोफाइल फोटो कोण पाहू शकतो', [['all', 'सर्व'], ['none', 'कोणीच नाही']]),
       C('aboutWho', 'बायो कोण पाहू शकतो', WHO, true),
       C('phoneWho', 'मोबाइल नंबर कोण पाहू शकतो', WHO, true),
       T('readTicks', 'वाचल्याच्या खुणा (✓✓)', 'बंद केलं तर ✓✓ दिसणार नाहीत'),
-      T('typingShow', 'टाइप करतोय... दाखवा', '', true),
+      T('typingShow', 'टाइप करतोय... दाखवा', ''),
       T('recordingShow', 'व्हॉइस रेकॉर्ड करतोय... दाखवा', '', true),
       T('screenshotAlert', 'स्क्रीनशॉट अलर्ट', '', true),
       C('dmFrom', 'कोण मला मेसेज करू शकतो', WHO, true),
-      C('callWho', 'कोण मला कॉल करू शकतो', WHO, true),
-      C('groupAdd', 'कोण मला ग्रुपमध्ये जोडू शकतो', WHO, true),
+      C('callWho', 'कोण मला कॉल करू शकतो', WHO),
+      C('groupAdd', 'कोण मला ग्रुपमध्ये जोडू शकतो', WHO),
       C('mentionWho', 'कोण मला टॅग/मेन्शन करू शकतो', WHO, true),
       C('liveLoc', 'लाइव्ह लोकेशन', [['off', 'बंद (घोस्ट)'], ['close', 'क्लोज फ्रेंड्स'], ['contacts', 'संपर्क']], true),
       C('statusWho', 'स्टेटस कोण पाहू शकतो', [['all', 'सर्व'], ['contacts', 'संपर्क'], ['close', 'क्लोज फ्रेंड्स']], true),
@@ -482,7 +478,7 @@
       T('loginAlert', 'लॉगिन अलर्ट', '', true),
       T('spamGuard', 'स्पॅम संरक्षण', 'संशयास्पद लिंक्सबद्दल सावध करा', true),
       T('unknownSeparate', 'अनोळखी मेसेज फिल्टर', 'वेगळ्या यादीत ठेवा', true),
-      T('silenceUnknown', 'अनोळखी कॉल संरक्षण', 'अनोळखी कॉल शांत करा', true),
+      T('silenceUnknown', 'अनोळखी कॉल संरक्षण', 'अनोळखी कॉल शांत करा'),
       X('safetyCheck', '🛡️ सुरक्षा तपासणी', '')
     ] },
     { id: 'chats', ic: '💬', t: 'चॅट्स', s: 'थीम, भाषांतर, बॅकअप, फोल्डर', items: () => [
@@ -497,8 +493,8 @@
       T('voiceText', 'व्हॉइस → मजकूर', '', true),
       X('schedInfo', '⏰ शेड्यूल मेसेज (टाइम-कॅप्सूल)', 'चॅट उघडा → ⋮ → शेड्यूल मेसेज'),
       T('drafts', 'ड्राफ्ट मेसेज जपा', ''),
-      X('backupChats', 'चॅट बॅकअप', 'फोनमध्ये प्रत'),
-      X('backupChats', 'चॅट एक्सपोर्ट', 'फाइल डाउनलोड'),
+      X('backupChats', 'चॅट बॅकअप घ्या', 'पासवर्डने सुरक्षित, तुमच्या खात्यात'),
+      X('restoreChats', 'बॅकअप परत आणा', 'नवीन फोनवर किंवा ॲप पुन्हा टाकल्यावर'),
       T('keepArchived', 'आर्काइव्ह चॅट्स आर्काइव्हमध्येच ठेवा', ''),
       X('folderInfo', '📁 चॅट फोल्डर्स', 'कुटुंब, मित्र, काम, अभ्यास'),
       X('starred', '⭐ Star केलेल्या चॅट्स', ''),
@@ -536,7 +532,7 @@
       T('callVibrate', 'व्हायब्रेशन', ''),
       T('noiseCut', 'नॉइज कॅन्सलेशन', ''),
       T('lowDataCall', 'कमी डेटा मोड', ''),
-      T('silenceUnknown', 'अनोळखी कॉल शांत करा', '', true),
+      T('silenceUnknown', 'अनोळखी कॉल शांत करा', ''),
       T('liveCaptions', 'लाइव्ह कॅप्शन', '', true),
       T('hideIp', 'IP ॲड्रेस लपवा', '', true)
     ] },
@@ -661,7 +657,7 @@
   // ---------- दाखवणे ----------
   let openSection = null;
   let searchText = '';
-  const chip = (server) => server === 'soon' ? '<em class="set-chip soon">लवकरच</em>' : server ? '<em class="set-chip">सर्व्हरनंतर</em>' : '';
+  const chip = (server) => server === 'soon' ? '<em class="set-chip soon">लवकरच</em>' : server ? '<em class="set-chip">नंतर</em>' : '';
   function itemHTML(it) {
     if (it.kind === 't') return `
       <label class="set-row">

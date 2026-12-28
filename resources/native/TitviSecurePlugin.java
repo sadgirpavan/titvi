@@ -1,8 +1,15 @@
 package com.sadgirpavan.titvi.app;
 
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.view.WindowManager;
+import androidx.core.app.NotificationCompat;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -38,5 +45,33 @@ public class TitviSecurePlugin extends Plugin {
       }
       call.resolve();
     } catch (Exception e) { call.reject("icon: " + e.getMessage()); }
+  }
+
+  // ॲप मागे असताना नवीन मेसेज / कॉलची सूचना
+  private static int nid = 100;
+
+  @PluginMethod
+  public void askNotify(PluginCall call) {
+    if (Build.VERSION.SDK_INT >= 33 && getContext().checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+      getActivity().requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 771);
+    }
+    call.resolve();
+  }
+
+  @PluginMethod
+  public void notify(PluginCall call) {
+    try {
+      Context c = getContext();
+      boolean ring = Boolean.TRUE.equals(call.getBoolean("call", false));
+      String ch = ring ? "titvi_call" : "titvi_msg";
+      NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+      if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel(ch, ring ? "कॉल" : "मेसेज", NotificationManager.IMPORTANCE_HIGH));
+      Intent i = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+      PendingIntent pi = PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+      nm.notify(ring ? 99 : nid++, new NotificationCompat.Builder(c, ch).setSmallIcon(android.R.drawable.stat_notify_chat)
+        .setContentTitle(call.getString("title", "टिटवी")).setContentText(call.getString("body", "")).setAutoCancel(true)
+        .setPriority(NotificationCompat.PRIORITY_HIGH).setContentIntent(pi).build());
+      call.resolve();
+    } catch (Exception e) { call.reject("notify: " + e.getMessage()); }
   }
 }
