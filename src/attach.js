@@ -220,6 +220,7 @@
   // ---------- मेसेजमध्ये दाखवणे ----------
   window.titviMsgMedia = (m) => {
     if (!m || !m.type) return '';
+    if ((m.type === 'image' || m.type === 'file') && !m.mediaId) return `<div class="cd-dl">${m.lost ? 'ही फाइल आता सर्व्हरवर नाही' : (m.type === 'image' ? 'फोटो येतोय…' : esc(m.name) + ' येतेय…')}</div>`;
     if (m.type === 'image') return `<img class="msg-photo" data-media="${esc(m.mediaId)}" alt="फोटो" onclick="event.stopPropagation();window.openMediaFull('${esc(m.mediaId)}')" />`;
     if (m.type === 'file') return `
       <a class="msg-file" data-media-link="${esc(m.mediaId)}" data-name="${esc(m.name)}" onclick="event.stopPropagation()" href="#">

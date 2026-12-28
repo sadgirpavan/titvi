@@ -273,7 +273,7 @@
       const v = (prompt('तुमचं @यूजरनेम (इंग्रजी अक्षरं, अंक, _):', localStorage.getItem('titvi_handle_v1') || '') || '').trim().replace(/^@/, '');
       if (!v) return;
       if (!/^[a-zA-Z0-9_]{3,20}$/.test(v)) { alert('३ ते २० अक्षरं: a-z, 0-9 आणि _ एवढंच वापरा.'); return; }
-      localStorage.setItem('titvi_handle_v1', v); rerender();
+      localStorage.setItem('titvi_handle_v1', v.toLowerCase()); rerender(); window.TitviCloud && window.TitviCloud.syncMe().then(rerender);
     },
     editBio: () => {
       const v = prompt('माझ्याबद्दल (बायो):', localStorage.getItem('titvi_bio_v1') || '');
@@ -328,10 +328,13 @@
     resetAll: () => window.resetTitviLocalData && window.resetTitviLocalData(),
     deleteAccount: () => {
       if (!confirm('खातं डिलीट केल्यावर या फोनवरचा टिटवीचा सगळा डेटा जाईल. पुढे जायचं?')) return;
-      if (prompt('खात्री करण्यासाठी DELETE असं लिहा:') !== 'DELETE') return;
+      const wipe = () => {
       Object.keys(localStorage).filter((k) => k.startsWith('titvi_')).forEach((k) => localStorage.removeItem(k));
       try { indexedDB.deleteDatabase('titvi_media_v1'); indexedDB.deleteDatabase('titvi_music_v1'); } catch (e) {}
-      location.reload();
+      location.reload(); };
+      if (window.TitviCloud && window.TitviCloud.email()) return window.TitviCloud.remove(wipe); // सर्व्हरवरचं खातंही (पासवर्ड लागतो)
+      if (prompt('खात्री करण्यासाठी DELETE असं लिहा:') !== 'DELETE') return;
+      wipe();
     },
     invite: async () => {
       const text = 'मी टिटवी (Titvi) वापरतोय — चॅट, ग्रुप, स्टेटस, कॉल, म्युझिक, पुस्तकं सगळं एकाच ॲपमध्ये! 🐦';
@@ -340,8 +343,9 @@
     },
     help: () => alert('❓ मदत\n\n• सेटिंग्समध्ये 🔍 शोधा वापरा\n• काही अडलं तर स्क्रीनशॉट काढून पाठवा\n• "सर्व्हरनंतर" लिहिलेल्या सेटिंग्स Firebase जोडल्यावर पूर्ण चालतील'),
     report: () => { const t = prompt('काय अडचण आली ते थोडक्यात लिहा:'); if (t) { const r = JSON.parse(localStorage.getItem('titvi_reports_v1') || '[]'); r.push({ t, d: Date.now() }); localStorage.setItem('titvi_reports_v1', JSON.stringify(r)); alert('धन्यवाद! तक्रार नोंदवली.'); } },
-    terms: () => alert('📜 नियम व प्रायव्हसी\n\n• तुमच्या चॅट्स, फोटो, गाणी व पुस्तकं तुमच्या फोनमध्येच साठवली जातात.\n• टिटवी तुमचा डेटा विकत नाही.\n• इतरांना त्रास देणारा, बेकायदेशीर कंटेंट पाठवू नका.\n• सविस्तर पॉलिसी Play Store प्रकाशनावेळी जोडली जाईल.'),
-    logout: () => alert('🚪 लॉगआउट सर्व्हर (Firebase) जोडल्यावर चालेल. आत्ता टिटवी फक्त या फोनवर आहे.'),
+    terms: () => alert('📜 नियम व प्रायव्हसी\n\n• मित्रांशी केलेले चॅट सांकेतिक होऊन सर्व्हरमार्फत (Google Firebase) जातात; मजकूर फक्त तुम्हा दोघांना वाचता येतो.\n• सर्व्हरवर तुमचं नाव, यूजरनेम, ईमेल, प्रोफाइल फोटो आणि कोणाशी कधी बोललात एवढी माहिती असते.\n• गाणी, पुस्तकं आणि बाकीची माहिती फोनमध्येच राहते.\n• टिटवी तुमचा डेटा विकत नाही.\n• इतरांना त्रास देणारा, बेकायदेशीर कंटेंट पाठवू नका.\n• सविस्तर पॉलिसी Play Store प्रकाशनावेळी जोडली जाईल.'),
+    logout: () => window.TitviCloud && window.TitviCloud.logout(),
+    cloudLogin: () => window.TitviCloud && window.TitviCloud.friend(),
     addAccount: () => alert('➕ दुसरं खातं जोडणं सर्व्हर (Firebase) जोडल्यावर चालेल.'),
     sessions: () => alert('📱 सक्रिय डिव्हाइस:\n\n• हा फोन (आत्ता वापरात) ✅\n\nइतर डिव्हाइसची यादी सर्व्हर जोडल्यावर दिसेल.'),
     blocked: () => {
@@ -425,6 +429,7 @@
 
   const SECTIONS = [
     { id: 'account', ic: '👤', t: 'खाते व ओळख', s: 'फोटो, नाव, यूजरनेम, QR, डिव्हाइस', items: () => [
+      X('cloudLogin', window.TitviCloud && window.TitviCloud.on() ? 'मित्र जोडा' : 'लॉगिन / नवीन खातं', esc((window.TitviCloud && window.TitviCloud.email()) || 'खऱ्या मित्रांशी बोलण्यासाठी')),
       X('profilePhoto', 'प्रोफाइल फोटो', 'गॅलरीतून फोटो निवडा'),
       X('coverPhoto', 'कव्हर फोटो', 'प्रोफाइलमागचा मोठा फोटो'),
       X('editName', 'नाव', esc(window.getProfileName ? getProfileName() : '')),
@@ -439,7 +444,7 @@
       X('loginHistory', 'लॉगिन इतिहास', 'या फोनवर टिटवी कधी उघडलं'),
       X('downloadData', 'खात्याचा डेटा डाउनलोड करा', 'सगळ्या चॅट्स व सेटिंग्सची प्रत'),
       X('verify', 'खातं व्हेरिफाय करा ✔️', 'नंबर/ईमेल पडताळणी', false, true),
-      X('logout', '🚪 लॉगआउट', '', true),
+      ...(window.TitviCloud && window.TitviCloud.email() ? [X('logout', '🚪 लॉगआउट', '', true)] : []),
       X('deleteAccount', 'खातं डिलीट करा', 'या फोनवरचा सगळा डेटा जाईल', true)
     ] },
     { id: 'privacy', ic: '🔒', t: 'गोपनीयता', s: 'कोण काय पाहू शकतो', items: () => [

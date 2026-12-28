@@ -11,6 +11,7 @@ window.editProfileName = function editProfileName() {
   const next = (prompt('तुमचे नाव बदला:', getProfileName()) || '').trim();
   if (!next) return;
   localStorage.setItem(PROFILE_NAME_KEY, next);
+  window.TitviCloud && window.TitviCloud.syncMe();
   window.renderProfileModule();
 };
 
