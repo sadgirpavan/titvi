@@ -2685,7 +2685,7 @@ window.translateText = async function translateText(text, lang) {
 // • मेसेज फोनमध्ये साठतात; फोटो/फाइल मित्राला मिळाल्यावर सर्व्हरवरून पुसली जाते.
 (function () {
   const CFG = { apiKey: 'AIzaSyBk3-cTq7W5SHS4Fyu8z6Fr6fvopueIKzM', authDomain: 'titvi-54b53.firebaseapp.com', projectId: 'titvi-54b53', storageBucket: 'titvi-54b53.firebasestorage.app', messagingSenderId: '1059267442284', appId: '1:1059267442284:web:661cef2364620da5b64a49' };
-  const APK = 'https://github.com/sadgirpavan/titvi/releases/download/titvi-new-40/Titvi.apk';
+  const APK = 'https://github.com/sadgirpavan/titvi/releases/download/titvi-new-41/Titvi.apk';
   const KEY = 'titvi_cloud_v1', STASH = 'titvi_cloud_stash_', DAY = 864e5, CHUNK = 660000, MAX_UP = 6 * 1024 * 1024;
   const RID = /^n2~([A-Za-z0-9]{6,128})~([A-Za-z0-9]{6,128})$/, MID = /^[\w~-]{1,80}$/;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
