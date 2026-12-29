@@ -91,10 +91,13 @@
   const lowData = () => D.set.quality === 'low' || M.batteryLow;
   const mapT = (g) => (t) => ({ id: 'a_' + t.id, aid: t.id, title: t.title, artist: (t.user && t.user.name) || '', art: (t.artwork && (lowData() ? t.artwork['150x150'] : (t.artwork['480x480'] || t.artwork['150x150']))) || '', dur: t.duration || 0, g: g || '' });
   const CACHE = {};
-  M.fetchQ = async (q, g) => {
+  // Audius जवळचे शब्दही देतं ('marathi' ला 'Marathon'): भारतीय शब्द व शोधासाठी नेमकं जुळणारंच ठेवा
+  const IND = /marathi|abhang|lavani|powada|kirtan|bhajan|aarti|vitthal|dhol|diwali|hindi|tabla|shehnai|harmonium|veena|morning/i;
+  const fits = (q) => { const w = q.toLowerCase().split(/\s+/).filter((x) => x.length > 2); return (t) => { const s = ` ${t.title} ${(t.user && t.user.name) || ''} ${t.tags || ''} ${t.genre || ''}`.toLowerCase(); return !w.length || w.some((x) => new RegExp('(^|[^\\p{L}])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}])', 'u').test(s)); }; };
+  M.fetchQ = async (q, g, strict) => {
     const k = 'q:' + q;
     if (CACHE[k] && Date.now() - CACHE[k].at < 600000) return CACHE[k].v;
-    const v = (await au('tracks/search', { query: q })).filter((t) => t.is_streamable !== false).slice(0, 40).map(mapT(g));
+    const v = (await au('tracks/search', { query: q })).filter((t) => t.is_streamable !== false && !t.is_stream_gated).filter(strict || IND.test(q) ? fits(q) : () => true).slice(0, 40).map(mapT(g));
     CACHE[k] = { at: Date.now(), v }; return v;
   };
   M.fetchTrend = async () => {
@@ -423,6 +426,7 @@
     const v = document.getElementById('mainView'); if (!v) return;
     const w = v.querySelector('.mu-wrap');
     if (!force && !w) return;
+    if (!force && S.view === 'yt' && w.dataset.view === 'yt') return; // YouTube प्लेअर मध्येच बंद होऊ नये
     const st = w ? v.scrollTop : 0;
     const fn = V[S.view] || V.home;
     let html = '';
@@ -573,7 +577,6 @@
   M.openPlayer = () => { if (window.openTab) window.openTab('music'); setTimeout(() => M.go('player'), 30); };
 
   // ---------- होम ----------
-  const greet = () => { const h = new Date().getHours(); return h >= 4 && h < 12 ? ['m_morning', 'सुप्रभात!'] : h >= 12 && h < 17 ? ['m_noon', 'शुभ दुपार!'] : h >= 17 && h < 21 ? ['m_night', 'शुभ संध्याकाळ!'] : ['m_night', 'शुभ रात्री!']; };
   M.openCat = (kind, key) => {
     const map = { gen: M.GEN, mood: M.MOODS, inst: M.INST, time: M.TIMES, fest: M.FEST, lang: M.LANGS, work: M.WORK };
     const c = (map[kind] || {})[key]; if (!c) return;
@@ -586,7 +589,7 @@
     try { const l = await M.fetchQ(c.q, kind === 'gen' || kind === 'mood' ? key : ''); if (l.length) play(l[0], l); else toast('गाणी सापडली नाहीत'); } catch (e) { toast('इंटरनेट चालू आहे का ते पाहा'); }
   };
   V.home = () => {
-    const [gi, gt] = greet(); const tk = timeKey(); const T = M.TIMES[tk];
+    const tk = timeKey(); const T = M.TIMES[tk];
     const trend = M.need('trend', M.fetchTrend);
     const m = new Date().getMonth();
     const fest = Object.entries(M.FEST).sort((a, b) => (b[1].m.includes(m) ? 1 : 0) - (a[1].m.includes(m) ? 1 : 0));
@@ -595,20 +598,18 @@
     const gCard = (k) => { const g = M.GEN[k]; return `<button class="mu-g g-${k} ${g.dark ? 'dk' : ''}" onclick="MU.openCat('gen','${k}')"><img src="${IMG}${g.img}.webp" alt=""><span class="mu-gt"><b>${g.t}</b><small>${g.en}</small></span><span class="mu-gs">${g.s}</span><span class="mu-garr">${I('b_chev', 15)}</span></button>`; };
     return `<div class="mu-pg mu-home">
       <div class="mu-top"><button class="mu-back" onclick="openTab('chats')" aria-label="टिटवी होम">${I('b_back', 22)}</button><img class="mu-logo" src="${window.titviLogo()}" data-tlogo alt="टिटवी" onerror="this.style.display='none'"><div class="mu-tt"><h1>टिटवी <span class="mu-grad">म्युझिक</span></h1><small>तुमचा आवाज, तुमची शैली</small></div>
-        <button class="mu-wb" onclick="MU.go('drive')" aria-label="ड्रायव्हिंग / शेती मोड">${I('m_wheel', 28)}</button><button class="mu-wb" onclick="MU.go('library')" aria-label="माझं संगीत">${I('x_phones', 32)}</button></div>
-      <div class="mu-hello"><span>${I(gi, 22)}${gt}</span><h2>आज कोणता <span class="mu-grad">मूड</span> आहे?</h2><p>तुमच्या वेळेनुसार आणि आवडीनुसार निवडलेली गाणी</p></div>
-      <div class="mu-srow"><button class="mu-sbar" onclick="MU.go('search')">${I('b_search', 26)}<span>गाणं, गायक किंवा ओळ शोधा…</span><span class="mu-smic" onclick="event.stopPropagation();MU.go('search',{voice:1})">${I('mic', 28)}</span></button><button class="mu-filt" onclick="MU.go('moods')" aria-label="मूड व शैली">${I('m_eq', 36)}</button></div>
+        ${M.dots ? M.dots() : ''}</div>
+      <div class="mu-srow"><button class="mu-sbar" onclick="MU.go('search')">${I('b_search', 26)}<span>गाणं, गायक किंवा ओळ शोधा…</span><span class="mu-smic" onclick="event.stopPropagation();MU.go('search',{voice:1})">${I('mic', 28)}</span></button></div>
       ${D.set.autoMood ? `<div class="mu-auto"><span>${I(T.img, 66)}</span><div><em>आपोआप • वेळेनुसार</em><b>${T.name}</b><small>${T.s}</small></div><button class="mu-ib" onclick="MU.playCat('time','${tk}')" aria-label="${T.name} वाजवा">${I('b_play', 58)}</button></div>` : ''}
+      ${M.ytHome ? M.ytHome() : ''}
       ${M.sec('m_kandil', 'गाण्यांचे प्रकार', M.all("MU.go('moods')"))}
       <div class="mu-ggrid">${Object.keys(M.GEN).map(gCard).join('')}</div>
-      ${M.sec('flame', 'आता ट्रेंडिंग', M.all("MU.go('list',{k:'trend'})"))}
+      ${M.sec('flame', 'जगात ट्रेंडिंग', M.all("MU.go('list',{k:'trend'})"))}
       ${trend == null ? M.loading() : M.ERR.trend ? M.err('trend') : `<div class="mu-trend">${M.regList('trend', trend) && trend.slice(0, 3).map((t, i) => `<button class="mu-tc ${i ? '' : 'big'}" onclick="MU.playFrom('trend','${jsq(t.id)}')"><img src="${esc(cover(t))}" alt=""><span class="mu-tshade"></span>${i ? '' : `<span class="mu-tbadge">${I('flame', 16)}#१ ट्रेंडिंग</span>`}<span class="mu-tt2"><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></span>${i ? '' : `<span class="mu-tplay">${I('b_playw', 52)}</span>`}</button>`).join('')}</div><div class="mu-dots"><i class="on"></i><i></i><i></i><i></i></div>`}
       ${M.sec('cal', 'सणांचं संगीत <span class="mu-new">नवीन</span>', M.all("MU.go('moods')", 'सर्व'))}
       <div class="mu-fest">${fest.map(([k, f]) => `<button class="mu-fc f-${k}" onclick="MU.openCat('fest','${k}')">${I(f.img, 58)}<b>${f.t}</b><small>${f.s}</small></button>`).join('')}</div>
       <div class="mu-hint">सण जवळ आला की त्याची प्लेलिस्ट आपोआप वर येते</div>
       ${picks.length ? M.sec('m_lotus', recent.length >= 3 ? 'अलीकडे ऐकलेली' : 'तुमच्यासाठी निवडलेली', M.all(recent.length >= 3 ? "MU.go('list',{k:'recent'})" : "MU.go('list',{k:'trend'})")) + `<div class="mu-list">${M.regList('picks', picks) && picks.map((t) => M.row(t, 'picks')).join('')}</div>` : ''}
-      ${M.sec('m_lyrics', 'भाषेनुसार')}
-      <div class="mu-lang">${Object.entries(M.LANGS).map(([k, l]) => `<button onclick="MU.openCat('lang','${k}')">${I(l.img, 52)}<b>${l.t}</b></button>`).join('')}<button onclick="MU.go('search')">${I('lang_more', 52)}<b>इतर भाषा</b></button></div>
       ${M.miniHtml()}
     </div>`;
   };
@@ -727,7 +728,7 @@
     paintRes();
     if (q.length > 1 && !D.searches.includes(q)) { D.searches = [q].concat(D.searches).slice(0, 8); save(); }
     const jobs = [];
-    if ((S.ssrc === 'all' || S.ssrc === 'online') && S.smode !== 'line') jobs.push(M.fetchQ(q).then((l) => { if (seq === sSeq) S.sres.songs = S.sres.songs.concat(l.filter((t) => !S.sres.songs.some((x) => x.id === t.id))); }).catch(() => { if (seq === sSeq) S.sres.err = 1; }));
+    if ((S.ssrc === 'all' || S.ssrc === 'online') && S.smode !== 'line') jobs.push(M.fetchQ(q, '', 1).then((l) => { if (seq === sSeq) S.sres.songs = S.sres.songs.concat(l.filter((t) => !S.sres.songs.some((x) => x.id === t.id))); }).catch(() => { if (seq === sSeq) S.sres.err = 1; }));
     if ((S.ssrc === 'all' || S.ssrc === 'online') && S.smode === 'name') jobs.push(Promise.all([M.fetchPlaylists(q), M.fetchUsers(q)]).then(([p, u]) => { if (seq === sSeq) { S.sres.pls = p; S.sres.users = u; } }));
     await Promise.all(jobs);
     if (seq !== sSeq) return;
@@ -755,13 +756,13 @@
         <div class="mu-voicetip">${I('mic', 46)}<span><b>बोलून सांगा</b><small>“पावसाची गाणी लाव” किंवा “अभंग वाजव”</small></span><span class="mu-new">नवीन</span></div>`;
     }
     const mk = mark(R.q);
-    let h = '';
+    let h = '', yt = M.ytSearch && S.ssrc !== 'phone' && S.ssrc !== 'offline' ? M.ytSearch(R.q) : '';
     if (R.songs.length) h += M.sec('b_note', 'गाणी') + `<div class="mu-list">${M.regList('srch', R.songs) && R.songs.slice(0, 20).map((t) => M.row(t, 'srch', { mark: mk })).join('')}</div>`;
     if (R.line.length) h += M.sec('m_lyrics', 'ओळीत सापडलं') + R.line.map((x) => `<button class="mu-linehit" onclick="MU.lineFind('${jsq(x.title)}','${jsq(x.artist)}')">${I('m_lyrics', 40)}<span><span class="q">“${x.prev ? esc(x.prev) + ' ' : ''}${mk(x.line)}…”</span><small>${esc(x.title)} • ${esc(x.artist)}</small></span>${I('b_chev', 18)}</button>`).join('');
     if (R.pls.length || R.users.length) h += M.sec('b_star', 'प्लेलिस्ट व कलाकार') + `<div class="mu-hscroll">${R.pls.map((p) => `<button class="mu-hcard" onclick="MU.openAuPl('${jsq(p.id)}','${jsq(p.playlist_name)}')">${p.artwork && p.artwork['150x150'] ? `<img src="${esc(p.artwork['150x150'])}" alt="">` : `<span class="mu-hill c-pink">${I('m_playlist', 60)}</span>`}<b>${esc(p.playlist_name)}</b><small>प्लेलिस्ट • ${MR(p.track_count || 0)} गाणी</small></button>`).join('')}${R.users.map((u) => `<button class="mu-hcard" onclick="MU.openUser('${jsq(u.id)}','${jsq(u.name)}')">${u.profile_picture && u.profile_picture['150x150'] ? `<img class="round" src="${esc(u.profile_picture['150x150'])}" alt="">` : `<span class="mu-hill c-green">${I('group', 60)}</span>`}<b>${esc(u.name)}</b><small>कलाकार • ${MR(u.track_count || 0)} गाणी</small></button>`).join('')}</div>`;
     if (R.busy) h += M.loading();
-    else if (!h) h = R.err ? M.err('srch') : M.empty('b_search', `"${esc(R.q)}" सापडलं नाही`, 'दुसरा शब्द किंवा इंग्रजी नाव वापरून पाहा');
-    return h;
+    else if (!h && !yt) h = R.err ? M.err('srch') : M.empty('b_search', `"${esc(R.q)}" सापडलं नाही`, 'दुसरा शब्द किंवा इंग्रजी नाव वापरून पाहा');
+    return yt + h;
   }
   V.search = (a) => {
     if (a && a.voice) { S.arg = null; setTimeout(() => M.voice(), 200); }

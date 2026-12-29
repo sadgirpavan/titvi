@@ -264,11 +264,12 @@
   async function start() {
     if (on) return; const u = auth.currentUser; if (!u || !u.emailVerified) return;
     me = u.uid; keys = await myKeys(me); st.uid = me; st.email = u.email; on = true; moved = false;
+    const s0 = find('self'); if (s0 && s0.self !== me) { try { const k = STASH + s0.self, o = JSON.parse(localStorage.getItem(k) || '[]').filter((c) => c.id !== 'self'); localStorage.setItem(k, JSON.stringify(o.concat(api().pack([s0])))); } catch (e) {} api().drop((c) => c === s0); } // दुसऱ्या खात्याचा 'स्वतःशी चॅट'
     try { const k = STASH + me, old = JSON.parse(localStorage.getItem(k) || '[]'); old.forEach((c) => { if (!find(c.id)) api().add(c); }); localStorage.removeItem(k); } catch (e) {}
     // याच फोनवर आधी दुसरं खातं असेल तर त्याचे चॅट बाजूला जपून ठेवा
     const alien = api().all().filter((c) => c.cloud && !other(c.id) && !(GID.test(c.id) && (st.prev || me) === me));
     if (alien.length) { try { if (st.prev) localStorage.setItem(STASH + st.prev, JSON.stringify(api().pack(alien))); } catch (e) {} api().drop((c) => alien.includes(c)); }
-    st.prev = me; save(); api().save();
+    api().self(me); st.prev = me; save(); api().save();
     offs.push(F.onSnapshot(F.query(C('rooms'), F.where('m', 'array-contains', me)), { includeMetadataChanges: true }, (q) => {
       if (!q.metadata.fromCache) { const ids = new Set(q.docs.map((d) => d.id)); [...rooms.keys()].forEach((id) => { if (ids.has(id)) return; rooms.delete(id); const f = roomOff.get(id); f && f(); roomOff.delete(id); const c = find(id); if (c && GID.test(id)) { sys(c, 'तुम्ही आता या ग्रुपमध्ये नाही'); api().save(); } }); }
       q.docs.forEach((d) => {
@@ -324,20 +325,37 @@
     d.innerHTML = `<div class="pn-sh cd-sh"><i class="pn-grab"></i><button class="cd-x" aria-label="बंद करा">✕</button>${html}</div>`;
     d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.cd-x')) close(); }); document.body.appendChild(d); return (q) => d.querySelector(q);
   }
-  const ERR = { 'auth/invalid-email': 'ईमेल नीट लिहा', 'auth/missing-email': 'ईमेल लिहा', 'auth/email-already-in-use': 'या ईमेलचं खातं आधीच आहे. "माझं खातं आहे" दाबा.', 'auth/weak-password': 'पासवर्ड किमान ८ अक्षरांचा ठेवा', 'auth/password-does-not-meet-requirements': 'पासवर्ड अजून मजबूत ठेवा (अक्षरं आणि अंक)', 'auth/invalid-credential': 'ईमेल किंवा पासवर्ड चुकीचा आहे', 'auth/wrong-password': 'पासवर्ड चुकीचा आहे', 'auth/user-not-found': 'या ईमेलचं खातं नाही. "नवीन खातं" दाबा.', 'auth/too-many-requests': 'खूप वेळा प्रयत्न झाले. थोड्या वेळाने पुन्हा करा.', 'auth/user-disabled': 'हे खातं बंद केलेलं आहे', 'auth/network-request-failed': 'इंटरनेट चालू आहे का ते पाहा', 'auth/operation-not-allowed': 'ईमेल लॉगिन Firebase मध्ये बंद आहे' };
+  // पूर्ण पान: रजिस्टर / लॉगिन → ईमेल तपासणी → ओळख. लॉगिन नसेल तर ॲप उघडताच हेच येतं (बंद करता येत नाही).
+  const HTML = document.documentElement, gated = () => HTML.classList.contains('gate');
+  function page(step, pic, title, sub, html) {
+    const old = document.getElementById('cloudBox'), still = old && old.classList.contains('cd-pg'); close();
+    const d = document.createElement('div'); d.className = 'cd-pg s' + step + (still ? ' still' : ''); d.id = 'cloudBox'; d.setAttribute('role', 'dialog');
+    const fl = [['rl/rl_comment', 7, 20, 42], ['rl/rl_heart', 80, 30, 36], ['cl/cl_phone', 16, 62, 34], ['cl/cl_video', 76, 64, 38]].map(([i, x, y, w], n) => `<img class="fl" src="./img/${i}.webp" alt="" style="left:${x}%;top:${y}%;width:${w}px;animation-delay:${-n * 0.9}s">`).join('');
+    const en = window.getAppLang && window.getAppLang() === 'en';
+    d.innerHTML = `<div class="cd-hero">${fl}${step === 1 ? `<div class="cd-lang" data-notr><button data-l="mr" class="${en ? '' : 'on'}">मराठी</button><button data-l="en" class="${en ? 'on' : ''}">English</button></div>` : ''}${gated() ? '' : '<button class="cd-px" aria-label="बंद करा">✕</button>'}
+        ${pic}<h1 data-notr>Titvi <span>टिटवी</span></h1><p>गप्पा, स्टेटस, कॉल: सगळं एका ठिकाणी</p></div>
+      <div class="cd-body"><div class="cd-steps" aria-hidden="true">${[1, 2, 3].map((n) => `<i class="${n <= step ? 'on' : ''}"></i>`).join('')}</div><h2>${title}</h2><small class="cd-sub">${sub}</small>${html}</div>`;
+    const x = d.querySelector('.cd-px'); if (x) x.onclick = close;
+    d.addEventListener('focusin', (e) => { if (e.target.matches('input')) setTimeout(() => e.target.isConnected && e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 320); });
+    d.addEventListener('input', () => { const e = d.querySelector('#cdErr'); if (e) e.textContent = ''; });
+    document.body.appendChild(d); return (q) => d.querySelector(q);
+  }
+  const LOGO = '<div class="cd-logo"><img src="./img/lg/t7.webp" alt="" /></div>';
+  const ERR = { 'auth/invalid-email': 'ईमेल नीट लिहा', 'auth/missing-email': 'ईमेल लिहा', 'auth/email-already-in-use': 'या ईमेलचं खातं आधीच आहे. वर "लॉगिन" दाबा.', 'auth/weak-password': 'पासवर्ड किमान ८ अक्षरांचा ठेवा', 'auth/password-does-not-meet-requirements': 'पासवर्ड अजून मजबूत ठेवा (अक्षरं आणि अंक)', 'auth/invalid-credential': 'ईमेल किंवा पासवर्ड चुकीचा आहे', 'auth/wrong-password': 'पासवर्ड चुकीचा आहे', 'auth/user-not-found': 'या ईमेलचं खातं नाही. "नवीन खातं" दाबा.', 'auth/too-many-requests': 'खूप वेळा प्रयत्न झाले. थोड्या वेळाने पुन्हा करा.', 'auth/user-disabled': 'हे खातं बंद केलेलं आहे', 'auth/network-request-failed': 'इंटरनेट चालू आहे का ते पाहा', 'auth/operation-not-allowed': 'ईमेल लॉगिन Firebase मध्ये बंद आहे' };
   const say = (e) => ERR[e && e.code] || (e && (e.message === 'network' || e.code === 'unavailable') ? ERR['auth/network-request-failed'] : 'काहीतरी अडलं. पुन्हा प्रयत्न करा.' + (e && e.code ? ' (' + e.code + ')' : ''));
   async function busy(btn, err, fn) { if (btn.disabled) return; const t = btn.textContent; btn.disabled = true; btn.textContent = 'थांबा…'; err.textContent = ''; try { await fn(); } catch (e) { console.warn('cloud', e && e.code); err.textContent = say(e); } finally { btn.disabled = false; btn.textContent = t; } }
 
   function login(isNew = true, email = '') {
     if (on) return friend();
-    const q = box(`<div class="pn-box left"><div class="pn-qh"><img src="./img/lg/t7.webp" alt="" /><div><b>${isNew ? 'नवीन खातं बनवा' : 'लॉगिन करा'}</b><small>मग मित्रांना खरे मेसेज आणि फोटो पाठवता येतील</small></div></div>
-      <div class="cd-tabs"><button class="${isNew ? 'on' : ''}" data-n="1">नवीन खातं</button><button class="${isNew ? '' : 'on'}" data-n="0">माझं खातं आहे</button></div>
-      <form novalidate id="cdF"><label class="pn-lb" for="cdE">ईमेल</label><input id="cdE" class="pn-in" type="email" inputmode="email" autocomplete="username" autocapitalize="none" maxlength="120" value="${esc(email)}" placeholder="तुमचा ईमेल" />
-      <label class="pn-lb" for="cdP">पासवर्ड</label><div class="cd-pw"><input id="cdP" class="pn-in" type="password" autocomplete="${isNew ? 'new-password' : 'current-password'}" maxlength="100" placeholder="${isNew ? 'किमान ८ अक्षरं' : 'तुमचा पासवर्ड'}" /><button type="button" id="cdS">दाखवा</button></div>
-      <div class="pn-err" id="cdErr"></div><button class="pn-ok cd-w" id="cdGo">${isNew ? 'खातं बनवा' : 'लॉगिन करा'}</button></form>
-      ${isNew ? '<small class="cd-n">🔐 तुमचे मेसेज फक्त तुम्ही आणि तुमचा मित्र वाचू शकता. तुमचं नाव आणि फोटो इतर टिटवी वापरणाऱ्यांना दिसू शकतो.</small>' : '<button class="pn-link" id="cdR">पासवर्ड विसरलात?</button>'}</div>`);
+    const q = page(1, LOGO, isNew ? 'नवीन खातं बनवा' : 'पुन्हा स्वागत आहे', isNew ? 'एकदाच रजिस्टर करा. पूर्ण मोफत.' : 'तुमच्या ईमेलने लॉगिन करा', `<div class="cd-tabs"><button type="button" class="${isNew ? 'on' : ''}" data-n="1">रजिस्टर</button><button type="button" class="${isNew ? '' : 'on'}" data-n="0">लॉगिन</button></div>
+      <form novalidate id="cdF"><label for="cdE">ईमेल</label><div class="cd-in"><img src="./img/nw/n_letter.webp" alt="" /><input id="cdE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" maxlength="120" value="${esc(email)}" placeholder="तुमचा ईमेल" /></div>
+      <label for="cdP">पासवर्ड</label><div class="cd-in"><img src="./img/rl/rl_lock.webp" alt="" /><input id="cdP" type="password" autocomplete="${isNew ? 'new-password' : 'current-password'}" maxlength="100" placeholder="${isNew ? 'किमान ८ अक्षरं' : 'तुमचा पासवर्ड'}" /><button type="button" id="cdS">दाखवा</button></div>
+      ${isNew ? '' : '<button type="button" class="cd-lnk r" id="cdR">पासवर्ड विसरलात?</button>'}
+      <div class="pn-err" id="cdErr" role="alert"></div><button class="cd-go" id="cdGo">${isNew ? 'रजिस्टर करा' : 'लॉगिन करा'}</button></form>
+      ${isNew ? '<small class="cd-n">🔐 तुमचे मेसेज फक्त तुम्ही आणि तुमचा मित्र वाचू शकता. तुमचं नाव आणि फोटो इतर टिटवी वापरणाऱ्यांना दिसू शकतो.</small>' : ''}`);
     const E = q('#cdE'), P = q('#cdP'), err = q('#cdErr');
-    document.querySelectorAll('#cloudBox .cd-tabs button').forEach((b) => { b.onclick = () => login(b.dataset.n === '1', E.value.trim()); });
+    document.querySelectorAll('#cloudBox .cd-tabs button').forEach((b) => { b.onclick = () => { if (!b.classList.contains('on')) login(b.dataset.n === '1', E.value.trim()); }; });
+    document.querySelectorAll('#cloudBox .cd-lang button').forEach((b) => { b.onclick = () => { if (!b.classList.contains('on')) { window.setAppLang(b.dataset.l); login(isNew, E.value.trim()); } }; });
     q('#cdS').onclick = () => { const s = P.type === 'password'; P.type = s ? 'text' : 'password'; q('#cdS').textContent = s ? 'लपवा' : 'दाखवा'; };
     q('#cdF').onsubmit = (ev) => { ev.preventDefault(); busy(q('#cdGo'), err, async () => {
       const em = E.value.trim(), pw = P.value; if (!em) throw { code: 'auth/missing-email' }; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) throw { code: 'auth/invalid-email' }; if (isNew && pw.length < 8) throw { code: 'auth/weak-password' }; if (!pw) throw { code: 'auth/wrong-password' };
@@ -348,24 +366,41 @@
     if (!isNew) q('#cdR').onclick = () => busy(q('#cdR'), err, async () => { const em = E.value.trim(); if (!em) throw { code: 'auth/missing-email' }; await sdk(); await F.sendPasswordResetEmail(auth, em); toast('📩 पासवर्ड बदलायची लिंक ईमेलवर पाठवली. Spam मध्येही पाहा.'); });
     sdk().catch(() => {});
   }
+  // ॲप उघडताना: लॉगिन नसेल तर आधी हे पान
+  function gate() {
+    if (st.uid || window.TITVI_NOGATE) { HTML.classList.remove('gate'); return; } // TITVI_NOGATE: फक्त चाचणीसाठी
+    HTML.classList.add('gate'); if (st.wait) verify(); else login(!st.email && !st.prev, st.email || '');
+    if (st.email) sdk().then(() => { if (auth.currentUser && !st.uid && !document.querySelector('#cloudBox.s3')) return after(); }).catch((e) => console.warn('cloud gate', e && (e.code || e.message))); // अर्धवट राहिलेलं रजिस्टर पुढे चालू
+  }
   async function after() { const u = auth.currentUser; st.email = u.email; st.wait = !u.emailVerified; save(); if (!u.emailVerified) return verify(); await u.getIdToken(true); return setup(); }
   function verify() {
-    const q = box(`<div class="pn-box"><img src="./img/cl/cl_note.webp" alt="" /><b>ईमेल तपासा</b><small><span data-notr>${esc(auth.currentUser.email)}</span> वर लिंक पाठवली आहे.<br>ती लिंक दाबा आणि इथे परत या. ईमेल दिसत नसेल तर Spam मध्ये पाहा.</small><div class="pn-err" id="cdErr"></div>
-      <button class="pn-ok cd-w" id="cdOk">लिंक दाबली, पुढे चला</button><button class="pn-link" id="cdA">ईमेल पुन्हा पाठवा</button><button class="pn-link mute" id="cdB">वेगळा ईमेल वापरा</button></div>`);
-    let going = false;
-    const chk = async (loud) => { if (going || !document.getElementById('cdOk')) return; await auth.currentUser.reload(); if (!auth.currentUser.emailVerified) { if (loud) q('#cdErr').textContent = 'लिंक अजून दाबलेली नाही'; return; } going = true; await after(); };
+    const mail = () => (auth && auth.currentUser && auth.currentUser.email) || st.email || '';
+    const q = page(2, '<div class="cd-logo"><img class="pc" src="./img/nw/n_letter.webp" alt="" /></div>', 'ईमेल तपासा', 'खालच्या ईमेलवर आम्ही एक लिंक पाठवली आहे', `<div class="cd-mail" data-notr>${esc(mail())}</div>
+      <ol class="cd-ol"><li>तुमचं ईमेल ॲप उघडा</li><li>टिटवीच्या ईमेलमधली लिंक दाबा</li><li>इथे परत या</li></ol><small class="cd-n">ईमेल दिसत नाही? Spam मध्येही पाहा.</small><div class="pn-err" id="cdErr" role="alert"></div>
+      <button class="cd-go" id="cdOk">लिंक दाबली, पुढे चला</button><div class="cd-two"><button class="cd-lnk" id="cdA">ईमेल पुन्हा पाठवा</button><button class="cd-lnk mute" id="cdB">वेगळा ईमेल वापरा</button></div>`);
+    let going = false; const user = async () => { await sdk(); if (!auth.currentUser) { st.wait = false; save(); login(false, st.email); throw { code: 'auth/user-token-expired' }; } return auth.currentUser; };
+    const chk = async (loud) => { if (going || !document.getElementById('cdOk')) return; await (await user()).reload(); if (!auth.currentUser.emailVerified) { if (loud) q('#cdErr').textContent = 'लिंक अजून दाबलेली नाही'; return; } going = true; try { await after(); } catch (e) { going = false; throw e; } };
     q('#cdOk').onclick = () => busy(q('#cdOk'), q('#cdErr'), () => chk(true));
-    q('#cdA').onclick = () => busy(q('#cdA'), q('#cdErr'), async () => { await F.sendEmailVerification(auth.currentUser); toast('📩 ईमेल पुन्हा पाठवला'); });
-    q('#cdB').onclick = async () => { await F.signOut(auth); st.wait = false; st.email = ''; save(); login(true); };
+    q('#cdA').onclick = () => busy(q('#cdA'), q('#cdErr'), async () => { await F.sendEmailVerification(await user()); toast('📩 ईमेल पुन्हा पाठवला'); });
+    q('#cdB').onclick = () => busy(q('#cdB'), q('#cdErr'), async () => { await sdk(); await F.signOut(auth); st.wait = false; st.email = ''; save(); login(true); });
     poll = setInterval(() => chk(false).catch(() => {}), 5000); api().render();
   }
   async function setup() {
     const u = auth.currentUser, s = await F.getDoc(D('people', u.uid)), p = s.exists() ? s.data() : {};
-    if (p.h) st.h = p.h; const nm = myName() || p.name || '', h0 = myH() || p.h || '';
-    const q = box(`<div class="pn-box left"><div class="pn-qh"><img src="./img/lg/t7.webp" alt="" /><div><b>तुमची ओळख</b><small>मित्रांना हे नाव दिसेल</small></div></div><form novalidate id="cdF">
-      <label class="pn-lb" for="cdNm">नाव</label><input id="cdNm" class="pn-in" maxlength="30" value="${esc(nm)}" placeholder="उदा. राहुल देशमुख" />
-      <label class="pn-lb" for="cdH">यूजरनेम (इंग्रजीत)</label><input id="cdH" class="pn-in" maxlength="20" autocapitalize="none" autocomplete="off" value="${esc(h0)}" placeholder="उदा. rahul_d" />
-      <div class="pn-err" id="cdErr"></div><button class="pn-ok cd-w" id="cdGo">सुरू करा</button></form></div>`);
+    if (p.h) st.h = p.h;
+    const okh = /^[a-z0-9_]{3,20}$/.test(p.h || '') ? p.h : '', okn = cname(p.name);
+    if (p.name && okn) { // आधीचं खातं: नाव, यूजरनेम, फोटो सर्व्हरवरून; पुन्हा विचारत नाही
+      localStorage.setItem('titvi_profile_name_v1', okn); if (okh) localStorage.setItem('titvi_handle_v1', okh);
+      try { const o = okPh(p.ph); if (o && !localStorage.getItem('titvi_avatar_media_v1')) { localStorage.setItem('titvi_avatar_media_v1', await window.TitviMedia.put(new Blob([un64(o.split(',')[1])], { type: 'image/jpeg' }))); window.titviApplyPhotos && window.titviApplyPhotos(); } } catch (e) {}
+      const ph = await myPhoto(); await claim(); st.sig = okn + '|' + ph.length + ph.slice(-24); st.wait = false; save(); await start(); HTML.classList.remove('gate'); close(); window.openTab && window.openTab('chats'); toast('👋 पुन्हा स्वागत, ' + okn); return;
+    }
+    const nm = myName() || '', h0 = myH() || p.h || '';
+    const q = page(3, '<button type="button" class="cd-logo ph" id="cdAv" aria-label="फोटो निवडा"><img src="./img/ed/c_cam.svg" class="pc" alt="" /><i>+</i></button>', 'तुमची ओळख', 'मित्रांना हे नाव आणि फोटो दिसेल', `<form novalidate id="cdF">
+      <label for="cdNm">नाव</label><div class="cd-in"><img src="./img/cl/cl_adduser.webp" alt="" /><input id="cdNm" maxlength="30" autocomplete="name" value="${esc(nm)}" placeholder="उदा. राहुल देशमुख" /></div>
+      <label for="cdH">यूजरनेम (इंग्रजीत)</label><div class="cd-in"><b data-notr>@</b><input id="cdH" maxlength="20" autocapitalize="none" autocomplete="off" value="${esc(h0)}" placeholder="उदा. rahul_d" /></div>
+      <small class="cd-n">यूजरनेम ठेवलं तर मित्र तुम्हाला लगेच शोधू शकतात.</small><div class="pn-err" id="cdErr" role="alert"></div><button class="cd-go" id="cdGo">टिटवी सुरू करा</button></form>`);
+    const face = async () => { const id = localStorage.getItem('titvi_avatar_media_v1'), b = id && window.TitviMedia && await window.TitviMedia.get(id).catch(() => null), im = document.querySelector('#cdAv img'); if (b && im) { im.src = URL.createObjectURL(b); im.classList.remove('pc'); } };
+    face(); q('#cdAv').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; localStorage.setItem('titvi_avatar_media_v1', await window.TitviMedia.put(f)); await face(); window.titviApplyPhotos && window.titviApplyPhotos(); }; i.click(); };
     q('#cdF').onsubmit = (ev) => { ev.preventDefault(); const err = q('#cdErr'); busy(q('#cdGo'), err, async () => {
       const name = q('#cdNm').value.trim(), h = q('#cdH').value.trim().toLowerCase().replace(/^@/, '');
       if (!name) { err.textContent = 'नाव लिहा'; return; } if (h && !/^[a-z0-9_]{3,20}$/.test(h)) { err.textContent = 'यूजरनेम: ३ ते २० अक्षरं, फक्त a-z, 0-9 आणि _'; return; }
@@ -374,13 +409,14 @@
       await F.setDoc(D('mail', u.email.toLowerCase()), { u: u.uid }).catch(() => {});
       st.sig = name + '|' + ph.length + ph.slice(-24);
       if (h) { const ok = await setHandle(h); if (ok === false) { err.textContent = 'हे यूजरनेम दुसऱ्याने घेतलं आहे. वेगळं निवडा.'; return; } if (ok) localStorage.setItem('titvi_handle_v1', h); else toast('यूजरनेम सध्या ठेवता आलं नाही. मित्र तुम्हाला ईमेलने शोधू शकतात.'); }
-      st.wait = false; save(); await start(); friend(true);
+      st.wait = false; save(); await start(); HTML.classList.remove('gate'); friend(true); api().render();
     }); };
   }
   function friend(first) {
     if (!on) return login(!st.email, st.email || '');
     const h = st.h;
-    const q = box(`<div class="pn-box left"><div class="pn-qh"><img src="./img/rl/rl_comment.webp" alt="" /><div><b>${first ? 'झालं! आता मित्र जोडा' : 'मित्र जोडा'}</b><small>मित्राचा ईमेल किंवा @यूजरनेम लिहा</small></div></div>
+    const q = first ? page(3, '<div class="cd-logo"><img class="pc" src="./img/rl/rl_friends.webp" alt="" /></div>', 'झालं! आता मित्र जोडा', 'मित्राचा ईमेल किंवा @यूजरनेम लिहा', `<form novalidate id="cdF"><div class="cd-in"><img src="./img/rl/rl_comment.webp" alt="" /><input id="cdQ" autocapitalize="none" autocomplete="off" maxlength="120" placeholder="ईमेल किंवा @यूजरनेम" /><button id="cdGo">शोधा</button></div></form><div class="pn-err" id="cdErr" role="alert"></div><div id="cdRes"></div>
+      <div class="cd-mail sm">तुमची ओळख: <b data-notr>${h ? '@' + esc(h) : esc(st.email)}</b></div><button class="cd-go" id="cdI">मित्राला बोलवा</button><button class="cd-lnk mute cd-skip" id="cdLater">आत्ता नको, पुढे चला</button>`) : box(`<div class="pn-box left"><div class="pn-qh"><img src="./img/rl/rl_comment.webp" alt="" /><div><b>${first ? 'झालं! आता मित्र जोडा' : 'मित्र जोडा'}</b><small>मित्राचा ईमेल किंवा @यूजरनेम लिहा</small></div></div>
       <form novalidate id="cdF" class="cd-row"><input id="cdQ" class="pn-in" autocapitalize="none" autocomplete="off" maxlength="120" placeholder="ईमेल किंवा @यूजरनेम" /><button class="pn-ok" id="cdGo">शोधा</button></form><div class="pn-err" id="cdErr"></div><div id="cdRes"></div>
       <div class="cd-me"><span>तुमची ओळख: <b data-notr>${h ? '@' + esc(h) : esc(st.email)}</b></span><button class="pn-link" id="cdI">मित्राला बोलवा</button></div></div>`);
     q('#cdF').onsubmit = (ev) => { ev.preventDefault(); q('#cdRes').innerHTML = ''; busy(q('#cdGo'), q('#cdErr'), async () => {
@@ -394,7 +430,7 @@
       q('#cdRes').innerHTML = `<div class="cd-hit">${ph ? `<img src="${ph}" alt="" />` : `<i data-notr>${esc(window.nameInitials ? window.nameInitials(p.name || '?') : '?')}</i>`}<span data-notr><b>${esc(p.name || 'टिटवी मित्र')}</b>${p.h ? `<small>@${esc(p.h)}</small>` : ''}</span><button class="pn-ok" id="cdT">मेसेज करा</button></div>`;
       q('#cdT').onclick = () => { const rid = ridOf(u); R(rid).gone = 0; if (p.pk) R(rid).pk = p.pk; save(); ensure(rid); api().save(); close(); watchPeople(); window.openTab && window.openTab('chats'); window.openChatThread(rid); };
     }); };
-    q('#cdI').onclick = invite;
+    q('#cdI').onclick = invite; if (first) q('#cdLater').onclick = close;
   }
   async function invite() {
     const text = 'मी टिटवी ॲप वापरतोय. तूही ये, मग आपण गप्पा मारू!\nमला असं शोध: ' + (st.h ? '@' + st.h : st.email) + '\nॲप (Android): ' + APK;
@@ -406,8 +442,8 @@
     if (!confirm('लॉगआउट करायचं? तुमचे चॅट या फोनमध्ये जपून राहतील आणि पुन्हा लॉगिन केल्यावर दिसतील.')) return;
     here(0);
     try { await sdk(); await F.signOut(auth); } catch (e) { alert(say(e)); return; }
-    const mine = api().all().filter((c) => c.cloud); try { if (st.uid && mine.length) localStorage.setItem(STASH + st.uid, JSON.stringify(api().pack(mine))); } catch (e) {}
-    const keep = st.rooms; stop(); api().drop((c) => c.cloud); st = { rooms: keep, prev: st.uid }; save(); location.reload();
+    const mine = api().all().filter((c) => c.cloud || c.self); try { if (st.uid && mine.length) localStorage.setItem(STASH + st.uid, JSON.stringify(api().pack(mine))); } catch (e) {}
+    const keep = st.rooms; stop(); api().drop((c) => c.cloud || c.self); st = { rooms: keep, prev: st.uid }; save(); location.reload();
   }
   function remove(done) {
     const q = box(`<div class="pn-box left"><b>खातं कायमचं डिलीट करा</b><small>तुमचं नाव, फोटो, यूजरनेम आणि या फोनवरचा सगळा डेटा जाईल. पाठवलेले मेसेज मित्रांच्या फोनवर राहतील. हे परत आणता येणार नाही.</small><form novalidate id="cdF"><label class="pn-lb" for="cdP">खात्रीसाठी पासवर्ड</label><input id="cdP" class="pn-in" type="password" autocomplete="current-password" /><div class="pn-err" id="cdErr"></div><button class="pn-ok cd-w" id="cdGo">खातं डिलीट करा</button></form></div>`);
@@ -448,10 +484,11 @@
       if (!on || !rooms.has(rid)) return false;
       try { await F.setDoc(D('rooms', rid, 'msgs', m.id), { p: '', x: true }, { merge: true }); for (let i = 0; i < (m.n || 0); i++) F.deleteDoc(D('pics', m.id + '~' + i)).catch(() => {}); return true; } catch (e) { return false; }
     },
-    back() { if (!document.getElementById('cloudBox')) return false; close(); return true; }
+    gated, back() { if (!document.getElementById('cloudBox')) return false; close(); return true; }
   };
   addEventListener('online', () => setTimeout(flush, 1500));
   document.addEventListener('visibilitychange', () => { if (!on) return; here(!document.hidden); if (!document.hidden) { flush(); if (active) seen(active); } });
   setInterval(() => on && navigator.onLine !== false && flush(), 25000);
-  if (st.uid) setTimeout(() => sdk().then(() => { if (!auth.currentUser) { const u = st.uid; st.uid = ''; st.email = st.email || ''; save(); console.warn('cloud: signed out', !!u); api().render(); return null; } return start().then(syncMe); }).catch((e) => console.warn('cloud', e && (e.code || e.message))), 600);
+  gate();
+  if (st.uid) setTimeout(() => sdk().then(() => { if (!auth.currentUser) { const u = st.uid; st.uid = ''; st.email = st.email || ''; save(); console.warn('cloud: signed out', !!u); api().render(); gate(); return null; } return start().then(syncMe); }).catch((e) => console.warn('cloud', e && (e.code || e.message))), 600);
 })();

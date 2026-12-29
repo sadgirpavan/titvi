@@ -51,7 +51,7 @@
 
   // ---------- लोक ----------
   function people() {
-    const l = ((window.titviChatList && window.titviChatList()) || []).filter((c) => !c.group);
+    const l = ((window.titviChatList && window.titviChatList()) || []).filter((c) => !c.group && !c.self);
     const out = l.map((c) => ({ name: c.name, av: c.avatar || '', chat: c.id }));
     (REAL() ? [] : ['आई', 'बाबा']).forEach((n) => { if (!out.some((p) => p.name === n)) out.push({ name: n, av: '', chat: '' }); });
     D.log.forEach((c) => { if (c.kind !== 'group' && !out.some((p) => p.name === c.name)) out.push({ name: c.name, av: '', chat: '' }); });

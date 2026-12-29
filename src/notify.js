@@ -14,8 +14,7 @@
     call: ['nt/n_call', 'कॉल्स', 'nCall'],
     status: ['nt/n_status', 'स्टेटस', 'nStatus'],
     post: ['hex-post', 'पोस्ट', 'post'],
-    channel: ['vd/v_subs', 'चॅनल', 'channelNotif'],
-    news: ['nw/n_epaper', 'बातम्या', '']
+    channel: ['vd/v_subs', 'चॅनल', 'channelNotif']
   };
 
   let D = { read: {}, gone: {}, f: 'all' };
@@ -56,14 +55,6 @@
     return `${MR(Math.floor(s / 86400))} दिवसांपूर्वी`;
   };
 
-  function newsItem() {
-    const d = new Date();
-    if (d.getHours() < 6) return null;
-    const k = d.toISOString().slice(0, 10);
-    const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 6, 0, 0).getTime();
-    return { id: 'news:' + k, src: 'news', tab: 'news', img: './img/nw/n_epaper.webp', icon: 1, title: 'आजचा टिटवी पेपर', body: 'आजच्या ठळक बातम्या, बाजारभाव व हवामान तयार आहे — वाचा', t };
-  }
-
   function collect() {
     const S = sett();
     const lists = [];
@@ -75,10 +66,9 @@
     const real = window.TitviCloud && window.TitviCloud.logged(); // लॉगिननंतर नमुना पोस्ट/चॅनलच्या सूचना नकोत
     if (!real) take('post', () => window.PS && PS.notifItems && PS.notifItems());
     if (!real) take('channel', () => window.VD && VD.notifItems && VD.notifItems());
-    take('news', () => [newsItem()].filter(Boolean));
     // नाव असलेल्या सूचनांना चॅटमधला फोटो
     let ppl = [];
-    try { ppl = (window.titviChatList && window.titviChatList()) || []; } catch (e) {}
+    try { ppl = ((window.titviChatList && window.titviChatList()) || []).filter((c) => !c.self); } catch (e) {}
     const seen = {};
     const out = [];
     lists.forEach((n) => {
@@ -136,7 +126,7 @@
   const panel = () => document.getElementById('ntPanel');
 
   function itemHtml(n) {
-    const sic = (SRC[n.src] || SRC.news)[0];
+    const sic = (SRC[n.src] || SRC.chat)[0];
     const one = (img, letter, cls) => img ? `<img class="nt-avimg ${cls || ''}" src="${esc(img)}" alt="" loading="lazy">` : `<b class="nt-avl ${cls || ''}">${esc(letter || '?')}</b>`;
     const av = n.avs ? `<span class="nt-stack">${n.avs.map((a, i) => one(a.img, a.letter, 's' + i)).join('')}</span>` : n.img
       ? `<img class="nt-avimg ${n.icon ? 'ic' : ''}" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'nt-avl',textContent:${esc(JSON.stringify(n.letter))}}))">`
@@ -146,7 +136,7 @@
     return `<div class="nt-item ${n.unread ? 'new' : ''}" role="button" tabindex="0" data-id="${esc(n.id)}" onclick="NT.tap(this.dataset.id)">
       <span class="nt-av">${av}${ic(n.badge || sic, 22, 'nt-src')}</span>
       <div class="nt-tx"><div class="nt-t1"><b>${esc(n.title)}</b>${n.count > 1 ? `<em>${MR(n.count)}</em>` : ''}</div>
-        <p>${esc(n.body)}</p><div class="nt-meta">${ic(sic, 14)}<span>${esc((SRC[n.src] || SRC.news)[1])}</span><i>•</i><time>${ago(n.t)}</time></div>${act}</div>
+        <p>${esc(n.body)}</p><div class="nt-meta">${ic(sic, 14)}<span>${esc((SRC[n.src] || SRC.chat)[1])}</span><i>•</i><time>${ago(n.t)}</time></div>${act}</div>
       ${thumb}${n.unread ? '<span class="nt-dot"></span>' : ''}
       <button type="button" class="nt-x" aria-label="ही सूचना काढा" onclick="event.stopPropagation();NT.gone(this.closest('.nt-item').dataset.id)">${ic('nw/b_close', 20)}</button>
     </div>`;

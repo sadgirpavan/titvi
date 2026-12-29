@@ -68,41 +68,15 @@
   };
   const I = (k, sz) => `<svg class="ci" viewBox="0 0 24 24" width="${sz || 22}" height="${sz || 22}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[k] || ''}</svg>`;
 
-  // ---------- नमुना ग्रुप्स ----------
-  const now = Date.now();
+  // ---------- टिटवीचा एकच अधिकृत ग्रुप ----------
   const R = () => ({ '👍': 0, '❤️': 0, '🔥': 0, '💯': 0 });
+  const OLD = new Set(['sai', 'patil', 'agri', 'news', 'shinde', 'ent']); // जुने नमुना ग्रुप: फोनमधूनही काढा
+  const OFF = (c) => !!c && c.id === 'titvi';
   const DEFAULTS = [
-    { id: 'titvi', name: 'टिटवी अधिकृत ग्रुप', handle: 'titvi', desc: 'नवीन फीचर्स, अपडेट्स आणि टिप्स', followers: 1200, cat: 'तंत्रज्ञान', verified: true, following: true, founded: now - 400 * 864e5,
-      pinned: 'टिटवीचे नवीन अपडेट्स इथे सगळ्यात आधी येतात.', notes: [],
-      posts: [{ id: 'tp1', type: 'text', text: '🎵 म्युझिक आणि 📚 लायब्ररी आता टिटवीत! वरच्या षटकोनांतून उघडा.', time: now - 864e5, views: 980, react: { '👍': 41, '❤️': 22, '🔥': 9, '💯': 3 } }] },
-    { id: 'sai', name: 'साई अकॅडमी चोपडा', handle: 'sai_academy', desc: 'पोलीस भरती, स्पर्धा परीक्षा, चालू घडामोडी आणि मराठी व्याकरण विषयांचे अचूक मार्गदर्शन व सराव क्विझ.', followers: 14600, cat: 'शिक्षण', verified: true, following: true, founded: new Date('2022-12-12').getTime(),
-      pinned: 'दररोज सकाळी ८ वाजता नवीन मराठी व्याकरण क्विझ पोस्ट केली जाते.',
+    { id: 'titvi', name: 'टिटवी अधिकृत ग्रुप', handle: 'titvi', desc: 'टिटवीच्या नवीन सुविधा, सूचना आणि टिप्स इथे मिळतील. हा ग्रुप टिटवी टीम चालवते.', followers: 0, cat: 'तंत्रज्ञान', verified: true, following: true, founded: Date.UTC(2026, 11, 29), pinned: '', notes: [],
       posts: [
-        { id: 'q1', type: 'quiz', tag: 'मराठी व्याकरण', question: "'तिचे मुख चंद्रासारखे सुंदर आहे.' या वाक्यातील अलंकार ओळखा?", options: ['उत्प्रेक्षा', 'अपन्हुती', 'उपमा', 'रूपक'], correct: 2, votes: [5, 9, 82, 4], explanation: "'सारखे' हा साम्यवाचक शब्द असल्याने हा उपमा अलंकार आहे.", views: 6300, react: { '👍': 6, '❤️': 2, '🔥': 1, '💯': 0 }, time: now - 36e5 },
-        { id: 'q2', type: 'quiz', tag: 'क्रियापद', question: "'आईने मुलाला पुस्तक वाचविले.' या वाक्यातील क्रियापदाचा प्रकार ओळखा.", options: ['शक्य क्रियापद', 'प्रयोजक क्रियापद', 'संयुक्त क्रियापद', 'अकर्मक क्रियापद'], correct: 1, votes: [7, 86, 6, 1], explanation: 'जेव्हा कर्ता स्वतः क्रिया न करता दुसऱ्याकडून करवून घेतो, तेव्हा प्रयोजक क्रियापद होते.', views: 5900, react: { '👍': 9, '❤️': 3, '🔥': 2, '💯': 1 }, time: now - 72e5 },
-        { id: 'q3', type: 'quiz', tag: 'समास', question: "'पीतांबर' या शब्दाचा समास ओळखा.", options: ['कर्मधारय', 'बहुव्रीही', 'द्वंद्व', 'तत्पुरुष'], correct: 1, votes: [41, 48, 5, 6], explanation: 'पिवळे आहे अंबर ज्याचे तो (श्रीकृष्ण) — इतर पदाचा बोध होतो म्हणून बहुव्रीही.', views: 4100, react: R(), time: now - 9e6 },
-        { id: 'pl1', type: 'poll', question: 'पुढचा सराव पेपर कोणत्या दिवशी घ्यावा?', options: ['शनिवार', 'रविवार'], votes: [120, 310], anon: true, views: 2100, react: R(), time: now - 2e7 }
-      ],
-      notes: [{ id: 'n1', title: 'प्रकरण ३ : अलंकार व त्यांचे प्रकार', size: 9.5 * 1048576,
-        body: '१. शब्दालंकार: शब्दांच्या विशिष्ट वापरामुळे जेव्हा भाषेला सौंदर्य प्राप्त होते, तेव्हा त्याला शब्दालंकार म्हणतात.\n- अनुप्रास अलंकार: उदा. काकूने काकाचे कामाचे कागद…\n- यमक अलंकार: उदा. मना सज्जना भक्तिपंथेचि जावे…\n- श्लेष अलंकार: एकच शब्द वाक्यात दोन अर्थांनी वापरणे.\n२. अर्थालंकार: शब्दांच्या अर्थामुळे भाषेचे सौंदर्य वाढल्यास अर्थालंकार होतो.\n- उपमा अलंकार: दोन वस्तूंतील साम्य दाखवण्यासाठी सम, सारखा, गत, परी हे शब्द येतात. उदा. तिचे मुख चंद्रासारखे सुंदर आहे.\n- उत्प्रेक्षा अलंकार: जणू, काय, गमते, भासे.\n- रूपक अलंकार: उपमेय आणि उपमान एकरूप मानणे.' }] },
-    { id: 'patil', name: 'पाटील कापड केंद्र', handle: 'patil_kapad', desc: 'साड्या, ड्रेस मटेरियल आणि लग्नाचा बस्ता — योग्य दरात. होम डिलिव्हरी उपलब्ध.', followers: 3200, cat: 'बिझनेस', verified: false, following: false, founded: now - 200 * 864e5, contact: '9876543210',
-      pinned: 'दिवाळी ऑफर: प्रत्येक खरेदीवर १०% सूट!', notes: [],
-      posts: [
-        { id: 'pr1', type: 'product', title: 'पैठणी साडी (रेशमी)', price: '4500', mrp: '5500', desc: 'हातमागावरची अस्सल पैठणी, ६ रंगांत उपलब्ध.', contact: '9876543210', time: now - 5e6, views: 1800, react: { '👍': 40, '❤️': 31, '🔥': 12, '💯': 4 } },
-        { id: 'pr2', type: 'text', text: '🛍️ नवीन कॉटन ड्रेस मटेरियलचा स्टॉक आला आहे. दुकानात नक्की भेट द्या!', time: now - 3e7, views: 900, react: R() }
-      ] },
-    { id: 'agri', name: 'कृषी सल्ला महाराष्ट्र', handle: 'krushi_salla', desc: 'आजचे बाजारभाव, हवामान अंदाज आणि नवीन सरकारी योजना.', followers: 1200000, cat: 'शेती', verified: true, following: false, founded: now - 900 * 864e5,
-      pinned: '', notes: [],
-      posts: [
-        { id: 'rt1', type: 'rate', title: 'आजचे बाजारभाव — जळगाव बाजार समिती', unit: '₹/क्विंटल', rows: [['कापूस', '7200', '+150'], ['सोयाबीन', '4650', '-40'], ['तूर', '9800', '+200'], ['मका', '2150', '0']], time: now - 4e6, views: 8800, react: { '👍': 210, '❤️': 18, '🔥': 5, '💯': 9 } },
-        { id: 'ap1', type: 'text', text: '🌾 पेरणीपूर्वी माती परीक्षण करून घ्या — खताचा खर्च कमी होतो.', time: now - 5e7, views: 8800, react: R() }
-      ] },
-    { id: 'news', name: 'मराठी ताज्या बातम्या', handle: 'marathi_batmya', desc: 'महाराष्ट्रातील महत्त्वाच्या घडामोडी', followers: 4200000, cat: 'बातम्या', verified: true, following: true, founded: now - 1500 * 864e5, pinned: '', notes: [],
-      posts: [{ id: 'np1', type: 'text', text: '📰 आजच्या ठळक बातम्या लवकरच इथे दिसतील.', time: now - 18e5, views: 22000, react: { '👍': 120, '❤️': 14, '🔥': 30, '💯': 2 } }] },
-    { id: 'shinde', name: 'शिंदे इलेक्ट्रिकल सर्व्हिस', handle: 'shinde_electric', desc: 'घरगुती वायरिंग, इन्व्हर्टर, सोलर बसवणे व दुरुस्ती. एका कॉलवर सेवा.', followers: 850, cat: 'व्यवसाय', verified: false, following: false, founded: now - 120 * 864e5, contact: '9123456780', pinned: '', notes: [],
-      posts: [{ id: 'sv1', type: 'product', title: 'सोलर पॅनल बसवणे (३ kW)', price: '135000', mrp: '', desc: 'सरकारी सबसिडीची संपूर्ण मदत. ५ वर्षे सर्व्हिस वॉरंटी.', contact: '9123456780', time: now - 8e6, views: 400, react: R() }] },
-    { id: 'ent', name: 'मराठी कट्टा मनोरंजन', handle: 'marathi_katta', desc: 'सिनेमा, रील्स आणि विनोद', followers: 950000, cat: 'मनोरंजन', verified: false, following: false, founded: now - 700 * 864e5, pinned: '', notes: [],
-      posts: [{ id: 'ep1', type: 'text', text: '😄 आजचा विनोद: गुरुजी — "उशिरा का आलास?" बंड्या — "घंटा लवकर वाजली!"', time: now - 4e6, views: 15000, react: { '👍': 90, '❤️': 40, '🔥': 12, '💯': 6 } }] }
+        { id: 'sys2', sys: 1, type: 'text', text: '✨ नवीन काय आहे?\n\n⭐ चॅटमधल्या स्टार बटनातून फोटो, व्हिडिओ, फाइल आणि लोकेशन पाठवा\n📒 "स्वतःशी चॅट" मध्ये महत्त्वाचे मेसेज आणि फोटो जपून ठेवा\n📸 स्टेटस आता फुल स्क्रीन\n👥 खालच्या गोल बटनातून मित्रांचा खाजगी ग्रुप बनवा', time: Date.UTC(2026, 11, 29, 7, 45) },
+        { id: 'sys1', sys: 1, type: 'text', text: '👋 टिटवीत स्वागत!\n\nहा टिटवीचा अधिकृत ग्रुप आहे. नवीन सुविधा, सूचना आणि टिप्स सगळ्यात आधी इथे येतील.', time: Date.UTC(2026, 11, 29, 7, 30) }] }
   ];
 
   function norm(c) {
@@ -117,8 +91,8 @@
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
       if (Array.isArray(d) && d.length) {
-        DEFAULTS.forEach((x) => { if (!d.some((y) => y.id === x.id)) d.push(JSON.parse(JSON.stringify(x))); });
-        return d.map(norm);
+        const o = d.find(OFF) || {}, t = JSON.parse(JSON.stringify(DEFAULTS[0])); ['top', 'muted', 'archived'].forEach((k) => { if (o[k]) t[k] = o[k]; });
+        t.posts = (o.posts || []).filter((p) => p.og).concat(t.posts); return [t, ...d.filter((c) => c && !OLD.has(c.id) && !OFF(c))].map(norm);
       }
     } catch (e) {}
     return JSON.parse(JSON.stringify(DEFAULTS)).map(norm);
@@ -153,11 +127,13 @@
   const avatar = (c, size) => {
     const z = size || 48;
     const bg = `background:linear-gradient(135deg,hsl(${hue(c.name)},72%,58%),hsl(${(hue(c.name) + 50) % 360},70%,52%))`;
+    if (OFF(c)) return `<div class="chn-av" style="width:${z}px;height:${z}px;background:#fff"><img src="./img/lg/t7.webp" alt=""></div>`;
     if (c.logo) return `<div class="chn-av" style="width:${z}px;height:${z}px;${bg}"><img data-media="${esc(c.logo)}" alt=""></div>`;
     return `<div class="chn-av" style="width:${z}px;height:${z}px;font-size:${z / 2.5}px;${bg}">${U((c.name || '?').trim().charAt(0))}</div>`;
   };
-  const SEED = new Set(['sai', 'patil', 'agri', 'news', 'shinde', 'ent']);
-  const ver = (c) => SEED.has(c.id) ? '<span class="chn-smp">नमुना</span>' : c.verified ? `<span class="chn-ver" title="सत्यापित">${I('check', 11)}</span>` : '';
+  const mineOf = (c) => (OFF(c) ? !!(window.TitviOfficial && window.TitviOfficial.owner()) : c.mine);
+  const mem = (c) => (OFF(c) ? 'सगळ्या टिटवी मित्रांसाठी' : `${fmt(c.followers)} सदस्य`);
+  const ver = (c) => c.verified ? `<span class="chn-ver" title="सत्यापित">${I('check', 11)}</span>` : '';
   const sw = (on, fn) => `<button type="button" class="chn-sw ${on ? 'on' : ''}" onclick="event.stopPropagation();${fn}" role="switch" aria-checked="${!!on}"><i></i></button>`;
   const row = (ic, title, sub, right, fn, cls) => `<div class="chn-lrow2 ${cls || ''}" ${fn ? `onclick="${fn}"` : ''}><span class="li">${I(ic)}</span><div class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${right || ''}</div>`;
 
@@ -178,12 +154,13 @@
     const hit = (c) => (S.cat === 'सगळे' || c.cat === S.cat || (S.cat === 'माझे' && (c.following || c.mine))) && (!q || c.name.toLowerCase().includes(q) || (c.desc || '').toLowerCase().includes(q) || (c.cat || '').includes(q));
     const arch = channels.filter((c) => c.archived), pv = window.TitviMore && window.TitviMore.groupsArch ? window.TitviMore.groupsArch() : 0, ac = arch.length + pv;
     if (S.arch && !ac) S.arch = false;
+    const pvAll = window.TitviMore && window.TitviMore.groupsCount ? window.TitviMore.groupsCount() : 0;
     const list = (S.arch ? arch : channels.filter((c) => !c.archived && hit(c))).slice().sort((x, y) => (y.top ? 1 : 0) - (x.top ? 1 : 0)); // पिन केलेले सगळ्यात वर
     const miss = mistakes.filter((m) => m.state !== 'ok').length;
     const badge = (c) => `${c.top ? '<img src="./img/vd/g_pin.webp" alt="पिन">' : ''}${c.muted ? '<img class="off" src="./img/cl/cl_bell.webp" alt="म्यूट">' : ''}`;
-    return `<div class="chn-dhead"><b>टिटवी ग्रुप्स</b><span></span><button class="gr-pill" onclick="grpGo('study')"><img src="./img/vd/l_target.webp" alt="">माझा संग्रह${miss ? ` (${MR(miss)})` : ''}</button><button class="gr-o" onclick="grpFind()" aria-label="शोधा">${I(S.find ? 'x' : 'search', 19)}</button></div>
-      ${S.find ? `<div class="chn-searchw">${I('search', 18)}<input class="chn-search" id="grpQ" placeholder="ग्रुप, व्यवसाय किंवा विषय शोधा..." value="${esc(S.q)}" oninput="grpSearch(this.value)"></div>` : ''}
-      ${S.arch ? '' : `<div class="chn-chips">${[['सगळे', '🌐'], ['माझे', '⭐'], ...CATS.map((x) => [x[0], x[1]])].map(([k, e]) => `<button class="${S.cat === k ? 'on' : ''}" onclick="grpCat('${k}')">${e} ${k}</button>`).join('')}</div>`}
+    return `<div class="chn-dhead"><b>टिटवी ग्रुप्स</b><span></span>${bookmarks.length || mistakes.length ? `<button class="gr-pill" onclick="grpGo('study')"><img src="./img/vd/l_target.webp" alt="">माझा संग्रह${miss ? ` (${MR(miss)})` : ''}</button>` : ''}<button class="gr-o" onclick="grpFind()" aria-label="शोधा">${I(S.find ? 'x' : 'search', 19)}</button></div>
+      ${S.find ? `<div class="chn-searchw">${I('search', 18)}<input class="chn-search" id="grpQ" placeholder="ग्रुप शोधा..." value="${esc(S.q)}" oninput="grpSearch(this.value)"></div>` : ''}
+      ${S.arch || channels.length < 6 ? '' : `<div class="chn-chips">${[['सगळे', '🌐'], ['माझे', '⭐'], ...CATS.map((x) => [x[0], x[1]])].map(([k, e]) => `<button class="${S.cat === k ? 'on' : ''}" onclick="grpCat('${k}')">${e} ${k}</button>`).join('')}</div>`}
       <div id="grpArch">${S.arch ? `<button class="cr-arch back" onclick="grpArch(0)"><span class="ar">‹</span><img src="./img/nw/n_archive.webp" alt="" /><span>आर्काइव केलेले ग्रुप</span><b>${MR(ac)}</b></button>` : ac && !q ? `<button class="cr-arch" onclick="grpArch(1)"><img src="./img/nw/n_archive.webp" alt="" /><span>आर्काइव केलेले</span><b>${MR(ac)}</b></button>` : ''}</div>
       ${window.TitviMore && (S.arch || S.cat === 'सगळे' || S.cat === 'माझे') ? window.TitviMore.groupsHtml(S.arch) : '<div id="cdGs" hidden></div>'}
       <div id="grpList">${list.length ? list.map((c) => {
@@ -192,11 +169,11 @@
         return `<div class="chn-card chn-row${c.top ? ' top' : ''}" onclick="chatRowTap('${c.id}',grpOpen)" onpointerdown="chatRowDown(event,'${c.id}',grpRowMenu)" oncontextmenu="event.preventDefault()">
           ${avatar(c)}
           <div class="chn-info"><div class="n"><span class="nm">${U(c.name)}</span>${ver(c)}${c.mine ? '<span class="chn-mine">माझा</span>' : ''}</div>
-            <div class="m">${catOf(c)[1]} ${esc(c.cat)} • ${fmt(c.followers)} सदस्य${c.privacy === 'private' ? ' • 🔒' : ''}</div>
+            <div class="m">${OFF(c) ? '📢 ' + mem(c) : `${catOf(c)[1]} ${esc(c.cat)} • ${mem(c)}`}${c.privacy === 'private' ? ' • 🔒' : ''}</div>
             <div class="m last">${lt}</div></div>
           <span class="gr-bd">${badge(c)}</span>${c.mine || c.following ? '' : `<button class="chn-follow" onclick="grpFollow(event,'${c.id}')">${c.requested ? 'विनंती पाठवली' : '+ जॉईन'}</button>`}
         </div>`;
-      }).join('') : S.arch ? '' : `<div class="chn-empty">असा ग्रुप सापडला नाही.<br><button class="chn-link" onclick="grpGo('create')">स्वतःचा ग्रुप तयार करा</button></div>`}</div><div style="height:84px"></div>`;
+      }).join('') : S.arch ? '' : `<div class="chn-empty">असा ग्रुप सापडला नाही.</div>`}${S.arch || S.q || pvAll ? '' : '<div class="gr-tip"><img src="./img/ed/c_pvt.svg" alt=""><span><b>मित्रांचा खाजगी ग्रुप बनवा</b><small>घर, मित्र, काम. खालचं गोल बटन दाबा.</small></span></div>'}</div><div style="height:84px"></div>`;
   }
 
   // ---------- २. नवीन ग्रुप ----------
@@ -253,16 +230,16 @@
     } else {
       body = `${p.mediaId ? `<img class="chn-pimg" data-media="${esc(p.mediaId)}" alt="" onclick="openMediaFull('${esc(p.mediaId)}')">` : ''}<div class="chn-text">${linkify(p.text || '')}</div>`;
     }
-    const reacts = (c.safe.reactions || []).filter(Boolean);
+    const reacts = p.sys ? [] : (c.safe.reactions || []).filter(Boolean);
     return `<div class="chn-card chn-post" data-post="${p.id}">${body}
       <div class="chn-foot">
         <div class="chn-reacts">${reacts.map((e) => `<button class="${p.my === e ? 'on' : ''}" onclick="grpReact('${c.id}','${p.id}','${e}')">${e} ${MR(((p.react || {})[e]) || 0)}</button>`).join('')}</div>
-        <span class="vw">${I('eye', 14)} ${fmt(p.views || 0)} • ${ago(p.time || Date.now())}</span>
+        <span class="vw">${OFF(c) ? '' : `${I('eye', 14)} ${fmt(p.views || 0)} • `}${ago(p.time || Date.now())}</span>
       </div>
       <div class="chn-acts">
         <button onclick="grpBm('${c.id}','${p.id}')" class="${bm ? 'on' : ''}">${I('bookmark', 17)} ${bm ? 'सेव्ह केलं' : 'सेव्ह'}</button>
         <button onclick="grpShare('${c.id}','${p.id}')">${I('share', 17)} शेअर</button>
-        ${c.mine ? `<button onclick="grpDelPost('${c.id}','${p.id}')">${I('trash', 17)} काढा</button>` : ''}
+        ${mineOf(c) && !p.sys ? `<button onclick="grpDelPost('${c.id}','${p.id}')">${I('trash', 17)} काढा</button>` : ''}
       </div></div>`;
   }
   const timers = {};
@@ -307,27 +284,30 @@
     const posts = S.tab === 'all' ? c.posts : c.posts.filter((p) => p.type === S.tab);
     const alertP = (c.alert && c.alert.until > Date.now()) ? c.alert : null;
     const right2 = `<button class="chn-ib" onclick="grpGo('info')" aria-label="माहिती">${I('info')}</button>${c.mine ? `<button class="chn-ib" onclick="grpGo('admin')" aria-label="अ‍ॅडमिन">${I('gear')}</button>` : ''}`;
-    return `${topbar(U(c.name) + ' ' + ver(c), `${fmt(c.followers)} सदस्य • ${catOf(c)[1]} ${esc(c.cat)}`, right2, { logo: c })}
+    return `${topbar(U(c.name) + ' ' + ver(c), OFF(c) ? mem(c) : `${mem(c)} • ${catOf(c)[1]} ${esc(c.cat)}`, right2, { logo: c })}
       <div class="chn-pad">
       ${alertP ? `<div class="chn-flash">⚡ <div><b>${U(alertP.text)}</b><small>फक्त ${until(alertP.until)} बाकी</small></div></div>` : ''}
       ${c.pinned ? `<div class="chn-pin" ${c.mine ? `onclick="grpEditPin()"` : ''}>${I('pin', 18)}<div><b>पिन केलेला संदेश:</b> ${U(c.pinned)}</div></div>` : ''}
       ${quizzes.length ? `<div class="chn-score"><div><b>${MR(right)}/${MR(done.length)}</b> बरोबर</div><div class="bar"><i style="width:${done.length * 100 / quizzes.length}%"></i></div><div>${MR(done.length)}/${MR(quizzes.length)} सोडवले</div></div>` : ''}
-      <div class="chn-chips">
+      <div class="chn-chips"${OFF(c) ? ' hidden' : ''}>
         <button class="${S.tab === 'all' ? 'on' : ''}" onclick="grpTab('all')">सगळं</button>
         ${types.length > 1 ? types.map((t) => `<button class="${S.tab === t ? 'on' : ''}" onclick="grpTab('${t}')">${PT[t] ? PT[t][0] + ' ' + PT[t][1].split(' ')[0] : t}</button>`).join('') : ''}
         ${c.notes.length || c.mine ? `<button onclick="grpGo('notes')">📄 नोट्स (${MR(c.notes.length)})</button>` : ''}
-        <button onclick="grpGo('community')">💬 चर्चा${c.qa.length ? ' (' + MR(c.qa.length) + ')' : ''}</button>
+        ${OFF(c) ? '' : `<button onclick="grpGo('community')">💬 चर्चा${c.qa.length ? ' (' + MR(c.qa.length) + ')' : ''}</button>`}
         ${quizzes.length ? `<button onclick="grpGo('board')">🏆 लीडरबोर्ड</button>` : ''}
       </div>
       ${posts.length ? posts.map((p) => postCard(c, p)).join('') : `<div class="chn-empty">${c.mine ? 'अजून काही पोस्ट नाही. खाली "+" दाबून पहिली पोस्ट करा.' : 'अजून काही पोस्ट नाही.'}</div>`}
       </div>
-      ${c.mine ? `<button class="chn-fab" onclick="grpNewPost()" aria-label="नवीन पोस्ट">${I('plus', 26)}</button>`
+      ${mineOf(c) ? `<button class="chn-fab" onclick="${OFF(c) ? "grpPostType('text')" : 'grpNewPost()'}" aria-label="नवीन पोस्ट">${I('plus', 26)}</button>`
         : !c.following ? `<div class="chn-bottom"><button class="chn-grad big" onclick="grpFollow(null,'${c.id}')">${c.requested ? 'विनंती पाठवली ✓' : '+ जॉईन करा'}</button></div>` : ''}`;
   }
 
   // ---------- ४. ग्रुप माहिती ----------
   function infoView() {
     const c = cur(); if (!c) return '';
+    if (OFF(c)) return `${topbar('ग्रुप माहिती', '', '')}<div class="chn-pad"><div class="chn-hero2">${avatar(c, 96)}<h2>${U(c.name)} ${ver(c)}</h2><small>${mem(c)}</small>
+      <div class="chn-pills3"><button class="p1" onclick="grpMute()">${I(c.muted ? 'bell' : 'belloff', 16)} ${c.muted ? 'अनम्यूट' : 'म्यूट'}</button></div></div>
+      <div class="chn-card"><div class="chn-sh"><b>ग्रुपविषयी</b></div><div class="chn-text">${linkify(c.desc)}</div><div class="chn-mut">इथे फक्त टिटवी टीम पोस्ट करते. तुम्ही प्रतिक्रिया देऊ शकता.</div></div></div>`;
     const lnk = `titvi.app/${c.handle}`;
     const photos = c.posts.filter((p) => p.mediaId);
     const quizzes = c.posts.filter((p) => p.type === 'quiz' || p.type === 'poll');
@@ -650,7 +630,7 @@
   // सूचना केंद्रासाठी: फॉलो केलेल्या ग्रुप्समधील गेल्या ३ दिवसांच्या पोस्ट्स
   window.titviGroupNotifs = () => {
     const out = [], lim = Date.now() - 3 * 864e5;
-    channels.filter((c) => !(SEED.has(c.id) && window.TitviCloud && window.TitviCloud.logged()) && c.following && !c.mine && !c.muted && !c.archived && c.safe.notif !== false).forEach((c) => {
+    channels.filter((c) => c.following && !mineOf(c) && !c.muted && !c.archived && c.safe.notif !== false).forEach((c) => {
       c.posts.filter((p) => (p.time || 0) > lim && !p.sched).slice(-2).forEach((p) => {
         const txt = p.type === 'quiz' ? '✅ नवीन क्विझ: ' + (p.question || '') : p.type === 'poll' ? '📊 मतदान: ' + (p.question || '') : p.type === 'product' ? '🛍️ ' + (p.title || '') + (p.price ? ' — ₹' + p.price : '') : p.type === 'rate' ? '📈 ' + (p.title || 'आजचे भाव') : (p.text || p.title || p.caption || 'नवीन पोस्ट');
         out.push({ id: 'grp:' + c.id + ':' + p.id, src: 'group', tab: 'groups', letter: (c.name || '?').trim().charAt(0), hue: hue(c.name), title: c.name, body: txt, t: p.time, go: `window.grpOpen('${c.id}')` });
@@ -659,6 +639,8 @@
     return out;
   };
 
+  // Firebase वरून आलेल्या अधिकृत पोस्ट
+  window.grpOfficial = (list) => { const c = find('titvi'); if (!c) return; const old = c.posts; c.posts = list.map((p) => Object.assign(p, { seen: (old.find((x) => x.id === p.id) || {}).seen })).concat(old.filter((p) => p.sys)); save(); if (document.querySelector('#mainView .grp-wrap[data-view="directory"]')) window.grpLists(); else if (S.ch === 'titvi' && S.view === 'feed' && document.querySelector('#mainView .grp-wrap') && !document.getElementById('grpSheet')) render(true); };
   window.grpOpen = (id) => {
     stopSpeak(); const c = find(id); if (!c) return;
     S.stack.push(S.view); S.ch = id; S.view = 'feed'; S.tab = 'all';
@@ -682,11 +664,7 @@
 
   // ---------- AI खालचं "नवीन ग्रुप" बटन ----------
   const closeNew = () => { const m = document.getElementById('grpNew'); if (m) { m.remove(); return true; } return false; };
-  window.grpNewMenu = () => {
-    if (closeNew()) return;
-    const it = (fn, ic, t, sub) => `<button onclick="document.getElementById('grpNew').remove();${fn}"><span><img src="./img/ed/${ic}.svg" alt=""></span><i><b>${t}</b><small>${sub}</small></i></button>`;
-    document.body.insertAdjacentHTML('beforeend', `<div id="grpNew" onclick="if(event.target===this)this.remove()"><div class="gn-box">${window.TitviMore ? it('TitviMore.groupNew()', 'c_pvt', 'खाजगी ग्रुप', 'घर, मित्र, काम: फक्त सदस्यांसाठी') : ''}${it("grpGo('create')", 'c_topic', 'विषयाचा ग्रुप', 'शिक्षण, व्यवसाय, शेती, बातम्या')}</div></div>`);
-  };
+  window.grpNewMenu = () => { closeNew(); window.TitviMore && window.TitviMore.groupNew(); };
 
   // ---------- ग्रुपवर बोट दाबून ठेवल्यावर पर्याय ----------
   const shut = () => { const m = document.getElementById('crSheet'); if (m) m.remove(); };
@@ -697,8 +675,8 @@
     const row2 = (ic, t, a, cls = '') => `<button class="cr-row ${cls}" onclick="${A(a)}"><img src="./img/${ic}.webp" alt="" /><span>${t}</span></button>`;
     document.body.insertAdjacentHTML('beforeend', `<div class="cr-bg" id="crSheet" onclick="if(event.target===this)this.remove()"><div class="cr-sheet"><i class="cr-grab"></i>
       <div class="cr-head">${avatar(c, 40)}<b>${U(c.name)}</b></div>
-      <div class="cr-qs four">${q('vd/g_pin', c.top ? 'पिन काढा' : 'पिन', 'pin', c.top)}${q('nw/n_archive', c.archived ? 'बाहेर काढा' : 'आर्काइव', 'arch', c.archived)}${q('cl/cl_bell', c.muted ? 'आवाज चालू' : 'म्यूट', 'mute', c.muted)}${q('rl/rl_share', 'शेअर', 'share')}</div>
-      <div class="cr-list">${row2('cl/cl_group', 'ग्रुपची माहिती', 'info')}${row2('rl/rl_link', 'लिंक कॉपी करा', 'link')}${c.mine ? row2('rl/rl_pencil', 'ग्रुप सांभाळा (ॲडमिन)', 'admin') : row2('rl/rl_flag', 'तक्रार करा', 'report')}${c.mine ? row2('rl/rl_trash', 'ग्रुप काढून टाका', 'del', 'danger') : c.following ? row2('cl/cl_block', 'ग्रुप सोडा', 'leave', 'danger') : row2('cl/cl_adduser', 'ग्रुप जॉईन करा', 'leave')}</div>
+      <div class="cr-qs four">${q('vd/g_pin', c.top ? 'पिन काढा' : 'पिन', 'pin', c.top)}${q('nw/n_archive', c.archived ? 'बाहेर काढा' : 'आर्काइव', 'arch', c.archived)}${q('cl/cl_bell', c.muted ? 'आवाज चालू' : 'म्यूट', 'mute', c.muted)}${OFF(c) ? '' : q('rl/rl_share', 'शेअर', 'share')}</div>
+      <div class="cr-list">${row2('cl/cl_group', 'ग्रुपची माहिती', 'info')}${OFF(c) ? '' : `${row2('rl/rl_link', 'लिंक कॉपी करा', 'link')}${c.mine ? row2('rl/rl_pencil', 'ग्रुप सांभाळा (ॲडमिन)', 'admin') : row2('rl/rl_flag', 'तक्रार करा', 'report')}${c.mine ? row2('rl/rl_trash', 'ग्रुप काढून टाका', 'del', 'danger') : c.following ? row2('cl/cl_block', 'ग्रुप सोडा', 'leave', 'danger') : row2('cl/cl_adduser', 'ग्रुप जॉईन करा', 'leave')}`}</div>
     </div></div>`);
   };
   window.grpRowAct = (id, a) => {
@@ -756,6 +734,7 @@
   };
   window.grpReact = (cid, pid, e) => {
     const c = find(cid); const p = c && c.posts.find((x) => x.id === pid); if (!p) return; p.react = p.react || {};
+    if (p.og) window.TitviOfficial.react(pid, p.my === e ? null : e).catch(() => toast('इंटरनेट चालू आहे का ते पाहा'));
     if (p.my) p.react[p.my] = Math.max(0, (p.react[p.my] || 0) - 1);
     p.my = p.my === e ? null : e; if (p.my) p.react[e] = (p.react[e] || 0) + 1;
     save(); render(true);
@@ -790,7 +769,7 @@
     if (t == null) return; c.safe.reactions = [...new Set(t.split(/\s+/).filter((x) => all.includes(x)))].slice(0, 6); save(); render(true);
   };
   window.grpEditPin = () => { const c = cur(); const t = prompt('पिन संदेश (रिकामा = काढा):', c.pinned || ''); if (t == null) return; c.pinned = t.trim(); save(); render(true); toast('पिन संदेश जतन ✓'); };
-  window.grpDelPost = (cid, pid) => { const c = find(cid); if (!c || !confirm('ही पोस्ट काढायची?')) return; c.posts = c.posts.filter((p) => p.id !== pid); save(); render(true); };
+  window.grpDelPost = (cid, pid) => { const c = find(cid); if (!c || !confirm('ही पोस्ट काढायची?')) return; const op = c.posts.find((x) => x.id === pid); if (op && op.og) window.TitviOfficial.remove(op).catch(() => toast('काढता आली नाही. इंटरनेट पाहा.')); c.posts = c.posts.filter((p) => p.id !== pid); save(); render(true); };
   window.grpDeleteCh = () => { const c = cur(); if (!confirm(`"${c.name}" ग्रुप कायमचा काढायचा? हे परत येणार नाही.`)) return; channels = channels.filter((x) => x !== c); save(); S.stack = []; S.view = 'directory'; S.ch = null; render(); toast('ग्रुप काढला'); };
 
   // ---------- क्विझ / पोल उत्तरं ----------
@@ -854,8 +833,9 @@
     if (k === 'quiz' || k === 'poll') { grpQuizNew(k); return; }
     if (k === 'note') { grpGo('notes'); return; }
     if (k === 'alert') { grpAlertNew(); return; }
-    if (k === 'text') sheet('नवीन पोस्ट', `<textarea id="pT" class="chn-in" rows="5" placeholder="तुमच्या सदस्यांसाठी लिहा... (लिंकही टाकू शकता)"></textarea>${imgBtn}`, (d) => {
+    if (k === 'text') sheet('नवीन पोस्ट', `<textarea id="pT" class="chn-in" rows="5" placeholder="तुमच्या सदस्यांसाठी लिहा... (लिंकही टाकू शकता)"></textarea>${imgBtn}`, async (d) => {
       const t = val(d, 'pT'); if (!t && !pendingImg) { alert('काहीतरी लिहा किंवा फोटो जोडा'); return false; }
+      if (OFF(c)) { const ok = d.querySelector('#grpOk'); if (ok.disabled) return false; ok.disabled = true; ok.textContent = 'पाठवतोय…'; try { await window.TitviOfficial.publish({ text: t, mediaId: pendingImg }); toast('सगळ्यांना पोस्ट गेली ✓'); return true; } catch (e) { alert('पोस्ट गेली नाही. इंटरनेट चालू आहे का ते पाहा.' + (e && e.code ? ' (' + e.code + ')' : '')); ok.disabled = false; ok.textContent = 'पोस्ट करा'; return false; } }
       publish(c, { type: 'text', text: t, mediaId: pendingImg }); S.tab = 'all'; render(); toast('पोस्ट झाली ✓'); }, 'पोस्ट करा');
     if (k === 'product') sheet(c.cat === 'व्यवसाय' ? 'सेवा / ऑफर' : 'उत्पादन / ऑफर', `${imgBtn}
       <label class="chn-fl">नाव</label><input id="pN" class="chn-in" maxlength="60" placeholder="उदा. पैठणी साडी / सोलर बसवणे">

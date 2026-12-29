@@ -11,6 +11,8 @@
     // नेमक्या आवृत्तीवरून (commit) लोड होत असेल तर फाइल्स फोनमध्येच साठवल्या जातात — वेगवान.
     var _m = (document.baseURI || '').match(/@([0-9a-f]{40})\//);
     window.TITVI_V = _m ? _m[1].slice(0, 10) : Date.now();
+    // लॉगिन नसेल तर ॲप दिसण्याआधीच रजिस्टर/लॉगिन पानाचा पडदा
+    try { if (!window.TITVI_NOGATE && !(JSON.parse(localStorage.getItem('titvi_cloud_v1') || '{}') || {}).uid) document.documentElement.classList.add('gate'); } catch (e) {}
     document.write('<link rel="stylesheet" href="./style.css?v=' + window.TITVI_V + '" />');
   </script>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

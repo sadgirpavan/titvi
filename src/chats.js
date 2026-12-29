@@ -125,6 +125,7 @@
   const vis = (c) => c.cloud !== 'g' && !(SMP.has(c.id) && window.TitviCloud && window.TitviCloud.logged());
   const avaOk = (a) => !!a && (/^\.\/img\/[\w-]+\.png$/.test(a) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a));
   window.titviChatsApi = {
+    self: (uid) => { let c = chats.find((x) => x.id === 'self'); if (!c) { c = { id: 'self', name: 'स्वतःशी चॅट', initials: 'मी', ring: '#8b5cf6', time: '', unread: 0, starred: false, locked: false, pinned: true, messages: [] }; chats.unshift(c); } c.self = uid; return c; },
     all: () => chats, cur: () => chats.find((c) => c.id === activeChatId), save: () => saveChats(), add: (c) => { chats.unshift(c); }, drop: (fn) => { chats = chats.filter((c) => !fn(c)); if (!chats.some((c) => c.id === activeChatId)) activeChatId = null; writeNow(); },
     top: (c) => { chats = [c, ...chats.filter((x) => x !== c)]; }, quiet: (c) => isMuted(c) || c.locked || c.hidden || c.archived,
     pack: (list) => { const ids = new Set(list.map((c) => c.id)); try { return JSON.parse(localStorage.getItem(CHATS_KEY) || '[]').filter((c) => ids.has(c.id)); } catch (e) { return []; } },
@@ -238,6 +239,8 @@
     if (ch) { saveChats(); if (document.querySelector('#mainView .chat-row-card')) window.renderChatsModule(); }
   }, 30000);
   const shown = (c) => c.nick || c.name;
+  const nmH = (c) => (c.self && !c.nick ? 'स्वतःशी चॅट' : U(shown(c))); // स्वतःशी चॅट: नाव ॲपच्या भाषेत
+  const SELF = '<img src="./img/ed/c_self.svg" alt="" class="slf" />';
   window.chatRowMenu = (id) => {
     const c = chats.find((x) => x.id === id); if (!c) return;
     const open = !c.locked || unlockedIds.has(id);
@@ -248,25 +251,25 @@
     crClose();
     document.body.insertAdjacentHTML('beforeend', `<div class="cr-bg" id="crSheet" onclick="if(event.target===this)this.remove()"><div class="cr-sheet">
       <i class="cr-grab"></i>
-      <div class="cr-head">${avaOk(c.avatar) ? `<img src="${c.avatar}" alt="" />` : `<span>${c.group ? '👥' : U(c.initials || c.name.charAt(0))}</span>`}<b>${c.locked ? '🔒 ' : ''}${U(shown(c))}</b>${c.nick ? `<small>${U(c.name)}</small>` : ''}</div>
+      <div class="cr-head">${c.self ? SELF : avaOk(c.avatar) ? `<img src="${c.avatar}" alt="" />` : `<span>${c.group ? '👥' : U(c.initials || c.name.charAt(0))}</span>`}<b>${c.locked ? '🔒 ' : ''}${nmH(c)}</b>${c.nick ? `<small>${U(c.name)}</small>` : ''}</div>
       <div class="cr-qs">
         ${q('vd/g_pin', c.pinned ? 'पिन काढा' : 'पिन', A('pin'), c.pinned)}
-        ${q('cl/cl_bell', isMuted(c) ? 'आवाज चालू' : 'म्यूट', A('mute'), isMuted(c))}
+        ${c.self ? '' : q('cl/cl_bell', isMuted(c) ? 'आवाज चालू' : 'म्यूट', A('mute'), isMuted(c))}
         ${q('cl/cl_star', c.starred ? 'Star काढा' : 'Star', A('star'), c.starred)}
         ${c.hidden ? '' : q('nw/n_archive', c.archived ? 'बाहेर काढा' : 'आर्काइव', A('arch'), c.archived)}
-        ${open && !c.group && !c.blocked ? q('cl/cl_phone', 'कॉल', A('audio')) + q('cl/cl_video', 'व्हिडिओ', A('video')) : ''}
+        ${open && !c.group && !c.blocked && !c.self ? q('cl/cl_phone', 'कॉल', A('audio')) + q('cl/cl_video', 'व्हिडिओ', A('video')) : ''}
       </div>
       <div class="cr-list">
-      ${open ? row('nw/b_check', c.unread > 0 ? 'वाचलं म्हणून खूण करा' : 'न वाचलेलं म्हणून खूण करा', A('read')) : ''}
-      ${open ? row('gm/b_clock', 'गायब होणारे मेसेज', A('dis'), '', DIS[(c.disappear && c.disappear.ms) || 0] || 'बंद') : ''}
-      ${row('rl/rl_pencil', c.nick ? 'टोपणनाव बदला / काढा' : 'टोपणनाव ठेवा', A('nick'), '', c.nick ? U(c.nick) : 'फक्त तुम्हाला दिसेल')}
-      ${row('cl/cl_alarm', c.remindAt ? 'उत्तराची आठवण काढा' : 'उत्तर द्यायची आठवण', A('remind'), '', c.remindAt ? new Date(c.remindAt).toLocaleString('mr-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '')}
+      ${open && !c.self ? row('nw/b_check', c.unread > 0 ? 'वाचलं म्हणून खूण करा' : 'न वाचलेलं म्हणून खूण करा', A('read')) : ''}
+      ${open && !c.self ? row('gm/b_clock', 'गायब होणारे मेसेज', A('dis'), '', DIS[(c.disappear && c.disappear.ms) || 0] || 'बंद') : ''}
+      ${c.self ? '' : row('rl/rl_pencil', c.nick ? 'टोपणनाव बदला / काढा' : 'टोपणनाव ठेवा', A('nick'), '', c.nick ? U(c.nick) : 'फक्त तुम्हाला दिसेल')}
+      ${c.self ? '' : row('cl/cl_alarm', c.remindAt ? 'उत्तराची आठवण काढा' : 'उत्तर द्यायची आठवण', A('remind'), '', c.remindAt ? new Date(c.remindAt).toLocaleString('mr-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '')}
       ${row('rl/rl_lock', c.locked ? 'चॅट लॉक काढा' : 'चॅट लॉक करा (PIN)', A('lock'))}
       ${row('rl/rl_eyeoff', c.hidden ? 'लपवलेला चॅट पुन्हा दाखवा' : 'चॅट लपवा (हाईड)', A('hide'))}
       ${row('rl/rl_share', 'चॅट एक्सपोर्ट / शेअर', A('export'))}
       ${row('rl/rl_wand', 'सगळे मेसेज साफ करा', A('clear'), '', 'चॅट यादीत राहील')}
-      ${c.group ? '' : row('cl/cl_block', c.blocked ? 'अनब्लॉक करा' : 'ब्लॉक करा', A('block'), c.blocked ? '' : 'danger')}
-      ${row('rl/rl_trash', 'चॅट काढून टाका', A('del'), 'danger')}
+      ${c.group || c.self ? '' : row('cl/cl_block', c.blocked ? 'अनब्लॉक करा' : 'ब्लॉक करा', A('block'), c.blocked ? '' : 'danger')}
+      ${c.self ? '' : row('rl/rl_trash', 'चॅट काढून टाका', A('del'), 'danger')}
       </div>
     </div></div>`);
   };
@@ -281,7 +284,7 @@
     const A = (a, v) => `window.chatRowAct('${id}','${a}',${JSON.stringify(v)})`;
     const done = () => { saveChats(); window.renderChatsModule(); };
     crClose();
-    if (act === 'pin') { if (!c.pinned && chats.filter((x) => x.pinned).length >= 3) { alert('जास्तीत जास्त ३ चॅट पिन करता येतात'); return; } c.pinned = !c.pinned; }
+    if (act === 'pin') { if (!c.pinned && !c.self && chats.filter((x) => x.pinned && !x.self).length >= 3) { alert('जास्तीत जास्त ३ चॅट पिन करता येतात'); return; } c.pinned = !c.pinned; }
     else if (act === 'read') c.unread = c.unread > 0 ? 0 : 1;
     else if (act === 'mute') {
       if (isMuted(c)) { c.muted = false; c.mutedUntil = 0; tst('🔔 सूचना पुन्हा चालू'); }
@@ -409,7 +412,7 @@
   });
 
   // पोस्ट विभागातून चॅटमध्ये पाठवणं
-  window.titviChatList = () => chats.filter((c) => (vis(c) || c.cloud === 'g') && !c.locked && !c.hidden).map((c) => ({ group: !!c.group, id: c.id, name: c.name, avatar: c.avatar || '', initials: c.initials || '' }));
+  window.titviChatList = () => chats.filter((c) => (vis(c) || c.cloud === 'g') && !c.locked && !c.hidden).sort((a, b) => (a.self ? 1 : 0) - (b.self ? 1 : 0)).map((c) => ({ self: !!c.self, group: !!c.group, id: c.id, name: c.name, avatar: c.avatar || '', initials: c.initials || '' }));
   window.titviChatName = (id) => { const c = chats.find((x) => x.id === id); return c ? c.name : ''; };
   window.titviSendToChat = (id, text) => {
     const chat = chats.find((c) => c.id === id); if (!chat || !text) return false;
@@ -484,6 +487,14 @@
     }
   };
 
+  // मित्राचा मेसेज/फोटो "स्वतःशी चॅट" मध्ये जपा
+  window.keepChatMsg = (idx) => {
+    const c = chats.find((x) => x.id === activeChatId), m = c && c.messages[idx], me = chats.find((x) => x.id === 'self'); if (!m) return;
+    if (!me) { alert('आधी लॉगिन करा, मग जपता येईल.'); return; }
+    const o = { id: 'm_' + Date.now(), from: 'me', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), at: Date.now(), by: shown(c) };
+    ['text', 'type', 'mediaId', 'name', 'phone', 'lat', 'lon', 'size', 'mime', 'dur', 'w', 'h'].forEach((k) => { if (m[k] != null) o[k] = m[k]; });
+    me.messages.push(o); me.time = o.time; selectedMsgIndex = null; saveChats(); window.renderChatsModule(); tst('📒 "स्वतःशी चॅट" मध्ये जपलं');
+  };
   window.deleteChatMsg = (idx) => {
     const chat = chats.find((c) => c.id === activeChatId);
     if (!chat || !chat.messages[idx]) return;
@@ -608,9 +619,9 @@
       .join('');
 
     const rows = list.map((c) => {
-      const lastMsg = c.locked ? '🔒 PIN लॉक केलेला संवाद' : (window.titviMsgPreview ? window.titviMsgPreview(c.messages[c.messages.length - 1]) : '') || 'नवीन संवाद सुरू करा';
+      const lastMsg = c.locked ? '🔒 PIN लॉक केलेला संवाद' : (window.titviMsgPreview ? window.titviMsgPreview(c.messages[c.messages.length - 1]) : '') || (c.self ? 'महत्त्वाचे मेसेज, फोटो, फाइल इथे जपा' : 'नवीन संवाद सुरू करा');
       const last = c.messages[c.messages.length - 1];
-      const ticks = !c.locked && last?.from === 'me'
+      const ticks = !c.locked && !c.self && last?.from === 'me'
         ? '<svg class="row-ticks" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l4 4 8-9M10 16l1 1 9-10"/></svg>'
         : '';
       const voice = c.voice
@@ -619,13 +630,13 @@
       return `
         <div class="chat-row-card${c.pinned ? ' pinned' : ''}" data-locked="${c.locked ? 1 : 0}" onclick="window.chatRowTap('${c.id}')" onpointerdown="window.chatRowDown(event,'${c.id}')" oncontextmenu="event.preventDefault()">
           <div class="row-avatar${c.online ? ' online' : ''}" style="--ring:${esc(c.ring)}">
-            ${avaOk(c.avatar)
+            ${c.self ? SELF : avaOk(c.avatar)
               ? `<img src="${c.avatar}" alt="" />`
               : `<span>${c.group ? '👥' : esc(c.initials)}</span>`}
           </div>
           <div class="row-main">
             <div class="row-top">
-              <span class="row-name">${U(shown(c))}</span>${c.cloud ? '' : '<i class="chn-smp">नमुना</i>'}
+              <span class="row-name">${nmH(c)}</span>${c.cloud || c.self ? '' : '<i class="chn-smp">नमुना</i>'}
               ${c.starred ? '<span style="color:#f59e0b;">★</span>' : ''}
               ${c.pinned ? '<img class="row-badge" src="./img/vd/g_pin.webp" alt="" />' : ''}${isMuted(c) ? '<img class="row-badge" src="./img/cl/cl_bell.webp" alt="" style="opacity:.45" />' : ''}${c.remindAt ? '<img class="row-badge" src="./img/cl/cl_alarm.webp" alt="" />' : ''}${c.disappear && c.disappear.ms ? '<img class="row-badge" src="./img/gm/b_clock.webp" alt="" />' : ''}${c.blocked ? '<img class="row-badge" src="./img/cl/cl_block.webp" alt="" />' : ''}
               ${c.locked ? '<span>🔒</span>' : ''}
@@ -702,6 +713,7 @@
               <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;" onclick="event.stopPropagation()">
                 <button onclick="window.translateChatMsg(${idx})" style="padding:4px 8px;font-size:11px;">🌐 भाषांतर</button>
                 <button onclick="window.copyChatMsg(${idx})" style="padding:4px 8px;font-size:11px;">📋 कॉपी</button>
+                ${chat.self ? '' : `<button onclick="window.keepChatMsg(${idx})" style="padding:4px 8px;font-size:11px;">📒 स्वतःकडे जपा</button>`}
                 <button onclick="window.deleteChatMsg(${idx})" style="padding:4px 8px;font-size:11px;">🗑️ डिलीट</button>
                 ${isMe && (m.st === 's' || m.st === 'r') ? `<button onclick="window.unsendChatMsg(${idx})" style="padding:4px 8px;font-size:11px;">↩️ दोघांसाठी काढा</button>` : ''}${isMe && m.st === 'f' ? `<button onclick="window.retryChatMsg(${idx})" style="padding:4px 8px;font-size:11px;">🔁 पुन्हा पाठवा</button>` : ''}
               </div>
@@ -709,7 +721,7 @@
           </div>
         </div>
       `;
-    }).join('') || (chat.cloud ? '<div class="cd-sys">🔐 इथले मेसेज फक्त तुम्ही आणि तुमचा मित्र वाचू शकता. पहिला मेसेज पाठवा.</div>' : '<div class="shell-card">पहिला मेसेज पाठवा.</div>');
+    }).join('') || (chat.self ? '<div class="cd-self"><img src="./img/ed/c_self.svg" alt="" /><b>तुमची स्वतःची जागा</b><small>महत्त्वाचे मेसेज, फोटो, व्हिडिओ, फाइल आणि लोकेशन इथे जपून ठेवा. हा चॅट फक्त तुम्हाला दिसतो.</small></div>' : chat.cloud ? '<div class="cd-sys">🔐 इथले मेसेज फक्त तुम्ही आणि तुमचा मित्र वाचू शकता. पहिला मेसेज पाठवा.</div>' : '<div class="shell-card">पहिला मेसेज पाठवा.</div>');
   }
 
   function renderThread(view, chat) {
@@ -720,10 +732,10 @@
       <div class="shell-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
           <button class="back-btn" onclick="window.closeChatThread()" title="मागे" aria-label="मागे"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
-          <span class="th-nm"${chat.cloud === 'g' ? ` onclick="window.TitviMore.groupInfo('${chat.id}')"` : ''}><strong>${U(shown(chat))}</strong>${chat.cloud ? `<small id="thSt" data-notr>${esc(window.TitviCloud.presence(chat.id))}</small>` : ''}</span>
+          <span class="th-nm"${chat.cloud === 'g' ? ` onclick="window.TitviMore.groupInfo('${chat.id}')"` : ''}><strong>${nmH(chat)}</strong>${chat.self ? '<small>फक्त तुम्हाला दिसतो</small>' : chat.cloud ? `<small id="thSt" data-notr>${esc(window.TitviCloud.presence(chat.id))}</small>` : ''}</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          ${chat.cloud === 'g' ? '' : `<button type="button" class="thread-call-btn" onclick="${chat.cloud ? `TC.callChat('${chat.id}','video')` : `window.titviCallCall && window.titviCallCall(window.titviChatName('${chat.id}'),'video')`}" title="व्हिडिओ कॉल" aria-label="व्हिडिओ कॉल"><img src="./img/cl/cl_video.webp" alt="" /></button>
+          ${chat.cloud === 'g' || chat.self ? '' : `<button type="button" class="thread-call-btn" onclick="${chat.cloud ? `TC.callChat('${chat.id}','video')` : `window.titviCallCall && window.titviCallCall(window.titviChatName('${chat.id}'),'video')`}" title="व्हिडिओ कॉल" aria-label="व्हिडिओ कॉल"><img src="./img/cl/cl_video.webp" alt="" /></button>
           <button type="button" class="thread-call-btn" onclick="${chat.cloud ? `TC.callChat('${chat.id}','audio')` : `window.titviCallCall && window.titviCallCall(window.titviChatName('${chat.id}'),'audio')`}" title="कॉल" aria-label="कॉल"><img src="./img/cl/cl_phone.webp" alt="" /></button>`}
           <div class="thread-menu-wrap">
             <button type="button" class="thread-more-btn" onclick="window.toggleThreadMenu(event)" title="अधिक">
@@ -744,7 +756,7 @@
         </div>
       </div>
       <div id="chatMsgs" data-id="${esc(chat.id)}" style="flex:0 0 auto;min-height:240px;margin-bottom:12px;">${msgsHtml(chat)}</div>
-      <form class="cbar" onsubmit="window.sendChatMessage(event)">${window.titviBar({ id: 'chatMsgInput', ph: 'मेसेज लिहा...', input: 'window.TitviCloud&&window.TitviCloud.typing()', tools: [["window.openAttachSheet('chat')", 'c_star', 'फोटो, व्हिडिओ, फाइल पाठवा', 1]], right: [['window.TitviMore.voice()', 'c_mic', 'आवाजाचा मेसेज', 4]], send: 'पाठवा' })}</form>
+      <form class="cbar" onsubmit="window.sendChatMessage(event)">${window.titviBar({ id: 'chatMsgInput', ph: chat.self ? 'इथे लिहून जपा...' : 'मेसेज लिहा...', input: 'window.TitviCloud&&window.TitviCloud.typing()', tools: [["window.openAttachSheet('chat')", 'c_star', 'फोटो, व्हिडिओ, फाइल पाठवा', 1]], right: [['window.TitviMore.voice()', 'c_mic', 'आवाजाचा मेसेज', 4]], send: 'पाठवा' })}</form>
     `;
   }
 

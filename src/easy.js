@@ -34,7 +34,7 @@
   function firstRun() {
     try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
     const a = document.querySelector('.bottom-nav .active');
-    if (document.querySelector('.app-lock') || !a || a.dataset.tab !== 'chats' || document.querySelector('#chatMsgInput')) { setTimeout(firstRun, 3000); return; }
+    if (document.getElementById('cloudBox') || document.documentElement.classList.contains('gate') || document.querySelector('.app-lock') || !a || a.dataset.tab !== 'chats' || document.querySelector('#chatMsgInput')) { setTimeout(firstRun, 3000); return; }
     open(true);
   }
   setTimeout(firstRun, 1500);

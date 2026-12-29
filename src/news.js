@@ -25,12 +25,12 @@
   // ---------- या फोनवरची माहिती ----------
   const DEF = {
     pins: ['lokmat', 'loksatta'], myPapers: [], ed: {}, district: 'जळगाव',
-    routine: { ids: ['lokmat', 'loksatta', 'titvi'], time: '06:30', days: [0, 1, 1, 1, 1, 1, 1], remind: true },
+    routine: { ids: ['lokmat', 'loksatta', 'titvi'], time: '06:30', days: [0, 1, 1, 1, 1, 1, 1] },
     read: { date: '', ids: [] }, days: {}, streak: { last: '', n: 0, best: 0 }, resume: {},
     set: { big: false, elder: false, night: false, listenTitvi: true, size: 1, autoRead: false, data: true, n_paper: true, n_titvi: true, n_gov: true, n_fc: true, n_mine: false },
     clips: [], notes: [], saved: [], myNews: [], myAds: [], myGreet: [], myLetters: [], fc: [], myPhotos: [], likes: {}, kidsAns: null,
     dlv: { vendor: { name: '', phone: '', time: 'सकाळी ६ ते ७' }, subs: [], pause: null, paid: {} },
-    puz: { date: '', cross: {}, sud: [], streak: { last: '', n: 0 } }, govRem: {}, remindShown: '', foldSeen: ''
+    puz: { date: '', cross: {}, sud: [], streak: { last: '', n: 0 } }, govRem: {}, foldSeen: ''
   };
   function load() {
     let d = {};
@@ -258,7 +258,7 @@
     const ed = (p.ed || []).map((e) => NW.chip(e === NW.edOf(p) ? 'g_pin' : null, esc(e), e === NW.edOf(p), `NW.setEd('${jsq(id)}','${jsq(e)}')`)).join('');
     const head = `<div class="nw-card nw-ph">${NW.ptile(p, 72)}<span><b>${U(p.name)}</b><small>मराठी दैनिक • ${esc(NW.host(p.url))}</small><span class="nw-tags">${NW.ok('अधिकृत साइट')}${D.pins.includes(id) ? NW.tag('पिन केलेला') : ''}</span></span></div>`;
     const resume = D.resume[id] ? `<div class="nw-note">${I('bmk', 24)}<span>मागच्या वेळी <b>पान ${MR(D.resume[id].p)}</b> वर थांबला होता.</span></div>` : '';
-    const opts = `<div class="nw-card">${NW.row('flame', 'माझ्या सकाळच्या पेपरमध्ये', inR ? 'क्रम: ' + MR(D.routine.ids.indexOf(id) + 1) : 'जोडला नाही', NW.tog(inR, `NW.inRoutine('${jsq(id)}')`, 'सकाळचा पेपर'))}${NW.row('b_clock', 'रोज आठवण', 'ॲप उघडल्यावर • ' + MR(D.routine.time), NW.tog(D.routine.remind, "NW.toggle('routine.remind')", 'आठवण'))}${p.mine ? NW.row('b_trash', 'हा पेपर काढा', 'तुम्ही जोडलेला', `<button class="nw-sbtn" onclick="NW.delPaper('${jsq(id)}')">काढा</button>`) : ''}</div>`;
+    const opts = `<div class="nw-card">${NW.row('flame', 'माझ्या सकाळच्या पेपरमध्ये', inR ? 'क्रम: ' + MR(D.routine.ids.indexOf(id) + 1) : 'जोडला नाही', NW.tog(inR, `NW.inRoutine('${jsq(id)}')`, 'सकाळचा पेपर'))}${p.mine ? NW.row('b_trash', 'हा पेपर काढा', 'तुम्ही जोडलेला', `<button class="nw-sbtn" onclick="NW.delPaper('${jsq(id)}')">काढा</button>`) : ''}</div>`;
     const note = `<div class="nw-note">${I('m_shield', 26)}<span>टिटवी पेपरची पानं कॉपी किंवा साठवत नाही. <b>वाचन पेपरच्या स्वतःच्या साइटवर</b> होतं — टिटवी फक्त आवृत्ती, जागा आणि आठवण लक्षात ठेवतं. ${S.pday ? 'जुना अंक पेपरच्या साइटवर तारीख निवडून पाहा.' : ''}</span></div>`;
     return NW.head('पेपर व आवृत्ती', 'तारीख आणि जिल्हा निवडा', '', NW.rb('b_share', 'लिंक शेअर', `NW.share('${jsq(p.name)} — अधिकृत ई-पेपर','${jsq(p.url)}')`)) + head + NW.sec('cal', 'कोणत्या दिवसाचा?') + `<div class="nw-days">${days.join('')}</div>` + (ed ? NW.sec('g_pin', 'आवृत्ती') + `<div class="nw-chips">${ed}</div>` : '') + resume + opts + note + NW.bar(NW.cta('अधिकृत ई-पेपर उघडा', 'n_epaper', `NW.go('reader','${jsq(id)}')`));
   };
@@ -290,14 +290,12 @@
     const ids = D.routine.ids.filter((x) => NW.paper(x)); const done = NW.readToday();
     const items = ids.map((x, i) => { const p = NW.paper(x); return `<div class="nw-ritem"><b class="nw-rn">${MR(i + 1)}</b>${NW.ptile(p, 42)}<span><b>${U(p.name)}</b><small>${p.titvi ? 'टिटवी साप्ताहिक • मंगळवारचा अंक' : esc(NW.edOf(p) + ' आवृत्ती')}</small></span>${done.includes(x) ? NW.ok('वाचला') : ''}<span class="nw-ud"><button aria-label="वर" onclick="NW.moveR(${i},-1)" ${i ? '' : 'disabled'}>▲</button><button aria-label="खाली" onclick="NW.moveR(${i},1)" ${i < ids.length - 1 ? '' : 'disabled'}>▼</button></span><button class="nw-x" aria-label="काढा" onclick="NW.inRoutine('${jsq(x)}')">${I('b_close', 18)}</button></div>`; }).join('');
     const lst = `<div class="nw-card">${items || '<div class="nw-hint">अजून पेपर निवडला नाही.</div>'}${ids.length < 5 ? `<button class="nw-addp in" onclick="NW.addRoutine()">${I('b_plus', 20)}पेपर जोडा (जास्तीत जास्त ५)</button>` : ''}</div>`;
-    const days = D.routine.days.map((on, i) => `<button class="nw-wd${on ? ' on' : ''}" onclick="NW.D.routine.days[${i}]=NW.D.routine.days[${i}]?0:1;NW.save();NW.render()">${WDS[i]}</button>`);
-    const time = `<div class="nw-card"><div class="nw-trow">${I('b_clock', 42)}<span><small>रोज आठवण (ॲप उघडल्यावर)</small><input type="time" class="nw-time" value="${esc(D.routine.time)}" onchange="NW.D.routine.time=this.value;NW.save()" aria-label="आठवणीची वेळ"></span>${NW.tog(D.routine.remind, "NW.toggle('routine.remind')", 'आठवण')}</div><div class="nw-wds">${days.slice(1).concat(days[0]).join('')}</div></div>`;
     const mon = new Date(); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
     let wk = '';
     for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(mon.getDate() + i); const k = ymd(d); const fut = k > today(); wk += `<span class="nw-wk">${I('flame', 26, D.days[k] ? '' : 'filter:grayscale(1);opacity:' + (fut ? '.15' : '.35'))}<small>${WDS[d.getDay()]}</small></span>`; }
     const streak = `<div class="nw-card"><div class="nw-trow">${I('m_trophy', 44)}<span><b>वाचनाची मालिका — ${MR(NW.streakN())} दिवस</b><small>सर्वात मोठी: ${MR(D.streak.best || 0)} दिवस</small></span></div><div class="nw-wks">${wk}</div></div>`;
     const opts = `<div class="nw-card">${NW.row('n_dict', 'मोठी अक्षरं', 'टिटवीत अक्षरं मोठी', NW.tog(D.set.big, "NW.toggle('set.big')", 'मोठी अक्षरं'))}${NW.row('n_audio', 'टिटवी ऐकून', 'चहा घेताना ऐकायला', NW.tog(D.set.listenTitvi, "NW.toggle('set.listenTitvi')", 'ऐकून'))}</div>`;
-    return NW.head('माझा सकाळचा पेपर', 'तुमचे पेपर, तुमचा क्रम, एका बटणावर', 'flame') + NW.sec(null, 'कोणते पेपर, कोणत्या क्रमाने?') + lst + time + streak + opts + NW.bar(NW.cta('आत्ता वाचायला सुरू करा', 'b_playw', 'NW.next()'));
+    return NW.head('माझा सकाळचा पेपर', 'तुमचे पेपर, तुमचा क्रम, एका बटणावर', 'flame') + NW.sec(null, 'कोणते पेपर, कोणत्या क्रमाने?') + lst + streak + opts + NW.bar(NW.cta('आत्ता वाचायला सुरू करा', 'b_playw', 'NW.next()'));
   };
   NW.moveR = (i, dir) => { const a = D.routine.ids; const j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; save(); render(); };
   NW.addRoutine = () => {
@@ -308,7 +306,7 @@
   // ---------- सूचना व सेटिंग्ज ----------
   V.settings = () => {
     const s = D.set;
-    const n = `<div class="nw-card">${NW.row('b_bell', '“आजचा पेपर आला”', 'ॲप उघडल्यावर, ' + MR(D.routine.time) + ' नंतर', NW.tog(D.routine.remind, "NW.toggle('routine.remind')", 'पेपर आला'))}${NW.row('n_archive', 'टिटवीचा नवा अंक', 'दर मंगळवारी', NW.tog(s.n_titvi, "NW.toggle('set.n_titvi')", 'टिटवी'))}${NW.row('n_gov', 'महत्त्वाची सरकारी सूचना', 'आठवण लावलेल्या पत्रकांची', NW.tog(s.n_gov, "NW.toggle('set.n_gov')", 'सरकारी'))}${NW.row('n_check', 'खरं की खोटं — उत्तर आलं', 'तुम्ही विचारलेल्या मेसेजचं', NW.tog(s.n_fc, "NW.toggle('set.n_fc')", 'उत्तर'))}</div>`;
+    const n = `<div class="nw-card">${NW.row('n_archive', 'टिटवीचा नवा अंक', 'दर मंगळवारी', NW.tog(s.n_titvi, "NW.toggle('set.n_titvi')", 'टिटवी'))}${NW.row('n_gov', 'महत्त्वाची सरकारी सूचना', 'आठवण लावलेल्या पत्रकांची', NW.tog(s.n_gov, "NW.toggle('set.n_gov')", 'सरकारी'))}${NW.row('n_check', 'खरं की खोटं — उत्तर आलं', 'तुम्ही विचारलेल्या मेसेजचं', NW.tog(s.n_fc, "NW.toggle('set.n_fc')", 'उत्तर'))}</div>`;
     const sizes = [15, 19, 24, 30].map((px, i) => `<button class="nw-sz${s.size === i ? ' on' : ''}" style="font-size:${px}px" aria-label="आकार ${i + 1}" onclick="NW.D.set.size=${i};NW.save();NW.render()">अ</button>`).join('');
     const rd = `<div class="nw-card"><div class="nw-trow">${I('n_dict', 32)}<b>अक्षरांचा आकार</b></div><div class="nw-szs">${sizes}</div>${NW.row('a_baba', 'आजी-आजोबांचा सोपा मोड', 'मोठी बटणं, मोठी अक्षरं', NW.tog(s.elder, "NW.toggle('set.elder')", 'सोपा मोड'))}${NW.row('n_audio', 'टिटवी उघडताच वाचून दाखवा', 'पान १ आपोआप ऐकू येईल', NW.tog(s.autoRead, "NW.toggle('set.autoRead')", 'वाचून'))}</div>`;
     const o = `<div class="nw-card">${NW.row('lang_mr', 'भाषा', 'मराठी', '')}${NW.row('g_pin', 'जिल्हा', esc(D.district), '›', 'NW.pickDistrict()')}${NW.row('m_gauge', 'डेटा बचत', 'फोटो कमी आकारात', NW.tog(s.data, "NW.toggle('set.data')", 'डेटा बचत'))}${NW.row('b_trash', 'न्यूजची माहिती पुसा', 'कात्रणं, नोंदी, क्रम — फक्त या फोनवरची', '›', 'NW.wipe()')}</div>`;
@@ -316,18 +314,6 @@
     return NW.head('सूचना व सेटिंग्ज', 'तुमचा पेपर, तुमच्या पद्धतीने', 'b_gear') + NW.sec('b_bell', 'सूचना') + n + NW.sec('n_dict', 'वाचणं सोपं') + rd + o + promise + NW.nav('settings');
   };
   NW.wipe = () => NW.sheet('माहिती पुसायची?', `<div class="nw-hint">या फोनवरची न्यूजची सगळी माहिती (कात्रणं, नोंदी, पाठवलेल्या बातम्या, क्रम) पुसली जाईल. हे परत येणार नाही.</div><button class="nw-cta red" onclick="localStorage.removeItem('${KEY}');location.reload()">${I('b_trash', 22)}हो, पुसा</button>`);
-
-  // ---------- आठवण: ॲप उघडल्यावर ----------
-  setTimeout(() => {
-    try {
-      const t = today(); const now = new Date(); const [h, m] = (D.routine.time || '06:30').split(':').map(Number);
-      if (!D.routine.remind || D.remindShown === t || D.read.date === t || !D.routine.days[now.getDay()]) return;
-      if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return;
-      if (document.body.classList.contains('nw-full') || document.body.classList.contains('ps-full')) return;
-      D.remindShown = t; save();
-      toast('आजचा पेपर आला — वर “News” (बातम्या) उघडा');
-    } catch (e) {}
-  }, 4000);
 
   // ---------- सुरुवात ----------
   window.renderNewsModule = function () {

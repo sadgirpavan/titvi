@@ -156,6 +156,7 @@
     gDelete: async (id) => { const x = X(); if (!confirm('हा ग्रुप सगळ्यांसाठी बंद करायचा? जुने मेसेज प्रत्येकाच्या फोनवर राहतील.')) return; try { await x.F.deleteDoc(x.D('rooms', id)); x.close(); } catch (e) { alert('बंद करता आला नाही.'); } }
   };
   const myG = () => (window.TitviCloud.logged() ? window.titviChatsApi.all().filter((h) => h.cloud === 'g' && !h.hidden) : []);
+  const groupsCount = () => myG().length;
   const groupsArch = () => myG().filter((h) => h.archived).length;
   function groupsHtml(arch) { // ग्रुप्स पानावरचा "माझे ग्रुप" भाग; ग्रुप नसेल तर काहीच दिसत नाही
     const l = myG().filter((h) => !!h.archived === !!arch).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)); if (!l.length) return '<div id="cdGs" hidden></div>';
@@ -274,7 +275,7 @@
   }
   async function doBackup(pw) {
     const x = X(), ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), v = localStorage.getItem(k); if (k.startsWith('titvi_') && !SKIP.test(k) && v.length < 6e5) ls[k] = v; }
-    const chats = JSON.parse(JSON.stringify(x.api().all().filter((h) => h.cloud))); chats.forEach((h) => { delete h.enc; delete h._dec; delete h._decFail; }); const media = {}; let left = 10 * 1048576;
+    const chats = JSON.parse(JSON.stringify(x.api().all().filter((h) => h.cloud || h.self))); chats.forEach((h) => { delete h.enc; delete h._dec; delete h._decFail; }); const media = {}; let left = 10 * 1048576;
     for (const m of chats.flatMap((h) => h.messages).filter((m) => m.mediaId).sort((a, b) => (b.at || 0) - (a.at || 0))) { if (media[m.mediaId]) continue; const b = await window.TitviMedia.get(m.mediaId); if (!b || b.size > left) continue; left -= b.size; media[m.mediaId] = { t: b.type, d: x.b64(await b.arrayBuffer()) }; }
     let bytes = x.enc8(JSON.stringify({ v: 1, ls, chats, media, rooms: x.st.rooms })), gz = 0; if (window.CompressionStream) { bytes = await zip(bytes, new CompressionStream('gzip')); gz = 1; }
     const salt = crypto.getRandomValues(new Uint8Array(16)), data = await x.sealK(await bkey(pw, salt), 'titvi-backup', bytes), old = await x.F.getDoc(BD('bkmeta')).then((s) => (s.exists() ? s.data() : null)), g = 'b' + rid16().slice(0, 6), n = Math.ceil(data.length / PART);
@@ -297,7 +298,7 @@
     Object.keys(o.rooms || {}).forEach((r) => { const a = x.R(r); a.last = Math.max(a.last || 0, o.rooms[r].last || 0); }); x.st.bkNo = 1; x.save(); x.api().save(); await new Promise((r) => setTimeout(r, 400)); return 'ok';
   }
 
-  window.TitviMore = Object.assign({ notify, groupNew, groupInfo, groupsHtml, groupsArch, voice, voiceEnd, backup, restore, openG }, G);
+  window.TitviMore = Object.assign({ notify, groupNew, groupInfo, groupsHtml, groupsArch, groupsCount, voice, voiceEnd, backup, restore, openG }, G);
   window.TitviCloud.hook((v) => {
     if (!v) { callOff && callOff(); stOff && stOff(); callOff = stOff = null; if (c) finish(''); return; }
     watchCalls(); watchSt(); setTimeout(flushSt, 1500); window.TC && window.TC._real && window.TC._real(); SA() && SA().render();

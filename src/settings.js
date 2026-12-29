@@ -347,6 +347,7 @@
     terms: () => alert('📜 नियम व प्रायव्हसी\n\n• मित्रांशी केलेले चॅट, ग्रुप, स्टेटस आणि कॉल सांकेतिक होऊन सर्व्हरमार्फत (Google Firebase) जातात; मजकूर फक्त तुम्हा दोघांना वाचता येतो.\n• सर्व्हरवर तुमचं नाव, यूजरनेम, ईमेल, प्रोफाइल फोटो आणि कोणाशी कधी बोललात , ग्रुपची नावं आणि सदस्य एवढी माहिती असते.\n• गाणी, पुस्तकं आणि बाकीची माहिती फोनमध्येच राहते.\n• टिटवी तुमचा डेटा विकत नाही.\n• इतरांना त्रास देणारा, बेकायदेशीर कंटेंट पाठवू नका.\n• सविस्तर पॉलिसी Play Store प्रकाशनावेळी जोडली जाईल.'),
     logout: () => window.TitviCloud && window.TitviCloud.logout(),
     cloudLogin: () => window.TitviCloud && window.TitviCloud.friend(),
+    myCode: async () => { const u = window.TitviCloud.uid(); try { await navigator.clipboard.writeText(u); alert('📋 खाते कोड कॉपी झाला:\n\n' + u + '\n\nहा कोड गुप्त नाही. मदत मागताना पाठवता येतो.'); } catch (e) { prompt('खाते कोड:', u); } },
     sessions: () => alert('📱 या खात्याचे मेसेज एका वेळी एकाच फोनवर येतात.\n\nदुसऱ्या फोनवर लॉगिन केलं तर तिथे मेसेज सुरू होतात आणि इथे तसा इशारा दिसतो.'),
     blocked: () => {
       const list = JSON.parse(localStorage.getItem('titvi_blocked_v1') || '[]');
@@ -430,6 +431,7 @@
     { id: 'account', ic: '👤', t: 'खाते व ओळख', s: 'फोटो, नाव, यूजरनेम, QR, डिव्हाइस', items: () => [
       X('cloudLogin', window.TitviCloud && window.TitviCloud.on() ? 'मित्र जोडा' : 'लॉगिन / नवीन खातं', esc((window.TitviCloud && window.TitviCloud.email()) || 'खऱ्या मित्रांशी बोलण्यासाठी')),
       X('profilePhoto', 'प्रोफाइल फोटो', 'गॅलरीतून फोटो निवडा'),
+      ...(window.TitviCloud && window.TitviCloud.on() ? [X('myCode', 'खाते कोड', 'दाबून कॉपी करा; मदत मागताना उपयोगी')] : []),
       X('coverPhoto', 'कव्हर फोटो', 'प्रोफाइलमागचा मोठा फोटो'),
       X('editName', 'नाव', esc(window.getProfileName ? getProfileName() : '')),
       X('editHandle', 'यूजरनेम (बदला)', localStorage.getItem('titvi_handle_v1') ? '@' + ls('titvi_handle_v1', '') : 'अजून ठेवलं नाही'),

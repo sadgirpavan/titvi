@@ -2,6 +2,7 @@
 (function () {
   function closeTop() {
     const q = (s) => document.querySelector(s);
+    if (window.TitviCloud && window.TitviCloud.gated()) return false; // रजिस्टर/लॉगिन पान: बॅकने ॲप बंद
     if (q('.app-lock')) return true;                       // लॉक स्क्रीनवर बॅकने काही नाही
     if (window.TitviCloud && window.TitviCloud.back()) return true; // लॉगिन / मित्र जोडा
     if (q('#crSheet')) { q('#crSheet').remove(); return true; } // दाबून धरल्यावरचा मेनू

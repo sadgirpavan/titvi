@@ -697,7 +697,7 @@
   window.stCapAI = () => { const c = captionsFor(S.ed.st); S.share.caption = c[Math.floor(Math.random() * c.length)]; render(); };
   window.stCapTag = () => { const t = prompt('टॅग (उदा. सह्याद्री):'); if (t) { S.share.caption = (S.share.caption + ' #' + t.replace(/\s+/g, '')).trim(); render(); } };
   window.stHidePick = () => {
-    const names = PEOPLE.map((p) => p.n).concat((window.titviChatList ? window.titviChatList() : []).map((c) => c.name)).filter((n, k, a) => a.indexOf(n) === k);
+    const names = PEOPLE.map((p) => p.n).concat((window.titviChatList ? window.titviChatList() : []).filter((c) => !c.self).map((c) => c.name)).filter((n, k, a) => a.indexOf(n) === k);
     sheet('यांच्यापासून लपवा', `<div class="st-checklist">${names.map((n) => `<label><input type="checkbox" value="${esc(n)}" ${S.share.hide.includes(n) ? 'checked' : ''}> ${avatar(n, 34)} <span>${U(n)}</span></label>`).join('')}</div>`, (d) => { S.share.hide = [...d.querySelectorAll('input:checked')].map((x) => x.value); render(); }, 'जतन करा');
   };
 
