@@ -4,7 +4,7 @@ on:
   # APK फक्त ॲपचा बाहेरचा भाग (आयकॉन, सेटिंग्स) बदलला तरच बनतो.
   # www/ मधले बदल लाइव्ह अपडेटने थेट फोनवर जातात — पुन्हा इन्स्टॉल नको.
   push:
-    branches: [titvi-new]
+    branches: [titvi-new, titvi-music-test] # दुसरी शाखा फक्त चाचणीसाठी: APK प्रकाशित होत नाही
     paths-ignore:
       - 'www/**'
       - 'src/**'
@@ -34,6 +34,8 @@ jobs:
 
       - name: Create Android project
         run: |
+          # चाचणी शाखेत WebView तपासता यावा म्हणून (लोकांच्या APK मध्ये हे बंदच असतं)
+          if [ "$GITHUB_REF_NAME" != titvi-new ]; then sed -i 's/"webContentsDebuggingEnabled": false/"webContentsDebuggingEnabled": true/' capacitor.config.json; fi
           npx cap add android
           # Titvi app icon
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
@@ -47,13 +49,16 @@ jobs:
           # कीबोर्ड उघडल्यावर ॲप वर सरकावं + लोकेशन/कॅमेरा परवानग्या
           M=android/app/src/main/AndroidManifest.xml
           sed -i -E 's#<activity( |$)#<activity android:windowSoftInputMode="adjustResize"\1#' $M
-          sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />\n    <application#' $M
+          # स्क्रीन बंद असतानाही फोनमधली गाणी चालू ठेवणारा भाग
+          sed -i 's#</application>#    <service android:name=".TitviMusicService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n    </application>#' $M
+          grep -n "TitviMusicService" $M
           # फोनचा आयकॉन ॲपमधून बदलता यावा म्हणून २० आयकॉन (activity-alias)
           python3 tools/icons.py $M
           grep -n "permission\|windowSoftInputMode" $M
           # फोनची वरची पट्टी लपवणारी MainActivity
           cp resources/native/MainActivity.java android/app/src/main/java/com/sadgirpavan/titvi/app/MainActivity.java
-          cp resources/native/TitviSecurePlugin.java android/app/src/main/java/com/sadgirpavan/titvi/app/TitviSecurePlugin.java
+          cp resources/native/Titvi*.java android/app/src/main/java/com/sadgirpavan/titvi/app/
           # सुरक्षा: फोन/क्लाउड बॅकअप व दुसऱ्या फोनवर कॉपी बंद (चॅट फक्त या फोनमध्ये)
           mkdir -p android/app/src/main/res/xml
           printf '<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules><cloud-backup><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></cloud-backup><device-transfer><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></device-transfer></data-extraction-rules>\n' > android/app/src/main/res/xml/titvi_backup_rules.xml
@@ -75,9 +80,48 @@ jobs:
           path: Titvi.apk
 
       - name: Publish APK to Releases (easy phone download)
+        if: github.ref_name == 'titvi-new'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: titvi-new-${{ github.run_number }}
           name: नवीन टिटवी APK ${{ github.run_number }}
           prerelease: true
           files: Titvi.apk
+
+  # फक्त चाचणी शाखेत: खऱ्या Android वर (एम्युलेटर) स्क्रीन बंद करून गाणं चालू राहतं का ते पाहतो
+  music-test:
+    needs: build
+    if: github.ref_name != 'titvi-new'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: Titvi-APK
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Play with the screen off
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: node tools/music-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: music-test-${{ matrix.api }}
+          path: mt-*.*

@@ -43,7 +43,7 @@
   const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (AppPlugin && AppPlugin.addListener) {
     // नवीन APK: थेट बॅक बटण पकडा
-    AppPlugin.addListener('backButton', () => { if (!closeTop()) AppPlugin.exitApp(); });
+    AppPlugin.addListener('backButton', () => { if (closeTop()) return; const M = window.MU; if (M && M.bgOk && M.bgOk() && M.playing() && AppPlugin.minimizeApp) AppPlugin.minimizeApp(); else AppPlugin.exitApp(); });
   } else {
     // जुनं APK: ब्राउझरच्या इतिहासाने बॅक पकडा
     const arm = () => { try { history.pushState({ titvi: Date.now() }, ''); } catch (e) {} };

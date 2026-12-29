@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
     registerPlugin(TitviSecurePlugin.class); // स्क्रीनशॉट संरक्षण
+    registerPlugin(TitviMusicPlugin.class); // स्क्रीन बंद असतानाही गाणी
     super.onCreate(savedInstanceState);
     setupBars();
   }

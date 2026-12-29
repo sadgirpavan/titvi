@@ -285,6 +285,7 @@
   const Q = { list: [], idx: -1 };
   M.Q = Q;
   M.cur = () => cur; M.el = () => el; M.playing = () => !!cur && !el.paused;
+  M.els = [A, L, Y].filter(Boolean);
   M.canEq = () => el === L;
   function graph() {
     if (G) return G;
@@ -572,6 +573,7 @@
       <i class="mu-minibar"><i data-mu-prog style="width:${d ? (el.currentTime / d) * 100 : 0}%"></i></i></div>`;
   };
   function renderMini() {
+    if (M.bgTell) M.bgTell(); // लॉक स्क्रीनवरची माहिती (music-bg.js)
     let n = document.getElementById('miniMusic');
     if (!cur) { if (n) n.remove(); document.body.classList.remove('has-mini-music'); return; }
     if (!n) { n = document.createElement('div'); n.id = 'miniMusic'; document.body.appendChild(n); }
