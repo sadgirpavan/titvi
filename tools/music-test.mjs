@@ -17,7 +17,7 @@ async function connect() {
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; }); ws.onmessage = (m) => { const d = JSON.parse(m.data), f = wait4.get(d.id); if (f) { wait4.delete(d.id); f(d); } };
 }
 const J = (expression) => new Promise((r) => { const n = ++id; wait4.set(n, (d) => { const x = d.result && d.result.result; if (d.result && d.result.exceptionDetails) console.log('JS', JSON.stringify(d.result.exceptionDetails).slice(0, 500)); r(x && x.value); }); ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); setTimeout(() => { if (wait4.delete(n)) r('TIMEOUT'); }, 20000); });
-await connect();
+for (let i = 0; ; i++) { try { await connect(); if (await J("typeof MU==='object'&&!!MU.bgOk") === true) break; throw new Error('app not ready'); } catch (e) { console.log('wait', e.message || e); if (i > 11) throw e; await wait(8); } } // हळू सुरू झालं तर थांबा
 const st = () => J('({p:MU.playing(),i:MU.Q.idx,t:Math.round(MU.el().currentTime*10)/10,n:MU.cur()&&MU.cur().title,v:document.visibilityState,log:window.LG})');
 const ses = () => { const d = adb('dumpsys media_session'); const i = d.indexOf('Titvi'); return i < 0 ? 'none' : (/state=PlaybackState \{state=([A-Z]*\(?\d+\)?)/.exec(d.slice(i)) || [, '?'])[1] + ' | ' + (/description=([^\n]*)/.exec(d.slice(i)) || [, '?'])[1].trim(); };
 const svc = () => { const d = adb(`dumpsys activity services ${PK}`); return /TitviMusicService/.test(d) ? (/isForeground=(\w+)[^\n]*/.exec(d) || ['?'])[0] : 'none'; };
