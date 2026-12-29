@@ -35,8 +35,9 @@
   let mT = null;
   const saveMeta = () => { clearTimeout(mT); mT = setTimeout(() => { const k = Object.keys(META); if (k.length > 1200) k.slice(0, k.length - 1000).forEach((x) => delete META[x]); put('titvi_yt_meta', META); }, 800); };
   // "गाणं | चित्रपट | Full Video" → नाव + गायक/चित्रपट
-  const JUNK = /\s*[([](?=[^)\]]*(official|video|audio|lyric|full|hd|4k|8k|song))[^)\]]*[)\]]/ig, TAIL = /\s*[-–:]?\s*\b(official\s+)?(full\s+)?(lyrical|lyric|music|video|audio|song|4k|8k|hd)(\s+(video|song|audio))*\s*$/i;
-  const tidy = (t, a) => { const p = String(t).split(/\s*[|｜]\s*|\s+\/\/\s+/).map((x) => x.replace(JUNK, '').trim()).filter(Boolean); let n = (p[0] || t).replace(/\s+(full\s+|official\s+|lyrical\s+)*(song\s+video|video\s+song|full\s+song|full\s+video|lyrical|video|song)\s*[-–:]\s*/i, ' - ').replace(TAIL, '').trim(); if (n.length < 2) n = p[0] || String(t); const by = String(a || '').replace(/\s*-\s*Topic$/, ''); return [n.slice(0, 90), (p[1] && p[1].length > 2 && !/\b(songs?|video|audio|lyric\w*|jukebox|hits?)\b|गाणी/i.test(p[1]) ? p[1] : by).slice(0, 70) || by]; };
+  const JUNK = /\s*[([](?=[^)\]]*(official|video|audio|lyric|full|hd|4k|8k|song))[^)\]]*[)\]]/ig, TAIL = /\s*[-–:]?\s*\b(official\s+)?(full\s+)?(lyrical|lyric|music|video|audio|song|4k|8k|hd)(\s+(video|song|audio|hd|4k))*\s*$/i, bare = (t) => String(t).replace(TAIL, '').replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim() || t;
+  const tidy = (t, a) => { const p = String(t).split(/\s*[|｜]\s*|\s+\/\/\s+/).map((x) => x.replace(JUNK, '').trim()).filter(Boolean); let n = (p[0] || t).replace(/\s+(full\s+|official\s+|lyrical\s+)*(song\s+video|video\s+song|full\s+song|full\s+video|lyrical|video|song)\s*[-–:]\s*/i, ' - ').trim(); n = bare(n); if (n.length < 2) n = p[0] || String(t); const by = String(a || '').replace(/\s*-\s*Topic$/, ''); return [n.slice(0, 90), (p[1] && p[1].length > 2 && !/\b(songs?|video|audio|lyric\w*|jukebox|hits?)\b|गाणी/i.test(p[1]) ? p[1] : by).slice(0, 70) || by]; };
+  Object.values(META).forEach((m) => { if (m && m.t) m.t = bare(m.t); }); // आधी जतन झालेली नावं
   const learn = (id, t, a, d) => { const o = META[id] || {}, [n, w] = t ? tidy(t, a) : [o.t, o.a]; if (o.t === n && o.a === w && (!d || o.d === d)) return; META[id] = { t: n, a: w, d: d || o.d || 0 }; saveMeta(); paint(id); };
   const trk = (id, n) => { const m = META[id] || {}; return { id: 'y_' + id, yt: id, kind: 'yt', title: m.t || (n != null ? 'गाणं ' + MR(n + 1) : 'गाणं'), artist: m.a || '', dur: m.d || 0, art: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` }; };
   const own = (x) => Object.assign(trk(x[0]), { title: x[1], artist: x[2], nm: 1 }); // आपण नाव दिलेली
@@ -91,7 +92,7 @@
   M.ytOpen = (k, i) => {
     const y = Y[k] ? Y[k] : Y[(k = 'marathi')], x = y[2][i] || y[2][(i = 0)];
     if (navigator.onLine === false) { M.toast('इंटरनेट चालू आहे का ते पाहा'); return; }
-    M.closeSheet(); S.yk = k; S.yi = i; skips = 0;
+    M.closeSheet(); S.yk = k; S.yi = i; S.yf = 0; skips = 0;
     if (isPl(x[0])) {
       const c = PLS[x[0]], ids = c && c.ids && Date.now() - c.at < (k === 'top' ? DAY : 7 * DAY) ? c.ids : null;
       if (ids) { const l = ids.map(trk); M.play(l[0], l); names(ids); } else { const t = { id: 'y_' + x[0], pl: x[0], kind: 'yt', nm: 1, title: x[1], artist: x[2], art: IMGA(y[1]) }; M.play(t, [t]); }
@@ -99,7 +100,8 @@
     if (S.view === 'player' && document.querySelector('#mainView .ytp')) { M.render(true); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; } else M.go('player');
   };
   const IMGA = (n) => './img/mu/' + n + '.webp';
-  M.ytOut = () => { const c = M.cur(); M.openUrl(c && c.yt ? 'https://www.youtube.com/watch?v=' + c.yt : c && c.pl ? 'https://www.youtube.com/playlist?list=' + c.pl : 'https://www.youtube.com'); };
+  // YouTube ॲपमध्ये तिथूनच पुढे उघडा, आणि टिटवीतलं थांबवा (दोन्ही एकत्र वाजू नयेत)
+  M.ytOut = () => { const c = M.cur(), t = c && c.yt ? Math.floor(M.el().currentTime || 0) : 0; if (window.titviHushMusic) window.titviHushMusic(); M.openUrl(c && c.yt ? 'https://www.youtube.com/watch?v=' + c.yt + (t > 5 ? '&t=' + t + 's' : '') : c && c.pl ? 'https://www.youtube.com/playlist?list=' + c.pl : 'https://www.youtube.com'); };
   const Yp = M.Y; let skips = 0;
   if (Yp) {
     const on = (n, f) => Yp.addEventListener(n, () => { if (M.el() === Yp && M.cur()) f(M.cur()); });
@@ -121,26 +123,75 @@
     on('ytdead', () => { document.querySelectorAll('.ytp').forEach((n) => n.classList.add('dead')); });
     on('ytlive', () => { document.querySelectorAll('.ytp').forEach((n) => n.classList.remove('dead')); });
   }
-  // व्हिडिओची जागा: प्लेअर पानावर वर बसतो; दुसरीकडे गेलात तर छोटी खिडकी (हलवता येते)
-  let pos = null;
+  // ---------- व्हिडिओची जागा ----------
+  // • प्लेअर पान: वर बसतो. • छोटी खिडकी: पट्टी धरून हलवा (जवळच्या कोपऱ्यात बसते), गोल बटण ओढून लहान-मोठी करा.
+  // • पूर्ण स्क्रीन: आडवा. YouTube चा नियम: व्हिडिओ २००×२०० px पेक्षा लहान नको आणि त्याच्यावर काही झाकू नये, म्हणून बटणं पट्टीवर.
+  const WIN = LS('titvi_yt_win', {}), BAR = 32; let xy = null;
+  if (!/^[tb][lr]$/.test(WIN.c || '')) WIN.c = 'bl';
+  const wMax = () => Math.max(200, Math.min(innerWidth - 16, Math.floor((innerHeight - BAR - 24) * 16 / 9))), hOf = (w) => Math.max(200, Math.round(w * 9 / 16)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // खालचा कोपरा: गाण्याची पट्टी, खालची बटणं आणि लिहिण्याची जागा झाकू नये
+  const low = () => { let b = innerHeight; document.querySelectorAll('#miniMusic, #mainView .mu-mini, #mainView .mu-fixbot, .bottom-nav, #mainView .cbar').forEach((n) => { const r = n.getBoundingClientRect(); if (r.height && r.width && r.top > innerHeight * 0.4) b = Math.min(b, r.top); }); return b; };
+  const GRIP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#7c3aed" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.500 4.500H19.500V10.500M10.500 19.500H4.500V13.500M19 5L5 19"/></svg>';
   function place() {
     const b = Yp && Yp.box; if (!b) return;
-    const c = M.cur(), yt = c && c.kind === 'yt' && Yp.f, sl = yt && document.querySelector('#mainView .yt-slot');
-    if (sl) { const r = sl.getBoundingClientRect(); b.className = 'yth dock'; b.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; }
-    else if (yt && !Yp.paused) {
-      if (!b.classList.contains('flt')) { b.className = 'yth flt'; b.querySelector('.yth-b').innerHTML = `<b class="ytp-t">${esc(c.title)}</b><button type="button" onclick="MU.openPlayer()" aria-label="प्लेअर उघडा">${I('b_next', 20)}</button><button type="button" onclick="MU.toggle()" aria-label="थांबवा">${I('b_close', 22)}</button>`; }
-      const p = pos || [8, innerHeight - 234 - 156]; b.style.cssText = `left:${Math.max(4, Math.min(innerWidth - 204, p[0]))}px;top:${Math.max(4, Math.min(innerHeight - 238, p[1]))}px`;
-    } else { b.className = 'yth off'; b.style.cssText = ''; }
+    const c = M.cur(), yt = c && c.kind === 'yt' && Yp.f, sl = yt && document.querySelector('#mainView .yt-slot'), bar = b.querySelector('.yth-b'), mv = b.classList.contains('mv') ? ' mv' : b.classList.contains('sn') ? ' sn' : '';
+    if (!yt) S.yfull = 0;
+    if (S.yfull) {
+      const turn = innerHeight > innerWidth, w = turn ? innerHeight - 48 : innerWidth, h = turn ? innerWidth : innerHeight - 48;
+      if (!b.classList.contains('full')) bar.innerHTML = `<b class="ytp-t">${esc(c.title)}</b><button type="button" class="yth-x" onclick="MU.ytFull(0)" aria-label="पूर्ण स्क्रीन बंद करा">${I('b_close', 24)}</button>`;
+      b.className = 'yth full'; b.style.cssText = ''; b.firstElementChild.style.cssText = turn ? `width:${innerWidth}px` : ''; b.querySelector('.yth-f').style.cssText = turn ? `width:${w}px;height:${h}px;transform:translate(${innerWidth}px,48px) rotate(90deg)` : `width:${w}px;height:${h}px;transform:translate(0,48px)`;
+    } else {
+      b.querySelector('.yth-f').style.cssText = ''; bar.style.cssText = '';
+      if (sl) { const r = sl.getBoundingClientRect(); b.className = 'yth dock'; b.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; }
+      else if (yt && !Yp.paused) {
+        document.body.classList.add('yt-flt'); // खिडकी असताना खालची गाण्याची पट्टी लपते (style.css), म्हणून आधी
+        if (!b.classList.contains('flt')) bar.innerHTML = `<button type="button" class="yth-x" onclick="MU.toggle()" aria-label="थांबवा">${I('b_close', 22)}</button><b class="ytp-t">${esc(c.title)}</b><button type="button" class="yth-x" onclick="MU.next(1)" aria-label="पुढचं गाणं">${I('b_next', 20)}</button><button type="button" class="yth-g" aria-label="व्हिडिओ लहान किंवा मोठा करा">${GRIP}</button>`;
+        const w = clamp(WIN.w || 200, 200, wMax()), h = hOf(w) + BAR, top = WIN.c[0] === 't', left = WIN.c[1] === 'l';
+        const x = xy ? xy[0] : left ? 8 : innerWidth - 8 - w, y = xy ? xy[1] : top ? 8 : Math.max(8, low() - 10 - h);
+        b.className = `yth flt${top ? ' tp' : ''}${left ? '' : ' rt'}${mv}`; b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+        document.body.style.setProperty('--yth', (top ? 0 : h + 16) + 'px');
+      } else { b.className = 'yth off'; b.style.cssText = ''; }
+    }
     document.body.classList.toggle('yt-flt', b.classList.contains('flt'));
   }
   M.ytPlace = place;
+  M.ytFull = (on) => { if (on && !(M.cur() && M.cur().kind === 'yt' && Yp.f)) return; S.yfull = on ? 1 : 0; place(); };
+  M.ytPop = (on) => { S.yf = on ? 1 : 0; if (on && Yp.paused) M.toggle(); M.render(true); place(); };
+  let dragAt = 0; const snap = () => { const b = Yp.box; b.classList.add('sn'); place(); setTimeout(() => b.classList.remove('sn'), 300); put('titvi_yt_win', WIN); };
+  // दाबणं click वरच: बोट उचलताच पान बदललं तर तोच स्पर्श खालच्या गाण्याला लागतो
+  document.addEventListener('click', (e) => {
+    const h = e.target.closest && e.target.closest('.yth.flt .yth-b'); if (!h || e.target.closest('.yth-x')) return; e.preventDefault(); e.stopPropagation();
+    if (Date.now() - dragAt < 350) return;
+    if (e.target.closest('.yth-g')) { WIN.w = (WIN.w || 200) > (200 + wMax()) / 2 ? 200 : wMax(); snap(); return; }
+    S.yf = 0; if (document.querySelector('#mainView .ytp')) M.render(true); else M.openPlayer(); place();
+  }, true);
   document.addEventListener('pointerdown', (e) => {
-    const h = e.target.closest && e.target.closest('.yth.flt .yth-b'); if (!h || e.target.closest('button')) return;
-    const b = h.parentNode, r = b.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; e.preventDefault();
-    const mv = (x) => { pos = [x.clientX - dx, x.clientY - dy]; place(); }, up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+    const h = e.target.closest && e.target.closest('.yth.flt .yth-b'); if (!h || e.isPrimary === false || e.target.closest('.yth-x')) return;
+    const b = Yp.box, grip = !!e.target.closest('.yth-g'), r = b.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, id = e.pointerId, top = WIN.c[0] === 't', left = WIN.c[1] === 'l';
+    let moved = 0, last = [sx, sy, Date.now()], v = [0, 0]; e.preventDefault(); b.classList.remove('sn'); b.classList.add('mv');
+    const mv = (x) => {
+      if (x.pointerId !== id) return; const dx = x.clientX - sx, dy = x.clientY - sy; if (!moved && Math.hypot(dx, dy) < 7) return; moved = 1;
+      const n = Date.now(), dt = Math.max(8, n - last[2]); v = [(x.clientX - last[0]) / dt, (x.clientY - last[1]) / dt]; last = [x.clientX, x.clientY, n];
+      if (grip) { const a = left ? dx : -dx, z = top ? dy : -dy; WIN.w = clamp(Math.round(r.width + (Math.abs(a) > Math.abs(z) ? a : z)), 200, wMax()); }
+      else xy = [clamp(r.left + dx, 4, innerWidth - 4 - r.width), clamp(r.top + dy, 4, innerHeight - 4 - r.height)];
+      place();
+    };
+    const up = (x) => {
+      if (x.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); b.classList.remove('mv');
+      if (!moved) return; // नुसतं दाबलं: खाली click मध्ये
+      dragAt = Date.now();
+      if (!grip) { const old = Date.now() - last[2] > 90, dx = last[0] - sx, cx = r.left + r.width / 2 + dx + (old ? 0 : v[0] * 140), cy = r.top + r.height / 2 + last[1] - sy + (old ? 0 : v[1] * 140); WIN.c = (cy < innerHeight / 2 ? 't' : 'b') + (r.width > innerWidth * 0.8 && Math.abs(dx) < 24 ? (left ? 'l' : 'r') : cx < innerWidth / 2 ? 'l' : 'r'); xy = null; }
+      snap();
+    };
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
   window.addEventListener('resize', place);
+  // लिहायची जागा खिडकीखाली गेली तर खिडकी समोरच्या कोपऱ्यात सरकते
+  document.addEventListener('focusin', (e) => {
+    const b = Yp && Yp.box, t = e.target; if (!b || !b.classList.contains('flt') || !t.matches || !t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable=true]')) return;
+    const r = b.getBoundingClientRect(), q = t.getBoundingClientRect(); if (q.right < r.left || q.left > r.right || q.bottom < r.top || q.top > r.bottom) return;
+    WIN.c = (WIN.c[0] === 't' ? 'b' : 't') + WIN.c[1]; b.classList.add('sn'); place(); setTimeout(() => b.classList.remove('sn'), 300);
+  });
   let pq = 0; const soon = () => { if (!pq) pq = requestAnimationFrame(() => { pq = 0; place(); }); };
   setTimeout(() => { const v = document.getElementById('mainView'); if (v) { new MutationObserver(soon).observe(v, { childList: true }); v.addEventListener('scroll', soon, { passive: true }); } }, 0);
   // प्रगती पट्टी बोटाने सरकवा
@@ -161,13 +212,13 @@
     const el = M.el(), d = el.duration || t.dur || 0, k = d ? el.currentTime / d : 0, Q = M.Q, y = Y[S.yk] || Y.marathi, sl = M.sleep && M.sleep.mode === 'min' ? Math.max(0, Math.round((M.sleep.endAt - Date.now()) / 60000)) : 0;
     const from = S.yall ? 0 : Math.max(0, Math.min(Q.idx, Q.list.length - 25)), l = Q.list.slice(from, S.yall ? 200 : from + 25), src = y[2].map((x, i) => i).filter((i) => i !== S.yi && (isPl(y[2][i][0]) || !l.some((q) => q.yt === y[2][i][0])));
     return `<div class="mu-pg sunset mu-player ytp${Yp.dead ? ' dead' : ''}">
-      <div class="ytp-top"><div class="mu-top"><button class="mu-back" onclick="MU.back()||MU.home()" aria-label="मागे">${I('b_back', 22)}</button><div class="mu-ptitle"><small>${Q.list.length > 1 ? `${MR(Q.idx + 1)} / ${MR(Q.list.length)}` : 'आता वाजत आहे'}</small><b>${esc(t.yt && !Q.list.some((x) => x.yt === t.yt && Q.list.length > 1) ? 'टिटवी म्युझिक' : y[0])}</b></div>${M.dots()}</div><div class="yt-slot"></div></div>
+      <div class="ytp-top"><div class="mu-top"><button class="mu-back" onclick="MU.back()||MU.home()" aria-label="मागे">${I('b_back', 22)}</button><div class="mu-ptitle"><small>${Q.list.length > 1 ? `${MR(Q.idx + 1)} / ${MR(Q.list.length)}` : 'आता वाजत आहे'}</small><b>${esc(t.yt && !Q.list.some((x) => x.yt === t.yt && Q.list.length > 1) ? 'टिटवी म्युझिक' : y[0])}</b></div>${M.dots()}</div>${S.yf ? `<button class="yt-back" onclick="MU.ytPop(0)"><img src="./img/ed/c_pip.svg" alt=""><b>व्हिडिओ छोट्या खिडकीत आहे</b><span>इथे आणा</span></button>` : '<div class="yt-slot"></div>'}</div>
       <div class="mu-ptrow"><div><h1 class="ytp-t">${esc(t.title)}</h1><small class="ytp-a">${esc(t.artist || 'YouTube')}</small></div>${t.yt ? `<button class="mu-round" onclick="MU.like(MU.cur())" aria-label="आवडलं">${I(M.isLiked(t) ? 'b_heart' : 'b_heartoff', 28)}</button><button class="mu-round" onclick="MU.plPick('${jsq(t.id)}')" aria-label="प्लेलिस्टमध्ये जोडा">${I('bmk', 28)}</button>` : ''}</div>
       <div class="mu-prog" onclick="MU.seekPct(event,this)"><i class="fill" data-mu-prog style="width:${(k * 100).toFixed(1)}%"></i><i class="knob" data-mu-knob style="left:${(k * 100).toFixed(1)}%"></i></div>
       <div class="mu-times2"><span data-mu-t>${fmt(el.currentTime)}</span><span data-mu-rem>-${fmt(Math.max(0, d - el.currentTime))}</span></div>
       <div class="mu-ctl"><button class="mu-ib ${D.set.shuffle ? 'act' : ''}" onclick="MU.toggleShuffle()" aria-label="मिसळून वाजवा">${I('b_shuffle', 32)}</button><button class="mu-ib" onclick="MU.next(-1)" aria-label="मागचं गाणं">${I('b_prev', 32)}</button><button class="mu-ib big" data-mu-pp="c" data-s="76" onclick="MU.toggle()" aria-label="${el.paused ? 'वाजवा' : 'थांबवा'}">${I(el.paused ? 'b_play' : 'b_pause', 76)}</button><button class="mu-ib" onclick="MU.next(1)" aria-label="पुढचं गाणं">${I('b_next', 32)}</button><button class="mu-ib ${D.set.repeat !== 'off' ? 'act' : ''}" onclick="MU.cycleRepeat()" aria-label="पुन्हा वाजवा: ${REP[D.set.repeat]}">${I('b_repeat', 32)}${D.set.repeat === 'one' ? '<em>१</em>' : ''}</button></div>
       <div class="mu-hint ytp-dead">व्हिडिओवर दाबून गाणं सुरू किंवा बंद करा.</div>
-      <div class="mu-pills"><button class="${M.sleep ? 'act' : ''}" onclick="MU.go('sleep')">${I('m_sleep', 26)}${M.sleep ? (sl ? MR(sl) + ' मि.' : 'चालू') : 'टायमर'}</button>${t.yt ? `<button onclick="MU.shareTo('${jsq(t.id)}',0)">${I('b_share', 26)}पाठवा</button>` : ''}<button onclick="MU.go('queue')">${I('m_queue', 26)}रांग</button><button onclick="MU.go('eq')">${I('b_clock', 26)}वेग ${MR(String(D.set.speed || 1))}x</button></div>
+      <div class="mu-pills">${S.yf ? '' : '<button onclick="MU.ytPop(1)"><img src="./img/ed/c_pip.svg" alt="">छोटी खिडकी</button>'}<button onclick="MU.ytFull(1)"><img src="./img/ed/c_full.svg" alt="">पूर्ण स्क्रीन</button><button class="${M.sleep ? 'act' : ''}" onclick="MU.go('sleep')">${I('m_sleep', 26)}${M.sleep ? (sl ? MR(sl) + ' मि.' : 'चालू') : 'टायमर'}</button>${t.yt ? `<button onclick="MU.shareTo('${jsq(t.id)}',0)">${I('b_share', 26)}पाठवा</button>` : ''}<button onclick="MU.go('eq')">${I('b_clock', 26)}वेग ${MR(String(D.set.speed || 1))}x</button></div>
       ${Q.list.length > 1 ? M.sec('m_queue', 'गाण्यांची यादी') + `<div class="yt-l">${l.map((x, i) => qrow(x, from + i)).join('')}</div>${Q.list.length > l.length ? `<div class="yt-b"><button class="mu-btn ghost" onclick="MU.ytAll()">सगळी ${MR(Q.list.length)} गाणी दाखवा</button></div>` : ''}` : t.pl ? M.loading() : ''}
       ${src.length ? M.sec('m_playlist', 'आणखी याद्या') + `<div class="yt-h">${src.map((i) => card(S.yk, i) + `<b>${esc(y[2][i][1])}</b><small>${esc(y[2][i][2])}</small></button>`).join('')}</div>` : ''}
       <div class="mu-hint">गाणी YouTube वरून वाजतात, म्हणून टिटवी उघडं असतानाच वाजतात.</div></div>`;

@@ -11,6 +11,7 @@
     if (window.ldHandleBack && window.ldHandleBack()) return true; // लुडो (नंतर)
     if (window.rlHandleBack && window.rlHandleBack()) return true; // रील्स
     if (window.tcHandleBack && window.tcHandleBack()) return true; // कॉल्स
+    if (window.MU && window.MU.S && window.MU.S.yfull) { window.MU.ytFull(0); return true; } // पूर्ण स्क्रीन व्हिडिओ
     if (window.chatArchBack && window.chatArchBack()) return true; // आर्काइव केलेले चॅट
     const rm = q('.media-full') || q('.lyrics-view');
     if (rm) { rm.remove(); return true; }
