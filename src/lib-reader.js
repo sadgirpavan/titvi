@@ -20,11 +20,7 @@
   const words = (t) => (String(t || '').match(/[\u0900-\u097F]+|[A-Za-z]+/g) || []);
 
   // ---------- AI ----------
-  async function ai(prompt) {
-    const ep = (localStorage.getItem('titvi_ai_endpoint_key_v1') || '').trim();
-    if (!ep || !/^https:\/\//i.test(ep) || !navigator.onLine) return null;
-    try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) }); if (!r.ok) return null; const j = await r.json(); return j.reply || j.text || null; } catch (e) { return null; }
-  }
+  const ai = (prompt) => (window.titviAsk ? window.titviAsk(prompt) : Promise.resolve(null));
   function summarize(text, n) {
     const ss = sentences(text).filter((s) => s.length > 18); n = n || 3; if (ss.length <= n) return ss;
     const f = {}; words(text).forEach((w) => { const k = w.toLowerCase(); if (k.length > 2 && !STOP.has(k)) f[k] = (f[k] || 0) + 1; });
@@ -205,8 +201,8 @@
       TL.sheet('AI सारांश', tabs + `<div class="lb-aibox"><div class="h">${I('ai', 24)}<b>निवडलेल्या मजकुराचा सारांश</b></div><div id="lbAiOut"><div class="lb-load">सारांश बनत आहे…</div></div></div>`);
       const r = await ai('खालील मजकुराचा ३ मुद्द्यांत सोप्या मराठीत सारांश द्या:\n\n' + text);
       const box = document.getElementById('lbAiOut'); if (!box) return;
-      if (r) box.innerHTML = `<div class="lb-aitext">${esc(r).replace(/\n/g, '<br>')}</div><span class="lb-tagc">AI (तुमचा सर्व्हर)</span>`;
-      else { const pts = summarize(text, 3); box.innerHTML = `<ol class="lb-ol">${pts.map((p) => `<li>${esc(p)}</li>`).join('')}</ol><span class="lb-tagc">ऑफलाइन सारांश — महत्त्वाची वाक्यं निवडली. AI साठी सेटिंग्जमध्ये AI सर्व्हर जोडा.</span>`; }
+      if (r) box.innerHTML = `<div class="lb-aitext">${esc(r).replace(/\n/g, '<br>')}</div><span class="lb-tagc">टिटवी AI</span>`;
+      else { const pts = summarize(text, 3); box.innerHTML = `<ol class="lb-ol">${pts.map((p) => `<li>${esc(p)}</li>`).join('')}</ol><span class="lb-tagc">ऑफलाइन सारांश: महत्त्वाची वाक्यं निवडली.</span>`; }
       return;
     }
     const page = R ? await pageText(R.page) : text; const qs = makeQuiz((text.length > 200 ? text : page) || text, 10);

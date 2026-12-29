@@ -1,34 +1,4 @@
-const AI_STORAGE_KEY = 'titvi_ai_messages_v1';
-const AI_KEY_STORAGE = 'titvi_ai_endpoint_key_v1';
-
-const DEFAULT_AI_MESSAGES = [
-  {
-    from: 'ai',
-    text: 'नमस्कार! मी टिटवी AI आहे. अभ्यास, मराठी व्याकरण, ॲप फीचर्स किंवा सामान्य प्रश्नांवर मदत करू शकतो.',
-    time: 'आत्ता'
-  }
-];
-
-// escapeHtml(), formatNow() and nameInitials() come from utils.js.
-
-function loadAiMessages() {
-  try {
-    const raw = localStorage.getItem(AI_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : DEFAULT_AI_MESSAGES;
-    return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_AI_MESSAGES;
-  } catch {
-    return DEFAULT_AI_MESSAGES;
-  }
-}
-
-function saveAiMessages(list) {
-  localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(list.slice(-40)));
-}
-
-let aiMessages = loadAiMessages();
-// Changed: remember the mode after a reload if an endpoint is already saved.
-let aiProvider = (localStorage.getItem(AI_KEY_STORAGE) || '').trim() ? 'Custom Endpoint' : 'Basic (Offline)';
-
+// साधी ऑफलाइन उत्तरं (नेट नसताना)
 function buildOfflineReply(promptText) {
   const q = promptText.toLowerCase().trim();
   const has = (...w) => w.some((x) => q.includes(x));
@@ -41,10 +11,10 @@ function buildOfflineReply(promptText) {
   }
   if (has('हाय', 'हॅलो', 'नमस्कार', 'hi', 'hello', 'hey', 'राम राम', 'जय महाराष्ट्र')) {
     const h = new Date().getHours();
-    return `${h < 12 ? 'सुप्रभात' : h < 17 ? 'नमस्कार' : 'शुभ संध्याकाळ'}! 🐦 मी टिटवी AI. काय मदत करू? उदा. "वेळ किती", "25*4", "PIN कसा बदलू", "गाणी कुठे"`;
+    return `${h < 12 ? 'सुप्रभात' : h < 17 ? 'नमस्कार' : 'शुभ संध्याकाळ'}! मी टिटवी AI. काय मदत करू? उदा. "वेळ किती", "25*4", "PIN कसा बदलू", "गाणी कुठे"`;
   }
   if (has('कसा आहेस', 'कशी आहेस', 'how are you')) return 'मी मस्त आहे! 😊 तुम्ही कसे आहात? काही मदत हवी असेल तर विचारा.';
-  if (has('तुझं नाव', 'तुझे नाव', 'कोण आहेस', 'your name', 'who are you')) return 'मी टिटवी AI 🐦 — टिटवी ॲपमधला तुमचा मदतनीस.';
+  if (has('तुझं नाव', 'तुझे नाव', 'कोण आहेस', 'your name', 'who are you')) return 'मी टिटवी AI, टिटवी ॲपमधला तुमचा मदतनीस.';
   if (has('धन्यवाद', 'thank', 'थँक')) return 'आपलं स्वागत आहे! 🙏';
   if (has('वेळ', 'time', 'किती वाजले')) return `आत्ता ${new Date().toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit' })} वाजले आहेत.`;
   if (has('तारीख', 'date', 'आज कोणता', 'वार')) return `आज ${new Date().toLocaleDateString('mr-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`;
@@ -58,190 +28,155 @@ function buildOfflineReply(promptText) {
   if (has('शेड्यूल', 'schedule', 'टाइम')) return 'चॅट उघडा → ⋮ → "शेड्यूल मेसेज" → मेसेज व वेळ टाका.';
   if (has('व्याकरण', 'grammar')) return 'मराठी व्याकरण: नाम, सर्वनाम, विशेषण, क्रियापद, क्रियाविशेषण, शब्दयोगी अव्यय, उभयान्वयी अव्यय, केवलप्रयोगी अव्यय — असे ८ शब्दांच्या जाती आहेत. कोणत्याबद्दल सविस्तर हवं?';
   if (has('अभ्यास', 'study', 'परीक्षा', 'exam')) return 'अभ्यासाची सोपी पद्धत: रोज ठरलेली वेळ, २५ मिनिटं अभ्यास + ५ मिनिटं विश्रांती, आणि रोज १ सराव संच. 📚 Library मध्ये तुमच्या नोट्स ठेवा.';
-  return `"${promptText}" — हा प्रश्न ऑफलाइन मोडमध्ये मला नीट समजला नाही. 🙏 पूर्ण AI (Gemini) सर्व्हर जोडल्यावर कोणत्याही प्रश्नाचं उत्तर देईन. आत्ता मी वेळ, तारीख, गणित आणि टिटवी ॲपबद्दल मदत करू शकतो.`;
+  return `"${promptText}" — हा प्रश्न ऑफलाइन मोडमध्ये मला नीट समजला नाही. 🙏 नेट आणि लॉगिन असेल तर कोणत्याही प्रश्नाचं उत्तर मिळेल. आत्ता मी वेळ, तारीख, गणित आणि टिटवी ॲपबद्दल मदत करू शकतो.`;
 }
 
-window.configureAiEndpoint = function configureAiEndpoint() {
-  const current = localStorage.getItem(AI_KEY_STORAGE) || '';
-  const next = (prompt('ऐच्छिक AI Endpoint URL (उदा. https://...) टाका, किंवा रिकामे ठेवून ऑफलाइन मोड वापरा:', current) || '').trim();
-  if (next && !isSafeUrl(next)) {
-    alert('फक्त https:// ने सुरू होणारा URL चालेल.');
-    return;
+// टिटवी AI: Gemini, Claude आणि GPT-6 Luna (OpenAI) एकाच पानात. OpenAI च्या नियमानुसार "ChatGPT" हे नाव वापरायचं नाही.
+// • तिन्हींच्या किल्ल्या ॲपमध्ये नाहीत; त्या आपल्या Cloudflare सर्व्हरवर (worker/) असतात. ॲप फक्त लॉगिनची खूण पाठवतं.
+// • गप्पा फक्त फोनमध्ये साठतात. सर्व्हर जोडलेला नसेल किंवा नेट नसेल तर साधी ऑफलाइन उत्तरं.
+(function () {
+  const HOST = ''; // सर्व्हरचा पत्ता (गुप्त नाही): https://titvi-ai.….workers.dev
+  const host = () => window.TITVI_AI_HOST || HOST, KEY = 'titvi_ai_v2';
+  const AI = { gemini: { n: 'Gemini', by: 'Google', pic: 'ai_gemini' }, claude: { n: 'Claude', by: 'Anthropic', pic: 'ai_claude' }, gpt: { n: 'GPT-6 Luna', by: 'OpenAI', pic: 'ai_gpt' } }, IDS = Object.keys(AI);
+  const esc = window.escapeHtml, toast = (m) => (window.titviToast ? window.titviToast(m) : alert(m)), I = (n, s) => `<img src="./img/${n}" width="${s}" height="${s}" alt="">`, MR = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d]);
+  const set = () => { try { return window.titviSettings() || {}; } catch (e) { return {}; } }, TC = () => window.TitviCloud;
+  let D = (() => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } })();
+  D.list = Array.isArray(D.list) ? D.list : []; D.ai = AI[D.ai] ? D.ai : 'gemini';
+  const save = () => { D.list = D.list.slice(0, 20); D.list.forEach((c) => { c.ms = c.ms.slice(-60); }); try { localStorage.setItem(KEY, JSON.stringify({ ...D, list: D.list.map((c) => ({ ...c, ms: c.ms.filter((m) => !m.wait) })) })); } catch (e) {} };
+  const cur = () => D.list.find((c) => c.id === D.cur) || null;
+  const fresh = () => { const c = { id: 'a' + Date.now().toString(36), t: '', at: Date.now(), ms: [] }; D.list.unshift(c); D.cur = c.id; return c; };
+  let left = {}, leftAt = 0, busy = null; // busy: {stop, m}
+  const on = () => !!host() && set().aiOn !== false && navigator.onLine !== false;
+  const has = (k) => left[k] !== -1, live = () => on() && TC() && TC().logged();
+
+  // ---------- सर्व्हर ----------
+  const token = async () => { const x = TC() && TC().logged() && (await TC().token()); if (!x) throw { code: 'login' }; return x; };
+  async function look() {
+    if (!live()) return; try { const r = await fetch(host() + '/me', { headers: { Authorization: 'Bearer ' + (await token()) } }); if (!r.ok) return; left = (await r.json()).left || {}; leftAt = Date.now(); if (!has(D.ai)) { const k = IDS.find(has); if (k) { D.ai = k; save(); } } top(); } catch (e) {}
   }
-  localStorage.setItem(AI_KEY_STORAGE, next);
-  aiProvider = next ? 'Custom Endpoint' : 'Basic (Offline)';
-  window.renderAiModule();
-};
-
-window.clearAiHistory = function clearAiHistory() {
-  aiMessages = [...DEFAULT_AI_MESSAGES];
-  saveAiMessages(aiMessages);
-  window.renderAiModule();
-};
-
-window.sendAiMessage = async function sendAiMessage(event) {
-  event.preventDefault();
-  const input = document.getElementById('aiPromptInput');
-  const text = (input?.value || '').trim();
-  if (!text) return;
-
-  aiMessages.push({ from: 'me', text, time: formatNow() });
-  input.value = '';
-  saveAiMessages(aiMessages);
-  window.renderAiModule();
-
-  const endpoint = (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
-  let reply = buildOfflineReply(text);
-
-  if (endpoint && isSafeUrl(endpoint) && navigator.onLine) {
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: text })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        reply = data.reply || data.text || reply;
-        aiProvider = 'Custom Endpoint';
-      }
-    } catch {
-      aiProvider = 'Basic (Fallback)';
+  // {ai, ms:[{me,t}], file, task} → उत्तर; on(t) = आतापर्यंतचा मजकूर
+  async function ask(o, on2, signal) {
+    let r; try { r = await fetch(host() + '/ask', { method: 'POST', headers: { Authorization: 'Bearer ' + (await token()), 'content-type': 'application/json' }, body: JSON.stringify(o), signal }); } catch (e) { throw e && (e.code === 'login' || e.name === 'AbortError') ? e : { code: 'net' }; }
+    if (!(r.headers.get('content-type') || '').includes('event-stream')) { const j = await r.json().catch(() => ({})); throw { code: j.err || 'busy' }; }
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', out = '', end = null;
+    for (;;) {
+      let x; try { x = await rd.read(); } catch (e) { if (e.name === 'AbortError') throw { name: 'AbortError', t: out }; if (out) return { t: out, cut: 1 }; throw { code: 'net' }; }
+      if (x.done) break; buf += dec.decode(x.value, { stream: true }); let k;
+      while ((k = buf.indexOf('\n\n')) >= 0) { const l = buf.slice(0, k); buf = buf.slice(k + 2); if (!l.startsWith('data: ')) continue; let j; try { j = JSON.parse(l.slice(6)); } catch (e) { continue; } if (j.t) { out += j.t; on2 && on2(out); } else end = j; }
     }
+    if (end && end.err && !out) throw { code: end.err }; if (!out) throw { code: 'busy' }; if (end && end.left != null) left[o.ai] = end.left; return { t: out, cut: !end || end.cut };
   }
+  // बाकीच्या पानांसाठी (पोस्ट, भाषांतर, लायब्ररी…): फक्त मजकूर किंवा null
+  window.titviAsk = async (prompt, chat) => {
+    if (!live() || !D.ok) return null; const one = async (ai) => String((await ask({ ai, task: chat ? 0 : 1, ms: [{ me: 1, t: String(prompt).slice(0, 12000) }] })).t).trim() || null;
+    if (!leftAt) await look(); const l = [D.ai, ...IDS.filter((k) => k !== D.ai)].filter((k) => left[k] == null || left[k] > 0);
+    for (const k of l) { try { return await one(k); } catch (e) { if (['login', 'net', 'blocked', 'big'].includes(e.code)) return null; } } return null;
+  };
+  window.titviAiReady = () => !!(live() && D.ok);
 
-  aiMessages.push({ from: 'ai', text: String(reply), time: formatNow() });
-  saveAiMessages(aiMessages);
-  window.renderAiModule();
-};
-
-window.renderAiModule = function renderAiModule() {
-  const container = document.getElementById('mainView');
-  if (!container) return;
-
-  const endpointSet = Boolean((localStorage.getItem(AI_KEY_STORAGE) || '').trim());
-  const bubbles = aiMessages.map((m) => {
-    const isMe = m.from === 'me';
-    return `
-      <div style="display:flex;justify-content:${isMe ? 'flex-end' : 'flex-start'};margin-bottom:8px;">
-        <div style="max-width:82%;padding:9px 12px;border-radius:14px;background:${isMe ? 'rgba(192,132,252,0.22)' : 'rgba(19,27,46,0.92)'};border:1px solid rgba(255,255,255,0.12);font-size:13px;line-height:1.45;">
-          ${m.type && window.titviMsgMedia ? `<div class="ai-media">${window.titviMsgMedia(m)}</div>` : ''}
-          ${m.text ? `<div class="sel-ok" style="white-space:pre-wrap;word-break:break-word;"${isMe ? ' data-notr' : ''}>${escapeHtml(m.text)}</div>` : ''}
-          <div style="font-size:10px;color:#94a3b8;text-align:right;margin-top:3px;">${isMe ? 'तुम्ही' : 'Titvi AI'} • ${escapeHtml(m.time)}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  container.innerHTML = `
-    <div class="shell-card ai-head">
-      <button class="back-btn" onclick="openTab('chats')" aria-label="मागे"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
-      <div class="ai-head-ava">✨</div>
-      <div style="flex:1;min-width:0;">
-        <div style="font-weight:800;font-size:16px;">टिटवी AI</div>
-        <div style="font-size:11px;color:#7c3aed;">${endpointSet ? 'ऑनलाइन' : 'ऑफलाइन मोड'}</div>
-      </div>
-      <div class="thread-menu-wrap">
-        <button type="button" class="thread-more-btn" onclick="window.toggleThreadMenu(event)" aria-label="अधिक"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
-        <div class="thread-menu" id="threadMenu">
-          <button type="button" class="thread-menu-item" onclick="window.configureAiEndpoint()">⚙️ AI सर्व्हर सेट करा</button>
-          <button type="button" class="thread-menu-item" onclick="window.clearAiHistory()">🗑 इतिहास साफ करा</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="aiBubbles" style="padding-bottom:8px;">${bubbles}</div>
-
-    <form class="cbar" onsubmit="window.sendAiMessage(event)">${window.titviBar({ id: 'aiPromptInput', ph: 'AI ला प्रश्न विचारा...', tools: [["window.openAttachSheet('ai')", 'c_star', 'फोटो किंवा फाइल पाठवा', 1]], send: 'विचारा' })}</form>
-  `;
-
-  const box = document.getElementById('aiBubbles');
-  if (box) box.scrollTop = box.scrollHeight;
-};
-
-
-// ---------- AI ला फोटो / फाइल ----------
-async function aiGetBlob(id) {
-  const u = window.TitviMedia ? await window.TitviMedia.url(id) : '';
-  if (!u) return null;
-  try { return await (await fetch(u)).blob(); } catch { return null; }
-}
-function aiColorName(r, g, b) {
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
-  if (max - min < 24) return l > 200 ? 'पांढरा' : l < 55 ? 'काळा' : 'राखाडी';
-  let h; const d = max - min;
-  if (max === r) h = ((g - b) / d) % 6; else if (max === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
-  h = (h * 60 + 360) % 360;
-  if (h < 15 || h >= 345) return 'लाल'; if (h < 40) return 'केशरी'; if (h < 65) return 'पिवळा';
-  if (h < 160) return 'हिरवा'; if (h < 200) return 'आकाशी'; if (h < 255) return 'निळा'; if (h < 290) return 'जांभळा'; return 'गुलाबी';
-}
-async function aiLookAtImage(blob) {
-  return new Promise((res) => {
-    const img = new Image(); const u = URL.createObjectURL(blob);
-    img.onload = () => {
-      const c = document.createElement('canvas'); const k = 48 / Math.max(img.width, img.height);
-      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
-      const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
-      const d = x.getImageData(0, 0, c.width, c.height).data; const counts = {}; let lum = 0, n = 0;
-      for (let i = 0; i < d.length; i += 4) { const nm = aiColorName(d[i], d[i + 1], d[i + 2]); counts[nm] = (counts[nm] || 0) + 1; lum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
-      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 2).map((e) => e[0]);
-      URL.revokeObjectURL(u);
-      res({ w: img.width, h: img.height, colors: top, light: lum / n });
-    };
-    img.onerror = () => { URL.revokeObjectURL(u); res(null); };
-    img.src = u;
-  });
-}
-function aiSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
-async function aiOfflineFileReply(m, blob, question) {
-  const tail = '\n\nफोटो/फाइलमधला मजकूर नीट समजून उत्तर देण्यासाठी लाइव्ह AI लागेल (⋮ → AI सर्व्हर सेट करा).';
-  if (m.type === 'image') {
-    const info = blob ? await aiLookAtImage(blob) : null;
-    if (!info) return '📷 फोटो मिळाला.' + tail;
-    const shape = info.w > info.h * 1.15 ? 'आडवा' : info.h > info.w * 1.15 ? 'उभा' : 'चौकोनी';
-    const light = info.light > 170 ? 'खूप उजळ' : info.light > 95 ? 'उजेड चांगला' : 'थोडा अंधारात';
-    return `📷 फोटो मिळाला!\n• आकार: ${info.w}×${info.h} (${shape})\n• मुख्य रंग: ${info.colors.join(', ')}\n• प्रकाश: ${light}` + (info.light < 95 ? '\nटीप: उजेडात पुन्हा फोटो काढला तर जास्त स्पष्ट येईल.' : '') + (question ? `\n\nतुमचा प्रश्न: "${question}"` : '') + tail;
+  // ---------- मजकूर दाखवणं: **ठळक**, याद्या, कोड (आधी esc, म्हणून सुरक्षित) ----------
+  function md(t) {
+    if ((String(t).match(/\*\*/g) || []).length % 2) t = String(t).replace(/\*\*(?=(?:(?!\*\*)[\s\S])*$)/, ''); // अर्धवट ** दिसू नये
+    const o = []; let ul = 0; const inl = (s) => s.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?]|$)/g, '$1<i>$2</i>');
+    esc(String(t)).split(/```[\w-]*\n?/).forEach((p, i) => {
+      if (i % 2) { o.push(`<pre>${p.replace(/\n$/, '')}</pre>`); return; }
+      p.split('\n').forEach((l) => {
+        const b = /^\s*(?:[-*•]|(\d+)[.)])\s+(.*)$/.exec(l), h = /^#{1,4}\s+(.*)$/.exec(l);
+        if (b) { if (!ul) { o.push('<ul>'); ul = 1; } o.push(`<li${b[1] ? ` class="n" data-n="${b[1]}"` : ''}>${inl(b[2])}</li>`); return; }
+        if (ul) { o.push('</ul>'); ul = 0; } if (h) o.push(`<p><b>${inl(h[1])}</b></p>`); else if (l.trim()) o.push(`<p>${inl(l)}</p>`);
+      });
+      if (ul) { o.push('</ul>'); ul = 0; }
+    });
+    return o.join('');
   }
-  const name = m.name || 'फाइल'; const ext = (name.split('.').pop() || '').toLowerCase();
-  let out = `📄 "${name}" मिळाली (${aiSize(m.size || 0)}).`;
-  if (blob && /^(txt|md|csv|json|html?|xml|js|css|py|log)$/.test(ext) && blob.size < 400000) {
-    const t = await blob.text(); const lines = t.split(/\r?\n/).filter((l) => l.trim());
-    const words = t.split(/\s+/).filter(Boolean).length;
-    out += `\n• ओळी: ${lines.length}, शब्द: ${words}`;
-    if (ext === 'csv' && lines.length) out += `\n• स्तंभ: ${lines[0].split(',').length} (${lines[0].slice(0, 80)})`;
-    out += `\n• सुरुवात:\n${lines.slice(0, 3).map((l) => '  ' + l.slice(0, 90)).join('\n')}`;
-    return out;
+  const plain = (t) => String(t).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/```[\w-]*\n?/g, '').replace(/`([^`]+)`/g, '$1').replace(/^#{1,4}\s+/gm, '').replace(/^(\s*)[-*]\s+/gm, '$1• ');
+  const ERR = {
+    login: () => 'AI साठी आधी टिटवीत लॉगिन करा.', limit: (n) => `${n}: आजचे तुमचे प्रश्न संपले. दुसरा AI निवडा किंवा उद्या विचारा.`, cap: (n) => `${n}: आज सगळ्यांसाठी संपला. दुसरा AI निवडा किंवा उद्या विचारा.`,
+    busy: (n) => `${n}: आत्ता गर्दी आहे. थोड्या वेळाने किंवा दुसऱ्या AI ला विचारा.`, off: (n) => `${n}: सध्या बंद आहे. दुसरा AI निवडा.`, blocked: (n) => `${n}: या प्रश्नाचं उत्तर मिळालं नाही. वेगळ्या शब्दांत विचारून बघा.`,
+    big: () => 'फोटो किंवा फाइल खूप मोठी आहे. २ MB पेक्षा लहान निवडा.', file: () => 'ही फाइल AI ला वाचता येत नाही. फोटो, PDF किंवा मजकुराची फाइल निवडा.', net: () => 'नेट नीट चालत नाही. पुन्हा विचारा.',
+  };
+  const errText = (m) => (ERR[m.err] || (['nokey', 'key', 'credit', 'bad', 'path'].includes(m.err) ? ERR.off : ERR.busy))((AI[m.ai] || AI.gemini).n);
+
+  // ---------- पान ----------
+  const SUG = [['ed/c_photo.svg', 'फोटोत काय आहे?', 'pic'], ['nw/n_letter.webp', 'पत्र किंवा अर्ज', 'मला एक पत्र लिहून द्या. विषय: '], ['mu/b_globe.webp', 'भाषांतर करा', 'हे इंग्रजीत भाषांतर करा: '], ['nw/m_tractor.webp', 'शेतीचा प्रश्न', 'शेतीबद्दल विचारायचं आहे: '], ['nw/l_ebook.webp', 'अभ्यास समजावा', 'सोप्या शब्दांत समजावून सांगा: '], ['nw/m_diya.webp', 'गोष्ट सांगा', '!एक छोटी, मजेदार मराठी गोष्ट सांगा.']];
+  const sub = () => { const n = left[D.ai]; return !on() ? 'ऑफलाइन मोड' : !live() ? 'लॉगिन केल्यावर चालू' : n >= 0 ? `आज बाकी प्रश्न: ${MR(n)}` : AI[D.ai].by; };
+  const pills = () => `<div class="ai-pick" role="tablist">${IDS.map((k) => `<button type="button" role="tab" aria-selected="${k === D.ai}" class="${k === D.ai ? 'on' : ''}${has(k) ? '' : ' no'}" onclick="TitviAI.pick('${k}')">${I(`ed/${AI[k].pic}.svg`, 30)}<span><b data-notr>${AI[k].n}</b><small${has(k) ? ' data-notr' : ''}>${has(k) ? AI[k].by : 'लवकरच'}</small></span></button>`).join('')}</div>`;
+  const acts = (m, i) => (m.wait ? '' : m.err ? `<div class="ai-acts"><button onclick="TitviAI.again(${i})">${I('mu/b_repeat.webp', 20)}पुन्हा विचारा</button>${m.err === 'login' ? `<button onclick="TitviCloud.login(true)">${I('mu/lock.webp', 20)}लॉगिन</button>` : IDS.filter((k) => k !== m.ai && has(k)).map((k) => `<button onclick="TitviAI.again(${i},'${k}')">${I(`ed/${AI[k].pic}.svg`, 20)}<span data-notr>${AI[k].n}</span></button>`).join('')}</div>`
+    : `<div class="ai-acts r"><button onclick="TitviAI.copy(${i})" aria-label="कॉपी करा">${I('ed/ai_copy.svg', 21)}</button><button onclick="TitviAI.send(${i})" aria-label="मित्राला पाठवा">${I('rl/rl_share.webp', 21)}</button>${m.ai ? `<button onclick="TitviAI.other(${i})" aria-label="दुसऱ्या AI ला विचारा">${I('mu/b_repeat.webp', 21)}</button><button onclick="TitviAI.report(${i})" aria-label="चुकीचं उत्तर कळवा">${I('rl/rl_flag.webp', 21)}</button>` : ''}</div>`);
+  const body = (m) => (m.err ? `<p>${errText(m)}</p>` : m.t ? `<div class="sel-ok ai-md"${m.ai ? ' data-notr' : ''}>${md(m.t)}${m.wait ? '<i class="ai-cur"></i>' : ''}</div>${m.cut ? '<small class="ai-cut">उत्तर इथे थांबलं. "पुढे सांगा" असं लिहा.</small>' : ''}` : '<span class="ai-dots" aria-label="विचार करत आहे"><i></i><i></i><i></i></span>');
+  const row = (m, i) => (m.me ? `<div class="ai-r me"><div class="ai-b">${m.type && window.titviMsgMedia ? `<div class="ai-media">${window.titviMsgMedia(m)}</div>` : ''}${m.t ? `<div class="sel-ok" data-notr>${esc(m.t)}</div>` : ''}</div></div>`
+    : `<div class="ai-r"><span class="ai-face">${I(`ed/${(AI[m.ai] || { pic: 'ai' }).pic}.svg`, 30)}</span><div><div class="ai-b${m.err ? ' er' : ''}"><small class="ai-by"${m.ai ? ' data-notr' : ''}>${m.ai ? AI[m.ai].n : 'साधं उत्तर (ऑफलाइन)'}</small>${body(m)}</div>${acts(m, i)}</div></div>`);
+  const hello = () => `<div class="ai-hi">${I(`ed/${AI[D.ai].pic}.svg`, 92)}<h2>काय मदत करू?</h2><p>${set().aiOn === false ? 'AI बंद आहे. सेटिंग्ज → टिटवी AI मधून चालू करा.' : !host() ? 'आत्ता साधी उत्तरं मिळतील. पूर्ण AI लवकरच येत आहे.' : !on() ? 'आत्ता साधी उत्तरं मिळतील. नेट चालू असल्यावर पूर्ण AI चालेल.' : live() ? 'लिहून विचारा किंवा फोटो पाठवा. मराठी, हिंदी, इंग्रजी सगळं चालेल.' : 'लॉगिन करा आणि तिन्ही AI वापरा.'}</p>${on() && !live() ? '<button class="ai-login" onclick="TitviCloud.login(true)">लॉगिन करा</button>' : `<div class="ai-sug">${SUG.map((s, i) => `<button onclick="TitviAI.sug(${i})">${I(s[0], 30)}<span>${s[1]}</span></button>`).join('')}</div>`}</div>`;
+  const msgs = () => { const c = cur(); return c && c.ms.length ? c.ms.map(row).join('') : hello(); };
+  const head = () => `<button class="back-btn" onclick="openTab('chats')" aria-label="मागे"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><div class="ai-tt"><b>टिटवी AI</b><small>${sub()}</small></div><button class="ai-rb" onclick="TitviAI.hist()" aria-label="जुन्या गप्पा">${I('ed/ai_hist.svg', 30)}</button><button class="ai-rb" onclick="TitviAI.fresh()" aria-label="नवीन गप्पा">${I('ed/ai_new.svg', 30)}</button>`;
+  const el = (s) => document.querySelector('#mainView ' + s), here = () => !!el('#aiPromptInput');
+  const top = () => { if (!here()) return; const h = el('.ai-head'), p = el('.ai-pick'); if (h) h.innerHTML = head(); if (p) p.outerHTML = pills(); if (!cur() || !cur().ms.length) el('#aiBubbles').innerHTML = msgs(); };
+  const end = (force) => { const b = el('#aiBubbles'); if (b && b.querySelector('.ai-hi')) { b.scrollTop = 0; return; } if (b && (force || b.scrollHeight - b.scrollTop - b.clientHeight < 140)) b.scrollTop = b.scrollHeight; };
+  const draw = () => { if (!here()) return; el('#aiBubbles').innerHTML = msgs(); end(true); btn(); };
+  const btn = () => { const b = el('.cb-send'); if (!b) return; b.classList.toggle('stop', !!busy); b.setAttribute('aria-label', busy ? 'थांबवा' : 'विचारा'); b.innerHTML = `<img src="./img/ed/${busy ? 'ai_stop' : 'c_send'}.svg" alt="">`; };
+  window.renderAiModule = () => {
+    const v = document.getElementById('mainView'); if (!v) return; const old = (el('#aiPromptInput') || {}).value || '';
+    v.innerHTML = `<div class="shell-card ai-head">${head()}</div>${host() ? pills() : ''}<div id="aiBubbles">${msgs()}</div><form class="cbar" onsubmit="window.sendAiMessage(event)">${window.titviBar({ id: 'aiPromptInput', ph: window.titviTr ? window.titviTr('AI ला प्रश्न विचारा...') : 'AI ला प्रश्न विचारा...', tools: [["window.openAttachSheet('ai')", 'c_star', 'फोटो किंवा फाइल पाठवा', 1]], right: window.SpeechRecognition || window.webkitSpeechRecognition ? [['TitviAI.mic()', 'c_mic', 'बोलून विचारा', 2]] : [], send: 'विचारा' })}</form>`;
+    const t = el('#aiPromptInput'); if (old && t) { t.value = old; window.titviBarFit(t); } end(true); btn(); if (Date.now() - leftAt > 60000) look();
+  };
+
+  // ---------- विचारणं ----------
+  async function pack(m) { // फोटो/PDF/मजकूर फाइल → सर्व्हरला पाठवण्यासारखं
+    const u = m.mediaId && window.TitviMedia ? await window.TitviMedia.url(m.mediaId) : '', b = u ? await fetch(u).then((r) => r.blob()).catch(() => null) : null; if (!b) return null;
+    const mime = b.type || m.mime || '', name = m.name || '';
+    if (/^text\/|json|csv/.test(mime) || /\.(txt|md|csv|json)$/i.test(name)) return { text: (await b.text()).slice(0, 9000), name };
+    let f = b; if (/^image\//.test(mime)) { f = await small(b); if (!f) throw { code: 'file' }; } else if (mime !== 'application/pdf') throw { code: 'file' };
+    if (f.size > 2.1e6) throw { code: 'big' }; const data = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => ok(''); r.readAsDataURL(f); }); return { file: { mime: /^image\//.test(mime) ? 'image/jpeg' : mime, data } };
   }
-  if (blob && ext === 'pdf') {
-    const raw = new TextDecoder('latin1').decode(await blob.slice(0, Math.min(blob.size, 8000000)).arrayBuffer());
-    const pages = (raw.match(/\/Type\s*\/Page[^s]/g) || []).length;
-    if (pages) out += `\n• पानं: ${pages}`;
-    out += '\nही PDF 📚 लायब्ररीमध्ये उघडून वाचता येईल.';
-    return out + tail;
-  }
-  return out + tail;
-}
-function aiToBase64(blob) {
-  return new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => res(''); r.readAsDataURL(blob); });
-}
-window.addAiAttachment = async function addAiAttachment(payload) {
-  const input = document.getElementById('aiPromptInput');
-  const question = (input?.value || '').trim();
-  if (input) input.value = '';
-  const m = { from: 'me', type: payload.type, mediaId: payload.mediaId, name: payload.name, size: payload.size, mime: payload.mime, text: question, time: formatNow() };
-  aiMessages.push(m); saveAiMessages(aiMessages); window.renderAiModule();
-  aiMessages.push({ from: 'ai', text: '⏳ पाहत आहे…', time: formatNow(), pending: true }); window.renderAiModule();
-  const blob = payload.mediaId ? await aiGetBlob(payload.mediaId) : null;
-  let reply = await aiOfflineFileReply(m, blob, question);
-  const endpoint = (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
-  if (endpoint && isSafeUrl(endpoint) && navigator.onLine && blob && blob.size < 8 * 1048576) {
+  const small = (b) => new Promise((ok) => { const i = new Image(), u = URL.createObjectURL(b); i.onload = () => { const k = Math.min(1, 1280 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.width * k)); c.height = Math.max(1, Math.round(i.height * k)); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(ok, 'image/jpeg', 0.82); }; i.onerror = () => { URL.revokeObjectURL(u); ok(null); }; i.src = u; });
+  async function run(ai) { // शेवटच्या प्रश्नाचं उत्तर आणा
+    const c = cur(); if (!c || busy) return; const q = c.ms[c.ms.length - 1]; if (!q || !q.me) return;
+    if (!on()) { c.ms.push({ me: 0, t: await offline(q), at: Date.now() }); save(); draw(); return; }
+    if (!live()) { c.ms.push({ me: 0, ai, err: 'login', at: Date.now() }); save(); draw(); return; }
+    if (!D.ok && !(await consent())) { c.ms.pop(); save(); draw(); const t = el('#aiPromptInput'); if (t && q.t) { t.value = q.t; window.titviBarFit(t); } return; }
+    const m = { me: 0, ai, t: '', at: Date.now(), wait: 1 }, stop = new AbortController(); c.ms.push(m); busy = { stop, m }; draw();
+    let raf = 0; const paint = () => { raf = 0; const r = here() && cur() === c && el('#aiBubbles').lastElementChild, x = r && r.querySelector('.ai-b'); if (!x) return; const low = el('#aiBubbles'), near = low.scrollHeight - low.scrollTop - low.clientHeight < 140; x.innerHTML = `<small class="ai-by" data-notr>${AI[ai].n}</small>${body(m)}`; if (near) end(true); };
     try {
-      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: question || (m.type === 'image' ? 'हा फोटो मराठीत समजावून सांगा.' : 'ही फाइल मराठीत थोडक्यात समजावून सांगा.'), file: { name: m.name || 'photo.jpg', mime: blob.type || m.mime || '', data: await aiToBase64(blob) } }) });
-      if (res.ok) { const data = await res.json(); reply = data.reply || data.text || reply; }
-    } catch {}
+      const past = c.ms.slice(-13, -1).filter((x) => !x.err), fm = past.slice(-6).reverse().find((x) => x.me && x.mediaId); let file, extra = '';
+      if (fm) { const p = await pack(fm); if (p && p.file) file = p.file; else if (p && p.text) extra = `फाइल "${p.name}":\n${p.text}\n\n`; else if (fm === q) throw { code: 'file' }; if (file && file.mime === 'application/pdf' && ai === 'gpt') throw { code: 'file' }; }
+      const ms = past.map((x) => ({ me: x.me ? 1 : 0, t: (x.me && x.mediaId && !x.t ? (x.type === 'image' ? 'या फोटोत काय आहे ते सांगा.' : 'ही फाइल थोडक्यात समजावून सांगा.') : x.t || '') })); if (extra) ms[ms.length - 1].t = extra + ms[ms.length - 1].t;
+      const r = await ask({ ai, ms, file }, (t) => { m.t = t; if (!raf) raf = requestAnimationFrame(paint); }, stop.signal); m.t = r.t; if (r.cut) m.cut = 1;
+    } catch (e) { if (e && e.name === 'AbortError') { if (!m.t) c.ms.splice(c.ms.indexOf(m), 1); } else { m.err = (e && e.code) || 'busy'; m.t = ''; if (m.err === 'limit') left[ai] = 0; if (m.err === 'nokey') left[ai] = -1; } }
+    cancelAnimationFrame(raf); delete m.wait; busy = null; save(); if (here()) { const b = el('#aiBubbles'), near = b.scrollHeight - b.scrollTop - b.clientHeight < 160, y = b.scrollTop; b.innerHTML = msgs(); if (near) end(true); else b.scrollTop = y; top(); btn(); }
   }
-  aiMessages = aiMessages.filter((x) => !x.pending);
-  aiMessages.push({ from: 'ai', text: reply, time: formatNow() });
-  saveAiMessages(aiMessages); window.renderAiModule();
-};
+  async function offline(q) { if (set().aiOn === false) return 'AI बंद आहे. सेटिंग्ज → टिटवी AI → "AI चालू / बंद" मधून चालू करा.'; if (set().aiOffline === false) return 'नेट चालू झाल्यावर विचारा.'; if (!q.mediaId) return buildOfflineReply(q.t || ''); return q.type === 'image' ? 'फोटो मिळाला. तो समजून घेण्यासाठी नेट आणि लॉगिन लागतं.' : 'फाइल मिळाली. ती समजून घेण्यासाठी नेट आणि लॉगिन लागतं.'; }
+  const say = (m) => { const c = cur() || fresh(); if (!c.t) c.t = (m.t || (m.type === 'image' ? '📷 फोटो' : m.name || 'फाइल')).slice(0, 60); c.at = Date.now(); D.list = [c, ...D.list.filter((x) => x !== c)]; c.ms.push({ me: 1, at: Date.now(), ...m }); save(); draw(); run(D.ai); };
+  window.sendAiMessage = (e) => { if (e) e.preventDefault(); if (busy) { busy.stop.abort(); return; } const i = el('#aiPromptInput'), t = ((i && i.value) || '').trim(); if (!t) return; i.value = ''; window.titviBarFit(i); say({ t: t.slice(0, 8000) }); };
+  window.addAiAttachment = (p) => { if (busy) { toast('आधीचं उत्तर पूर्ण होऊ द्या'); return; } const i = el('#aiPromptInput'), t = String(p.text || (i && i.value) || '').trim(); if (i) { i.value = ''; window.titviBarFit(i); } say({ t, type: p.type, mediaId: p.mediaId, name: p.name, size: p.size, mime: p.mime }); };
+
+  // ---------- खालून येणारं पान ----------
+  let shut = null; const close = (v) => { const s = document.getElementById('aiSheet'); if (s) s.remove(); const f = shut; shut = null; if (f) f(v); };
+  const sheet = (h) => { close(); const s = document.createElement('div'); s.id = 'aiSheet'; s.innerHTML = `<div class="ai-bd" onclick="TitviAI.close()"></div><div class="ai-pn">${h}</div>`; document.body.appendChild(s); };
+  const consent = () => new Promise((ok) => {
+    sheet(`<div class="ai-pn-h">${I('ed/ai_gemini.svg', 46)}${I('ed/ai_claude.svg', 46)}${I('ed/ai_gpt.svg', 46)}</div><h3>AI वापरण्याआधी</h3><ul class="ai-ru"><li>${I('mu/cloud.webp', 26)}<span>तुमचा प्रश्न आणि फोटो निवडलेल्या AI कंपनीकडे (Google, Anthropic किंवा OpenAI) जातो. चॅट जात नाहीत; फक्त तुम्ही "भाषांतर" दाबलेला मेसेज जातो.</span></li><li>${I('mu/lock.webp', 26)}<span>पासवर्ड, OTP, बँक किंवा आधार क्रमांक लिहू नका. Gemini चे मोफत प्रश्न Google सुधारणेसाठी वापरू शकतं.</span></li><li>${I('nw/m_shield.webp', 26)}<span>AI चुकू शकतो. आरोग्य, पैसे आणि कायद्याच्या गोष्टी जाणकारांना विचारून खात्री करा.</span></li></ul><button class="ai-go" onclick="TitviAI.agree()">माझं वय १८ किंवा जास्त आहे, सुरू करा</button><button class="ai-no" onclick="TitviAI.close()">आत्ता नको</button>`);
+    shut = (v) => ok(v === true);
+  });
+  const when = (t) => new Date(t).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' });
+  window.TitviAI = {
+    close, back: () => { if (!document.getElementById('aiSheet')) return false; close(); return true; }, agree: () => { D.ok = Date.now(); save(); close(true); },
+    pick: (k) => { if (!has(k)) { toast(`${AI[k].n}: लवकरच येईल`); return; } D.ai = k; save(); top(); }, fresh: () => { if (busy) busy.stop.abort(); D.cur = ''; save(); window.renderAiModule(); const i = el('#aiPromptInput'); if (i) { i.value = ''; window.titviBarFit(i); } },
+    sug: (i) => { const s = SUG[i]; if (s[2] === 'pic') { window.openAttachSheet('ai'); return; } if (s[2][0] === '!') { say({ t: window.titviTr ? window.titviTr(s[2].slice(1)) : s[2].slice(1) }); return; } const t = el('#aiPromptInput'); t.value = window.titviTr ? window.titviTr(s[2].trim()) + ' ' : s[2]; window.titviBarFit(t); t.focus(); t.setSelectionRange(t.value.length, t.value.length); },
+    again: (i, k) => { const c = cur(); if (!c || busy) return; c.ms = c.ms.slice(0, i); if (k) D.ai = k; save(); top(); run(D.ai); },
+    other: (i) => { const m = cur().ms[i]; sheet(`<h3>हाच प्रश्न कोणाला विचारू?</h3><div class="ai-ls">${IDS.filter(has).map((k) => `<button onclick="TitviAI.close();TitviAI.again(${i},'${k}')">${I(`ed/${AI[k].pic}.svg`, 38)}<span><b data-notr>${AI[k].n}</b><small>${k === m.ai ? 'पुन्हा वेगळं उत्तर' : AI[k].by}</small></span></button>`).join('')}</div>`); },
+    copy: async (i) => { const t = plain(cur().ms[i].t); try { await navigator.clipboard.writeText(t); } catch (e) { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); } catch (z) {} x.remove(); } toast('कॉपी झालं'); },
+    send: (i) => {
+      const a = window.titviChatsApi, l = a ? a.all().filter((c) => !c.locked && !c.hidden).slice(0, 40) : [];
+      sheet(`<h3>कोणाला पाठवायचं?</h3><div class="ai-ls">${l.map((c) => `<button onclick="TitviAI.to('${esc(c.id)}',${i})"><span class="ai-av" style="background:${/^#[\da-f]{3,8}$/i.test(c.ring || '') ? c.ring : '#8b5cf6'}" data-notr>${esc(c.initials || (c.name || '?')[0])}</span><span><b data-notr>${esc(c.name)}</b></span></button>`).join('') || '<p>अजून चॅट नाही.</p>'}</div>`);
+    },
+    to: (id, i) => { const t = plain(cur().ms[i].t); close(); if (window.titviSendTo && window.titviSendTo(id, t)) toast('पाठवलं'); else toast('पाठवता आलं नाही'); },
+    report: (i) => { const m = cur().ms[i]; sheet(`<h3>या उत्तरात काय चुकलं?</h3><div class="ai-ls">${['माहिती चुकीची आहे', 'वाईट किंवा त्रासदायक आहे', 'धोकादायक सल्ला आहे', 'दुसरं काही'].map((x) => `<button onclick="TitviAI.rep(${i},'${x}')">${I('rl/rl_flag.webp', 28)}<span><b>${x}</b></span></button>`).join('')}</div><p class="ai-nt">हे उत्तर टिटवी टीमकडे जाईल.</p>`); return m; },
+    rep: async (i, why) => { const m = cur().ms[i]; close(); try { const x = TC().x(); await x.F.addDoc(x.C('reports'), { by: x.me, k: 'ai', ai: m.ai, why: (why + ': ' + m.t).slice(0, 590), at: Date.now() }); toast('कळवलं. धन्यवाद!'); } catch (e) { toast('कळवता आलं नाही. नेट तपासा.'); } },
+    hist: () => sheet(`<h3>जुन्या गप्पा</h3><div class="ai-ls">${D.list.filter((c) => c.ms.length).map((c) => `<div class="ai-hr${c.id === D.cur ? ' on' : ''}"><button onclick="TitviAI.open('${c.id}')">${I(`ed/${(AI[(c.ms.find((m) => m.ai) || {}).ai] || { pic: 'ai' }).pic}.svg`, 34)}<span><b data-notr>${esc(c.t || 'गप्पा')}</b><small>${when(c.at)}</small></span></button><button class="x" onclick="TitviAI.del('${c.id}')" aria-label="पुसा">${I('mu/b_trash.webp', 22)}</button></div>`).join('') || '<p class="ai-nt">अजून गप्पा नाहीत.</p>'}</div>`),
+    open: (id) => { if (busy) busy.stop.abort(); D.cur = id; save(); close(); window.renderAiModule(); },
+    del: (id) => { D.list = D.list.filter((c) => c.id !== id); if (D.cur === id) D.cur = ''; save(); window.TitviAI.hist(); if (here()) draw(); },
+    clear: () => { if (busy) busy.stop.abort(); D.list = []; D.cur = ''; save(); localStorage.removeItem('titvi_ai_messages_v1'); if (here()) window.renderAiModule(); },
+    mic: () => { const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R(); r.lang = 'mr-IN'; r.onresult = (e) => { const t = el('#aiPromptInput'); if (t) { t.value = (t.value + ' ' + e.results[0][0].transcript).trim(); window.titviBarFit(t); } }; r.onerror = () => toast('आवाज ऐकू आला नाही. पुन्हा प्रयत्न करा.'); r.start(); toast('बोला…'); },
+  };
+  localStorage.removeItem('titvi_ai_endpoint_key_v1'); // जुना "AI सर्व्हर सेट करा" पर्याय बंद
+  window.addEventListener('online', top); window.addEventListener('offline', top);
+})();

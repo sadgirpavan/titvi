@@ -252,8 +252,8 @@
   VD.upTrim = (k, v) => { const u = S.up; u.trim[k] = +v; if (u.trim[1] <= u.trim[0] + 1) u.trim[k ? 1 : 0] = k ? Math.min(u.dur, u.trim[0] + 1) : Math.max(0, u.trim[1] - 1); const pv = document.getElementById('vdUpV'); if (pv) pv.currentTime = u.trim[k]; VD.render(); };
   VD.upThumb = (inp) => { const f = inp.files && inp.files[0]; if (!f) return; S.up.thumbs[3] = { blob: f, url: URL.createObjectURL(f) }; S.up.thumbSel = 3; VD.render(); };
   VD.upSuggest = async () => {
-    const u = S.up; const ep = (localStorage.getItem('titvi_ai_endpoint_key_v1') || '').trim();
-    if (ep && navigator.onLine && u.desc) { try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: 'या वर्णनावरून व्हिडिओसाठी एक छोटं, आकर्षक मराठी शीर्षक दे (फक्त शीर्षक): ' + u.desc }) }); if (r.ok) { const j = await r.json(); const t = (j.reply || j.text || '').trim().replace(/^["“]|["”]$/g, ''); if (t) { u.title = t.slice(0, 90); VD.render(); return; } } } catch (e) {} }
+    const u = S.up;
+    if (u.desc && window.titviAsk) { const t = String(await window.titviAsk('या वर्णनावरून व्हिडिओसाठी एक छोटं, आकर्षक मराठी शीर्षक दे (फक्त शीर्षक): ' + u.desc) || '').replace(/^["“]|["”]$/g, ''); if (t) { u.title = t.slice(0, 90); VD.render(); return; } }
     if (u.desc) { u.title = u.desc.split(/[.?!।\n]/)[0].slice(0, 70); VD.render(); toast('वर्णनावरून सुचवलं'); } else toast('आधी वर्णन लिहा — त्यावरून शीर्षक सुचवू');
   };
   VD.upSched = () => {

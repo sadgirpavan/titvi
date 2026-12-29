@@ -325,7 +325,7 @@
       try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } } catch (e) {}
       alert('🧹 जुना कॅशे साफ झाला. तुमच्या चॅट्स, फोटो, गाणी व पुस्तकं सुरक्षित आहेत.');
     },
-    clearAi: () => { if (confirm('टिटवी AI सोबतच्या गप्पांचा इतिहास साफ करायचा?')) { localStorage.removeItem('titvi_ai_messages_v1'); alert('AI इतिहास साफ झाला.'); } },
+    clearAi: () => { if (confirm('टिटवी AI सोबतच्या गप्पांचा इतिहास साफ करायचा?')) { window.TitviAI && TitviAI.clear(); alert('AI इतिहास साफ झाला.'); } },
     resetAll: () => window.resetTitviLocalData && window.resetTitviLocalData(),
     deleteAccount: () => {
       if (!confirm('खातं डिलीट केल्यावर या फोनवरचा टिटवीचा सगळा डेटा जाईल. पुढे जायचं?')) return;
@@ -566,8 +566,7 @@
       T('aiOffline', 'ऑफलाइन AI मोड', 'नेट नसतानाही साधी उत्तरं'),
       T('smartReply', 'स्मार्ट उत्तरं', ''),
       T('chatSummary', 'चॅटचा सारांश', ''),
-      T('voiceAi', 'व्हॉइस AI', 'बोलून प्रश्न विचारा'),
-      X('openAi', 'AI इतिहास', 'AI सोबतच्या गप्पा पाहा'),
+      X('openAi', 'टिटवी AI उघडा', 'Gemini, Claude, GPT-6 Luna आणि जुन्या गप्पा'),
       X('clearAi', 'AI इतिहास साफ करा', '', true)
     ] },
     { id: 'lang', ic: '🌐', t: 'भाषा', s: 'ॲपची भाषा (३७), तारीख', items: () => [

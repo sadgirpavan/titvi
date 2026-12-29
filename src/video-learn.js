@@ -134,14 +134,9 @@
     const v = VD.v(id); const log = (ASK[id] = ASK[id] || []);
     log.push({ q }); if (inp) inp.value = '';
     let ans = VD.answer(v, q); let src = 'सबटायटलमधून शोधलं (ऑफलाइन)';
-    const ep = (localStorage.getItem('titvi_ai_endpoint_key_v1') || '').trim();
-    if (ep && /^https:\/\//.test(ep) && navigator.onLine && v.cc && v.cc.length) {
-      VD.render();
-      try {
-        const tr = v.cc.map((c) => `[${fmt(c[0])}] ${c[2]}`).join('\n');
-        const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `खाली एका व्हिडिओचे सबटायटल आहेत. फक्त यावरूनच, सोप्या मराठीत, थोडक्यात उत्तर दे आणि वेळ (mm:ss) सांग. उत्तर यात नसेल तर तसे सांग.\n\n${tr}\n\nप्रश्न: ${q}` }) });
-        if (r.ok) { const j = await r.json(); const t = j.reply || j.text; if (t) { ans = { text: String(t), at: ans.at }; src = 'टिटवी AI'; } }
-      } catch (e) {}
+    if (window.titviAiReady && window.titviAiReady() && v.cc && v.cc.length) {
+      VD.render(); const tr = v.cc.map((c) => `[${fmt(c[0])}] ${c[2]}`).join('\n');
+      const t = await window.titviAsk(`खाली एका व्हिडिओचे सबटायटल आहेत. फक्त यावरूनच, सोप्या मराठीत, थोडक्यात उत्तर दे आणि वेळ (mm:ss) सांग. उत्तर यात नसेल तर तसे सांग.\n\n${tr}\n\nप्रश्न: ${q}`); if (t) { ans = { text: t, at: ans.at }; src = 'टिटवी AI'; }
     }
     log.push({ a: ans.text, at: ans.at, src });
     VD.render();

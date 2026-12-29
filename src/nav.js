@@ -28,6 +28,7 @@
     if (window.muHandleBack && window.muHandleBack()) return true;
     if (q('#photoPrev.open')) { window.titviPhotoPrevOpen && window.titviPhotoPrevOpen(); return true; }
     if (q('#attachSheet.open')) { window.closeAttachSheet(); return true; }
+    if (window.TitviAI && window.TitviAI.back()) return true; // टिटवी AI चं खालचं पान
     if (q('#threadMenu.open')) { q('#threadMenu').classList.remove('open'); return true; }
     if (q('#mainView #chatMsgInput')) { window.closeChatThread && window.closeChatThread(); return true; }
     if (q('#mainView #groupMsgInput')) { window.closeGroupThread && window.closeGroupThread(); return true; }

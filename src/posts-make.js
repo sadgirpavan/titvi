@@ -226,11 +226,7 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
   PS.previewVoice = async () => { if (!C.voice || !C.voice.mid) return; const u = await window.TitviMedia.url(C.voice.mid); if (u) new Audio(u).play().catch(() => toast('वाजवता आलं नाही')); };
 
   // ---------- टिटवी AI ----------
-  PS.aiCall = async (prompt) => {
-    const ep = (localStorage.getItem('titvi_ai_endpoint_key_v1') || '').trim();
-    if (!ep || !/^https:\/\//.test(ep) || navigator.onLine === false) return null;
-    try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) }); if (!r.ok) return null; const d = await r.json(); return String(d.reply || d.text || '').trim() || null; } catch (e) { return null; }
-  };
+  PS.aiCall = (prompt) => (window.titviAsk ? window.titviAsk(prompt) : Promise.resolve(null));
   const LINES = [[/शेत|पीक|शेती/, 'मेहनतीचं फळ नेहमी गोड असतं 🌾'], [/पाऊस/, 'पावसाच्या सरी, आनंदाच्या लहरी 🌧️'], [/जत्रा|सण|दिवाळी/, 'सण आपला, आनंद सगळ्यांचा 🎉'], [/शाळा|अभ्यास|परीक्षा/, 'शिकत राहा, पुढे जात राहा 📚'], [/किल्ला|किल्ल्या|डोंगर/, 'इतिहासाच्या कुशीत एक सुंदर दिवस ⛰️'], [/आई|बाबा|आजी|आजोबा/, 'आपली माणसं, आपलं बळ ❤️']];
   PS.aiDo = async (kind) => {
     const el = document.getElementById('psTx'); const txt = (el ? el.value : C.text).trim();
@@ -242,7 +238,7 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
     if (!out) {
       if (kind === 'fix') out = txt.replace(/\s+/g, ' ').replace(/\s+([,.!?।])/g, '$1').replace(/([,!?])(?=\S)/g, '$1 ').replace(/!{2,}/g, '!').replace(/([^.!?।…])$/, '$1.');
       else if (kind === 'line') out = txt + (txt ? '\n' : '') + ((LINES.find(([re]) => re.test(txt)) || [0, 'आजचा दिवस खास! ✨'])[1]);
-      else { toast('भाषांतरासाठी टिटवी AI जोडलेलं हवं (AI → सेटिंग) आणि नेट चालू हवं'); return; }
+      else { toast('भाषांतरासाठी आधी टिटवी AI एकदा उघडून सुरू करा'); return; }
     } else if (kind === 'line') out = txt + (txt ? '\n' : '') + out;
     else if (kind === 'tr') out = txt + '\n\n' + out;
     C.text = out.slice(0, MAXT + 40); if (el) { el.value = C.text; PS.onTx(el); } toast('झालं ✓');
@@ -251,7 +247,7 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
     const p = PS.get(id); const t = PS.postText(p).split('\n').slice(1).join('\n');
     toast('भाषांतर करतोय…');
     const out = await PS.aiCall('हा मजकूर इंग्रजीत भाषांतर करा (इंग्रजी असेल तर मराठीत). फक्त भाषांतर द्या:\n' + t);
-    if (!out) { toast('भाषांतरासाठी टिटवी AI जोडलेलं हवं (AI → सेटिंग) आणि नेट चालू हवं'); return; }
+    if (!out) { toast('भाषांतरासाठी आधी टिटवी AI एकदा उघडून सुरू करा'); return; }
     PS.sheet('भाषांतर', `<div class="ps-hist"><div><small>मूळ</small><p>${esc(t)}</p></div><div><small>भाषांतर • टिटवी AI</small><p>${esc(out)}</p></div></div>`);
   };
 

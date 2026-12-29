@@ -468,7 +468,7 @@
     x: () => ({ F, db, D, C, me, keys, st, save, api, R, rooms, people, find, ensure, other, mates, nameOf, cname, pkOf, seal, unseal, sealK, openK, wrap, unwrap, rawKey, b64, un64, enc8, put, box, busy, close, toast, esc, okPh, GID, UID, CHUNK, moved, sys, flying }),
     hook: (f) => hooks.push(f), typing, presence, here, get callsReady() { return on && !moved; }, isGroup: (id) => GID.test(id || ''), member: (id) => rooms.has(id),
     gkey: CFG.apiKey, on: () => on, uid: () => me, email: () => (on || st.wait ? st.email : ''), flush, login, friend, logout, remove, syncMe, code, close,
-    logged: () => !!st.uid,
+    logged: () => !!st.uid, token: async () => { await sdk(); return auth.currentUser ? auth.currentUser.getIdToken() : ''; },
     banner() {
       if (moved) return `<button class="cd-ban warn" onclick="TitviCloud.here()"><img src="./img/cl/cl_phone.webp" alt="" /><span><b>टिटवी दुसऱ्या फोनवर चालू आहे</b><small>या फोनवर वापरायचं असेल तर इथे दाबा</small></span></button>`;
       if (st.wait) return `<button class="cd-ban" onclick="TitviCloud.resume()"><img src="./img/cl/cl_note.webp" alt="" /><span><b>ईमेल तपासणं बाकी आहे</b><small>ईमेलवरची लिंक दाबा, मग इथे दाबा</small></span></button>`;

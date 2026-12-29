@@ -78,17 +78,14 @@
     }
     return o;
   };
-  const aiEndpoint = () => { try { return localStorage.getItem('titvi_ai_endpoint_key_v1') || ''; } catch (e) { return ''; } };
   M.loadMeaning = async () => {
     const t = cur(); const L = M.lyr; if (!t || !L || L.state !== 'ok') return;
     if (MEAN[t.id]) return;
-    const ep = aiEndpoint();
-    if (!ep) { MEAN[t.id] = { none: 1 }; M.render(); return; }
+    if (!window.titviAiReady || !window.titviAiReady()) { MEAN[t.id] = { none: 1 }; M.render(); return; }
     MEAN[t.id] = { busy: 1 }; M.render();
     try {
       const text = L.lines.slice(0, 24).map((x) => x.x).join('\n');
-      const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `खालील गाण्याच्या ओळींचा सोपा अर्थ ४-५ वाक्यांत, साध्या मराठीत सांगा. शेवटी कठीण शब्दांचे अर्थ "शब्द — अर्थ" असे ३ ओळींत द्या.\nगाणं: ${t.title}\n${text}` }) });
-      const j = await r.json(); const out = (j.reply || j.text || j.output || '').trim();
+      const out = await window.titviAsk(`खालील गाण्याच्या ओळींचा सोपा अर्थ ४-५ वाक्यांत, साध्या मराठीत सांगा. शेवटी कठीण शब्दांचे अर्थ "शब्द — अर्थ" असे ३ ओळींत द्या.\nगाणं: ${t.title}\n${text}`);
       MEAN[t.id] = out ? { text: out } : { err: 1 };
     } catch (e) { MEAN[t.id] = { err: 1 }; }
     M.render();

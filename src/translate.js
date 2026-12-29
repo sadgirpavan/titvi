@@ -49,7 +49,7 @@ function getLangMeta(code) {
 }
 
 // chats.js calls this: returns the translated text, or null when no translation is available.
-// 1) offline dictionary, 2) the HTTPS AI endpoint set in Titvi AI (if any).
+// 1) offline dictionary, 2) टिटवी AI (लॉगिन आणि परवानगी असेल तर).
 window.translateText = async function translateText(text, lang) {
   const clean = String(text || '').trim();
   if (!clean) return null;
@@ -57,22 +57,7 @@ window.translateText = async function translateText(text, lang) {
   const localHit = QUICK_TRANSLATIONS[lang]?.[clean];
   if (localHit) return localHit;
 
-  const endpoint = (localStorage.getItem('titvi_ai_endpoint_key_v1') || '').trim();
-  if (!navigator.onLine || !endpoint || !window.isSafeUrl?.(endpoint)) return null;
-
+  if (!window.titviAsk) return null;
   const langMeta = getLangMeta(lang);
-  try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt: `Translate accurately to ${langMeta.name} (${langMeta.code}). Return only the translated text:\n${clean}`
-      })
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return String(data.reply || data.text || '').trim() || null;
-  } catch {
-    return null;
-  }
+  return window.titviAsk(`Translate accurately to ${langMeta.name} (${langMeta.code}). Return only the translated text:\n${clean}`);
 };

@@ -207,6 +207,13 @@
     if (selectedMsgIndex === null && document.querySelector('#mainView #chatMsgs')) window.titviChatsApi.render(1); else window.renderChatsModule();
   };
 
+  // AI चं उत्तर मित्राला (कोणत्याही पानावरून)
+  window.titviSendTo = (id, text) => {
+    const c = chats.find((x) => x.id === id); if (!c || c.blocked || !String(text || '').trim()) return false;
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    c.messages.push({ id: 'm_' + Date.now(), from: 'me', text: String(text).trim().slice(0, 8000), time: now, at: Date.now() }); c.time = now; window.titviChatsApi.top(c); saveChats(); return true;
+  };
+
   // Library मधून पुस्तक पाठवण्यासाठी
   // ---------- चॅटवर बोट दाबून ठेवल्यावर पर्याय (फोनचा Copy/Translate मेनू नाही) ----------
   let lpTimer = 0, lpFired = false, lpXY = null;
