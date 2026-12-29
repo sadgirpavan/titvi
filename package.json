@@ -1,0 +1,16 @@
+{
+  "name": "titvi-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "टिटवी AI सर्व्हर: Claude, Gemini आणि OpenAI (GPT-6 Luna)",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": {
+    "bindings": {
+      "GEMINI_API_KEY": { "description": "Google AI Studio (aistudio.google.com) मधली मोफत किल्ली. नसेल तर 0 लिहा." },
+      "ANTHROPIC_API_KEY": { "description": "Claude Console (platform.claude.com) मधली किल्ली. नसेल तर 0 लिहा." },
+      "OPENAI_API_KEY": { "description": "OpenAI Platform (platform.openai.com) मधली किल्ली. नसेल तर 0 लिहा." }
+    }
+  }
+}

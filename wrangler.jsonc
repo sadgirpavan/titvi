@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "titvi-ai",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "keep_vars": true,
+  "durable_objects": { "bindings": [{ "name": "LIMIT", "class_name": "Limit" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limit"] }],
+  "vars": {
+    // टिटवीचा Firebase प्रकल्प: फक्त त्यात लॉगिन केलेलेच AI वापरू शकतात
+    "PROJECT": "titvi-54b53",
+    // एका व्यक्तीला दिवसाला किती प्रश्न
+    "USER_GEMINI": "30",
+    "USER_CLAUDE": "20",
+    "USER_GPT": "20",
+    // Claude आणि ChatGPT वर दिवसाला जास्तीत जास्त किती डॉलर (प्रत्येकी). संपले की त्या दिवशी बंद
+    "DAY_USD": "0.15"
+  }
+}
