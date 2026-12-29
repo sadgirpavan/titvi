@@ -124,13 +124,26 @@
     on('ytlive', () => { document.querySelectorAll('.ytp').forEach((n) => n.classList.remove('dead')); });
   }
   // ---------- व्हिडिओची जागा ----------
-  // • प्लेअर पान: वर बसतो. • छोटी खिडकी: पट्टी धरून हलवा (जवळच्या कोपऱ्यात बसते), गोल बटण ओढून लहान-मोठी करा.
-  // • पूर्ण स्क्रीन: आडवा. YouTube चा नियम: व्हिडिओ २००×२०० px पेक्षा लहान नको आणि त्याच्यावर काही झाकू नये, म्हणून बटणं पट्टीवर.
-  const WIN = LS('titvi_yt_win', {}), BAR = 32; let xy = null;
+  // • प्लेअर पान: वर बसतो. • छोटी खिडकी: कुठेही दाबून हलवा, सोडली तिथेच राहते; दोन बोटांनी किंवा गोल बटणाने लहान-मोठी.
+  // • पूर्ण स्क्रीन: आडवा. YouTube चा नियम: व्हिडिओ २००×२०० px पेक्षा लहान नको आणि त्याच्यावर काही दिसू नये, म्हणून बटणं पट्टीवर;
+  //   व्हिडिओवरचा .yth-h हा थर पूर्ण पारदर्शक आहे, फक्त छोट्या खिडकीत बोट ओळखतो. दाबलं की प्लेअर पान उघडतं, तिथे थर नसतो.
+  const WIN = LS('titvi_yt_win', {}), BAR = 32; let xy = null, G = null, dodge = null; // WIN.x, y: मोकळ्या जागेचा भाग (0–1)
   if (!/^[tb][lr]$/.test(WIN.c || '')) WIN.c = 'bl';
+  if (!(WIN.x >= 0 && WIN.x <= 1 && WIN.y >= 0 && WIN.y <= 1)) WIN.x = WIN.y = null;
   const wMax = () => Math.max(200, Math.min(innerWidth - 16, Math.floor((innerHeight - BAR - 24) * 16 / 9))), hOf = (w) => Math.max(200, Math.round(w * 9 / 16)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // खालचा कोपरा: गाण्याची पट्टी, खालची बटणं आणि लिहिण्याची जागा झाकू नये
   const low = () => { let b = innerHeight; document.querySelectorAll('#miniMusic, #mainView .mu-mini, #mainView .mu-fixbot, .bottom-nav, #mainView .cbar').forEach((n) => { const r = n.getBoundingClientRect(); if (r.height && r.width && r.top > innerHeight * 0.4) b = Math.min(b, r.top); }); return b; };
+  const typ = () => { const n = document.querySelector('#mainView .cbar'), r = n && n.getBoundingClientRect(); return r && r.height && r.top > innerHeight * 0.3 ? r.top : innerHeight; };
+  const spot = (w, h) => {
+    if (xy) return xy;
+    if (WIN.x == null) return [WIN.c[1] === 'l' ? 8 : innerWidth - 8 - w, WIN.c[0] === 't' ? 8 : Math.max(8, low() - 10 - h)];
+    let x = 4 + WIN.x * (innerWidth - 8 - w), y = Math.max(4, Math.min(4 + WIN.y * (innerHeight - 8 - h), (WIN.n ? typ() : low()) - 6 - h));
+    const q = dodge && dodge.isConnected && dodge.getBoundingClientRect(); // लिहायची जागा खिडकीखाली: लिहीपर्यंत बाजूला
+    if (q && q.right > x && q.left < x + w && q.bottom > y && q.top < y + h) y = q.top - 6 - h >= 4 ? q.top - 6 - h : Math.min(q.bottom + 6, Math.max(4, innerHeight - 4 - h));
+    return [x, y];
+  };
+  // n: खालच्या बटणांवर मुद्दाम सोडली. नाहीतर दुसऱ्या पानावर ती बटणांच्या वरच थांबते
+  const keep = (x, y, w, h) => { WIN.n = y + h > low() + 4 ? 1 : 0; const k = (v, m) => (m > 1 ? clamp((v - 4) / m, 0, 1) : 0); WIN.x = k(x, innerWidth - 8 - w); WIN.y = k(y, innerHeight - 8 - h); WIN.c = (y + h / 2 < innerHeight / 2 ? 't' : 'b') + (x + w / 2 <= innerWidth / 2 + 1 ? 'l' : 'r'); };
   const GRIP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#7c3aed" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.500 4.500H19.500V10.500M10.500 19.500H4.500V13.500M19 5L5 19"/></svg>';
   function place() {
     const b = Yp && Yp.box; if (!b) return;
@@ -146,10 +159,10 @@
       else if (yt && !Yp.paused) {
         document.body.classList.add('yt-flt'); // खिडकी असताना खालची गाण्याची पट्टी लपते (style.css), म्हणून आधी
         if (!b.classList.contains('flt')) bar.innerHTML = `<button type="button" class="yth-x" onclick="MU.toggle()" aria-label="थांबवा">${I('b_close', 22)}</button><b class="ytp-t">${esc(c.title)}</b><button type="button" class="yth-x" onclick="MU.next(1)" aria-label="पुढचं गाणं">${I('b_next', 20)}</button><button type="button" class="yth-g" aria-label="व्हिडिओ लहान किंवा मोठा करा">${GRIP}</button>`;
-        const w = clamp(WIN.w || 200, 200, wMax()), h = hOf(w) + BAR, top = WIN.c[0] === 't', left = WIN.c[1] === 'l';
-        const x = xy ? xy[0] : left ? 8 : innerWidth - 8 - w, y = xy ? xy[1] : top ? 8 : Math.max(8, low() - 10 - h);
-        b.className = `yth flt${top ? ' tp' : ''}${left ? '' : ' rt'}${mv}`; b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
-        document.body.style.setProperty('--yth', (top ? 0 : h + 16) + 'px');
+        if (G && G.moved && !xy) return; // बोटाने हलवताना जागा तिकडे ठरते
+        const w = clamp(WIN.w || 200, 200, wMax()), h = hOf(w) + BAR, [x, y] = spot(w, h), nav = low();
+        b.className = `yth flt${WIN.c[1] === 'l' ? '' : ' rt'}${Yp.dead ? ' dd' : ''}${mv}`; b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+        document.body.style.setProperty('--yth', (y + h / 2 < innerHeight / 2 ? 0 : clamp(Math.round(nav - y + 8), 0, h + 16)) + 'px');
       } else { b.className = 'yth off'; b.style.cssText = ''; }
     }
     document.body.classList.toggle('yt-flt', b.classList.contains('flt'));
@@ -157,41 +170,59 @@
   M.ytPlace = place;
   M.ytFull = (on) => { if (on && !(M.cur() && M.cur().kind === 'yt' && Yp.f)) return; S.yfull = on ? 1 : 0; place(); };
   M.ytPop = (on) => { S.yf = on ? 1 : 0; if (on && Yp.paused) M.toggle(); M.render(true); place(); };
-  let dragAt = 0; const snap = () => { const b = Yp.box; b.classList.add('sn'); place(); setTimeout(() => b.classList.remove('sn'), 300); put('titvi_yt_win', WIN); };
+  let dragAt = 0, tapT = 0, tapAt = 0; const snap = () => { const b = Yp.box; b.classList.add('sn'); place(); setTimeout(() => b.classList.remove('sn'), 300); put('titvi_yt_win', WIN); };
   // दाबणं click वरच: बोट उचलताच पान बदललं तर तोच स्पर्श खालच्या गाण्याला लागतो
   document.addEventListener('click', (e) => {
-    const h = e.target.closest && e.target.closest('.yth.flt .yth-b'); if (!h || e.target.closest('.yth-x')) return; e.preventDefault(); e.stopPropagation();
-    if (Date.now() - dragAt < 350) return;
+    if (e.isTrusted && Date.now() - tapAt < 500) { e.preventDefault(); e.stopPropagation(); return; }
+    const h = e.target.closest && e.target.closest('.yth.flt'); if (!h) return; clearTimeout(tapT); const just = Date.now() - dragAt < 350;
+    if (!just && e.target.closest('.yth-x')) return; e.preventDefault(); e.stopPropagation(); if (just) return;
     if (e.target.closest('.yth-g')) { WIN.w = (WIN.w || 200) > (200 + wMax()) / 2 ? 200 : wMax(); snap(); return; }
     S.yf = 0; if (document.querySelector('#mainView .ytp')) M.render(true); else M.openPlayer(); place();
   }, true);
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.yth.flt')) e.preventDefault(); });
+  // खिडकी: एक बोट कुठेही = हलवा, दोन बोटं किंवा गोल बटण = लहान-मोठी
+  const gap = (p) => { const [a, b] = [...p.values()]; return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])); }, mid = (p) => { const [a, b] = [...p.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+  const gpaint = () => {
+    const g = G; if (!g) return; g.raf = 0; if (!g.moved) return; const b = Yp.box; if (!b.classList.contains('flt')) return;
+    if (g.p.size > 1) { const m = mid(g.p); WIN.w = clamp(Math.round(g.w * gap(g.p) / g.d), 200, wMax()); const h = hOf(WIN.w) + BAR; xy = [clamp(m[0] - g.fx * WIN.w, 4, innerWidth - 4 - WIN.w), clamp(m[1] - g.fy * h, 4, innerHeight - 4 - h)]; place(); return; }
+    const [x, y] = g.p.get(g.id), dx = x - g.sx, dy = y - g.sy, r = g.r;
+    if (g.grip) {
+      const a = g.left ? dx : -dx, z = g.top ? 0 : -dy; WIN.w = clamp(Math.round(r.width + (Math.abs(a) >= Math.abs(z) ? a : z)), 200, wMax());
+      const h = hOf(WIN.w) + BAR; xy = [clamp(g.left ? r.left : r.right - WIN.w, 4, innerWidth - 4 - WIN.w), clamp(g.top ? r.top : r.bottom - h, 4, innerHeight - 4 - h)]; place(); return;
+    }
+    g.x = clamp(r.left + dx, 4, innerWidth - 4 - r.width); g.y = clamp(r.top + dy, 4, innerHeight - 4 - r.height); b.style.transform = `translate3d(${g.x - r.left}px,${g.y - r.top}px,0)`;
+  };
+  const lift = () => { const b = Yp.box; b.classList.remove('sn'); b.classList.add('mv'); };
+  const gmove = (e) => {
+    const g = G; if (!g || !g.p.has(e.pointerId)) return; g.p.set(e.pointerId, [e.clientX, e.clientY]);
+    if (!g.moved) { if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 7) return; g.moved = 1; clearTimeout(g.t); lift(); }
+    if (!g.raf) g.raf = requestAnimationFrame(gpaint);
+  };
+  const gend = (e) => {
+    const g = G; if (!g || !g.p.has(e.pointerId)) return; cancelAnimationFrame(g.raf); clearTimeout(g.t); gpaint(); removeEventListener('pointermove', gmove); removeEventListener('pointerup', gend); removeEventListener('pointercancel', gend);
+    G = null; const b = Yp.box, was = xy; xy = null; b.classList.remove('mv'); 
+    if (!g.moved && !g.held) { clearTimeout(tapT); if (e.type === 'pointerup') tapT = setTimeout(() => { tapAt = Date.now(); g.el.click(); }, 120); return; } // नुसतं दाबलं: click मध्ये; दोन बोटांनंतर कधी click येत नाही, तेव्हा स्वतः
+    dragAt = Date.now(); if (!g.moved || !b.classList.contains('flt')) { place(); return; }
+    const w = clamp(WIN.w || 200, 200, wMax()), h = hOf(w) + BAR, at = was || [g.x, g.y]; keep(at[0], at[1], w, h);
+    b.style.cssText = `left:${at[0]}px;top:${at[1]}px;width:${w}px;height:${h}px`; void b.offsetWidth; snap();
+  };
   document.addEventListener('pointerdown', (e) => {
-    const h = e.target.closest && e.target.closest('.yth.flt .yth-b'); if (!h || e.isPrimary === false || e.target.closest('.yth-x')) return;
-    const b = Yp.box, grip = !!e.target.closest('.yth-g'), r = b.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, id = e.pointerId, top = WIN.c[0] === 't', left = WIN.c[1] === 'l';
-    let moved = 0, last = [sx, sy, Date.now()], v = [0, 0]; e.preventDefault(); b.classList.remove('sn'); b.classList.add('mv');
-    const mv = (x) => {
-      if (x.pointerId !== id) return; const dx = x.clientX - sx, dy = x.clientY - sy; if (!moved && Math.hypot(dx, dy) < 7) return; moved = 1;
-      const n = Date.now(), dt = Math.max(8, n - last[2]); v = [(x.clientX - last[0]) / dt, (x.clientY - last[1]) / dt]; last = [x.clientX, x.clientY, n];
-      if (grip) { const a = left ? dx : -dx, z = top ? dy : -dy; WIN.w = clamp(Math.round(r.width + (Math.abs(a) > Math.abs(z) ? a : z)), 200, wMax()); }
-      else xy = [clamp(r.left + dx, 4, innerWidth - 4 - r.width), clamp(r.top + dy, 4, innerHeight - 4 - r.height)];
-      place();
-    };
-    const up = (x) => {
-      if (x.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); b.classList.remove('mv');
-      if (!moved) return; // नुसतं दाबलं: खाली click मध्ये
-      dragAt = Date.now();
-      if (!grip) { const old = Date.now() - last[2] > 90, dx = last[0] - sx, cx = r.left + r.width / 2 + dx + (old ? 0 : v[0] * 140), cy = r.top + r.height / 2 + last[1] - sy + (old ? 0 : v[1] * 140); WIN.c = (cy < innerHeight / 2 ? 't' : 'b') + (r.width > innerWidth * 0.8 && Math.abs(dx) < 24 ? (left ? 'l' : 'r') : cx < innerWidth / 2 ? 'l' : 'r'); xy = null; }
-      snap();
-    };
-    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    const h = e.target.closest && e.target.closest('.yth.flt'); if (!h || e.button > 0) return; const b = Yp.box;
+    if (G) { // दुसरं बोट
+      if (G.p.size > 1 || G.grip) return; e.preventDefault(); clearTimeout(G.t); G.p.set(e.pointerId, [e.clientX, e.clientY]); const w = clamp(WIN.w || 200, 200, wMax()), hh = hOf(w) + BAR, x = G.x == null ? G.r.left : G.x, y = G.y == null ? G.r.top : G.y, m = mid(G.p);
+      Object.assign(G, { d: gap(G.p), w, fx: (m[0] - x) / w, fy: (m[1] - y) / hh, moved: 1 }); xy = [x, y]; lift(); place(); return;
+    }
+    e.preventDefault(); dragAt = 0; const r = b.getBoundingClientRect(), g = G = { p: new Map([[e.pointerId, [e.clientX, e.clientY]]]), id: e.pointerId, sx: e.clientX, sy: e.clientY, r, el: e.target.closest('button') || e.target, grip: !!e.target.closest('.yth-g'), top: WIN.c[0] === 't', left: WIN.c[1] === 'l' };
+    if (!g.grip) g.t = setTimeout(() => { if (G !== g || g.moved) return; g.held = 1; lift(); try { navigator.vibrate && navigator.vibrate(15); } catch (x) {} }, 280);
+    addEventListener('pointermove', gmove); addEventListener('pointerup', gend); addEventListener('pointercancel', gend);
   });
   window.addEventListener('resize', place);
-  // लिहायची जागा खिडकीखाली गेली तर खिडकी समोरच्या कोपऱ्यात सरकते
+  // लिहायची जागा खिडकीखाली गेली तर लिहीपर्यंत खिडकी बाजूला सरकते, मग परत जागेवर
   document.addEventListener('focusin', (e) => {
     const b = Yp && Yp.box, t = e.target; if (!b || !b.classList.contains('flt') || !t.matches || !t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable=true]')) return;
-    const r = b.getBoundingClientRect(), q = t.getBoundingClientRect(); if (q.right < r.left || q.left > r.right || q.bottom < r.top || q.top > r.bottom) return;
-    WIN.c = (WIN.c[0] === 't' ? 'b' : 't') + WIN.c[1]; b.classList.add('sn'); place(); setTimeout(() => b.classList.remove('sn'), 300);
+    if (WIN.x == null) { const r = b.getBoundingClientRect(); keep(r.left, r.top, r.width, r.height); } dodge = t; b.classList.add('sn'); place(); setTimeout(() => b.classList.remove('sn'), 300);
   });
+  document.addEventListener('focusout', (e) => { if (dodge && e.target === dodge) { dodge = null; const b = Yp && Yp.box; if (b && b.classList.contains('flt')) { b.classList.add('sn'); place(); setTimeout(() => b.classList.remove('sn'), 300); } } });
   let pq = 0; const soon = () => { if (!pq) pq = requestAnimationFrame(() => { pq = 0; place(); }); };
   setTimeout(() => { const v = document.getElementById('mainView'); if (v) { new MutationObserver(soon).observe(v, { childList: true }); v.addEventListener('scroll', soon, { passive: true }); } }, 0);
   // प्रगती पट्टी बोटाने सरकवा

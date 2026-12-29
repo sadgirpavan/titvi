@@ -31,7 +31,7 @@
     _make() {
       if (!this.box) {
         this.box = document.createElement('div'); this.box.id = 'ytHost'; this.box.className = 'yth off';
-        this.box.innerHTML = '<div class="yth-b"></div><div class="yth-f"></div>'; document.body.appendChild(this.box);
+        this.box.innerHTML = '<div class="yth-b"></div><div class="yth-f"></div><div class="yth-h"></div>'; document.body.appendChild(this.box);
       }
       const p = new URLSearchParams({ enablejsapi: 1, origin: location.origin, autoplay: 1, playsinline: 1, rel: 0, iv_load_policy: 3, fs: window.Capacitor ? 0 : 1 });
       if (this._t > 1) p.set('start', Math.floor(this._t));
