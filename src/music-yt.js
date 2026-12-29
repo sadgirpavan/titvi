@@ -1,25 +1,25 @@
-// टिटवी म्युझिक — मराठी/हिंदी गाणी YouTube च्या स्वतःच्या प्लेअरमध्ये (embed). गाण्यांच्या फाइल टिटवी घेत नाही किंवा साठवत नाही.
+// टिटवी म्युझिक — सगळ्या भाषांची गाणी YouTube च्या अधिकृत प्लेअरमध्ये (yt-el.js), बटणं/रांग/यादी टिटवीची. गाण्यांच्या फाइल टिटवी घेत नाही किंवा साठवत नाही.
 // • व्हिडिओ कंपन्यांनी/कलाकारांनी YouTube वर ठेवलेले. प्लेअर झाकायचा नाही, २०० px पेक्षा लहान करायचा नाही (YouTube चे नियम).
 (function () {
-  const M = window.MU; if (!M) return; const { esc, I, jsq } = M, S = M.S;
+  const M = window.MU; if (!M) return; const { esc, I, jsq, MR, fmt, cover } = M, S = M.S, D = M.D;
   const SM = 'सारेगामा मराठी', ZM = 'झी म्युझिक मराठी', SG = 'सारेगामा';
   // [id, नाव, कोणाचं]; 'PL' ने सुरू = प्लेलिस्ट
   const Y = {
     abhang: ['अभंग', 'g_abhang', [['bUJms8BL61E', 'भक्ती सुमन: टॉप १० अभंग', SM], ['Y3dAvjE6Z7Y', 'पं. भीमसेन जोशी: टॉप १० अभंग, भाग १', SM], ['2V9mJmz9QwI', 'पं. भीमसेन जोशी: टॉप १० अभंग, भाग २', SM], ['cuTncLlPFAM', 'पं. भीमसेन जोशी: अभंगवाणी', SM]], 'मराठी अभंग'],
     lavani: ['लावणी', 'g_lavani', [['BMTBAXmBCzU', 'लावणी हिट्स', SM], ['NXFDadSAyD0', 'टॉप १० लावणी, भाग १', SM], ['rlI0XZRJltM', 'सुपरहिट मराठी लावणी', SM], ['icHVSc3zpEg', 'सुप्रसिद्ध लावणी गाणी', SM]], 'मराठी लावणी'],
     powada: ['पोवाडा', 'g_powada', [['0_mGN6Jk5wo', 'छत्रपती शिवाजी महाराज: पोवाडा व वीर गाणी', SM], ['jBNdGLKw-m8', 'शिवाजी महाराजांचा पोवाडा', 'शाहीर पिराजीराव सरनाईक'], ['G7bXTP9ECu4', 'शिवजयंती विशेष पोवाडा', 'शाहीर बाबासाहेब देशमुख'], ['jx5XJ5Dbqqo', 'शिवाजी महाराज पोवाडा', 'शिवशाहीर रामानंद उगले']], 'मराठी पोवाडा'],
-    marathi: ['मराठी हिट गाणी', 'g_dance', [['YZHwkYyNGG4', 'टॉप १० मराठी पार्टी गाणी', ZM], ['PLpjbqr-x3QIqR1Wpokmal52yZ1H1VzdID', 'मराठी हिट गाणी २०२४', ZM], ['PLpjbqr-x3QIpVm2LA4c0xtcyCZwc5IBQt', 'मालिकांची शीर्षकगीतं', ZM]], 'नवीन मराठी गाणी'],
+    marathi: ['मराठी हिट गाणी', 'g_dance', [['PLpjbqr-x3QIqR1Wpokmal52yZ1H1VzdID', 'मराठी हिट गाणी २०२४', ZM], ['PLClKG3RAWVOte20nJvOHgrirZXZkrO6p_', '१०० सर्वाधिक पाहिलेली गाणी', 'YouTube प्लेलिस्ट'], ['YZHwkYyNGG4', 'टॉप १० मराठी पार्टी गाणी', ZM], ['PLpjbqr-x3QIpVm2LA4c0xtcyCZwc5IBQt', 'मालिकांची शीर्षकगीतं', ZM]], 'नवीन मराठी गाणी'],
     morning: ['सकाळची भक्तिगीतं', 'm_morning', [['NLB1kj-xO-Q', 'खूप सुंदर सकाळची भक्तिगीतं', SM], ['4sZf8yOxFMQ', 'गाजलेली सकाळची भक्तिगीतं', SM], ['ysyEKtawJ68', 'पहाटेची भूपाळी भक्तिगीतं', SM], ['jrmONNIytR8', 'सकाळची भूपाळी गीतं', SM], ['HqOhI3hieFI', 'मन प्रसन्न करणारी भक्तिगीतं', SM]], 'मराठी भक्तीगीते'],
     ganpati: ['गणपतीची गाणी', 'm_modak', [['PLpjbqr-x3QIqfRW0DQYbLVhpzEcMsz5fA', 'गणपती विसर्जन: डान्स गाणी', ZM]], 'गणपती आरती मराठी'],
     top: ['भारतातली टॉप १०० गाणी', 'flame', [['PL4fGSI1pDJn4pTWyM3t61lOyZ6_4jcNOw', 'या आठवड्यातली टॉप १०० गाणी', 'YouTube चार्ट']], 'top songs india this week'],
     english: ['इंग्रजी गाणी', 'lang_en', [['PLkqz3S84Tw-S1zaEyTMvByI-wcYUM7GaX', 'आजची पॉप हिट गाणी', 'Taylor Swift, Dua Lipa…'], ['PL9tY0BWXOZFtynbPGh-GPxTsCGAW35GgW', 'डान्स पॉप हिट गाणी', 'Vevo']], 'english songs'],
-    punjabi: ['पंजाबी गाणी', 'g_dance', [['wFT0bAraYdU', '१०० नॉनस्टॉप पंजाबी हिट गाणी', 'Speed Records'], ['1ZSvaMjYETw', 'टॉप १० पंजाबी हिट गाणी', 'Speed Records'], ['3z23BQjVEDY', 'पंजाबी प्रेमगीतं', 'White Hill Music'], ['B_3SzyxqQcY', 'नॉनस्टॉप पार्टी मिक्स', 'White Hill Music']], 'punjabi songs'],
+    punjabi: ['पंजाबी गाणी', 'g_dance', [['PLhGslrRCBNB_3kz5lgkOTWwxPiio-CXk_', 'ट्रेंडिंग पंजाबी गाणी', 'White Hill Music'], ['PLPq-7Rd1Qfng', 'पंजाबी हिट व्हिडिओ गाणी', 'Speed Records'], ['PLhGslrRCBNB-Ghe_Yv4pBBJYi7XzfGelI', 'पंजाबी बीट गाणी', 'White Hill Music'], ['wFT0bAraYdU', '१०० नॉनस्टॉप पंजाबी हिट गाणी', 'Speed Records'], ['1ZSvaMjYETw', 'टॉप १० पंजाबी हिट गाणी', 'Speed Records'], ['3z23BQjVEDY', 'पंजाबी प्रेमगीतं', 'White Hill Music'], ['B_3SzyxqQcY', 'नॉनस्टॉप पार्टी मिक्स', 'White Hill Music']], 'punjabi songs'],
     tamil: ['तमिळ गाणी', 'm_tabla', [['PL_DaWb6RFQc0K6jZFSy6dJmUbCfP3ICOA', 'सदाबहार तमिळ हिट गाणी', 'Sony Music South'], ['tfZ8PSJb7Yw', 'थलपती विजय: डान्स गाणी', 'Sony Music South']], 'tamil songs'],
     telugu: ['तेलुगू गाणी', 'm_flute', [['cUIId2SYvuw', '२०२५ ची सर्वोत्तम तेलुगू गाणी', 'Aditya Music'], ['PN8TlVlQNpw', '९० च्या दशकातली हिट गाणी', 'Aditya Music'], ['EHQxzAX0SlI', 'नॉनस्टॉप तेलुगू रिमिक्स', 'Aditya Music'], ['e-PdUzAFU4g', 'नॉनस्टॉप तेलुगू लो-फाय', 'Aditya Music']], 'telugu songs'],
     gujarati: ['गुजराती गाणी', 'm_kandil', [['PLmTbKImjmOIV6TVaJ5rlKojW9APci0CTD', 'गुजराती गरबा', 'T-Series Gujarati'], ['QXqKuLEg6rU', 'गाजलेली गुजराती गाणी', 'T-Series Gujarati'], ['5JuA20gUMGU', 'गुजराती प्रेमगीतं', 'T-Series Gujarati'], ['d7bT8W_cc8E', 'नवरात्री विशेष गरबा', 'Zee Music Gujarati']], 'gujarati songs'],
     bhojpuri: ['भोजपुरी गाणी', 'g_lavani', [['9C_XyKYu7SQ', 'उदित नारायण व दीपा नारायण', 'T-Series Bhojpuri'], ['vT6dJeK98vE', 'हमार बेटवा: चित्रपटाची गाणी', 'T-Series Bhojpuri'], ['Ez5qVIRI1TI', 'कब होई गवना हमार: गाणी', 'T-Series Bhojpuri']], 'bhojpuri songs'],
     kannada: ['कन्नड गाणी', 'g_harmonium', [['Aav2pAVooNo', 'सुपरहिट कन्नड प्रेमगीतं', 'Anand Audio'], ['C5CMHnHVCag', 'व्ही. हरिकृष्ण हिट गाणी', 'Anand Audio']], 'kannada songs'],
-    hindi: ['हिंदी गाणी', 'lang_hi', [['5VexNID24A4', 'किशोर कुमार हिट गाणी', SG], ['XnQXA1fJMoA', 'नॉन स्टॉप जुनी हिट गाणी', SG], ['KeKAHVPoAm8', '६० च्या दशकातली युगुलगीतं', SG]], 'hindi songs']
+    hindi: ['हिंदी गाणी', 'lang_hi', [['PL9bw4S5ePsEEqCMJSiYZ-KTtEjzVy0YvK', 'टॉप १०० हिंदी प्रेमगीतं', 'YouTube प्लेलिस्ट'], ['PLC12343C91911624A', 'सर्वात रोमँटिक बॉलिवूड गाणी', 'T-Series'], ['5VexNID24A4', 'किशोर कुमार हिट गाणी', SG], ['XnQXA1fJMoA', 'नॉन स्टॉप जुनी हिट गाणी', SG], ['KeKAHVPoAm8', '६० च्या दशकातली युगुलगीतं', SG]], 'hindi songs']
   };
   Y.kirtan = ['कीर्तन व भक्ती', 'g_podcast', Y.morning[2].slice(0, 2).concat(Y.abhang[2].slice(3)), 'मराठी कीर्तन'];
   Y.bhakti = ['भक्तिगीतं', 'm_diya', Y.morning[2].concat(Y.abhang[2]), 'मराठी भक्तीगीते'];
@@ -28,52 +28,176 @@
   const MORE = [['मलयाळम', 'malayalam songs'], ['बंगाली', 'bengali songs'], ['उर्दू गझल', 'urdu ghazal'], ['अहिराणी / खान्देशी', 'अहिराणी गाणी'], ['कोकणी', 'konkani songs'], ['राजस्थानी', 'rajasthani songs'], ['हरियाणवी', 'haryanvi songs'], ['ओडिया', 'odia songs'], ['आसामी', 'assamese songs'], ['नेपाळी', 'nepali songs'], ['कोरियन (K-pop)', 'kpop songs'], ['स्पॅनिश', 'spanish songs'], ['अरबी', 'arabic songs']];
   const MAP = { 'gen:abhang': 'abhang', 'gen:lavani': 'lavani', 'gen:powada': 'powada', 'gen:dance': 'marathi', 'gen:kirtan': 'kirtan', 'lang:mr': 'marathi', 'lang:hi': 'hindi', 'lang:en': 'english', 'time:morning': 'morning', 'time:noon': 'marathi', 'mood:bhakti': 'bhakti', 'mood:dance': 'marathi', 'mood:utsav': 'ganpati', 'fest:ganpati': 'ganpati', 'fest:wari': 'abhang', 'fest:diwali': 'morning', 'work:farm': 'marathi' };
   const isPl = (id) => /^PL/.test(id);
-  const src = (l, i) => { const id = l[i][0], q = 'autoplay=1&playsinline=1&rel=0&modestbranding=1'; if (isPl(id)) return `https://www.youtube.com/embed/videoseries?list=${id}&${q}`; const next = l.slice(i + 1).concat(l.slice(0, i)).map((x) => x[0]).filter((x) => !isPl(x)); return `https://www.youtube.com/embed/${id}?${q}${next.length ? '&playlist=' + next.join(',') : ''}`; };
-  const thumb = (y, x) => (isPl(x[0]) ? `./img/mu/${y[1]}.webp` : `https://i.ytimg.com/vi/${x[0]}/mqdefault.jpg`);
-  const out = (l, i) => (isPl(l[i][0]) ? 'https://www.youtube.com/playlist?list=' + l[i][0] : 'https://www.youtube.com/watch?v=' + l[i][0]);
-  const hush = () => { const e = M.el && M.el(); if (e && !e.paused) M.toggle(); }; // दोन गाणी एकत्र वाजू नयेत
+  // ---------- गाण्यांची माहिती (नाव, गायक, वेळ) ----------
+  const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const META = LS('titvi_yt_meta', {}), PLS = LS('titvi_yt_pl', {}), FIND = LS('titvi_yt_find', {}), DAY = 864e5;
+  let mT = null;
+  const saveMeta = () => { clearTimeout(mT); mT = setTimeout(() => { const k = Object.keys(META); if (k.length > 1200) k.slice(0, k.length - 1000).forEach((x) => delete META[x]); put('titvi_yt_meta', META); }, 800); };
+  // "गाणं | चित्रपट | Full Video" → नाव + गायक/चित्रपट
+  const JUNK = /\s*[([](?=[^)\]]*(official|video|audio|lyric|full|hd|4k|8k|song))[^)\]]*[)\]]/ig, TAIL = /\s*[-–:]?\s*\b(official\s+)?(full\s+)?(lyrical|lyric|music|video|audio|song|4k|8k|hd)(\s+(video|song|audio))*\s*$/i;
+  const tidy = (t, a) => { const p = String(t).split(/\s*[|｜]\s*|\s+\/\/\s+/).map((x) => x.replace(JUNK, '').trim()).filter(Boolean); let n = (p[0] || t).replace(/\s+(full\s+|official\s+|lyrical\s+)*(song\s+video|video\s+song|full\s+song|full\s+video|lyrical|video|song)\s*[-–:]\s*/i, ' - ').replace(TAIL, '').trim(); if (n.length < 2) n = p[0] || String(t); const by = String(a || '').replace(/\s*-\s*Topic$/, ''); return [n.slice(0, 90), (p[1] && p[1].length > 2 && !/\b(songs?|video|audio|lyric\w*|jukebox|hits?)\b|गाणी/i.test(p[1]) ? p[1] : by).slice(0, 70) || by]; };
+  const learn = (id, t, a, d) => { const o = META[id] || {}, [n, w] = t ? tidy(t, a) : [o.t, o.a]; if (o.t === n && o.a === w && (!d || o.d === d)) return; META[id] = { t: n, a: w, d: d || o.d || 0 }; saveMeta(); paint(id); };
+  const trk = (id, n) => { const m = META[id] || {}; return { id: 'y_' + id, yt: id, kind: 'yt', title: m.t || (n != null ? 'गाणं ' + MR(n + 1) : 'गाणं'), artist: m.a || '', dur: m.d || 0, art: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` }; };
+  const own = (x) => Object.assign(trk(x[0]), { title: x[1], artist: x[2], nm: 1 }); // आपण नाव दिलेली
+  // नाव कळलं की रांग, आवडती, यादी आणि स्क्रीनवर बदला
+  function paint(id) {
+    const m = META[id]; if (!m || !m.t) return;
+    const fix = (x) => { if (x && x.yt === id) { if (!x.nm) { x.title = m.t; x.artist = m.a || ''; } if (m.d) x.dur = m.d; } };
+    M.Q.list.forEach(fix); D.recent.forEach(fix); fix(D.liked['y_' + id]); D.playlists.forEach((p) => p.tracks.forEach(fix)); const c = M.cur(); fix(c);
+    document.querySelectorAll(`[data-yt="${id}"]`).forEach((r) => { const b = r.querySelector('b'), w = r.querySelector('small'), q = M.Q.list.find((x) => x.yt === id) || c; if (q && q.yt === id) { b.textContent = q.title; w.textContent = q.artist + (q.dur ? (q.artist ? ' • ' : '') + fmt(q.dur) : ''); } });
+    if (c && c.yt === id) { document.querySelectorAll('.ytp-t').forEach((n) => { n.textContent = c.title; }); document.querySelectorAll('.ytp-a').forEach((n) => { n.textContent = c.artist || 'YouTube'; }); M.renderMini(); }
+  }
+  const native = () => { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp; return P && P.get ? P : null; };
+  async function getJ(url) { const P = native(); if (P) { const r = await P.get({ url, headers: {}, params: {}, connectTimeout: 9000, readTimeout: 9000 }); if (r.status !== 200) throw new Error('HTTP ' + r.status); return typeof r.data === 'string' ? JSON.parse(r.data) : r.data; } const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+  // YouTube Data API: प्रोजेक्टमध्ये चालू असेल तरच (नसेल तर शांतपणे YouTube ची oEmbed सेवा)
+  const API = 'https://www.googleapis.com/youtube/v3/';
+  const apiOn = () => { const k = window.TitviCloud && TitviCloud.gkey, o = LS('titvi_yt_api', {}); return k && !(o.off && Date.now() - o.off < DAY / 4) ? k : ''; };
+  async function api(path, q) { const k = apiOn(); if (!k) throw new Error('off'); const r = await fetch(API + path + '?' + new URLSearchParams(Object.assign({}, q, { key: k }))); if (!r.ok) { if (r.status === 400 || r.status === 403) put('titvi_yt_api', { off: Date.now() }); throw new Error('HTTP ' + r.status); } if (!LS('titvi_yt_api', {}).ok) put('titvi_yt_api', { ok: 1 }); return r.json(); }
+  const iso = (t) => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(t || '') || []; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };
+  const busy = new Set(); let oeBad = 0;
+  async function names(ids) {
+    let l = ids.filter((id) => !(META[id] && META[id].t) && !busy.has(id)); if (!l.length) return; l = l.slice(0, 100); l.forEach((x) => busy.add(x));
+    try {
+      if (apiOn()) { for (let i = 0; i < l.length; i += 50) { const j = await api('videos', { part: 'snippet,contentDetails', id: l.slice(i, i + 50).join(','), maxResults: 50, fields: 'items(id,snippet(title,channelTitle),contentDetails/duration)' }); (j.items || []).forEach((x) => learn(x.id, x.snippet.title, x.snippet.channelTitle, iso(x.contentDetails.duration))); } return; }
+    } catch (e) {} finally { l.forEach((x) => busy.delete(x)); }
+    l = l.filter((id) => !(META[id] && META[id].t)).slice(0, 60); l.forEach((x) => busy.add(x));
+    const one = async () => { while (l.length && oeBad < 4) { const id = l.shift(); try { const j = await getJ('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); learn(id, j.title, j.author_name); oeBad = 0; } catch (e) { if (!/40[134]/.test(e.message)) oeBad++; } busy.delete(id); } };
+    await Promise.all([one(), one(), one()]); l.forEach((x) => busy.delete(x));
+  }
+  const thumb = (y, x) => { const v = isPl(x[0]) ? ((PLS[x[0]] || {}).ids || [])[0] : x[0]; return v ? `https://i.ytimg.com/vi/${v}/mqdefault.jpg` : `./img/mu/${y[1]}.webp`; };
   const oc = M.openCat, pc = M.playCat;
-  M.openCat = (kind, key) => (MAP[kind + ':' + key] ? M.go('yt', { k: MAP[kind + ':' + key], i: 0 }) : oc(kind, key));
-  M.playCat = (kind, key) => (MAP[kind + ':' + key] ? M.go('yt', { k: MAP[kind + ':' + key], i: 0 }) : pc(kind, key));
-  const row = (k, y, x, i, on) => `<button class="yt-r${on ? ' on' : ''}" onclick="${on == null ? `MU.go('yt',{k:'${k}',i:${i}})` : `MU.ytPick(${i})`}"><span class="yt-th"><img src="${thumb(y, x)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='./img/mu/${y[1]}.webp'"></span><span class="yt-t"><b>${esc(x[1])}</b><small>${esc(x[2])}${isPl(x[0]) ? ' • प्लेलिस्ट' : ''}</small></span>${I('b_playw', 34)}</button>`;
+  M.openCat = (kind, key) => (MAP[kind + ':' + key] ? M.ytOpen(MAP[kind + ':' + key], 0) : oc(kind, key));
+  M.playCat = (kind, key) => (MAP[kind + ':' + key] ? M.ytOpen(MAP[kind + ':' + key], 0) : pc(kind, key));
+  const row = (k, y, x, i) => `<button class="yt-r" onclick="MU.ytOpen('${k}',${i})"><span class="yt-th"><img src="${thumb(y, x)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='./img/mu/${y[1]}.webp'"></span><span class="yt-t"><b>${esc(x[1])}</b><small>${esc(x[2])}${isPl(x[0]) ? ' • प्लेलिस्ट' : ''}</small></span>${I('b_playw', 34)}</button>`;
+  const card = (k, i) => { const y = Y[k], x = y[2][i]; return `<button onclick="MU.ytOpen('${k}',${i})"><span class="yt-th"><img src="${thumb(y, x)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='./img/mu/${y[1]}.webp'">${I('b_playw', 34)}</span>`; };
   // ३ ठिपके: भाषा + इतर गोष्टी
   const langs = () => { const a = (M.D.set.langs || []).filter((k) => LG.some((l) => l[0] === k)); return a.length ? a : ['marathi']; };
   M.dots = () => `<button class="mu-wb mu-3d" onclick="MU.moreMenu()" aria-label="भाषा व इतर पर्याय">${I('b_more', 30)}</button>`;
   const dot = (l, on) => `<button class="mm${on ? ' on' : ''}" onclick="MU.ytLang('${l[0]}')"><i style="background:linear-gradient(135deg,${l[3]})" data-notr>${l[1]}</i><b>${l[2]}</b></button>`;
   const mi = (ill, t, f) => `<button class="mm" onclick="MU.closeSheet();${f}"><i class="p">${I(ill, 36)}</i><b>${t}</b></button>`;
   M.moreMenu = () => {
-    const yt = S.view === 'yt', now = yt ? S.arg.k : langs()[0];
-    const more = [['m_playlist', 'माझं संगीत', "MU.go('library')"], ['b_heart', 'आवडती', "MU.go('list',{k:'liked'})"], ['m_phone', 'फोनमधील', "MU.go('phone')"], ['m_sleep', 'स्लीप टायमर', yt ? 'MU.ytSleep()' : "MU.go('sleep')"]]
-      .concat(yt ? [['chat', 'मित्राला पाठवा', 'MU.ytSend()'], ['b_globe', 'YouTube वर', 'MU.ytOut()'], ['b_search', 'शोधा', "MU.go('search')"]]
+    const c = M.cur(), yt = S.view === 'player' && c && c.kind === 'yt', now = yt && LG.some((l) => l[0] === S.yk) ? S.yk : langs()[0];
+    const more = [['m_playlist', 'माझं संगीत', "MU.go('library')"], ['b_heart', 'आवडती', "MU.go('list',{k:'liked'})"], ['m_phone', 'फोनमधील', "MU.go('phone')"], ['m_sleep', 'स्लीप टायमर', "MU.go('sleep')"]]
+      .concat(yt ? [['chat', 'मित्राला पाठवा', 'MU.shareTo(MU.cur().id,0)'], ['b_globe', 'YouTube वर', 'MU.ytOut()'], ['b_search', 'शोधा', "MU.go('search')"]]
         : [['m_wheel', 'गाडी / शेती', "MU.go('drive')"], ['m_eq', 'आवाज सुधारा', "MU.go('eq')"], ['m_gauge', 'डेटा बचत', "MU.go('quality')"]])
       .concat([['m_kandil', 'सर्व प्रकार', "MU.go('moods')"]]);
     M.sheet('गाण्यांची भाषा', `<div class="mm-g l">${LG.map((l) => dot(l, l[0] === now)).join('')}<button class="mm" onclick="MU.ytMore()"><i style="background:linear-gradient(135deg,#94a3b8,#475569)" data-notr>+</i><b>इतर</b></button></div><div class="mm-h">आणखी</div><div class="mm-g">${more.map((x) => mi(...x)).join('')}</div>`);
   };
-  M.ytLang = (k) => { M.closeSheet(); M.D.set.langs = [k].concat(langs().filter((x) => x !== k)); M.save(); if (S.view === 'yt') { S.arg = { k, i: 0 }; M.render(true); } else M.go('yt', { k, i: 0 }); };
-  // झोपताना: ठराविक वेळाने YouTube गाणं थांबवा
-  let slp = null;
-  M.ytSleep = () => M.sheet('स्लीप टायमर', `<div class="mu-chips wrap yt-m">${[15, 30, 45, 60, 90].map((n) => `<button class="mu-chip" onclick="MU.ytSleepSet(${n})">${M.MR(n)} मिनिटे</button>`).join('')}${slp ? '<button class="mu-chip" onclick="MU.ytSleepSet(0)">टायमर बंद करा</button>' : ''}</div>`, 'निवडलेल्या वेळेनंतर गाणं आपोआप थांबेल');
-  M.ytSleepSet = (n) => { M.closeSheet(); clearTimeout(slp); slp = null; if (!n) { M.toast('टायमर बंद'); return; } slp = setTimeout(() => { slp = null; if (S.view === 'yt' && document.getElementById('ytF')) { M.home(); M.toast('शुभ रात्री, गाणं थांबवलं'); } }, n * 60000); M.toast(M.MR(n) + ' मिनिटांनी थांबेल'); };
-  M.ytSend = () => { const l = window.titviChatList ? window.titviChatList() : []; M.sheet('मित्राला पाठवा', l.length ? `<div class="mu-menu">${l.slice(0, 30).map((c) => `<button class="mu-mi" onclick="MU.ytSendTo('${jsq(String(c.id))}')">${I('chat', 32)}<span data-notr>${esc(c.name)}</span></button>`).join('')}</div>` : '<div class="mu-hint">अजून कोणतीही चॅट नाही. आधी मित्र जोडा.</div>'); };
-  M.ytSendTo = (id) => { const a = S.arg, l = (Y[a.k] || Y.marathi)[2], n = a.i || 0; M.closeSheet(); if (window.titviSendToChat && window.titviSendToChat(id, '🎵 ' + l[n][1] + '\n' + out(l, n))) M.toast('गाणं पाठवलं ✓'); };
+  M.ytLang = (k) => { M.closeSheet(); D.set.langs = [k].concat(langs().filter((x) => x !== k)); M.save(); M.ytOpen(k, 0); };
   M.ytMore = () => M.sheet('इतर भाषांची गाणी', `<div class="mu-chips wrap yt-m">${MORE.map(([t, q]) => `<button class="mu-chip" onclick="MU.closeSheet();MU.ytFind('${q}')">${t}</button>`).join('')}</div>`, 'भाषा दाबा, गाणी YouTube मध्ये उघडतील');
-  M.V.yt = (a) => {
-    const y = Y[a.k] || Y.marathi, l = y[2], i = Math.min(a.i || 0, l.length - 1);
-    return `<div class="mu-pg yt-pg">${M.head(y[0], 'YouTube प्लेअरमध्ये वाजतात', y[1], M.dots())}
-      <div class="yt-f"><iframe id="ytF" src="${src(l, i)}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-      <div class="yt-l">${l.map((x, n) => row(a.k, y, x, n, n === i)).join('')}</div>
-      <div class="yt-b"><button class="mu-btn" onclick="MU.ytOut()">${I('b_globe', 22)}YouTube वर उघडा</button><button class="mu-btn ghost" onclick="MU.ytFind('${jsq(y[3])}')">${I('b_search', 22)}आणखी गाणी</button></div>
-      <div class="mu-hint">ही गाणी टिटवी उघडं असतानाच वाजतात. व्हिडिओ दिसला नाही तर "YouTube वर उघडा" दाबा.</div></div>`;
+  // ---------- वाजवणं ----------
+  S.yk = 'marathi'; S.yi = 0;
+  M.ytOpen = (k, i) => {
+    const y = Y[k] ? Y[k] : Y[(k = 'marathi')], x = y[2][i] || y[2][(i = 0)];
+    if (navigator.onLine === false) { M.toast('इंटरनेट चालू आहे का ते पाहा'); return; }
+    M.closeSheet(); S.yk = k; S.yi = i; skips = 0;
+    if (isPl(x[0])) {
+      const c = PLS[x[0]], ids = c && c.ids && Date.now() - c.at < (k === 'top' ? DAY : 7 * DAY) ? c.ids : null;
+      if (ids) { const l = ids.map(trk); M.play(l[0], l); names(ids); } else { const t = { id: 'y_' + x[0], pl: x[0], kind: 'yt', nm: 1, title: x[1], artist: x[2], art: IMGA(y[1]) }; M.play(t, [t]); }
+    } else { const l = y[2].filter((z) => !isPl(z[0])).map(own); M.play(l.find((t) => t.yt === x[0]), l); }
+    if (S.view === 'player' && document.querySelector('#mainView .ytp')) { M.render(true); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; } else M.go('player');
   };
-  M.after = Object.assign(M.after || {}, { yt: hush });
-  M.ytPick = (i) => { const a = S.arg, l = (Y[a.k] || Y.marathi)[2], f = document.getElementById('ytF'); if (!f || !l[i]) return; hush(); a.i = i; f.src = src(l, i); document.querySelectorAll('.yt-l .yt-r').forEach((b, n) => b.classList.toggle('on', n === i)); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; };
-  M.ytOut = () => { const a = S.arg; M.openUrl(out((Y[a.k] || Y.marathi)[2], a.i || 0)); };
+  const IMGA = (n) => './img/mu/' + n + '.webp';
+  M.ytOut = () => { const c = M.cur(); M.openUrl(c && c.yt ? 'https://www.youtube.com/watch?v=' + c.yt : c && c.pl ? 'https://www.youtube.com/playlist?list=' + c.pl : 'https://www.youtube.com'); };
+  const Yp = M.Y; let skips = 0;
+  if (Yp) {
+    const on = (n, f) => Yp.addEventListener(n, () => { if (M.el() === Yp && M.cur()) f(M.cur()); });
+    // प्लेलिस्टमधली गाणी कळली → टिटवीची रांग
+    on('ytlist', (c) => {
+      const pl = Yp.pl; if (!pl || !Yp.ids.length) return; PLS[pl] = { ids: Yp.ids.slice(), at: Date.now() }; put('titvi_yt_pl', PLS);
+      if (c.pl !== pl && M.Q.list.length > 1) return;
+      const l = Yp.ids.map(trk), i = Math.max(0, Yp.ids.indexOf(Yp.vid)); M.Q.list = l.map(M.slim); M.setCur(l[i], i); names(Yp.ids);
+    });
+    on('ytvideo', (c) => { if (c.yt === Yp.vid) return; const i = M.Q.list.findIndex((x) => x.yt === Yp.vid); if (i >= 0) M.setCur(M.Q.list[i], i); });
+    on('ytmeta', () => { const m = Yp.meta; learn(m.id, m.t, m.a, Yp.duration || 0); });
+    on('loadedmetadata', (c) => { if (c.yt && c.yt === Yp.vid) learn(c.yt, '', '', Math.round(Yp.duration)); });
+    on('play', () => { place(); }); on('pause', () => { place(); });
+    on('timeupdate', () => { if (Yp.currentTime > 5) skips = 0; });
+    on('yterr', (c) => {
+      if (Yp.err === 153 || !c.yt || skips >= 5 || M.Q.list.length < 2) { Yp.pause(); M.toast('हे गाणं इथे वाजत नाही. "YouTube वर" दाबून ऐका.'); return; }
+      skips++; M.toast('हे गाणं इथे वाजत नाही, पुढचं लावतो'); setTimeout(() => { if (M.cur() && M.cur().yt === c.yt) M.next(1); }, 700);
+    });
+    on('ytdead', () => { document.querySelectorAll('.ytp').forEach((n) => n.classList.add('dead')); });
+    on('ytlive', () => { document.querySelectorAll('.ytp').forEach((n) => n.classList.remove('dead')); });
+  }
+  // व्हिडिओची जागा: प्लेअर पानावर वर बसतो; दुसरीकडे गेलात तर छोटी खिडकी (हलवता येते)
+  let pos = null;
+  function place() {
+    const b = Yp && Yp.box; if (!b) return;
+    const c = M.cur(), yt = c && c.kind === 'yt' && Yp.f, sl = yt && document.querySelector('#mainView .yt-slot');
+    if (sl) { const r = sl.getBoundingClientRect(); b.className = 'yth dock'; b.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; }
+    else if (yt && !Yp.paused) {
+      if (!b.classList.contains('flt')) { b.className = 'yth flt'; b.querySelector('.yth-b').innerHTML = `<b class="ytp-t">${esc(c.title)}</b><button type="button" onclick="MU.openPlayer()" aria-label="प्लेअर उघडा">${I('b_next', 20)}</button><button type="button" onclick="MU.toggle()" aria-label="थांबवा">${I('b_close', 22)}</button>`; }
+      const p = pos || [8, innerHeight - 234 - 156]; b.style.cssText = `left:${Math.max(4, Math.min(innerWidth - 204, p[0]))}px;top:${Math.max(4, Math.min(innerHeight - 238, p[1]))}px`;
+    } else { b.className = 'yth off'; b.style.cssText = ''; }
+    document.body.classList.toggle('yt-flt', b.classList.contains('flt'));
+  }
+  M.ytPlace = place;
+  document.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest && e.target.closest('.yth.flt .yth-b'); if (!h || e.target.closest('button')) return;
+    const b = h.parentNode, r = b.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; e.preventDefault();
+    const mv = (x) => { pos = [x.clientX - dx, x.clientY - dy]; place(); }, up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  window.addEventListener('resize', place);
+  let pq = 0; const soon = () => { if (!pq) pq = requestAnimationFrame(() => { pq = 0; place(); }); };
+  setTimeout(() => { const v = document.getElementById('mainView'); if (v) { new MutationObserver(soon).observe(v, { childList: true }); v.addEventListener('scroll', soon, { passive: true }); } }, 0);
+  // प्रगती पट्टी बोटाने सरकवा
+  document.addEventListener('pointerdown', (e) => {
+    const p = e.target.closest && e.target.closest('.mu-prog'); if (!p || !M.cur()) return; const el = M.el(), d = el.duration || M.cur().dur; if (!d) return;
+    const at = (x) => { const r = p.getBoundingClientRect(); return Math.max(0, Math.min(1, (x.clientX - r.left) / r.width)); }; let k = at(e), moved = 0; p.classList.add('drag');
+    const show = () => { p.style.setProperty('--k', k * 100 + '%'); const t = document.querySelector('[data-mu-t]'); if (t) t.textContent = fmt(k * d); };
+    const mv = (x) => { k = at(x); moved = 1; show(); }, up = (x) => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); p.classList.remove('drag'); if (moved && x.type === 'pointerup') M.seekTo(k * d); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+
+  // ---------- प्लेअर पान ----------
+  const REP = { off: 'एकदाच', all: 'सगळी पुन्हा', one: 'हेच पुन्हा' }, vp = M.V.player;
+  const qrow = (x, i) => { const on = i === M.Q.idx; return `<button class="yt-r${on ? ' on' : ''}" data-yt="${esc(x.yt || '')}" onclick="MU.ytJump(${i})"><span class="yt-th"><img src="${esc(cover(x))}" alt="" loading="lazy">${on ? '<i class="yt-eq"><i></i><i></i><i></i></i>' : ''}</span><span class="yt-t"><b>${esc(x.title)}</b><small>${esc(x.artist || '')}${x.dur ? (x.artist ? ' • ' : '') + fmt(x.dur) : ''}</small></span>${on ? '' : I('b_playw', 30)}</button>`; };
+  M.ytJump = (i) => { if (i === M.Q.idx) { M.toggle(); return; } skips = 0; M.qPlayAt(i); const v = document.getElementById('mainView'); if (v) v.scrollTo({ top: 0, behavior: 'smooth' }); };
+  M.ytAll = () => { S.yall = 1; M.render(); };
+  function page(t) {
+    const el = M.el(), d = el.duration || t.dur || 0, k = d ? el.currentTime / d : 0, Q = M.Q, y = Y[S.yk] || Y.marathi, sl = M.sleep && M.sleep.mode === 'min' ? Math.max(0, Math.round((M.sleep.endAt - Date.now()) / 60000)) : 0;
+    const from = S.yall ? 0 : Math.max(0, Math.min(Q.idx, Q.list.length - 25)), l = Q.list.slice(from, S.yall ? 200 : from + 25), src = y[2].map((x, i) => i).filter((i) => i !== S.yi && (isPl(y[2][i][0]) || !l.some((q) => q.yt === y[2][i][0])));
+    return `<div class="mu-pg sunset mu-player ytp${Yp.dead ? ' dead' : ''}">
+      <div class="ytp-top"><div class="mu-top"><button class="mu-back" onclick="MU.back()||MU.home()" aria-label="मागे">${I('b_back', 22)}</button><div class="mu-ptitle"><small>${Q.list.length > 1 ? `${MR(Q.idx + 1)} / ${MR(Q.list.length)}` : 'आता वाजत आहे'}</small><b>${esc(t.yt && !Q.list.some((x) => x.yt === t.yt && Q.list.length > 1) ? 'टिटवी म्युझिक' : y[0])}</b></div>${M.dots()}</div><div class="yt-slot"></div></div>
+      <div class="mu-ptrow"><div><h1 class="ytp-t">${esc(t.title)}</h1><small class="ytp-a">${esc(t.artist || 'YouTube')}</small></div>${t.yt ? `<button class="mu-round" onclick="MU.like(MU.cur())" aria-label="आवडलं">${I(M.isLiked(t) ? 'b_heart' : 'b_heartoff', 28)}</button><button class="mu-round" onclick="MU.plPick('${jsq(t.id)}')" aria-label="प्लेलिस्टमध्ये जोडा">${I('bmk', 28)}</button>` : ''}</div>
+      <div class="mu-prog" onclick="MU.seekPct(event,this)"><i class="fill" data-mu-prog style="width:${(k * 100).toFixed(1)}%"></i><i class="knob" data-mu-knob style="left:${(k * 100).toFixed(1)}%"></i></div>
+      <div class="mu-times2"><span data-mu-t>${fmt(el.currentTime)}</span><span data-mu-rem>-${fmt(Math.max(0, d - el.currentTime))}</span></div>
+      <div class="mu-ctl"><button class="mu-ib ${D.set.shuffle ? 'act' : ''}" onclick="MU.toggleShuffle()" aria-label="मिसळून वाजवा">${I('b_shuffle', 32)}</button><button class="mu-ib" onclick="MU.next(-1)" aria-label="मागचं गाणं">${I('b_prev', 32)}</button><button class="mu-ib big" data-mu-pp="c" data-s="76" onclick="MU.toggle()" aria-label="${el.paused ? 'वाजवा' : 'थांबवा'}">${I(el.paused ? 'b_play' : 'b_pause', 76)}</button><button class="mu-ib" onclick="MU.next(1)" aria-label="पुढचं गाणं">${I('b_next', 32)}</button><button class="mu-ib ${D.set.repeat !== 'off' ? 'act' : ''}" onclick="MU.cycleRepeat()" aria-label="पुन्हा वाजवा: ${REP[D.set.repeat]}">${I('b_repeat', 32)}${D.set.repeat === 'one' ? '<em>१</em>' : ''}</button></div>
+      <div class="mu-hint ytp-dead">व्हिडिओवर दाबून गाणं सुरू किंवा बंद करा.</div>
+      <div class="mu-pills"><button class="${M.sleep ? 'act' : ''}" onclick="MU.go('sleep')">${I('m_sleep', 26)}${M.sleep ? (sl ? MR(sl) + ' मि.' : 'चालू') : 'टायमर'}</button>${t.yt ? `<button onclick="MU.shareTo('${jsq(t.id)}',0)">${I('b_share', 26)}पाठवा</button>` : ''}<button onclick="MU.go('queue')">${I('m_queue', 26)}रांग</button><button onclick="MU.go('eq')">${I('b_clock', 26)}वेग ${MR(String(D.set.speed || 1))}x</button></div>
+      ${Q.list.length > 1 ? M.sec('m_queue', 'गाण्यांची यादी') + `<div class="yt-l">${l.map((x, i) => qrow(x, from + i)).join('')}</div>${Q.list.length > l.length ? `<div class="yt-b"><button class="mu-btn ghost" onclick="MU.ytAll()">सगळी ${MR(Q.list.length)} गाणी दाखवा</button></div>` : ''}` : t.pl ? M.loading() : ''}
+      ${src.length ? M.sec('m_playlist', 'आणखी याद्या') + `<div class="yt-h">${src.map((i) => card(S.yk, i) + `<b>${esc(y[2][i][1])}</b><small>${esc(y[2][i][2])}</small></button>`).join('')}</div>` : ''}
+      <div class="mu-hint">गाणी YouTube वरून वाजतात, म्हणून टिटवी उघडं असतानाच वाजतात.</div></div>`;
+  }
+  M.V.player = () => { const t = M.cur(); if (!t || t.kind !== 'yt' || !Yp) return vp(); if (M.Q.list.length) setTimeout(() => names(M.Q.list.slice(Math.max(0, M.Q.idx - 2), M.Q.idx + 30).filter((x) => x.yt && !x.nm).map((x) => x.yt)), 0); return page(t); };
+  const ap = M.after && M.after.player; M.after = M.after || {}; M.after.player = (a) => { const t = M.cur(); if (t && t.kind === 'yt') place(); else if (ap) ap(a); };
   M.ytFind = (q) => M.openUrl('https://www.youtube.com/results?search_query=' + encodeURIComponent(q));
   // होमवर: निवडलेल्या भाषेची गाणी आधी
   M.ytHome = () => { const L = langs(), ks = L.slice(0, 3).concat('top', ['marathi', 'hindi', 'english', 'morning', 'abhang', 'lavani', 'powada', 'ganpati']).filter((k, i, a) => a.indexOf(k) === i);
-    return `${M.sec('b_note', 'आजची गाणी')}<div class="yt-h">${ks.map((k) => { const y = Y[k], x = y[2][0]; return `<button onclick="MU.go('yt',{k:'${k}',i:0})"><span class="yt-th"><img src="${thumb(y, x)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='./img/mu/${y[1]}.webp'">${I('b_playw', 34)}</span><b>${esc(y[0])}</b><small>${esc(x[2])}</small></button>`; }).join('')}</div>`; };
+    return `${M.sec('b_note', 'आजची गाणी')}<div class="yt-h">${ks.map((k) => card(k, 0) + `<b>${esc(Y[k][0])}</b><small>${esc(Y[k][2][0][2])}</small></button>`).join('')}</div>`; };
   // शोधात: आपल्या यादीतलं जुळणारं + YouTube वर शोध
   const EN = { abhang: 'abhang bhajan bhimsen vitthal', lavani: 'lavani', powada: 'powada povada shivaji', marathi: 'marathi zingaat party dance sairat', morning: 'bhupali morning bhakti', ganpati: 'ganpati ganesh aarti आरती गणेश', hindi: 'hindi kishore lata old bollywood', top: 'top trending india new', english: 'english pop taylor dua', punjabi: 'punjabi', tamil: 'tamil vijay', telugu: 'telugu', gujarati: 'gujarati garba navratri', bhojpuri: 'bhojpuri', kannada: 'kannada' };
-  M.ytSearch = (q) => { const w = q.toLowerCase().split(/\s+/).filter((t) => t.length > 2), hit = []; if (w.length) Object.keys(EN).forEach((k) => Y[k][2].forEach((x, i) => { const s = (Y[k][0] + ' ' + x[1] + ' ' + x[2] + ' ' + EN[k]).toLowerCase(); if (w.some((t) => s.includes(t))) hit.push([k, i, w.filter((t) => s.includes(t)).length]); }));
-    return `<button class="yt-s" onclick="MU.ytFind('${jsq(q)}')">${I('b_search', 34)}<span><b>"${esc(q)}" YouTube वर शोधा</b><small>सगळी गाणी YouTube मध्ये उघडतात</small></span>${I('b_chev', 16)}</button>${hit.length ? `<div class="yt-l">${hit.sort((a, b) => b[2] - a[2]).slice(0, 5).map(([k, i]) => row(k, Y[k], Y[k][2][i], i)).join('')}</div>` : ''}`; };
+  M.ytSearch = (q) => { const w = q.toLowerCase().split(/\s+/).filter((t) => t.length > 2), hit = [], has = (x) => w.filter((t) => x.includes(t)).length;
+    if (w.length) Object.keys(EN).forEach((k) => Y[k][2].forEach((x, i) => { const n = has((Y[k][0] + ' ' + x[1] + ' ' + x[2] + ' ' + EN[k]).toLowerCase()); if (n) hit.push([k, i, n]); }));
+    const c = FIND[q.trim().toLowerCase()], got = c ? c.ids.map((id) => trk(id)) : [], seen = new Set(c ? c.ids : []);
+    const mem = w.length ? Object.keys(META).map((id) => [id, has((META[id].t + ' ' + META[id].a).toLowerCase())]).filter((x) => x[1] && !seen.has(x[0])).sort((a, b) => b[1] - a[1]).slice(0, 12).map((x) => trk(x[0])) : [];
+    const list = got.concat(mem);
+    return `${c ? '' : `<button class="yt-s" onclick="MU.ytGo('${jsq(q)}')">${I('b_search', 34)}<span><b>"${esc(q)}" YouTube वर शोधा</b><small>${LS('titvi_yt_api', {}).ok ? 'गाणी इथेच वाजतील' : 'सगळी गाणी YouTube मध्ये उघडतात'}</small></span>${I('b_chev', 16)}</button>`}${list.length ? `<div class="mu-list">${M.regList('ytq', list) && list.map((t) => M.row(t, 'ytq')).join('')}</div>` : ''}${hit.length ? `<div class="yt-l">${hit.sort((a, b) => b[2] - a[2]).slice(0, 5).map(([k, i]) => row(k, Y[k], Y[k][2][i], i)).join('')}</div>` : ''}`; };
+  // टिटवीतच शोध (Data API चालू असेल तर), नाहीतर YouTube उघडा
+  M.ytGo = async (q) => {
+    if (!apiOn()) { M.ytFind(q); return; }
+    const k = q.trim().toLowerCase(); M.toast('शोधत आहे…');
+    try {
+      const j = await api('search', { part: 'snippet', type: 'video', videoCategoryId: 10, videoEmbeddable: 'true', maxResults: 25, regionCode: 'IN', q, fields: 'items(id/videoId,snippet(title,channelTitle))' });
+      const tx = document.createElement('textarea'), un = (x) => { tx.innerHTML = x; return tx.value; }, ids = [];
+      (j.items || []).forEach((x) => { const id = x.id && x.id.videoId; if (id) { ids.push(id); learn(id, un(x.snippet.title), un(x.snippet.channelTitle)); } });
+      if (!ids.length) { M.toast('गाणी सापडली नाहीत'); return; }
+      const ks = Object.keys(FIND); if (ks.length > 30) ks.sort((a, b) => FIND[a].at - FIND[b].at).slice(0, 10).forEach((x) => delete FIND[x]);
+      FIND[k] = { ids, at: Date.now() }; put('titvi_yt_find', FIND); if (M.sPaint) M.sPaint();
+    } catch (e) { M.ytFind(q); }
+  };
+  Object.keys(FIND).forEach((k) => { if (Date.now() - FIND[k].at > 7 * DAY) delete FIND[k]; });
 })();

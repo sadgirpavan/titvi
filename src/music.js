@@ -199,6 +199,7 @@
   const netType = () => (navigator.connection && navigator.connection.type) || '';
   M.download = async (t, quiet) => {
     if (!t || t.kind === 'loc' || M.isOff(t)) return true;
+    if (t.kind === 'yt') { if (!quiet) toast('YouTube ची गाणी ऑफलाइन ठेवता येत नाहीत'); return false; }
     if (D.set.wifiOnly && netType() === 'cellular') { if (!quiet) toast('फक्त Wi-Fi वर डाउनलोड चालू आहे'); return false; }
     if (M.offSize() / 1048576 > D.set.limitMB) { if (!quiet) toast('ऑफलाइन जागा भरली — मर्यादा वाढवा'); return false; }
     try {
@@ -224,7 +225,7 @@
     if (!t.aid) return null;
     try { const r = await fetch(await M.streamUrl(t.aid)); if (!r.ok) return null; return await r.blob(); } catch (e) { return null; }
   };
-  const slim = (t) => ({ id: t.id, aid: t.aid, title: t.title, artist: t.artist, art: t.art, dur: t.dur, g: t.g, kind: t.kind });
+  const slim = (t) => ({ id: t.id, aid: t.aid, title: t.title, artist: t.artist, art: t.art, dur: t.dur, g: t.g, kind: t.kind, yt: t.yt, pl: t.pl, nm: t.nm });
   M.slim = slim;
 
   // ---------- आवडती, अलीकडची, प्लेलिस्ट ----------
@@ -279,6 +280,7 @@
   // ---------- प्लेअर इंजिन ----------
   const A = new Audio(); A.preload = 'none';     // इंटरनेट गाणी
   const L = new Audio();                          // फोनमधली / ऑफलाइन (EQ सह)
+  const Y = window.TitviYtEl ? new window.TitviYtEl() : null; M.Y = Y; // YouTube प्लेअर
   let el = A, cur = null, curUrl = '', G = null, userPaused = false, sysPaused = false;
   const Q = { list: [], idx: -1 };
   M.Q = Q;
@@ -320,29 +322,34 @@
   M.applyVol = () => { clearInterval(fadeT); try { el.volume = baseVol(); } catch (e) {} };
   async function play(t, list, at) {
     if (!t) return;
+    const yt = Y && (t.yt || t.pl);
+    if (yt && navigator.onLine === false) { toast('इंटरनेट चालू आहे का ते पाहा'); return; }
     flushStat(); clearInterval(fadeT); fadingOut = false;
     if (list) { Q.list = list.map(slim); Q.idx = Q.list.findIndex((x) => x.id === t.id); if (Q.idx < 0) { Q.list.unshift(slim(t)); Q.idx = 0; } }
     else { const i = Q.list.findIndex((x) => x.id === t.id); if (i >= 0) Q.idx = i; else { Q.list.splice(Q.idx + 1, 0, slim(t)); Q.idx++; } }
     cur = slim(t); M.lyr = null;
-    const blob = await M.blobFor(t);
-    const next = blob ? L : A;
-    if (next !== el) el.pause();
+    const blob = yt ? null : await M.blobFor(t);
+    const next = yt ? Y : blob ? L : A;
+    if (next !== el) { el.pause(); if (el === Y) Y.close(); }
     el = next;
     if (curUrl) { URL.revokeObjectURL(curUrl); curUrl = ''; }
     try {
-      if (blob) { graph(); applyAudio(); if (G && G.ctx.state === 'suspended') G.ctx.resume(); curUrl = URL.createObjectURL(blob); el.src = curUrl; }
+      if (yt) Y.open(t, at);
+      else if (blob) { graph(); applyAudio(); if (G && G.ctx.state === 'suspended') G.ctx.resume(); curUrl = URL.createObjectURL(blob); el.src = curUrl; }
       else if (t.aid) { el.src = await M.streamUrl(t.aid); }
       else { toast('हे गाणं या फोनवर उपलब्ध नाही'); return; }
     } catch (e) { toast('इंटरनेट चालू आहे का ते पाहा'); return; }
     applyAudio();
-    el.volume = D.set.xf ? 0 : baseVol();
-    if (at) { const s = () => { try { el.currentTime = at; } catch (e) {} el.removeEventListener('loadedmetadata', s); }; el.addEventListener('loadedmetadata', s); }
+    el.volume = D.set.xf && !yt ? 0 : baseVol();
+    if (at && !yt) { const s = () => { try { el.currentTime = at; } catch (e) {} el.removeEventListener('loadedmetadata', s); }; el.addEventListener('loadedmetadata', s); }
     userPaused = false;
-    el.play().then(() => { if (D.set.xf) fadeTo(baseVol(), 1400); }).catch(() => { el.volume = baseVol(); toast('हे गाणं वाजवता आलं नाही — दुसरं निवडा'); render(); });
-    addRecent(t); save(); session(); render(); renderMini();
+    el.play().then(() => { if (D.set.xf && !yt) fadeTo(baseVol(), 1400); }).catch(() => { el.volume = baseVol(); toast('हे गाणं वाजवता आलं नाही — दुसरं निवडा'); render(); });
+    if (!t.pl) addRecent(t); save(); session(); render(); renderMini();
     if (M.onTrack) M.onTrack(t);
   }
   M.play = play;
+  // YouTube स्वतः पुढच्या गाण्यावर गेला किंवा यादी मिळाली
+  M.setCur = (t, i) => { flushStat(); cur = slim(t); Q.idx = i; M.lyr = null; if (!t.pl) addRecent(t); save(); session(); render(); renderMini(); if (M.onTrack) M.onTrack(t); };
   M.playList = (list, i, shuffle) => { if (!list || !list.length) return; if (shuffle) { D.set.shuffle = true; save(); i = Math.floor(Math.random() * list.length); } play(list[i || 0], list); };
   // काहीच वाजत नसताना ▶ / ⏭ दाबलं तर: अलीकडचं, आवडलेलं किंवा ऑफलाइन गाणं सुरू करा
   function startSomething() {
@@ -358,7 +365,7 @@
     if (el.paused) { userPaused = false; if (G && G.ctx.state === 'suspended') G.ctx.resume(); el.volume = baseVol(); el.play().catch(() => toast('वाजवता आलं नाही')); }
     else { userPaused = true; el.pause(); }
   };
-  function stop() { el.pause(); flushStat(); cur = null; Q.list = []; Q.idx = -1; renderMini(); render(); session(); }
+  function stop() { el.pause(); if (el === Y) Y.close(); flushStat(); cur = null; Q.list = []; Q.idx = -1; renderMini(); render(); session(); }
   M.stop = stop;
   M.next = (dir = 1, auto) => {
     if (!cur) { if (!auto) startSomething(); return; }
@@ -377,7 +384,7 @@
   M.playNext = (t) => { if (D.set.qlock) { toast('रांग लॉक आहे — आधी लॉक काढा'); return; } if (!cur) { play(t, [t]); return; } Q.list = Q.list.filter((x, i) => x.id !== t.id || i === Q.idx); Q.idx = Q.list.findIndex((x) => x.id === cur.id); Q.list.splice(Q.idx + 1, 0, slim(t)); M.closeSheet(); toast('पुढे वाजेल ✓'); render(); };
   M.addQueue = (t) => { if (D.set.qlock) { toast('रांग लॉक आहे'); return; } if (!cur) { play(t, [t]); return; } if (!Q.list.some((x) => x.id === t.id)) Q.list.push(slim(t)); M.closeSheet(); toast('रांगेत जोडलं ✓'); render(); };
   let ticking = false;
-  [A, L].forEach((a) => {
+  [A, L, Y].filter(Boolean).forEach((a) => {
     a.addEventListener('ended', () => { if (a === el) { flushStat(); M.next(1, true); } });
     a.addEventListener('play', () => { if (a === el) { sysPaused = false; lastTick = Date.now(); renderMini(); updUi(true); } });
     a.addEventListener('pause', () => { if (a !== el) return; if (!userPaused && cur && !a.ended) sysPaused = true; flushStat(); renderMini(); updUi(true); });
@@ -386,11 +393,15 @@
       const now = Date.now(); if (!a.paused && lastTick) acc += Math.min(2, (now - lastTick) / 1000); lastTick = now;
       if (acc > 30) flushStat();
       const d = a.duration || cur.dur || 0;
-      if (D.set.xf && d > 20 && !fadingOut && d - a.currentTime < D.set.xfSec && D.set.repeat !== 'one') { fadingOut = true; fadeTo(0, Math.max(800, (d - a.currentTime) * 1000 - 200)); }
+      if (a !== Y && D.set.xf && d > 20 && !fadingOut && d - a.currentTime < D.set.xfSec && D.set.repeat !== 'one') { fadingOut = true; fadeTo(0, Math.max(800, (d - a.currentTime) * 1000 - 200)); }
       if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; updUi(); }); }
     });
     a.addEventListener('loadedmetadata', () => { if (a === el && cur && a.duration && isFinite(a.duration)) { cur.dur = a.duration; updUi(true); } });
   });
+  // दुसरा आवाज/व्हिडिओ (चॅट, स्टेटस, रील) सुरू झाला की गाणं थांबवा
+  window.titviHushMusic = () => { if (cur && !el.paused) { userPaused = true; el.pause(); } };
+  document.addEventListener('play', (e) => { const x = e.target; if (x && x.tagName && x !== A && x !== L && !x.muted && !x.dataset.muOk) window.titviHushMusic(); }, true);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && Y && el === Y && !el.paused) { userPaused = false; el.pause(); } });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && D.set.resume && sysPaused && cur && el.paused) { sysPaused = false; el.play().catch(() => {}); } });
   try { navigator.getBattery && navigator.getBattery().then((b) => { const f = () => { M.batteryLow = D.set.heat && b.level < 0.2 && !b.charging; }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); }); } catch (e) {}
   // वेळ/प्रगती यांचे छोटे अपडेट (पूर्ण रेंडर न करता)
@@ -426,7 +437,6 @@
     const v = document.getElementById('mainView'); if (!v) return;
     const w = v.querySelector('.mu-wrap');
     if (!force && !w) return;
-    if (!force && S.view === 'yt' && w.dataset.view === 'yt') return; // YouTube प्लेअर मध्येच बंद होऊ नये
     const st = w ? v.scrollTop : 0;
     const fn = V[S.view] || V.home;
     let html = '';
@@ -497,8 +507,8 @@
       ${item('m_queue', 'रांगेत जोडा', `MU.addQueue(MU.t('${jsq(id)}'))`)}
       ${item('m_playlist', 'प्लेलिस्टमध्ये जोडा', `MU.plPick('${jsq(id)}')`)}
       ${item(M.isLiked(t) ? 'b_heart' : 'b_heartoff', M.isLiked(t) ? 'आवडलेल्यांतून काढा' : 'आवडलं', `MU.like(MU.t('${jsq(id)}'));MU.closeSheet()`)}
-      ${t.kind === 'loc' ? '' : M.isOff(t) ? item('b_trash', 'ऑफलाइन काढा', `MU.undownload(MU.t('${jsq(id)}'));MU.closeSheet()`) : item('b_download', 'ऑफलाइन ठेवा', `MU.closeSheet();MU.download(MU.t('${jsq(id)}'))`)}
-      ${item('m_trim', 'क्लिप — स्टेटस / रिंगटोन', `MU.closeSheet();MU.openTrim('${jsq(id)}')`)}
+      ${t.kind === 'loc' || t.kind === 'yt' ? '' : M.isOff(t) ? item('b_trash', 'ऑफलाइन काढा', `MU.undownload(MU.t('${jsq(id)}'));MU.closeSheet()`) : item('b_download', 'ऑफलाइन ठेवा', `MU.closeSheet();MU.download(MU.t('${jsq(id)}'))`)}
+      ${t.kind === 'yt' ? item('b_globe', 'YouTube वर उघडा', `MU.closeSheet();MU.openUrl('https://www.youtube.com/watch?v=${esc(t.yt || '')}')`) : item('m_trim', 'क्लिप — स्टेटस / रिंगटोन', `MU.closeSheet();MU.openTrim('${jsq(id)}')`)}
       ${item('chat', 'चॅटमध्ये पाठवा', `MU.shareTo('${jsq(id)}',0)`)}
       ${item('m_lyrics', 'लिरिक्स पाहा', `MU.closeSheet();MU.play(MU.t('${jsq(id)}'));MU.go('lyrics')`)}
       ${pl ? item('b_close', 'या प्लेलिस्टमधून काढा', `MU.removeFromPl('${pl.id}','${jsq(id)}');MU.closeSheet()`) : ''}
@@ -520,13 +530,13 @@
   M.sendSong = (chatId, id, at, extra) => {
     const t = M.t(id) || cur; if (!t || !window.addChatAttachmentTo) return;
     const together = extra === 'together';
-    const msg = { type: 'song', song: slim(t), at: at || 0, ts: Date.now(), text: together ? 'एकत्र ऐकूया? 🎧' : (extra || '') };
+    const msg = { type: 'song', song: slim(t), at2: at || 0, ts: Date.now(), text: together ? 'एकत्र ऐकूया? 🎧' : (extra || '') };
     if (together) msg.together = 1;
     window.addChatAttachmentTo(chatId, msg);
     M.closeSheet(); toast('पाठवलं ✓');
   };
   M.cardHtml = (m) => {
-    const t = m.song || {}; const at = +m.at || 0;
+    const t = m.song || {}; const at = m.at2 != null ? +m.at2 || 0 : +m.at < 1e6 ? +m.at || 0 : 0;
     const data = esc(encodeURIComponent(JSON.stringify({ t, at, ts: m.ts || 0, tg: m.together ? 1 : 0 })));
     return `<div class="mu-chatcard ${m.together ? 'tg' : ''}" data-song="${data}" onclick="event.stopPropagation();MU.playSharedEl(this)">
       <img src="${esc(cover(t))}" alt=""><span class="mu-ccshade"></span>
@@ -747,6 +757,7 @@
     box.innerHTML = resHtml(); box.querySelectorAll('button:not([class])').forEach((b) => { b.className = 'cb'; });
     updUi(true);
   }
+  M.sPaint = paintRes;
   const mark = (q) => (s) => { const i = s.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
   function resHtml() {
     const R = S.sres;

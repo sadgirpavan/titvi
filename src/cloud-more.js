@@ -26,6 +26,7 @@
     const pc = c.pc = new RTCPeerConnection({ iceServers: ICE }), me = c; let buf = [], t = 0;
     c.local.getTracks().forEach((k) => pc.addTrack(k, c.local));
     c.remote = new MediaStream(); c.audio = new Audio(); c.audio.autoplay = true;
+    window.titviHushMusic && window.titviHushMusic(); // कॉलमध्ये गाणं नको
     pc.ontrack = (e) => { me.remote.addTrack(e.track); if (e.track.kind === 'audio') { me.audio.srcObject = new MediaStream([e.track]); me.audio.play().catch(() => {}); } else me.rv = true; ui(); };
     me.flushIce = async () => { clearTimeout(t); t = 0; if (!me.ready || !buf.length || c !== me) return; const l = buf; buf = []; const x = X(); try { await x.F.setDoc(x.D('calls', me.id, 'ice', rid16()), { u: x.me, c: await sealTo(me.rid, me.id + '|ice', l) }); } catch (e) { console.warn('cloud ice', e && e.code); } };
     pc.onicecandidate = (e) => { if (!e.candidate) return me.flushIce(); buf.push(e.candidate.toJSON()); if (!t) t = setTimeout(me.flushIce, 250); };

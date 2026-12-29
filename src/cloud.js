@@ -4,7 +4,7 @@
 // • मेसेज फोनमध्ये साठतात; फोटो/फाइल मित्राला मिळाल्यावर सर्व्हरवरून पुसली जाते.
 (function () {
   const CFG = { apiKey: 'AIzaSyBk3-cTq7W5SHS4Fyu8z6Fr6fvopueIKzM', authDomain: 'titvi-54b53.firebaseapp.com', projectId: 'titvi-54b53', storageBucket: 'titvi-54b53.firebasestorage.app', messagingSenderId: '1059267442284', appId: '1:1059267442284:web:661cef2364620da5b64a49' };
-  const APK = 'https://github.com/sadgirpavan/titvi/releases/download/titvi-new-41/Titvi.apk';
+  const APK = 'https://github.com/sadgirpavan/titvi/releases/download/titvi-new-42/Titvi.apk';
   const KEY = 'titvi_cloud_v1', STASH = 'titvi_cloud_stash_', DAY = 864e5, CHUNK = 660000, MAX_UP = 6 * 1024 * 1024;
   const RID = /^n2~([A-Za-z0-9]{6,128})~([A-Za-z0-9]{6,128})$/, MID = /^[\w~-]{1,80}$/;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -131,12 +131,14 @@
   }
 
   // ---------- मेसेज येणं ----------
-  const T = { image: 1, file: 1, location: 1, contact: 1, voice: 1 };
+  const T = { image: 1, file: 1, location: 1, contact: 1, voice: 1, song: 1 };
+  const song = (x) => { if (!x || typeof x !== 'object') return null; const s = { id: str(x.id, 60), title: str(x.title, 160), artist: str(x.artist, 120), dur: Math.min(36000, Math.max(0, +x.dur || 0)) }; if (/^https:\/\/[\w.-]+\//.test(x.art || '')) s.art = str(x.art, 400); if (/^[\w-]{11}$/.test(x.yt || '')) { s.yt = x.yt; s.id = 'y_' + x.yt; s.kind = 'yt'; if (x.nm) s.nm = 1; } else if (/^[A-Za-z0-9]{3,20}$/.test(x.aid || '')) { s.aid = x.aid; s.id = 'a_' + x.aid; } else return null; return s.title ? s : null; };
   const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
   function clean(o) { // मित्राकडून आलेली माहिती जशीच्या तशी वापरत नाही
     const m = { text: str(o.text, 8000) };
     if (T[o.type]) {
       m.type = o.type;
+      if (o.type === 'song') { m.song = song(o.song); if (!m.song) { delete m.type; return m; } m.text = str(o.note, 400); m.at2 = Math.min(36000, Math.max(0, +o.from || 0)); if (o.together) m.together = 1; m.ts = +o.ts || 0; }
       if (o.type === 'location') { m.lat = +o.lat || 0; m.lon = +o.lon || 0; }
       if (o.type === 'contact' || o.type === 'file') m.name = str(o.name, 120);
       if (o.type === 'contact') m.phone = str(o.phone, 20).replace(/[^0-9+]/g, '');
@@ -201,6 +203,7 @@
       const raw = G ? crypto.getRandomValues(new Uint8Array(32)) : null, gk = G ? await rawKey(raw) : null;
       if (!rooms.has(rid)) { const s = await F.getDoc(D('rooms', rid)); if (!s.exists()) await F.setDoc(D('rooms', rid), { t: 'd', m: [me, u].sort(), by: me, at: F.serverTimestamp(), v2: 1 }).catch(async (e) => { const z = await F.getDoc(D('rooms', rid)); if (!z.exists()) throw e; }); }
       const o = {}; ['text', 'type', 'name', 'phone', 'lat', 'lon', 'size', 'mime', 'dur', 'w', 'h'].forEach((k) => { if (m[k] != null) o[k] = m[k]; });
+      if (m.type === 'song') { o.song = song(m.song); if (o.song) { o.note = o.text || ''; o.from = m.at2 || 0; o.ts = m.ts || 0; if (m.together) o.together = 1; o.text = '🎵 ' + o.song.title + (o.song.yt ? '\nhttps://youtu.be/' + o.song.yt : ''); } else { delete o.type; delete o.song; o.text = '🎵 ' + ((m.song && m.song.title) || 'गाणं') + ' (हे गाणं फक्त माझ्या फोनमध्ये आहे)'; } }
       if (m.mediaId) {
         let blob = await window.TitviMedia.get(m.mediaId); if (!blob) throw { code: 'nofile' };
         if (blob.size > MAX_UP && /^video\//.test(blob.type) && window.TitviShrink) { toast('व्हिडिओ लहान करून पाठवतो. ॲप उघडं ठेवा…'); blob = (await window.TitviShrink(blob).catch(() => null)) || blob; }
@@ -464,7 +467,7 @@
   window.TitviCloud = {
     x: () => ({ F, db, D, C, me, keys, st, save, api, R, rooms, people, find, ensure, other, mates, nameOf, cname, pkOf, seal, unseal, sealK, openK, wrap, unwrap, rawKey, b64, un64, enc8, put, box, busy, close, toast, esc, okPh, GID, UID, CHUNK, moved, sys, flying }),
     hook: (f) => hooks.push(f), typing, presence, here, get callsReady() { return on && !moved; }, isGroup: (id) => GID.test(id || ''), member: (id) => rooms.has(id),
-    on: () => on, uid: () => me, email: () => (on || st.wait ? st.email : ''), flush, login, friend, logout, remove, syncMe, code, close,
+    gkey: CFG.apiKey, on: () => on, uid: () => me, email: () => (on || st.wait ? st.email : ''), flush, login, friend, logout, remove, syncMe, code, close,
     logged: () => !!st.uid,
     banner() {
       if (moved) return `<button class="cd-ban warn" onclick="TitviCloud.here()"><img src="./img/cl/cl_phone.webp" alt="" /><span><b>टिटवी दुसऱ्या फोनवर चालू आहे</b><small>या फोनवर वापरायचं असेल तर इथे दाबा</small></span></button>`;
