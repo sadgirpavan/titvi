@@ -11,13 +11,25 @@ const AI = {
   claude: { key: 'ANTHROPIC_API_KEY', user: 'USER_CLAUDE', models: ['claude-haiku-5-5'], in: 0.1, out: 0.5, who: 'Claude by Anthropic' },
   gpt: { key: 'OPENAI_API_KEY', user: 'USER_GPT', models: ['gpt-6-luna'], in: 0.1, out: 0.5, who: 'GPT-6 Luna by OpenAI' },
 };
+const SMART = 'gemini-3.8-flash'; // मोफत मर्यादा असेपर्यंत हे, मग हलकं मॉडेल
 const has = (env, p) => String(env[AI[p].key] || '').trim().length > 20;
 const day = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10); // भारतीय दिवस
-const sysText = (p, task) => task
+// आज/आत्ता, बातमी, भाव, हवामान… असे प्रश्न: Google वर शोधून उत्तर द्या
+const FRESH = /आज|आत्ता|सध्या|ताज[ाीे]|नव[ीाे]न|नव[ीाे] |बातम|भाव|दर |किंमत|हवामान|पाऊस|पावस|निकाल|स्कोअर|सामना|कोण आहे|मुख्यमंत्री|पंतप्रधान|राष्ट्रपती|मंत्री|कधी आहे|रिलीज|चित्रपट|सिनेमा|भरती|योजना|गूगल|गुगल|शोध|यूट्यूब|युट्यूब|यूटूब|२०(२[५-९]|३)|\b(20(2[5-9]|3\d)|news|today|latest|now|price|rate|weather|score|result|who is|current|release|movie|film|winner|live|google|search|youtube|aaj|batmi|batmya|bhav|havaman|paus|nikal|kimat)\b/i;
+const YT = /https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:[^\s]*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/;
+const now = (tz) => { const o = Number.isFinite(+tz) && Math.abs(+tz) <= 840 ? Math.round(+tz) : 330, d = new Date(Date.now() + o * 60000); return d.toLocaleString('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }); };
+const NET = {
+  google: 'You can search Google. Search for news, prices, weather, results, films, jobs, schemes, people in office, anything recent, and anything you are not sure of; then answer from what you found and say in a few words which site it is from. If the search does not give a clear answer, say so.',
+  youtube: 'A YouTube video from the user\'s link is attached. Answer from what is said and shown in it.',
+  '': 'You have no internet right now: for news, prices, weather or anything recent, say that it may be out of date. If a YouTube link is sent, say that the video could not be opened.',
+};
+const sysText = (p, task, web, tz) => task
   ? 'You are a careful writing and language tool inside the Titvi app. Do exactly what the user asks and return only the result: no preamble, no notes, no markdown.'
   : `You are the assistant inside "Titvi" (टिटवी), a chat and entertainment app from Maharashtra, India. You run on ${AI[p].who}; say so plainly if asked which AI you are.
 Reply in the language the user writes in (Marathi in Devanagari, also when they type Marathi in Roman letters). Use simple everyday words and keep it short unless asked for more; the reader is on a small phone screen. Use **bold** and simple "- " lists only when they help, never tables.
-You cannot see the user's Titvi chats, contacts or files, only what is sent here, and you cannot do things in the app. You have no internet: for news, prices, weather or anything recent, say that it may be out of date. If you are unsure, say so instead of guessing.
+On the user's phone it is now ${now(tz)}; use this for questions about the date, day or time.
+Answer the question first, directly and completely; add a short reason, example or next step when it helps. Do not open with greetings or praise.
+You cannot see the user's Titvi chats, contacts or files, only what is sent here, and you cannot do things in the app. ${NET[web || '']} If you are unsure, say so instead of guessing.
 For health, legal or money questions give general information and suggest the right professional. If someone may be in danger or thinking of harming themselves, respond with care first and point them to local emergency help (112 in India) or a person they trust.`;
 
 export default {
@@ -45,24 +57,30 @@ export default {
     const got = await lim.take(uid, p, d, max[p], hold, Math.round((+env.DAY_USD || 0) * 1e6)); if (got.err) return say(429, { err: got.err });
     let done = false; const settle = (ok, i, u) => { if (done) return; done = true; ctx.waitUntil(lim.settle(uid, p, d, hold, ok ? micro(i || inEst, u) : 0, !ok)); };
     const stop = new AbortController(); let res = null, why = 'busy';
-    for (const model of a.models) {
-      try { res = await CALL[p](env[a.key].trim(), model, sysText(p, !!b.task), ms, file, await tag(uid), stop.signal); } catch (e) { res = null; why = 'busy'; continue; }
+    const ask = ms[ms.length - 1].t, yt = p === 'gemini' && !b.task && !file && YT.exec(ask), id = await tag(uid), off = new Set(got.off || []); let web = '';
+    // Gemini: आधी YouTube लिंक / Google शोध, मग हुशार मॉडेल, मग हलकं. मोफत मर्यादा संपलेलं मॉडेल थोडा वेळ सोडून देतो.
+    const plan = p !== 'gemini' || b.task ? a.models.map((m) => [m, '']) : [...(yt ? [['gemini-3.5-flash-lite', 'youtube'], [SMART, 'youtube']] : []), ...(file ? [] : [[SMART, 'google'], ...(FRESH.test(ask) ? [['gemini-2.5-flash-lite', 'google']] : [])]), [SMART, ''], ...a.models.map((m) => [m, ''])];
+    for (const [model, w] of plan) {
+      const k = model + (w ? '|' + w : ''); if (off.has(k)) continue; web = w;
+      try { res = await CALL[p](env[a.key].trim(), model, sysText(p, !!b.task, w, b.tz), ms, file, id, stop.signal, w, yt && yt[1]); } catch (e) { res = null; why = 'busy'; continue; }
       if (res.ok) break;
-      const t = (await res.text().catch(() => '')).slice(0, 1500); why = reason(res.status, t); console.log('ai', p, model, res.status, why); res = null; // मजकूर लॉगमध्ये लिहीत नाही
-      if (why !== 'busy') break;
+      const st = res.status, t = (await res.text().catch(() => '')).slice(0, 3000); why = reason(st, t); console.log('ai', p, k, st, why); res = null; // मजकूर लॉगमध्ये लिहीत नाही
+      if (st === 401 || /API key/i.test(t)) { why = 'key'; break; } if (why !== 'busy' && !w && model !== SMART) break;
+      if (w !== 'youtube' && !a.models.includes(k) && (st === 429 || st === 403 || st === 404 || (st === 400 && /search|tool|grounding|thinking/i.test(t)))) { const long = st !== 429 || /limit: 0|PerDay|per day|search|grounding/i.test(t); if (p === 'gemini') ctx.waitUntil(lim.rest(k, Date.now() + (long ? (w ? 6 : 1) * 36e5 : 6e4))); }
     }
     if (!res) { settle(false); return say(502, { err: why }); }
 
-    const enc = new TextEncoder(), dec = new TextDecoder(), rd = res.body.getReader(), use = { i: 0, u: 0 }; let buf = '', chars = 0, end = '';
+    const enc = new TextEncoder(), dec = new TextDecoder(), rd = res.body.getReader(), use = { i: 0, u: 0, src: [], sug: '' }; let buf = '', chars = 0, end = '', told = !web;
     const out = new ReadableStream({
       async pull(c) {
         const put = (x) => c.enqueue(enc.encode('data: ' + JSON.stringify(x) + '\n\n'));
         try {
+          if (!told) { told = true; put({ web }); }
           for (;;) {
             const { done: fin, value } = await rd.read(); let txt = '';
             if (!fin) { buf += dec.decode(value, { stream: true }); let k; while ((k = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if (!l.startsWith('data:')) continue; const s = l.slice(5).trim(); if (!s || s === '[DONE]') continue; let j; try { j = JSON.parse(s); } catch (e) { continue; } const r = READ[p](j, use); if (r.t) txt += r.t; if (r.end) end = r.end; } }
             if (txt) { chars += txt.length; put({ t: txt }); }
-            if (fin) { settle(chars > 0, use.i, use.u || Math.ceil(chars * 0.9)); put(chars ? { done: 1, left: got.left, ...(end === 'cut' ? { cut: 1 } : {}) } : { err: end === 'blocked' ? 'blocked' : 'busy' }); c.close(); return; }
+            if (fin) { settle(chars > 0, use.i, use.u || Math.ceil(chars * 0.9)); put(chars ? { done: 1, left: got.left, ...(end === 'cut' ? { cut: 1 } : {}), ...(use.src.length ? { src: use.src } : {}), ...(use.sug ? { sug: use.sug } : {}) } : { err: end === 'blocked' ? 'blocked' : 'busy' }); c.close(); return; }
             if (txt) return;
           }
         } catch (e) { settle(chars > 0, use.i, Math.ceil(chars * 0.9)); try { put({ err: 'busy' }); c.close(); } catch (x) {} }
@@ -87,10 +105,11 @@ const post = (u, h, body, signal) => fetch(u, { method: 'POST', headers: { 'cont
 // एखादा ऐच्छिक पर्याय त्या मॉडेलला चालला नाही तर त्याशिवाय पुन्हा
 async function soft(u, h, body, extra, signal) { const r = await post(u, h, { ...body, ...extra }, signal); if (r.status !== 400) return r; const t = await r.text(); if (reason(400, t) !== 'bad') return new Response(t, { status: 400 }); return post(u, h, body, signal); }
 const CALL = {
-  gemini: (key, model, sys, ms, f, id, s) => post(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, { 'x-goog-api-key': key }, {
+  gemini: (key, model, sys, ms, f, id, s, web, yt) => post(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, { 'x-goog-api-key': key }, {
     systemInstruction: { parts: [{ text: sys }] },
-    contents: ms.map((m, i) => ({ role: m.me ? 'user' : 'model', parts: [...(f && i === ms.length - 1 ? [{ inlineData: { mimeType: f.mime, data: f.data } }] : []), { text: m.t }] })),
-    generationConfig: { maxOutputTokens: MAX_OUT },
+    contents: ms.map((m, i) => ({ role: m.me ? 'user' : 'model', parts: [...(f && i === ms.length - 1 ? [{ inlineData: { mimeType: f.mime, data: f.data } }] : []), ...(web === 'youtube' && i === ms.length - 1 ? [{ fileData: { fileUri: 'https://www.youtube.com/watch?v=' + yt } }] : []), { text: m.t }] })),
+    ...(web === 'google' ? { tools: [{ google_search: {} }] } : {}),
+    generationConfig: { maxOutputTokens: model === SMART ? MAX_OUT * 2 : MAX_OUT, ...(model === SMART ? { thinkingConfig: { thinkingLevel: 'low' } } : {}), ...(web === 'youtube' ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}) },
     safetySettings: ['HARASSMENT', 'HATE_SPEECH', 'SEXUALLY_EXPLICIT', 'DANGEROUS_CONTENT'].map((c) => ({ category: 'HARM_CATEGORY_' + c, threshold: 'BLOCK_MEDIUM_AND_ABOVE' })),
   }, s),
   claude: (key, model, sys, ms, f, id, s) => soft('https://api.anthropic.com/v1/messages', { 'x-api-key': key, 'anthropic-version': '2023-06-01' }, {
@@ -105,6 +124,7 @@ const CALL = {
 const READ = {
   gemini: (j, u) => {
     const c = (j.candidates || [])[0] || {}, m = j.usageMetadata; if (m) { u.i = m.promptTokenCount || u.i; u.u = (m.candidatesTokenCount || 0) + (m.thoughtsTokenCount || 0) || u.u; }
+    const g = c.groundingMetadata; if (g) { for (const x of g.groundingChunks || []) { const w = x.web; if (w && /^https:\/\//.test(w.uri || '') && u.src.length < 6 && !u.src.some((y) => y.t === w.title)) u.src.push({ u: w.uri.slice(0, 1500), t: String(w.title || '').slice(0, 80) }); } const h = g.searchEntryPoint && g.searchEntryPoint.renderedContent; if (h && h.length < 20000) u.sug = h; }
     return { t: ((c.content && c.content.parts) || []).filter((x) => x.text && !x.thought).map((x) => x.text).join(''), end: (j.promptFeedback && j.promptFeedback.blockReason) || /SAFETY|PROHIBITED|BLOCKLIST|SPII/.test(c.finishReason || '') ? 'blocked' : c.finishReason === 'MAX_TOKENS' ? 'cut' : '' };
   },
   claude: (j, u) => {
@@ -141,13 +161,14 @@ const tag = async (uid) => [...new Uint8Array(await crypto.subtle.digest('SHA-25
 
 // ---------- मर्यादा: फक्त आकडे, मजकूर नाही ----------
 export class Limit extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.q = (s, ...a) => ctx.storage.sql.exec(s, ...a).toArray(); this.q('CREATE TABLE IF NOT EXISTS n (d TEXT, u TEXT, p TEXT, c INTEGER, PRIMARY KEY (d, u, p))'); this.q('CREATE TABLE IF NOT EXISTS m (d TEXT, p TEXT, c INTEGER, PRIMARY KEY (d, p))'); this.d = ''; }
+  constructor(ctx, env) { super(ctx, env); this.q = (s, ...a) => ctx.storage.sql.exec(s, ...a).toArray(); this.q('CREATE TABLE IF NOT EXISTS n (d TEXT, u TEXT, p TEXT, c INTEGER, PRIMARY KEY (d, u, p))'); this.q('CREATE TABLE IF NOT EXISTS m (d TEXT, p TEXT, c INTEGER, PRIMARY KEY (d, p))'); this.q('CREATE TABLE IF NOT EXISTS r (k TEXT PRIMARY KEY, t INTEGER)'); this.d = ''; }
   roll(d) { if (this.d === d) return; this.d = d; this.q('DELETE FROM n WHERE d < ?', d); this.q('DELETE FROM m WHERE d < ?', new Date(Date.parse(d) - 40 * 864e5).toISOString().slice(0, 10)); }
   used(u, d) { return Object.fromEntries(this.q('SELECT p, c FROM n WHERE d = ? AND u = ?', d, u).map((r) => [r.p, r.c])); }
   take(u, p, d, max, hold, cap) {
     this.roll(d); const n = this.used(u, d)[p] || 0; if (n >= max) return { err: 'limit' };
     const m = (this.q('SELECT c FROM m WHERE d = ? AND p = ?', d, p)[0] || { c: 0 }).c; if (hold && m + hold > cap) return { err: 'cap' };
-    this.q('INSERT INTO n VALUES (?, ?, ?, 1) ON CONFLICT (d, u, p) DO UPDATE SET c = c + 1', d, u, p); this.q('INSERT INTO m VALUES (?, ?, ?) ON CONFLICT (d, p) DO UPDATE SET c = c + ?', d, p, hold, hold); return { left: max - n - 1 };
+    this.q('INSERT INTO n VALUES (?, ?, ?, 1) ON CONFLICT (d, u, p) DO UPDATE SET c = c + 1', d, u, p); this.q('INSERT INTO m VALUES (?, ?, ?) ON CONFLICT (d, p) DO UPDATE SET c = c + ?', d, p, hold, hold); return { left: max - n - 1, off: this.q('SELECT k FROM r WHERE t > ?', Date.now()).map((r) => r.k) };
   }
+  rest(k, t) { this.q('INSERT INTO r VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET t = ?', String(k).slice(0, 80), t, t); }
   settle(u, p, d, hold, real, back) { this.q('UPDATE m SET c = MAX(0, c + ?) WHERE d = ? AND p = ?', real - hold, d, p); if (back) this.q('UPDATE n SET c = MAX(0, c - 1) WHERE d = ? AND u = ? AND p = ?', d, u, p); }
 }
