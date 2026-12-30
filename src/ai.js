@@ -116,7 +116,7 @@ function buildOfflineReply(promptText) {
   const btn = () => { const b = el('.cb-send'); if (!b) return; b.classList.toggle('stop', !!busy); b.setAttribute('aria-label', busy ? 'थांबवा' : 'विचारा'); b.innerHTML = `<img src="./img/ed/${busy ? 'ai_stop' : 'c_send'}.svg" alt="">`; };
   window.renderAiModule = () => {
     const v = document.getElementById('mainView'); if (!v) return; const old = (el('#aiPromptInput') || {}).value || '';
-    v.innerHTML = `<div class="shell-card ai-head">${head()}</div>${host() ? pills() : ''}<div id="aiBubbles">${msgs()}</div><form class="cbar" onsubmit="window.sendAiMessage(event)">${window.titviBar({ id: 'aiPromptInput', ph: window.titviTr ? window.titviTr('AI ला प्रश्न विचारा...') : 'AI ला प्रश्न विचारा...', tools: [["window.openAttachSheet('ai')", 'c_star', 'फोटो किंवा फाइल पाठवा', 1]], right: window.SpeechRecognition || window.webkitSpeechRecognition ? [['TitviAI.mic()', 'c_mic', 'बोलून विचारा', 2]] : [], send: 'विचारा' })}</form>`;
+    v.innerHTML = `<div class="shell-card ai-head">${head()}</div>${host() ? pills() : ''}<div id="aiBubbles">${msgs()}</div><form class="cbar" onsubmit="window.sendAiMessage(event)">${window.titviBar({ id: 'aiPromptInput', ph: window.titviTr ? window.titviTr('AI ला प्रश्न विचारा...') : 'AI ला प्रश्न विचारा...', tools: [["window.openAttachSheet('ai')", 'c_star', 'फोटो किंवा फाइल पाठवा', 1]], right: !D.nomic && (window.SpeechRecognition || window.webkitSpeechRecognition) ? [['TitviAI.mic()', 'c_mic', 'बोलून विचारा', 2]] : [], send: 'विचारा' })}</form>`;
     const t = el('#aiPromptInput'); if (old && t) { t.value = old; window.titviBarFit(t); } end(true); btn(); if (Date.now() - leftAt > 60000) look();
   };
 
@@ -146,7 +146,7 @@ function buildOfflineReply(promptText) {
   }
   async function offline(q) { if (set().aiOn === false) return 'AI बंद आहे. सेटिंग्ज → टिटवी AI → "AI चालू / बंद" मधून चालू करा.'; if (set().aiOffline === false) return 'नेट चालू झाल्यावर विचारा.'; if (!q.mediaId) return buildOfflineReply(q.t || ''); return q.type === 'image' ? 'फोटो मिळाला. तो समजून घेण्यासाठी नेट आणि लॉगिन लागतं.' : 'फाइल मिळाली. ती समजून घेण्यासाठी नेट आणि लॉगिन लागतं.'; }
   const say = (m) => { const c = cur() || fresh(); if (!c.t) c.t = (m.t || (m.type === 'image' ? '📷 फोटो' : m.name || 'फाइल')).slice(0, 60); c.at = Date.now(); D.list = [c, ...D.list.filter((x) => x !== c)]; c.ms.push({ me: 1, at: Date.now(), ...m }); save(); draw(); run(D.ai); };
-  window.sendAiMessage = (e) => { if (e) e.preventDefault(); if (busy) { busy.stop.abort(); return; } const i = el('#aiPromptInput'), t = ((i && i.value) || '').trim(); if (!t) return; i.value = ''; window.titviBarFit(i); say({ t: t.slice(0, 8000) }); };
+  window.sendAiMessage = (e) => { if (e) e.preventDefault(); if (busy) { busy.stop.abort(); return; } const i = el('#aiPromptInput'), t = ((i && i.value) || '').trim(); if (!t) return; if (SUG.some((s) => /:\s*$/.test(s[2]) && [s[2].trim(), window.titviTr ? window.titviTr(s[2].trim()) : ''].includes(t))) { toast('आता याच्या पुढे तुमचा प्रश्न लिहा'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; } i.value = ''; window.titviBarFit(i); say({ t: t.slice(0, 8000) }); };
   window.addAiAttachment = (p) => { if (busy) { toast('आधीचं उत्तर पूर्ण होऊ द्या'); return; } const i = el('#aiPromptInput'), t = String(p.text || (i && i.value) || '').trim(); if (i) { i.value = ''; window.titviBarFit(i); } say({ t, type: p.type, mediaId: p.mediaId, name: p.name, size: p.size, mime: p.mime }); };
 
   // ---------- खालून येणारं पान ----------
@@ -156,6 +156,7 @@ function buildOfflineReply(promptText) {
     sheet(`<div class="ai-pn-h">${I('ed/ai_gemini.svg', 46)}${I('ed/ai_claude.svg', 46)}${I('ed/ai_gpt.svg', 46)}</div><h3>AI वापरण्याआधी</h3><ul class="ai-ru"><li>${I('mu/cloud.webp', 26)}<span>तुमचा प्रश्न आणि फोटो निवडलेल्या AI कंपनीकडे (Google, Anthropic किंवा OpenAI) जातो. चॅट जात नाहीत; फक्त तुम्ही "भाषांतर" दाबलेला मेसेज जातो.</span></li><li>${I('mu/lock.webp', 26)}<span>पासवर्ड, OTP, बँक किंवा आधार क्रमांक लिहू नका. Gemini चे मोफत प्रश्न Google सुधारणेसाठी वापरू शकतं.</span></li><li>${I('nw/m_shield.webp', 26)}<span>AI चुकू शकतो. आरोग्य, पैसे आणि कायद्याच्या गोष्टी जाणकारांना विचारून खात्री करा.</span></li></ul><button class="ai-go" onclick="TitviAI.agree()">माझं वय १८ किंवा जास्त आहे, सुरू करा</button><button class="ai-no" onclick="TitviAI.close()">आत्ता नको</button>`);
     shut = (v) => ok(v === true);
   });
+  const nomic = () => { D.nomic = 1; save(); if (here()) window.renderAiModule(); toast('इथून बोलता येत नाही. कीबोर्डवरचा माइक वापरा.'); };
   const when = (t) => new Date(t).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' });
   window.TitviAI = {
     close, back: () => { if (!document.getElementById('aiSheet')) return false; close(); return true; }, agree: () => { D.ok = Date.now(); save(); close(true); },
@@ -175,7 +176,7 @@ function buildOfflineReply(promptText) {
     open: (id) => { if (busy) busy.stop.abort(); D.cur = id; save(); close(); window.renderAiModule(); },
     del: (id) => { D.list = D.list.filter((c) => c.id !== id); if (D.cur === id) D.cur = ''; save(); window.TitviAI.hist(); if (here()) draw(); },
     clear: () => { if (busy) busy.stop.abort(); D.list = []; D.cur = ''; save(); localStorage.removeItem('titvi_ai_messages_v1'); if (here()) window.renderAiModule(); },
-    mic: () => { const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R(); r.lang = 'mr-IN'; r.onresult = (e) => { const t = el('#aiPromptInput'); if (t) { t.value = (t.value + ' ' + e.results[0][0].transcript).trim(); window.titviBarFit(t); } }; r.onerror = () => toast('आवाज ऐकू आला नाही. पुन्हा प्रयत्न करा.'); r.start(); toast('बोला…'); },
+    mic: () => { const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R(); r.lang = 'mr-IN'; r.onresult = (e) => { const t = el('#aiPromptInput'); if (t) { t.value = (t.value + ' ' + e.results[0][0].transcript).trim(); window.titviBarFit(t); } }; r.onerror = (e) => { if (/not-allowed|service|network|language/.test((e && e.error) || '')) nomic(); else if (!e || e.error !== 'aborted') toast('आवाज ऐकू आला नाही. पुन्हा प्रयत्न करा.'); }; try { r.start(); toast('बोला…'); } catch (e) { nomic(); } },
   };
   localStorage.removeItem('titvi_ai_endpoint_key_v1'); // जुना "AI सर्व्हर सेट करा" पर्याय बंद
   window.addEventListener('online', top); window.addEventListener('offline', top);
