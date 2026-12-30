@@ -4,14 +4,14 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const ORIGINS = /^(https:\/\/localhost|https:\/\/sadgirpavan\.github\.io|http:\/\/localhost:8765)$/;
-const MAX_OUT = 2000, MAX_BODY = 3_200_000, MAX_CHARS = 14000, IMG = /^image\/(jpeg|png|webp)$/;
+const WAIT = 4000, MAX_OUT = 2000, MAX_BODY = 3_200_000, MAX_CHARS = 14000, IMG = /^image\/(jpeg|png|webp)$/;
 // in, out: दहा लाख टोकनला डॉलर (डिसेंबर २०२६)
 const AI = {
   gemini: { key: 'GEMINI_API_KEY', user: 'USER_GEMINI', models: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'], in: 0, out: 0, who: 'Gemini by Google' },
   claude: { key: 'ANTHROPIC_API_KEY', user: 'USER_CLAUDE', models: ['claude-haiku-5-5'], in: 0.1, out: 0.5, who: 'Claude by Anthropic' },
   gpt: { key: 'OPENAI_API_KEY', user: 'USER_GPT', models: ['gpt-6-luna'], in: 0.1, out: 0.5, who: 'GPT-6 Luna by OpenAI' },
 };
-const SMART = 'gemini-3.8-flash'; // मोफत मर्यादा असेपर्यंत हे, मग हलकं मॉडेल
+const SMART = 'gemini-3.8-flash'; // मोफत किल्लीवर याचं एक उत्तर ८०+ सेकंद घेतं, म्हणून फक्त शेवटचा पर्याय
 const has = (env, p) => String(env[AI[p].key] || '').trim().length > 20;
 const day = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10); // भारतीय दिवस
 // आज/आत्ता, बातमी, भाव, हवामान… असे प्रश्न: Google वर शोधून उत्तर द्या
@@ -56,28 +56,39 @@ export default {
     const inEst = Math.ceil(ms.reduce((n, m) => n + m.t.length, 0) * 0.9) + 600 + (file ? 2500 : 0), micro = (i, u) => Math.ceil(i * a.in + u * a.out), hold = micro(inEst, MAX_OUT), d = day();
     const got = await lim.take(uid, p, d, max[p], hold, Math.round((+env.DAY_USD || 0) * 1e6)); if (got.err) return say(429, { err: got.err });
     let done = false; const settle = (ok, i, u) => { if (done) return; done = true; ctx.waitUntil(lim.settle(uid, p, d, hold, ok ? micro(i || inEst, u) : 0, !ok)); };
-    const stop = new AbortController(); let res = null, why = 'busy';
+    const stop = new AbortController(); let why = 'busy';
     const ask = ms[ms.length - 1].t, yt = p === 'gemini' && !b.task && !file && YT.exec(ask), id = await tag(uid), off = new Set(got.off || []); let web = '';
-    // Gemini: आधी YouTube लिंक / Google शोध, मग हुशार मॉडेल, मग हलकं. मोफत मर्यादा संपलेलं मॉडेल थोडा वेळ सोडून देतो.
-    const plan = p !== 'gemini' || b.task ? a.models.map((m) => [m, '']) : [...(yt ? [['gemini-3.5-flash-lite', 'youtube'], [SMART, 'youtube']] : []), ...(file ? [] : [[SMART, 'google'], ...(FRESH.test(ask) ? [['gemini-2.5-flash-lite', 'google']] : [])]), [SMART, ''], ...a.models.map((m) => [m, ''])];
-    for (const [model, w] of plan) {
-      const k = model + (w ? '|' + w : ''); if (off.has(k)) continue; web = w;
-      try { res = await CALL[p](env[a.key].trim(), model, sysText(p, !!b.task, w, b.tz), ms, file, id, stop.signal, w, yt && yt[1]); } catch (e) { res = null; why = 'busy'; continue; }
-      if (res.ok) break;
-      const st = res.status, t = (await res.text().catch(() => '')).slice(0, 3000); why = reason(st, t); console.log('ai', p, k, st, why); res = null; // मजकूर लॉगमध्ये लिहीत नाही
-      if (st === 401 || /API key/i.test(t)) { why = 'key'; break; } if (why !== 'busy' && !w && model !== SMART) break;
-      if (w !== 'youtube' && !a.models.includes(k) && (st === 429 || st === 403 || st === 404 || (st === 400 && /search|tool|grounding|thinking/i.test(t)))) { const long = st !== 429 || /limit: 0|PerDay|per day|search|grounding/i.test(t); if (p === 'gemini') ctx.waitUntil(lim.rest(k, Date.now() + (long ? (w ? 6 : 1) * 36e5 : 6e4))); }
-    }
-    if (!res) { settle(false); return say(502, { err: why }); }
+    // Gemini: YouTube लिंक / ताज्या प्रश्नाला Google शोध, मग जलद मॉडेल. ठरलेल्या वेळेत उत्तर सुरू झालं नाही तर पुढचं मॉडेल.
+    const L = a.models, plan = p !== 'gemini' ? L.map((m) => [m, '']) : [...(yt ? [[L[0], 'youtube']] : []), ...(!b.task && !file && !yt && FRESH.test(ask) ? [[L[0], 'google']] : []), ...L.map((m) => [m, '']), [SMART, '']];
+    // शर्यत: ठरलेल्या वेळेत उत्तर सुरू झालं नाही तर पुढचं मॉडेलही सोबत सुरू; जे आधी बोलेल त्याचं उत्तर, बाकीची थांबवतो.
+    const steps = plan.filter(([m, w], n) => n === plan.length - 1 || !off.has(m + (w ? '|' + w : ''))), kills = [];
+    const win = await new Promise((yes) => {
+      let next = 0, open = 0, over = false, timer = 0; const end = (x) => { if (over) return; over = true; clearTimeout(timer); clearTimeout(cap); kills.forEach((c, i) => { if (!x || i !== x.i) c.abort(); }); yes(x); }, cap = setTimeout(() => end(null), 75000);
+      const go = () => {
+        clearTimeout(timer); if (over) return; if (next >= steps.length) { if (!open) end(null); return; }
+        const i = next++, [model, w] = steps[i], k = model + (w ? '|' + w : ''), c = kills[i] = new AbortController(); open++;
+        timer = setTimeout(go, w === 'youtube' ? 25000 : w || file ? WAIT * 2 : WAIT);
+        (async () => {
+          let r; try { r = await CALL[p](env[a.key].trim(), model, sysText(p, !!b.task, w, b.tz), ms, file, id, c.signal, w, yt && yt[1]); if (r.ok) { const rd = r.body.getReader(), first = await rd.read(); return end({ i, w, rd, first }); } } catch (e) { open--; if (!over) { why = 'busy'; go(); } return; }
+          const st = r.status, t = (await r.text().catch(() => '')).slice(0, 3000); open--; if (over) return; why = reason(st, t); console.log('ai', p, k, st, why); // मजकूर लॉगमध्ये लिहीत नाही
+          if (p === 'gemini' && w !== 'youtube' && (st === 429 || st === 403 || st === 404 || (w && st === 400))) { const long = st !== 429 || /limit: 0|PerDay|per day|search|grounding/i.test(t); ctx.waitUntil(lim.rest(k, Date.now() + (long ? (w ? 6 : 1) * 36e5 : 6e4))); }
+          if (st === 401 || /API key/i.test(t)) { why = 'key'; return end(null); } if (why !== 'busy' && !w && !(p === 'gemini' && st === 429)) { if (!open) end(null); else next = steps.length; return; } go();
+        })();
+      };
+      stop.signal.addEventListener('abort', () => end(null)); go();
+    });
+    if (win) stop.signal.addEventListener('abort', () => kills[win.i].abort()); web = win ? win.w : '';
+    const rd = win && win.rd; let first = win && win.first;
+    if (!win) { settle(false); return say(502, { err: why }); }
 
-    const enc = new TextEncoder(), dec = new TextDecoder(), rd = res.body.getReader(), use = { i: 0, u: 0, src: [], sug: '' }; let buf = '', chars = 0, end = '', told = !web;
+    const enc = new TextEncoder(), dec = new TextDecoder(), use = { i: 0, u: 0, src: [], sug: '' }; let buf = '', chars = 0, end = '', told = !web;
     const out = new ReadableStream({
       async pull(c) {
         const put = (x) => c.enqueue(enc.encode('data: ' + JSON.stringify(x) + '\n\n'));
         try {
           if (!told) { told = true; put({ web }); }
           for (;;) {
-            const { done: fin, value } = await rd.read(); let txt = '';
+            const { done: fin, value } = first || (await rd.read()); first = null; let txt = '';
             if (!fin) { buf += dec.decode(value, { stream: true }); let k; while ((k = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if (!l.startsWith('data:')) continue; const s = l.slice(5).trim(); if (!s || s === '[DONE]') continue; let j; try { j = JSON.parse(s); } catch (e) { continue; } const r = READ[p](j, use); if (r.t) txt += r.t; if (r.end) end = r.end; } }
             if (txt) { chars += txt.length; put({ t: txt }); }
             if (fin) { settle(chars > 0, use.i, use.u || Math.ceil(chars * 0.9)); put(chars ? { done: 1, left: got.left, ...(end === 'cut' ? { cut: 1 } : {}), ...(use.src.length ? { src: use.src } : {}), ...(use.sug ? { sug: use.sug } : {}) } : { err: end === 'blocked' ? 'blocked' : 'busy' }); c.close(); return; }
