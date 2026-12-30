@@ -1,0 +1,47 @@
+name: Titvi AI server
+
+# titvi-ai-server शाखेवर बदल झाला की सर्व्हर Cloudflare वर टाकतो.
+# किल्ल्या फक्त GitHub Secrets मध्ये: CLOUDFLARE_API_TOKEN, GEMINI_API_KEY (नंतर हवं तर ANTHROPIC_API_KEY, OPENAI_API_KEY)
+on:
+  push:
+    branches: [titvi-ai-server]
+
+permissions:
+  contents: read
+
+concurrency: titvi-ai-server
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Find the Cloudflare account and address
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node tools/account.mjs
+      - name: Install wrangler
+        run: npm install --no-audit --no-fund
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy
+      - name: Put the AI keys on the server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node tools/keys.mjs
+      - name: Ask Gemini one real question with the server code
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node tools/check.mjs
+      - name: Is the server answering?
+        run: node tools/alive.mjs
