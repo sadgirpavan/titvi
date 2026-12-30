@@ -132,7 +132,7 @@
   async function textOf(it) {
     if (TEXTS.has(it.id)) return TEXTS.get(it.id);
     if (it.kind === 'note' || it.kind === 'saved') { const a = [it.text || '']; TEXTS.set(it.id, a); return a; }
-    if (isTxt(it) && it.mediaId) { const b = await media().get(it.mediaId); const t = b ? await b.text() : ''; const a = []; for (let i = 0; i < t.length; i += 1800) a.push(t.slice(i, i + 1800)); TEXTS.set(it.id, a); return a; }
+    if (isTxt(it) && it.mediaId && !it.textId) { const b = await media().get(it.mediaId); const t = b ? await b.text() : ''; const a = []; for (let i = 0; i < t.length; i += 1800) a.push(t.slice(i, i + 1800)); TEXTS.set(it.id, a); return a; }
     if (!it.textId) return null;
     try { const b = await media().get(it.textId); const a = b ? JSON.parse(await b.text()) : null; if (a) TEXTS.set(it.id, a); return a; } catch (e) { return null; }
   }
@@ -227,7 +227,7 @@
   // ---------- सामायिक भाग ----------
   const head = (title, sub, ill, right) => `<div class="lb-top"><button class="lb-circ" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button>${ill ? I(ill, 38) : ''}<div class="lb-tt"><h1>${title}</h1>${sub ? `<small>${sub}</small>` : ''}</div>${right || ''}</div>`;
   const chip = (on, label, fn, ill) => `<button class="lb-chip ${on ? 'on' : ''} ${ill ? 'wi' : ''}" onclick="${fn}">${ill ? I(ill, 22) : ''}${label}</button>`;
-  const cover = (it, w, h) => it.cover ? `<img class="lb-cover" src="${it.cover}" alt="" style="width:${w}px;height:${h}px">` : `<span class="lb-cover gen c${(it.title || '').length % 5}" style="width:${w}px;height:${h}px"><b>${esc((it.title || '').slice(0, 28))}</b></span>`;
+  const cover = (it, w, h) => it.cover ? `<img class="lb-cover" src="${it.cover}" alt="" style="width:${w}px;height:${h}px">` : `<span class="lb-cover gen c${(it.title || '').length % 5}" style="width:${w}px;height:${h}px"><b data-notr>${esc((it.title || '').slice(0, 28))}</b></span>`;
   const empty = (ill, t, s, btn) => `<div class="lb-empty">${I(ill, 84)}<b>${t}</b><small>${s}</small>${btn || ''}</div>`;
   const visible = (it) => !it.private || S.unlocked;
 
@@ -249,10 +249,10 @@
         <button class="lb-circ" onclick="TL.offlineInfo()" aria-label="ऑफलाइन उपलब्ध">${I('cloud', 28)}<i class="lb-okdot ${navigator.onLine ? '' : 'off'}">${ic('check', 8)}</i></button>
         <button class="lb-grad lb-add" onclick="TL.addSheet()">${ic('plus', 16)}जोडा</button></div>
       <div class="lb-search" onclick="TL.go('search')"><span class="lb-sico">${ic('search', 18)}</span><span class="lb-sph">नाव, टॅग, तारीख किंवा आतला मजकूर…</span><button class="lb-micb" onclick="event.stopPropagation();TL.voiceSearch()" aria-label="बोलून शोधा">${I('mic', 26)}</button></div>
-      <div class="lb-chips">${chip(true, 'पुस्तके', "TL.go('books')", 'ebook')}${chip(false, 'सेव्ह केलेले', "TL.go('saved')", 'bmk')}${chip(false, 'फाइल्स', "TL.go('files')", 'folder')}${chip(false, 'ऑडिओ', "TL.go('audio')", 'music')}${chip(false, 'आठवणी', "TL.openMemories()", 'photo')}</div>
+      <div class="lb-chips">${chip(true, 'पुस्तके', "TL.go('books')", 'ebook')}${chip(false, 'मोफत पुस्तकं', "TL.books('free')", 'cloud')}${chip(false, 'सेव्ह केलेले', "TL.go('saved')", 'bmk')}${chip(false, 'फाइल्स', "TL.go('files')", 'folder')}${chip(false, 'ऑडिओ', "TL.go('audio')", 'music')}${chip(false, 'आठवणी', "TL.openMemories()", 'photo')}</div>
       <div class="lb-sec">${ic('pin', 17, 'style="color:#7c3aed"')}<b>पिन केलेले व नंतर वाचा</b><button class="lb-link" onclick="TL.go('books')">सर्व पहा ›</button></div>
       ${pinned.length ? `<div class="lb-pinrow">${pinned.map((x) => `<button class="lb-pin" onclick="TL.open('${x.id}')">${x.kind === 'audio' ? `<span class="lb-pinaud">${I('music', 40)}</span>` : cover(x, 46, 66)}<span class="lb-pint"><b>${U(x.title)}</b>${x.kind === 'audio' ? `<small>${x.audio.dur ? MR(Math.max(0, Math.round((x.audio.dur - x.audio.pos) / 60))) + ' मि. उरले' : 'ऐकायचं बाकी'}</small>` : x.pages ? `<small>${MR(Math.round((x.page / x.pages) * 100))}% वाचले</small><i class="lb-bar"><i style="width:${Math.round((x.page / x.pages) * 100)}%"></i></i>` : `<small>${x.later ? 'नंतर वाचा' : 'नवीन'}</small>`}${x.later ? '<em>नंतर</em>' : x.pinned ? '<em class="p">पिन</em>' : ''}</span></button>`).join('')}</div>`
-        : `<button class="lb-pinempty" onclick="TL.addSheet()">${I('ebook', 44)}<span><b>पहिलं पुस्तक जोडा</b><small>फोनमधली PDF, नोट्स किंवा ऑडिओ, इंटरनेटशिवाय वाचा</small></span></button>`}
+        : `<button class="lb-pinempty" onclick="TL.books('free')">${I('ebook', 44)}<span><b>मोफत पुस्तक वाचा</b><small>मराठी, हिंदी, इंग्रजी आणि इतर भाषांतली पुस्तकं</small></span></button>`}
       <div class="lb-sec">${I('folder', 20)}<b>स्मार्ट ऑटो-फोल्डर्स</b><small>आपोआप वर्गीकरण</small></div>
       <div class="lb-folds">
         ${card('f1', 'x_books', 88, 'मराठी साहित्य', MR(cnt('साहित्य')) + ' पुस्तके • कादंबरी, कथा', "TL.books('साहित्य')")}
@@ -268,7 +268,7 @@
         <button class="lb-tool" onclick="TL.go('focus')">${I('hour', 40)}<b>वाचन फोकस</b><small>${I('flame', 14, 'vertical-align:-2px')} ${MR(streak())} दिवस स्ट्रीक</small></button>
         <button class="lb-tool" onclick="TL.notes('')">${I('note', 40)}<b>माझ्या नोट्स</b><small>${MR(D.notes.filter((n) => n.type !== 'bookmark').length)} हायलाइट्स व नोट्स</small></button>
       </div>
-      <div class="lb-store"><div><b>${fmtSize(used)} वापरले${S.est ? ' • ' + fmtSize(Math.max(0, S.est.quota - S.est.usage)) + ' मोकळे' : ''}</b><i class="lb-sbar">${storeBar()}</i><small>${MR(D.items.filter((x) => x.mediaId).length)} फाइल्स ऑफलाइन उपलब्ध</small></div><button class="lb-clean" onclick="TL.go('storage')">${I('clean', 34)}कॅशे साफ करा</button></div>
+      <div class="lb-store"><div><b>${fmtSize(used)} वापरले${S.est ? ' • ' + fmtSize(Math.max(0, S.est.quota - S.est.usage)) + ' मोकळे' : ''}</b><i class="lb-sbar">${storeBar()}</i><small>${MR(D.items.filter((x) => x.mediaId || x.free).length)} फाइल्स ऑफलाइन उपलब्ध</small></div><button class="lb-clean" onclick="TL.go('storage')">${I('clean', 34)}कॅशे साफ करा</button></div>
     </div>`;
   }
   function storeBar() {
@@ -402,10 +402,10 @@
     list.sort(sorts[S.bookSort]);
     const all = D.items.filter((x) => x.kind === 'book' && !x.private);
     const now = all.filter((x) => x.opened).sort((a, b) => b.opened - a.opened)[0];
-    const chips = chip(S.bookCat === 'all', 'सगळी', "TL.bookCat('all')") + CATS.map(([k, l, ill]) => chip(S.bookCat === k, l, `TL.bookCat('${k}')`, ill)).join('') + chip(S.bookCat === 'free', 'मोफत (इंटरनेट)', "TL.bookCat('free')", 'cloud');
+    const chips = chip(S.bookCat === 'all', 'सगळी', "TL.bookCat('all')") + chip(S.bookCat === 'free', 'मोफत पुस्तकं', "TL.bookCat('free')", 'cloud') + CATS.map(([k, l, ill]) => chip(S.bookCat === k, l, `TL.bookCat('${k}')`, ill)).join('');
     const tints = ['t1', 't2', 't3', 't4'];
     let body = '';
-    if (S.bookCat === 'free') body = freeHtml();
+    if (S.bookCat === 'free') body = TL.freeHtml();
     else {
       if (now && S.bookCat === 'all') {
         const pct = now.pages ? Math.round(now.page / now.pages * 100) : 0;
@@ -418,18 +418,6 @@
     }
     return `<div class="lb-pg">${head('पुस्तके', MR(all.length) + ' पुस्तके • सगळी ऑफलाइन', 'ebook', `<button class="lb-circ" onclick="TL.bookSortPick()" aria-label="क्रम">${ic('filter', 20)}</button><button class="lb-grad lb-add" onclick="TL.addKind('book')">${ic('plus', 15)}PDF</button>`)}<div class="lb-chips">${chips}</div>${body}</div>`;
   }
-  function freeHtml() {
-    const F = S.free;
-    return `<form class="lb-sfield wide" onsubmit="event.preventDefault();TL.freeSearch(document.getElementById('lbFQ').value)"><span class="lb-sico">${ic('search', 18)}</span><span class="sr">मोफत पुस्तक शोधा</span><input id="lbFQ" value="${esc(F.q)}" placeholder="पुस्तक किंवा लेखक (इंग्रजीत)…"><button class="lb-pill on" type="submit">शोधा</button></form>
-      <div class="lb-hint">Project Gutenberg ची ७०,००० पेक्षा जास्त मोफत व कायदेशीर पुस्तकं (बहुतेक इंग्रजी अभिजात). इंटरनेट लागते.</div>
-      ${F.err ? `<div class="lb-load">${esc(F.err)}</div>` : ''}${F.loading ? '<div class="lb-load">पुस्तकं आणत आहे…</div>' : `<div class="lb-list">${F.list.map((b) => `<a class="lb-li" href="${esc(b.read)}" target="_blank" rel="noopener">${b.cover ? `<img class="lb-cover" src="${esc(b.cover)}" alt="" style="width:40px;height:58px" loading="lazy">` : I('ebook', 40)}<div><b>${U(b.title)}</b><small>${U(b.author)}${b.lang ? ' • ' + esc(b.lang) : ''}</small></div>${ic('upr', 16)}</a>`).join('')}</div>`}`;
-  }
-  async function freeSearch(q) {
-    const F = S.free; F.q = (q || '').trim(); F.loading = true; F.err = ''; render();
-    try { const j = await (await fetch('https://gutendex.com/books/?' + (F.q ? 'search=' + encodeURIComponent(F.q) : 'sort=popular'))).json(); F.list = (j.results || []).slice(0, 30).map((b) => ({ title: b.title, author: (b.authors && b.authors[0] && b.authors[0].name) || '', cover: b.formats && b.formats['image/jpeg'], read: `https://www.gutenberg.org/ebooks/${b.id}.html.images`, lang: (b.languages || []).join(', ') })); if (!F.list.length) F.err = 'सापडलं नाही. इंग्रजीत शोधा (उदा. Tagore, Gandhi).'; } catch (e) { F.err = 'इंटरनेटवरून आणता आलं नाही.'; }
-    F.loading = false; render();
-  }
-
   // ---------- आयटम मेनू ----------
   function itemMenu(id) {
     const it = byId(id); if (!it) return;
@@ -442,6 +430,7 @@
     if (it.kind === 'file' || it.kind === 'book') opts.push({ label: 'फोल्डरमध्ये हलवा', ill: 'folder', fn: () => folderPick(it) });
     opts.push({ label: it.private ? 'खाजगीतून बाहेर काढा' : 'खाजगी फोल्डरमध्ये हलवा', ill: 'lock', fn: () => { if (!it.private && !D.set.pinHash) { toast('आधी PIN ठरवा'); S.pinStage = 'new1'; go('lock'); return; } it.private = !it.private; save(); render(); toast(it.private ? 'खाजगीत हलवलं 🔒' : 'बाहेर काढलं'); } });
     if (it.mediaId || it.text || it.url) opts.push({ label: 'चॅटमध्ये शेअर करा', ill: 'chat', fn: () => share({ item: it }) });
+    if (it.from) opts.push({ label: 'पुस्तक कुठून आलं ते पाहा', ill: 'link', fn: () => window.open(it.from, '_blank', 'noopener') });
     if (it.mediaId) opts.push({ label: 'फोनमध्ये सेव्ह करा', ill: 'cloud', fn: () => download(it) });
     opts.push({ label: 'लायब्ररीतून काढा', ill: 'dup', red: true, fn: () => removeItem(it) });
     menu(esc(it.title), opts);
@@ -598,7 +587,7 @@
   function storageView() {
     const s = sizes(); const tot = s.books + s.audio + s.files + s.mem; const fl = (v) => Math.max(v ? 8 : 0, v);
     const dupN = dupGroups().reduce((a, g) => a + g.length - 1, 0);
-    const cache = D.items.filter((x) => x.textId || x.cover).length;
+    const cache = D.items.filter((x) => (x.textId && !x.free) || x.cover).length;
     const sw = (k) => `<button class="lb-sw ${D.set[k] ? 'on' : ''}" onclick="TL.toggleSet('${k}')" role="switch" aria-checked="${!!D.set[k]}" aria-label="बदला"><i></i></button>`;
     const row = (ill, t, s2, right, fn) => `<div class="lb-srow" ${fn ? `onclick="${fn}"` : ''}><span class="lb-sq">${I(ill, 40)}</span><div><b>${t}</b><small>${s2}</small></div>${right}</div>`;
     return `<div class="lb-pg">${head('स्टोरेज व सुरक्षा', 'ऑफलाइन व्यवस्थापन', 'clean')}
@@ -622,7 +611,7 @@
     let n = 0;
     for (const it of D.items) {
       if (silentDays && (Date.now() - (it.opened || it.added)) < silentDays * DAY) continue;
-      if (it.textId) { await media().del(it.textId); delete it.textId; n++; }
+      if (it.textId && !it.free) { await media().del(it.textId); delete it.textId; n++; } // मोफत पुस्तकाचा मजकूर हाच पुस्तक आहे, तो काढायचा नाही
       if (!silentDays && it.cover) { delete it.cover; n++; }
       if (!silentDays && it.audio && it.audio.peaks) { delete it.audio.peaks; n++; }
     }
@@ -781,10 +770,10 @@
     D, S, save, render, go, back, esc, MR, toast, I, ic, fmtSize, ago, dayKey, uid, sheet, closeSheet, menu, head, chip, cover, empty, hydrate, byId, logAdd, streak, isPdf, isTxt, isImg, isVid, isAud, catName, guessCat, CATS,
     media, openPdf, makeCover, extractText, textOf, TEXTS, addFiles, pickFiles, share, copy, dictate, recordVoice, itemMenu, open, download, removeItem, fileIcon,
     addSheet, addKind, noteEditor, linkSave, addPrivate, scanAdd, scanDel: (i) => { const p = SCAN.pages.splice(i, 1)[0]; if (p) URL.revokeObjectURL(p.url); scanSheet(); }, scanDoc: (v) => { SCAN.doc = v; },
-    importChat: (id) => { importChatFile(id); addSheet(); }, offlineInfo: () => toast(`${MR(D.items.filter((x) => x.mediaId).length)} फाइल्स फोनमध्येच आहेत, इंटरनेटशिवाय उघडतात ${navigator.onLine ? '' : '(सध्या ऑफलाइन)'}`),
+    importChat: (id) => { importChatFile(id); addSheet(); }, offlineInfo: () => toast(`${MR(D.items.filter((x) => x.mediaId || x.free).length)} फाइल्स फोनमध्येच आहेत, इंटरनेटशिवाय उघडतात ${navigator.onLine ? '' : '(सध्या ऑफलाइन)'}`),
     voiceSearch, qIn, qSet: (v) => { S.q = v; render(); }, qType: (k) => { S.qType = k; render(); }, qTagPick: () => menu('टॅग', [{ label: 'सगळे', fn: () => { S.qTag = ''; render(); } }].concat(CATS.map(([k, l, ill]) => ({ label: l, ill, fn: () => { S.qTag = k; render(); } })))),
     qDatePick: () => menu('तारीख', [['any', 'कधीही'], ['today', 'आज'], ['week', 'या आठवड्यात'], ['month', 'या महिन्यात']].map(([k, l]) => ({ label: l, ill: 'cal', fn: () => { S.qDate = k; render(); } }))),
-    books: (c) => { S.bookCat = c || 'all'; go('books'); }, bookCat: (c) => { S.bookCat = c; if (c === 'free' && !S.free.list.length && !S.free.loading) freeSearch(''); render(); }, freeSearch,
+    books: (c) => { S.bookCat = c || 'all'; if (c === 'free') TL.freeStart(); go('books'); }, bookCat: (c) => { S.bookCat = c; if (c === 'free') TL.freeStart(); render(); },
     bookSortPick: () => menu('क्रम', [['recent', 'अलीकडे उघडलेले'], ['name', 'नावानुसार'], ['progress', 'प्रगतीनुसार']].map(([k, l]) => ({ label: l, ill: 'tag', fn: () => { S.bookSort = k; render(); } }))),
     toggleSet: (k) => { D.set[k] = !D.set[k]; save(); render(); }, savedSrc: (k) => { S.savedSrc = k; render(); }, savedOpenV: (id) => { const x = chBookmarks().find((y) => y.id === id); if (x) savedOpen(x); },
     files: (t) => { S.fileType = t || 'all'; S.folder = ''; go('files'); }, fileType: (t) => { S.fileType = t; render(); }, toggleGrid: () => { S.fileGrid = !S.fileGrid; render(); }, setFolder: (f) => { S.folder = S.folder === f ? '' : f; render(); },

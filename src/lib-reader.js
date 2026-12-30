@@ -16,7 +16,7 @@
     'राज्यघटना': 'देशाचा सर्वोच्च कायदा; भारताची राज्यघटना २६ जानेवारी १९५० पासून लागू.', 'संसद': 'भारताचे कायदेमंडळ: लोकसभा, राज्यसभा व राष्ट्रपती.', 'ग्रामपंचायत': 'गावपातळीवरील स्थानिक स्वराज्य संस्था; प्रमुख सरपंच.',
     'खरीप': 'पावसाळ्यात (जून-ऑक्टोबर) घेतले जाणारे पीक. उदा. सोयाबीन, कापूस, भात.', 'रब्बी': 'हिवाळ्यात घेतले जाणारे पीक. उदा. गहू, हरभरा, ज्वारी.', 'हमीभाव': 'सरकारने पिकासाठी जाहीर केलेली किमान आधारभूत किंमत (MSP).'
   };
-  const sentences = (t) => String(t || '').replace(/\s+/g, ' ').split(/(?<=[।.!?॥])\s+/).map((s) => s.trim()).filter((s) => s.length > 2);
+  const sentences = (t) => String(t || '').replace(/\s+/g, ' ').split(/(?<=[।.!?॥؟۔])\s+|(?<=[。！？])/).map((s) => s.trim()).filter((s) => s.length > 2);
   const words = (t) => (String(t || '').match(/[\u0900-\u097F]+|[A-Za-z]+/g) || []);
 
   // ---------- AI ----------
@@ -51,7 +51,7 @@
     const el = document.createElement('div'); el.id = 'libReader'; el.className = 'lb-reader m-' + (D.set.mode || 'sepia'); document.body.appendChild(el);
     shell();
     try {
-      if (txt) { const a = await TL.textOf(it); R.txt = a || ['']; R.pages = R.txt.length; }
+      if (txt) { const a = await TL.textOf(it); if (!a && it.textId) throw new Error('missing'); R.txt = a || ['']; R.pages = R.txt.length; if (it.outline) R.outline = it.outline; }
       else { R.pdf = await TL.openPdf(it.mediaId); R.pages = R.pdf.numPages; if (!it.external) { it.pages = R.pages; save(); setTimeout(() => { TL.makeCover(it, R && R.pdf); TL.extractText(it, R && R.pdf); }, 1500); } }
       R.page = Math.min(R.page, R.pages || 1); shell(); draw();
     } catch (e) {
@@ -118,7 +118,7 @@
       let html = '';
       const paras = t ? t.split(/\n{2,}|\n(?=[\u0900-\u097F0-9A-Z])/).map((p) => p.trim()).filter(Boolean) : [];
       let si = 0;
-      paras.forEach((p) => { html += '<p>' + sentences(p).map((s) => { let h = esc(s); hls.forEach((x) => { const e = esc(x.text); if (e && h.includes(e)) h = h.split(e).join(`<mark class="hl">${e}</mark>`); }); return `<span class="lb-s" data-i="${si++}">${h}</span>`; }).join(' ') + '</p>'; });
+      paras.forEach((p) => { html += '<p dir="auto">' + sentences(p).map((s) => { let h = esc(s); hls.forEach((x) => { const e = esc(x.text); if (e && h.includes(e)) h = h.split(e).join(`<mark class="hl">${e}</mark>`); }); return `<span class="lb-s" data-i="${si++}">${h}</span>`; }).join(' ') + '</p>'; });
       box.innerHTML = `<div class="lb-rtext" style="font-size:${D.set.fontPx}px">${html || `<div class="lb-rmsg">${I('note', 60)}<b>या पानावर निवडता येईल असा मजकूर नाही</b><small>हे पान स्कॅन केलेलं (फोटो) असावं. "पान" मोडमध्ये वाचा.</small></div>`}</div>`;
       box.scrollTop = 0; return;
     }
