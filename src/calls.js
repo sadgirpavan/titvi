@@ -135,7 +135,7 @@
     const max = Math.max(1, ...days.map((d) => d.v));
     const by = {}; wk.forEach((c) => { by[c.name] = (by[c.name] || 0) + c.dur; });
     const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
-    return `<div class="tc-stats"><div class="tc-sth"><img src="${IC('stats')}" alt="" /><div><b>या आठवड्यात ${total ? dur(total) : '— '} बोललात</b><small>${top ? 'सगळ्यात जास्त: ' + esc(top[0]) : 'अजून कॉल नाहीत'}</small></div></div>
+    return `<div class="tc-stats"><div class="tc-sth"><img src="${IC('stats')}" alt="" /><div><b>${total ? 'या आठवड्यात ' + dur(total) + ' बोललात' : 'या आठवड्यातले कॉल'}</b><small>${top ? 'सगळ्यात जास्त: ' + esc(top[0]) : 'अजून कॉल नाहीत'}</small></div></div>
       <div class="tc-bars">${days.map((d) => `<div><i style="height:${Math.max(4, d.v / max * 40)}px"></i><span>${new Date(d.a).toLocaleDateString(LOC(), { weekday: 'narrow' })}</span></div>`).join('')}</div></div>`;
   }
   function upcoming() {
@@ -376,8 +376,8 @@
       D.log.unshift({ id: 's' + Date.now(), name: name || n, kind: 'sim', dir: 'out', at: Date.now(), dur: 0 }); save();
       if (call) { stop(call.cam); call = null; view = 'home'; } closeSheet(); render();
     },
-    phoneEdit: (name, thenCall) => {
-      const v = prompt(`${name} यांचा फोन नंबर:`, D.phone[name] || ''); if (v === null) return;
+    phoneEdit: async (name, thenCall) => {
+      const v = (await window.titviPrompt(`${name} यांचा फोन नंबर:`, D.phone[name] || '')); if (v === null) return;
       const n = v.replace(/[^\d+]/g, '');
       if (n && n.replace(/\D/g, '').length < 6) { alert('नंबर बरोबर टाका'); return; }
       if (n) D.phone[name] = n; else delete D.phone[name]; save();
@@ -390,9 +390,9 @@
     },
     fav: (name) => { const k = D.fav.indexOf(name); if (k >= 0) D.fav.splice(k, 1); else D.fav.push(name); save(); toast(k >= 0 ? 'आवडत्यांतून काढलं' : '⭐ आवडत्यांत ठेवलं'); openSheet(whoHtml(name)); render(); },
     favAdd: () => { const ps = people().filter((p) => !D.fav.includes(p.name)); openSheet(`<h3 class="tc-sh">आवडत्यांत कोण?</h3><div class="tc-plist">${ps.map((p) => `<button class="tc-prow" onclick="TC.fav('${esc(p.name)}');TC.close()">${avatar(p.name, 40)}<b>${U(p.name)}</b><img src="${IC('star')}" alt="" /></button>`).join('') || '<p class="tc-note">सगळे आधीच आवडत्यांत आहेत</p>'}</div>`); },
-    block: (name) => { const k = D.block.indexOf(name); if (k >= 0) D.block.splice(k, 1); else { if (!confirm(`${name} यांना ब्लॉक करायचं?`)) return; D.block.push(name); } save(); openSheet(whoHtml(name)); render(); },
-    histDel: (name) => { if (!confirm('यांच्यासोबतचा कॉल इतिहास काढायचा?')) return; D.log = D.log.filter((c) => c.name !== name); save(); closeSheet(); render(); },
-    noteAdd: (name) => { const t = prompt('कॉलची नोट (काय बोललो, काय करायचं):'); if (!t || !t.trim()) return; (D.notes[name] = D.notes[name] || []).push({ t: t.trim().slice(0, 300), at: Date.now() }); save(); openSheet(whoHtml(name)); },
+    block: async (name) => { const k = D.block.indexOf(name); if (k >= 0) D.block.splice(k, 1); else { if (!(await window.titviConfirm(`${name} यांना ब्लॉक करायचं?`))) return; D.block.push(name); } save(); openSheet(whoHtml(name)); render(); },
+    histDel: async (name) => { if (!(await window.titviConfirm('यांच्यासोबतचा कॉल इतिहास काढायचा?'))) return; D.log = D.log.filter((c) => c.name !== name); save(); closeSheet(); render(); },
+    noteAdd: async (name) => { const t = (await window.titviPrompt('कॉलची नोट (काय बोललो, काय करायचं):')); if (!t || !t.trim()) return; (D.notes[name] = D.notes[name] || []).push({ t: t.trim().slice(0, 300), at: Date.now() }); save(); openSheet(whoHtml(name)); },
     noteDel: (name, i) => { (D.notes[name] || []).splice(i, 1); save(); openSheet(whoHtml(name)); },
     remSheet: (name) => {
       const t = new Date(), eve = new Date(t); eve.setHours(19, 0, 0, 0); if (eve <= t) eve.setDate(eve.getDate() + 1);
@@ -436,7 +436,7 @@
       if (document.getElementById('tcSI').checked) inviteTo(s, who);
       closeSheet(); toast('📅 कॉल ठरला — ' + until(at)); view = 'home'; render();
     },
-    schedDel: (id) => { if (!confirm('हा ठरलेला कॉल काढायचा?')) return; D.sched = D.sched.filter((s) => s.id !== id); save(); render(); },
+    schedDel: async (id) => { if (!(await window.titviConfirm('हा ठरलेला कॉल काढायचा?'))) return; D.sched = D.sched.filter((s) => s.id !== id); save(); render(); },
     schedCall: (id) => { const s = D.sched.find((x) => x.id === id); if (s) TC.call(s.people[0], s.kind, s.people.length > 1 ? s.people : null, s.title); },
     invite: (id) => {
       const s = D.sched.find((x) => x.id === id); if (!s) return;
@@ -474,7 +474,7 @@
   window.tcHandleBack = () => {
     if (!document.getElementById('tcWrap')) return false;
     if (sheet) { closeSheet(); return true; }
-    if (view === 'call') { if (call && call.real && call.live && !confirm('कॉल संपवायचा?')) return true; TC.end(); return true; }
+    if (view === 'call') { if (call && call.real && call.live) { window.titviConfirm('कॉल संपवायचा?').then((y) => { if (y && view === 'call') TC.end(); }); return true; } TC.end(); return true; }
     if (view !== 'home') { TC.go('home'); return true; }
     if (searching) { searching = false; q = ''; render(); return true; }
     return false;

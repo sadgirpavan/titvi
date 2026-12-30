@@ -51,7 +51,7 @@
     'माझ्याबद्दल काहीतरी लिहा...': ['अपने बारे में कुछ लिखें...', 'Write something about you...'],
     'टिटवी वापरकर्ता': ['टिटवी यूज़र', 'Titvi user'],
     // वारंवार येणारे पर्याय
-    'सर्व': ['सभी', 'Everyone'], 'संपर्क': ['संपर्क', 'Contacts'], 'कोणीच नाही': ['कोई नहीं', 'Nobody'],
+    'सर्व': ['सभी', 'All'], 'संपर्क': ['संपर्क', 'Contacts'], 'कोणीच नाही': ['कोई नहीं', 'Nobody'],
     'क्लोज फ्रेंड्स': ['क्लोज़ फ्रेंड्स', 'Close friends'], 'बंद': ['बंद', 'Off'], 'नेहमी': ['हमेशा', 'Always'],
     'फक्त WiFi': ['सिर्फ़ WiFi', 'WiFi only'], 'लहान': ['छोटा', 'Small'], 'मध्यम': ['मध्यम', 'Medium'], 'मोठा': ['बड़ा', 'Large'],
     '☀️ लाइट': ['☀️ लाइट', '☀️ Light'], '🌌 डार्क': ['🌌 डार्क', '🌌 Dark'], 'फोनप्रमाणे': ['फ़ोन के अनुसार', 'System'],
@@ -132,6 +132,17 @@
     return out.join(' ');
   }
 
+  // मध्ये नाव किंवा आकडा असलेली वाक्यं: "{} यांना ब्लॉक करायचं?" → "Block {}?"
+  const RX = /[.*+?^${}()|[\]\\]/g, pmemo = new Map(); let pats = null;
+  function pattern(key) {
+    if (L !== 'en') return null;
+    if (pmemo.has(key)) return pmemo.get(key);
+    if (!pats) pats = (window.TITVI_EN_P || []).map(([k, v]) => [new RegExp('^' + norm(k).split('{}').map((x) => x.replace(RX, '\\$&')).join('([\\s\\S]*?)') + '$'), v, k.replace(/\{\}/g, '').length, norm(k).replace(/\{\}/g, ' ').trim().split(' ').sort((a, b) => b.length - a.length)[0]]).sort((a, b) => b[2] - a[2]);
+    let out = null;
+    for (const [re, v, , w] of pats) { if (!key.includes(w)) continue; const m = re.exec(key); if (m) { let i = 1; out = v.replace(/\{\}/g, () => { const g = m[i++] || ''; return dict[g] ?? mem[g] ?? (g.length < key.length && DEV.test(g) ? pattern(g) : null) ?? g; }); break; } }
+    if (pmemo.size > 3000) pmemo.clear(); pmemo.set(key, out); return out;
+  }
+
   // एका मजकुराचं भाषांतर (मिळालं नाही तर इंटरनेटवरून मागवायला रांगेत)
   function tx(raw) {
     const key = norm(raw);
@@ -143,6 +154,7 @@
       const m = key.match(CORE);
       if (m && m[1] + m[3]) { const v = dict[m[2]] ?? mem[m[2]]; if (v != null) out = m[1] + v + m[3]; }
     }
+    if (out == null) out = pattern(key);
     if (out == null) {
       queue(key);
       let changed = false;
@@ -154,6 +166,7 @@
       if (!changed) out = key;
     }
     if (!DEVA_SCRIPT.has(L)) out = digits(out);
+    if (L === 'en') out = out.replace(/(^|[^\d.,:/-])1 (day|hour|minute|second|week|month|year|member|follower|view|post|friend|song|book|file|call|chat|message|comment|photo|video|page|step|vote|question|point|game|player|note|card)s\b/g, '$11 $2');
     const lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
     return lead + out + tail;
   }
@@ -169,7 +182,7 @@
     OUT.set(n, want);
   }
   function doAttrs(el) {
-    if (el.closest(SKIP)) return;
+    if ((el.tagName === 'TEXTAREA' ? el.parentElement || el : el).closest(SKIP) || el.hasAttribute('data-notr')) return; // textarea मधला मजकूर नाही, पण सूचना (placeholder) बदलते
     let m = ASRC.get(el); if (!m) { m = {}; ASRC.set(el, m); }
     for (const a of ATTRS) {
       const cur = el.getAttribute(a); if (cur == null) continue;
@@ -206,10 +219,11 @@
     if (cur.length) out.push(cur); return out;
   }
   async function gtx(list, tl) {
+    const go = (u, o) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000); return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
     const H = { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' };
     const base = 'https://translate.googleapis.com/translate_a/';
     try {
-      const r = await fetch(`${base}t?client=gtx&sl=mr&tl=${tl}&dt=t`, { method: 'POST', headers: H, body: list.map((s) => 'q=' + encodeURIComponent(s)).join('&') });
+      const r = await go(`${base}t?client=gtx&sl=mr&tl=${tl}&dt=t`, { method: 'POST', headers: H, body: list.map((s) => 'q=' + encodeURIComponent(s)).join('&') });
       if (r.status === 400) { const e = new Error('lang'); e.lang = 1; throw e; }
       if (!r.ok) throw new Error('http ' + r.status);
       const j = await r.json();
@@ -218,7 +232,7 @@
       throw new Error('shape');
     } catch (e) {
       if (e.lang) throw e;
-      const r = await fetch(`${base}single?client=gtx&sl=mr&tl=${tl}&dt=t`, { method: 'POST', headers: H, body: 'q=' + encodeURIComponent(list.join('\n')) });
+      const r = await go(`${base}single?client=gtx&sl=mr&tl=${tl}&dt=t`, { method: 'POST', headers: H, body: 'q=' + encodeURIComponent(list.join('\n')) });
       if (r.status === 400) { const e2 = new Error('lang'); e2.lang = 1; throw e2; }
       if (!r.ok) throw new Error('http ' + r.status);
       const j = await r.json();
@@ -253,16 +267,18 @@
   window.addEventListener('online', () => { if (ONLINE()) walk(document.body); });
 
   // भाषांतर चालू आहे / इंटरनेट नाही — छोटी सूचना
-  let pillEl = null, pillT = 0, offShown = '';
+  let pillEl = null, pillT = 0, offShown = '', onShown = '';
   function pill(state) {
     clearTimeout(pillT);
     if (!state) { if (pillEl) pillT = setTimeout(() => pillEl && pillEl.classList.remove('show'), 500); return; }
+    if (L === 'en') return; // इंग्रजी ॲपमध्येच आहे
+    if (state === 'on') { if (onShown === L) return; onShown = L; }
     if (state === 'off') { if (offShown === L) return; offShown = L; }
     if (!pillEl) { pillEl = document.createElement('div'); pillEl.className = 'tr-pill'; pillEl.setAttribute('data-notr', ''); document.body.appendChild(pillEl); }
     const name = ((window.TITVI_LANGS || []).find((x) => x[0] === L) || [0, L])[1];
     pillEl.textContent = L === 'hi' ? (state === 'on' ? '🌐 हिन्दी में अनुवाद हो रहा है…' : '📶 इंटरनेट नहीं — इंटरनेट आने पर अनुवाद पूरा होगा') : (state === 'on' ? `🌐 Translating to ${name}…` : `📶 No internet — ${name} translation will finish when you're online`);
     pillEl.classList.add('show');
-    if (state === 'off') pillT = setTimeout(() => pillEl.classList.remove('show'), 4000);
+    pillT = setTimeout(() => pillEl.classList.remove('show'), state === 'off' ? 4000 : 5000);
   }
 
   // फोनमध्ये जपलेलं भाषांतर (IndexedDB)

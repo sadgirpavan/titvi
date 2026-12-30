@@ -231,7 +231,7 @@
     if (m.type === 'file') return `
       <a class="msg-file" data-media-link="${esc(m.mediaId)}" data-name="${esc(m.name)}" onclick="event.stopPropagation()" href="#">
         <span class="msg-file-ic">📄</span>
-        <span style="min-width:0;"><b>${esc(m.name)}</b><small>${sizeText(m.size || 0)} • उघडा</small></span>
+        <span style="min-width:0;"><b data-notr>${esc(m.name)}</b><small>${sizeText(m.size || 0)} • उघडा</small></span>
       </a>`;
     if (m.type === 'location') {
       const q = `${m.lat},${m.lon}`;
@@ -244,7 +244,7 @@
     if (m.type === 'contact') return `
       <a class="msg-file" href="tel:${esc(m.phone)}" onclick="event.stopPropagation()">
         <span class="msg-file-ic">👤</span>
-        <span style="min-width:0;"><b>${esc(m.name)}</b><small>${esc(m.phone || '')} • कॉल करा</small></span>
+        <span style="min-width:0;"><b data-notr>${esc(m.name)}</b><small>${esc(m.phone || '')} • कॉल करा</small></span>
       </a>`;
     return '';
   };
@@ -270,6 +270,7 @@
       if (u) { a.href = u; a.download = a.dataset.name || 'file'; }
     });
   }
+  window.titviHydrate = hydrate;
   window.openMediaFull = async (id, vid) => {
     const u = await url(id);
     if (!u) return;

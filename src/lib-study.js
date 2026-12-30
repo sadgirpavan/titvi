@@ -114,14 +114,14 @@
   TL.beforeBack = TL.beforeBack || {}; TL.beforeBack.cards = () => { S.cardT0 = 0; S.cardFlip = false; S.cardAll = false; };
   Object.assign(TL, {
     noteChip: (k) => { S.noteChip = k; TL.render(); }, playNote, notesTxt, redoMistakes,
-    noteDel: (id) => { if (!confirm('हे काढायचं?')) return; D.notes = D.notes.filter((n) => n.id !== id); save(); TL.render(); },
+    noteDel: async (id) => { if (!(await window.titviConfirm('हे काढायचं?'))) return; D.notes = D.notes.filter((n) => n.id !== id); save(); TL.render(); },
     noteEdit: (id) => { const n = D.notes.find((x) => x.id === id); if (!n) return; TL.sheet('नोट', `<p class="lb-quote">“${U(n.text)}”</p><textarea id="lbNE" class="lb-in" rows="4">${esc(n.note || '')}</textarea>`, () => { n.note = document.getElementById('lbNE').value.trim(); save(); TL.render(); }, 'जतन करा'); },
     noteLink: (id) => { const n = D.notes.find((x) => x.id === id); if (!n) return; TL.share({ item: TL.byId(n.itemId), title: (TL.byId(n.itemId) || {}).title, text: n.text, note: n.note, page: n.page }); },
     cardFlip: () => { S.cardFlip = !S.cardFlip; TL.render(); }, grade, cardAll: () => { S.cardAll = true; TL.render(); },
-    goalCards: () => { const v = parseInt(prompt('रोज किती कार्ड्स?', D.set.goalCards), 10); if (v > 0) { D.set.goalCards = v; save(); TL.render(); } },
+    goalCards: async () => { const v = parseInt((await window.titviPrompt('रोज किती कार्ड्स?', D.set.goalCards)), 10); if (v > 0) { D.set.goalCards = v; save(); TL.render(); } },
     focusStart, focusToggle: () => { if (F.run) { F.run = false; clearInterval(F.tm); F.left = Math.max(0, Math.round((F.end - Date.now()) / 1000)); TL.render(); } else focusStart(0); },
     focusReset: () => { F.run = false; clearInterval(F.tm); F.brk = false; F.left = F.dur * 60; TL.render(); }, focusBreak: () => { F.brk = true; F.dur = 5; F.left = 300; focusStart(0); },
     focusDur: (n) => { if (F.run) return toast('आधी टायमर थांबवा'); F.dur = n; F.left = n * 60; F.brk = false; TL.render(); },
-    goalMin: () => { const v = parseInt(prompt('रोज किती मिनिटं वाचायचं?', D.set.goalMin), 10); if (v > 0) { D.set.goalMin = v; save(); TL.render(); } }
+    goalMin: async () => { const v = parseInt((await window.titviPrompt('रोज किती मिनिटं वाचायचं?', D.set.goalMin)), 10); if (v > 0) { D.set.goalMin = v; save(); TL.render(); } }
   });
 })();

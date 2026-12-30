@@ -149,12 +149,12 @@
   }
   const setG = async (id, o) => { const x = X(); try { await x.F.setDoc(x.D('rooms', id), o, { merge: true }); return true; } catch (e) { alert('बदल झाला नाही. इंटरनेट चालू आहे का ते पाहा.'); return false; } };
   const G = {
-    gRemove: async (id, u) => { const x = X(); if (!confirm(x.nameOf(u) + ' यांना ग्रुपमधून काढायचं?')) return; if (await setG(id, { m: x.rooms.get(id).m.filter((k) => k !== u) })) setTimeout(() => groupInfo(id), 400); },
+    gRemove: async (id, u) => { const x = X(); if (!(await window.titviConfirm(x.nameOf(u) + ' यांना ग्रुपमधून काढायचं?'))) return; if (await setG(id, { m: x.rooms.get(id).m.filter((k) => k !== u) })) setTimeout(() => groupInfo(id), 400); },
     gAdd: (id) => { const x = X(), m = x.rooms.get(id).m, l = friends().filter((f) => !m.includes(f.u)); if (!l.length) { toast('सगळे मित्र आधीच ग्रुपमध्ये आहेत'); return; }
       const q = x.box(`<div class="pn-box left"><b>मित्र जोडा</b><div class="cd-picks">${pick(l)}</div><button class="pn-ok cd-w" id="cdGo">जोडा</button></div>`); q('#cdGo').onclick = async () => { const a = got(); if (a.length && await setG(id, { m: [...X().rooms.get(id).m, ...a].slice(0, 100) })) setTimeout(() => groupInfo(id), 400); }; },
-    gName: async (id) => { const x = X(), v = prompt('ग्रुपचं नवीन नाव:', x.find(id).name); if (v && x.cname(v, '') && await setG(id, { n: x.cname(v) })) x.close(); },
-    gLeave: async (id) => { const x = X(); if (!confirm('या ग्रुपमधून बाहेर पडायचं?')) return; if (await setG(id, { m: x.rooms.get(id).m.filter((u) => u !== x.me) })) x.close(); },
-    gDelete: async (id) => { const x = X(); if (!confirm('हा ग्रुप सगळ्यांसाठी बंद करायचा? जुने मेसेज प्रत्येकाच्या फोनवर राहतील.')) return; try { await x.F.deleteDoc(x.D('rooms', id)); x.close(); } catch (e) { alert('बंद करता आला नाही.'); } }
+    gName: async (id) => { const x = X(), v = (await window.titviPrompt('ग्रुपचं नवीन नाव:', x.find(id).name)); if (v && x.cname(v, '') && await setG(id, { n: x.cname(v) })) x.close(); },
+    gLeave: async (id) => { const x = X(); if (!(await window.titviConfirm('या ग्रुपमधून बाहेर पडायचं?'))) return; if (await setG(id, { m: x.rooms.get(id).m.filter((u) => u !== x.me) })) x.close(); },
+    gDelete: async (id) => { const x = X(); if (!(await window.titviConfirm('हा ग्रुप सगळ्यांसाठी बंद करायचा? जुने मेसेज प्रत्येकाच्या फोनवर राहतील.'))) return; try { await x.F.deleteDoc(x.D('rooms', id)); x.close(); } catch (e) { alert('बंद करता आला नाही.'); } }
   };
   const myG = () => (window.TitviCloud.logged() ? window.titviChatsApi.all().filter((h) => h.cloud === 'g' && !h.hidden) : []);
   const groupsCount = () => myG().length;

@@ -3,8 +3,10 @@
   function closeTop() {
     const q = (s) => document.querySelector(s);
     if (window.TitviCloud && window.TitviCloud.gated()) return false; // रजिस्टर/लॉगिन पान: बॅकने ॲप बंद
+    if (window.titviDialogBack && window.titviDialogBack()) return true; // टिटवीची छोटी खिडकी
     if (q('.app-lock')) return true;                       // लॉक स्क्रीनवर बॅकने काही नाही
     if (window.TitviCloud && window.TitviCloud.back()) return true; // लॉगिन / मित्र जोडा
+    if (q('.media-full')) { q('.media-full').remove(); return true; }
     if (q('#crSheet')) { q('#crSheet').remove(); return true; } // दाबून धरल्यावरचा मेनू
     if (window.ezHandleBack && window.ezHandleBack()) return true; // सोपी मदत
     if (window.ntHandleBack && window.ntHandleBack()) return true; // सूचना पॅनल
@@ -29,6 +31,7 @@
     if (q('#photoPrev.open')) { window.titviPhotoPrevOpen && window.titviPhotoPrevOpen(); return true; }
     if (q('#attachSheet.open')) { window.closeAttachSheet(); return true; }
     if (window.TitviAI && window.TitviAI.back()) return true; // टिटवी AI चं खालचं पान
+    if (window.TCM && window.TCM.back()) return true; // चॅटमधला शोध
     if (q('#threadMenu.open')) { q('#threadMenu').classList.remove('open'); return true; }
     if (q('#mainView #chatMsgInput')) { window.closeChatThread && window.closeChatThread(); return true; }
     if (q('#mainView #groupMsgInput')) { window.closeGroupThread && window.closeGroupThread(); return true; }

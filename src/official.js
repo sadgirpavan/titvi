@@ -2,7 +2,7 @@
 // • फक्त OWNER (मालकाचा खाते कोड) ने लिहिलेल्याच पोस्ट दाखवल्या जातात; दुसऱ्याच्या नावाने पोस्ट करणं firestore.rules अडवतात.
 // • खाते कोड गुप्त नसतो. रिकामा असेल तर ॲपसोबत येणाऱ्या पोस्टच दिसतात.
 (function () {
-  const OWNER = '';
+  const OWNER = 'Ilix1Upot7N1EEDsAJ6IxEYRoCy2';
   const PK = 'titvi_og_pics_v1', X = () => window.TitviCloud.x();
   let off = null; const busyPic = new Set();
   const pics = () => { try { return JSON.parse(localStorage.getItem(PK) || '{}'); } catch (e) { return {}; } };

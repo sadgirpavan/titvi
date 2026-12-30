@@ -77,7 +77,7 @@ ${sug.length ? PS.sec('p_follow', 'कोणाला जोडायचं?') +
 ${pins.map((p, i) => `<button class="ps-pin nb" style="left:${pos[i][0] / 3.3}%;top:${pos[i][1]}px" onclick="PS.go('post','${p.id}')">${PS.av(p.u, 34)}</button>`).join('')}<span class="ps-badge here">${I('vd/v_compass', 14)}तुम्ही इथे</span></div>
 <div class="ps-panel">${ps.length ? ps.map((p) => PS.card(p, { ctx: p.km ? `${I('vd/v_pin', 15)}${esc(PS.user(p.u).place || '')} • ${MR(p.km)} किमी` : '' })).join('') : PS.empty('vd/v_pin', 'इतक्या जवळ पोस्ट नाहीत', 'अंतर वाढवून बघा')}</div>`;
   };
-  PS.changePlace = () => { const p = prompt('तुमचं गाव / तालुका:', D.me.place || ''); if (p == null) return; D.me.place = p.trim().slice(0, 40) || 'चोपडा'; PS.save(); PS.render(); };
+  PS.changePlace = async () => { const p = (await window.titviPrompt('तुमचं गाव / तालुका:', D.me.place || '')); if (p == null) return; D.me.place = p.trim().slice(0, 40) || 'चोपडा'; PS.save(); PS.render(); };
 
   // ---------- मदत बोर्ड ----------
   PS.setHk = (x) => { S.hk = x; PS.render(); };
@@ -270,7 +270,7 @@ ${mem}${PS.tabs(tabs, pt, 'PS.setPt')}<div class="ps-panel flat">${body}</div></
     return PS.head('याद्या व सेव्ह', 'फक्त तुम्हाला दिसतं') + tabs + `<div class="ps-panel pad lists">${body}</div>`;
   };
   PS.cancelSched = (id) => { D.sched = D.sched.filter((s) => s.id !== id); PS.save(); toast('ठरवलेली पोस्ट रद्द केली'); PS.render(); };
-  PS.delDraft = (id) => { if (!confirm('हा मसुदा हटवायचा?')) return; D.drafts = D.drafts.filter((d) => d.id !== id); PS.save(); PS.render(); };
+  PS.delDraft = async (id) => { if (!(await window.titviConfirm('हा मसुदा हटवायचा?'))) return; D.drafts = D.drafts.filter((d) => d.id !== id); PS.save(); PS.render(); };
   V.list = (id) => {
     const l = D.lists.find((x) => x.id === id); if (!l) return PS.head('यादी') + PS.empty('p_list', 'यादी सापडली नाही');
     const ps = visible().filter((p) => l.m.includes(p.u) && !(p.thread && p.part > 1));
@@ -289,7 +289,7 @@ ${mem}${PS.tabs(tabs, pt, 'PS.setPt')}<div class="ps-panel flat">${body}</div></
     if (id) Object.assign(D.lists.find((x) => x.id === id), { n, m, priv }); else D.lists.push({ id: uid('l'), n, m, priv, ic: 'p_list' });
     PS.save(); PS.closeSheet(); toast('यादी जतन केली'); PS.render();
   };
-  PS.delList = (id) => { if (!confirm('ही यादी हटवायची?')) return; D.lists = D.lists.filter((x) => x.id !== id); PS.save(); PS.closeSheet(); if (!PS.back()) PS.home(); };
+  PS.delList = async (id) => { if (!(await window.titviConfirm('ही यादी हटवायची?'))) return; D.lists = D.lists.filter((x) => x.id !== id); PS.save(); PS.closeSheet(); if (!PS.back()) PS.home(); };
 
   // ---------- सुरक्षा व सेटिंग ----------
   PS.setFlag = (key) => { D.set[key] = D.set[key] ? 0 : 1; PS.save(); PS.dirty(); PS.render(); };

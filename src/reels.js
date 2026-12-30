@@ -429,15 +429,15 @@
     },
     speed: (s) => { st.speed = s; save(); document.querySelectorAll('#rlFeed video').forEach((v) => { v.playbackRate = s; }); closeSheet(); toast(`⏩ वेग ${s}x`); },
     hide: (id) => { st.hide[id] = 1; save(); closeSheet(); toast('ठीक आहे, हे रील पुन्हा दिसणार नाही'); render(); },
-    report: (id) => {
-      const t = prompt('काय चुकीचं आहे ते थोडक्यात लिहा:'); if (!t) return;
+    report: async (id) => {
+      const t = (await window.titviPrompt('काय चुकीचं आहे ते थोडक्यात लिहा:')); if (!t) return;
       const a = JSON.parse(localStorage.getItem('titvi_reports_v1') || '[]'); a.push({ t: 'रील ' + id + ': ' + t, d: Date.now() }); localStorage.setItem('titvi_reports_v1', JSON.stringify(a));
       closeSheet(); toast('धन्यवाद! तक्रार नोंदवली 🙏');
     },
-    editCap: (id) => { const r = st.mine.find((x) => x.id === id); if (!r) return; const t = prompt('नवीन कॅप्शन:', r.cap || ''); if (t === null) return; r.cap = t.trim().slice(0, 500); save(); closeSheet(); refreshItem(id); toast('✏️ कॅप्शन बदललं'); },
+    editCap: async (id) => { const r = st.mine.find((x) => x.id === id); if (!r) return; const t = (await window.titviPrompt('नवीन कॅप्शन:', r.cap || '')); if (t === null) return; r.cap = t.trim().slice(0, 500); save(); closeSheet(); refreshItem(id); toast('✏️ कॅप्शन बदललं'); },
     toggleC: (id) => { const r = st.mine.find((x) => x.id === id); if (!r) return; r.allowC = !r.allowC; save(); closeSheet(); refreshItem(id); toast(r.allowC ? '💬 कमेंट चालू' : '💬 कमेंट बंद'); },
     del: async (id) => {
-      const r = st.mine.find((x) => x.id === id); if (!r || !confirm('हे रील कायमचं डिलीट करायचं? परत आणता येणार नाही.')) return;
+      const r = st.mine.find((x) => x.id === id); if (!r || !(await window.titviConfirm('हे रील कायमचं डिलीट करायचं? परत आणता येणार नाही.'))) return;
       st.mine = st.mine.filter((x) => x.id !== id); delete st.likes[id]; delete st.saves[id]; delete st.cm[id]; save();
       try { if (window.TitviMedia) { await window.TitviMedia.del(r.media); if (r.pmid) await window.TitviMedia.del(r.pmid); } } catch (e) {}
       closeSheet(); toast('🗑️ रील डिलीट झालं');

@@ -85,9 +85,9 @@
     ${VD.sec('m_shield', 'वय-रेटिंग')}<div class="vd-card">${Object.keys(RT).map((k) => `<div class="vd-srow">${ageB(k)}<span><b>${RT[k]}</b><small>${k === 'U' ? 'मुलं, आजी-आजोबा, सगळे' : k === 'A' ? 'फक्त १८ वर्षांपुढे' : 'या वयापुढच्यांसाठी'}</small></span></div>`).join('')}</div>
     ${D.profiles.length > 1 ? `<div class="vd-pad"><button class="vd-ghost" onclick="VD.profManage()">${I('b_edit', 22)}प्रोफाइल सांभाळा</button></div>` : ''}
     <small class="vd-note pad">मुलांच्या प्रोफाइलला फक्त त्या वयापर्यंतचे व्हिडिओ दिसतात. मोठ्यांच्या प्रोफाइलला PIN ठेवा.</small>`;
-  VD.pickProf = (id) => {
+  VD.pickProf = async (id) => {
     const p = D.profiles.find((x) => x.id === id); if (!p) return;
-    if (p.pin && D.prof !== id) { const x = prompt(`“${p.name}” — PIN:`); if (x !== p.pin) { if (x != null) toast('PIN चुकीचा'); return; } }
+    if (p.pin && D.prof !== id) { const x = (await window.titviPrompt(`“${p.name}” — PIN:`)); if (x !== p.pin) { if (x != null) toast('PIN चुकीचा'); return; } }
     D.prof = id; save(); if (P.cur && !VD.allowed(P.cur)) P.close(); toast(`${p.name} — प्रोफाइल बदलली`); VD.back() || VD.go('ent');
   };
   VD.profAdd = () => {
@@ -99,8 +99,8 @@
     const n = S.np; if (!n.name.trim()) { toast('नाव लिहा'); return; } if (n.pin && !/^\d{4}$/.test(n.pin)) { toast('PIN ४ अंकी हवा'); return; }
     D.profiles.push({ id: 'p' + Date.now(), name: n.name.trim(), av: n.av, age: n.age, pin: n.pin }); save(); VD.closeSheet(); VD.render(); toast('प्रोफाइल जोडली ✓');
   };
-  VD.profManage = () => VD.sheet('प्रोफाइल सांभाळा', `<div class="vd-menu">${D.profiles.filter((p) => p.id !== 'me').map((p) => `<button class="vd-mi" onclick="if(confirm('“${jsq(p.name)}” प्रोफाइल काढायची?')){VD.D.profiles=VD.D.profiles.filter(x=>x.id!=='${p.id}');if(VD.D.prof==='${p.id}')VD.D.prof='me';VD.save();VD.closeSheet();VD.render()}"><img class="vd-av" src="${esc(ip(p.av))}" alt="" style="width:36px;height:36px"><span><b>${U(p.name)}</b><small>${esc(p.age)} • काढण्यासाठी दाबा</small></span>${I('b_trash', 20)}</button>`).join('') || '<small class="vd-sub2">दुसऱ्या प्रोफाइल नाहीत</small>'}${VD.mi('lock', 'माझ्या प्रोफाइलला PIN', 'VD.myPin()', D.profiles[0].pin ? 'चालू आहे' : 'बंद')}</div>`);
-  VD.myPin = () => { const x = prompt('तुमच्या प्रोफाइलचा ४ अंकी PIN (रिकामं = काढा):', ''); if (x == null) return; if (x && !/^\d{4}$/.test(x)) { toast('४ अंक हवेत'); return; } D.profiles[0].pin = x; save(); VD.closeSheet(); toast(x ? 'PIN ठेवला ✓' : 'PIN काढला'); };
+  VD.profManage = () => VD.sheet('प्रोफाइल सांभाळा', `<div class="vd-menu">${D.profiles.filter((p) => p.id !== 'me').map((p) => `<button class="vd-mi" onclick="titviConfirm('“${jsq(p.name)}” प्रोफाइल काढायची?').then((y)=>{if(!y)return;VD.D.profiles=VD.D.profiles.filter(x=>x.id!=='${p.id}');if(VD.D.prof==='${p.id}')VD.D.prof='me';VD.save();VD.closeSheet();VD.render()})"><img class="vd-av" src="${esc(ip(p.av))}" alt="" style="width:36px;height:36px"><span><b>${U(p.name)}</b><small>${esc(p.age)} • काढण्यासाठी दाबा</small></span>${I('b_trash', 20)}</button>`).join('') || '<small class="vd-sub2">दुसऱ्या प्रोफाइल नाहीत</small>'}${VD.mi('lock', 'माझ्या प्रोफाइलला PIN', 'VD.myPin()', D.profiles[0].pin ? 'चालू आहे' : 'बंद')}</div>`);
+  VD.myPin = async () => { const x = (await window.titviPrompt('तुमच्या प्रोफाइलचा ४ अंकी PIN (रिकामं = काढा):', '')); if (x == null) return; if (x && !/^\d{4}$/.test(x)) { toast('४ अंक हवेत'); return; } D.profiles[0].pin = x; save(); VD.closeSheet(); toast(x ? 'PIN ठेवला ✓' : 'PIN काढला'); };
 
   // ---------- ट्रेंडिंग (बोर्ड २५) ----------
   V.trending = () => {

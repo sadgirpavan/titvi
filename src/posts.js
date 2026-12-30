@@ -454,7 +454,7 @@ ${PS.mine(p) ? `<button class="ps-row-btn" onclick="PS.go('insights','${id}')">$
     PS.sheet('सेव्ह केली', `<p class="ps-p">कोणत्या संग्रहात ठेवायची? (फक्त तुम्हाला दिसतं)</p><div class="ps-cols">${D.cols.map((c) => `<button class="${D.saved[id] === c.id ? 'on' : ''}" onclick="PS.setCol('${id}','${c.id}')">${I(c.id === 'c2' ? 'vd/l_folderg' : c.id === 'c3' ? 'lib/folderr' : 'lib/folder', 36)}<b>${U(c.n)}</b></button>`).join('')}<button onclick="PS.newCol('${id}')">${I('nw/b_plus', 36)}<b>नवा संग्रह</b></button></div>`);
   };
   PS.setCol = (id, c) => { D.saved[id] = c; save(); PS.closeSheet(); toast('“' + (D.cols.find((x) => x.id === c) || {}).n + '” मध्ये ठेवली'); render(); };
-  PS.newCol = (id) => { const n = (prompt('नव्या संग्रहाचं नाव:') || '').trim(); if (!n) return; const c = { id: uid('c'), n: n.slice(0, 30) }; D.cols.push(c); if (id) D.saved[id] = c.id; save(); PS.closeSheet(); toast('संग्रह बनवला'); render(); };
+  PS.newCol = async (id) => { const n = ((await window.titviPrompt('नव्या संग्रहाचं नाव:')) || '').trim(); if (!n) return; const c = { id: uid('c'), n: n.slice(0, 30) }; D.cols.push(c); if (id) D.saved[id] = c.id; save(); PS.closeSheet(); toast('संग्रह बनवला'); render(); };
   PS.postText = (p) => {
     const u = PS.user(p.u);
     let t = p.type === 'card' ? (p.card.big + ' ' + (p.card.small || '')) : p.type === 'voice' ? ((p.text || '') + ' ' + ((p.voice || {}).text || '')) : (p.text || '');
@@ -514,8 +514,8 @@ ${chats.length ? `<button class="ps-btn grad wide" onclick="PS.sendToChats('${id
     PS.sheet('कोण उत्तर देऊ शकतं', `<div class="ps-menu">${[['all', 'nw/b_globe', 'सगळे'], ['people', 'mu/group', 'मी जोडलेले लोक'], ['none', 'nw/lock', 'कोणी नाही']].map(([key, ic, t]) => PS.row(ic, t, '', (PS.get(id).reply || 'all') === key ? I('nw/b_check', 22) : '', `PS.setReplyCtl('${id}','${key}')`)).join('')}</div>`);
   };
   PS.setReplyCtl = (id, key) => { const p = D.posts.find((x) => x.id === id); if (p) { p.reply = key; save(); PS.dirty(); } PS.closeSheet(); toast('बदल जतन केला'); render(); };
-  PS.delPost = (id) => {
-    if (!confirm('ही पोस्ट कायमची हटवायची? परत आणता येणार नाही.')) return;
+  PS.delPost = async (id) => {
+    if (!(await window.titviConfirm('ही पोस्ट कायमची हटवायची? परत आणता येणार नाही.'))) return;
     const p = D.posts.find((x) => x.id === id);
     const ids = p && p.thread ? D.posts.filter((x) => x.thread === p.thread).map((x) => x.id) : [id];
     ids.forEach((x) => { const q = D.posts.find((y) => y.id === x); (q && q.media || []).forEach((m) => { if (m && m.mid && window.TitviMedia) window.TitviMedia.del(m.mid); }); });
@@ -524,8 +524,8 @@ ${chats.length ? `<button class="ps-btn grad wide" onclick="PS.sendToChats('${id
     if (S.view === 'post' || S.view === 'thread') { if (!PS.back()) PS.home(); } else render();
   };
   PS.hide = (id) => { D.hidden.push(id); save(); PS.closeSheet(); toast('पोस्ट लपवली — सेटिंगमधून परत आणता येईल'); if (S.view === 'post') { if (!PS.back()) PS.home(); } else render(); };
-  PS.block = (u) => {
-    if (!confirm(PS.user(u).name + ' यांना ब्लॉक करायचं? त्यांच्या पोस्ट व उत्तरं दिसणार नाहीत.')) return;
+  PS.block = async (u) => {
+    if (!(await window.titviConfirm(PS.user(u).name + ' यांना ब्लॉक करायचं? त्यांच्या पोस्ट व उत्तरं दिसणार नाहीत.'))) return;
     if (!D.blocked.includes(u)) D.blocked.push(u); D.follows = D.follows.filter((x) => x !== u); save(); PS.closeSheet(); toast('ब्लॉक केलं'); if (!PS.back()) PS.home();
   };
   PS.report = (id) => {

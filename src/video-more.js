@@ -27,7 +27,7 @@
     return `<div class="vd-post">${head}${b}</div>`;
   };
   VD.vote = (pid, i) => { const p = VD.postsOf().find((x) => x.id === pid); D.posts[pid] = { vote: i }; if (p && p.type === 'quiz' && i === p.c) D.points += 10; save(); VD.render(); };
-  VD.postDel = (pid) => { if (!confirm('ही पोस्ट काढायची?')) return; D.myPosts = D.myPosts.filter((p) => p.id !== pid); save(); VD.render(); };
+  VD.postDel = async (pid) => { if (!(await window.titviConfirm('ही पोस्ट काढायची?'))) return; D.myPosts = D.myPosts.filter((p) => p.id !== pid); save(); VD.render(); };
   const PF = [['all', 'सगळं'], ['rate', 'बाजारभाव'], ['poll', 'पोल'], ['quiz', 'क्विझ'], ['offer', 'ऑफर'], ['note', 'नोट्स'], ['alert', 'अलर्ट']];
   V.posts = (chId) => {
     const c = chId ? VD.ch(chId) : null; const f = S.pf || 'all';
@@ -41,13 +41,13 @@
   VD.postNew = () => {
     VD.sheet('नवीन पोस्ट', `<div class="vd-menu">${VD.mi('b_edit', 'मजकूर', "VD.postMake('text')")}${VD.mi('g_poll', 'पोल', "VD.postMake('poll')")}${VD.mi('g_rupee', 'बाजारभाव / दरपत्रक', "VD.postMake('rate')")}${VD.mi('l_tag', 'ऑफर / उत्पादन', "VD.postMake('offer')")}${VD.mi('v_flash', 'फ्लॅश अलर्ट', "VD.postMake('alert')")}</div>`);
   };
-  VD.postMake = (t) => {
+  VD.postMake = async (t) => {
     VD.closeSheet(); const id = 'my' + Date.now(); let p = null;
-    if (t === 'text') { const x = (prompt('पोस्ट लिहा:') || '').trim(); if (x) p = { id, type: 'text', text: x }; }
-    if (t === 'poll') { const q = (prompt('प्रश्न:') || '').trim(); const o = (prompt('पर्याय (स्वल्पविरामाने वेगळे करा):', 'हो, नाही') || '').split(',').map((x) => x.trim()).filter(Boolean); if (q && o.length >= 2) p = { id, type: 'poll', q, opts: o, votes: o.map(() => 0) }; }
-    if (t === 'rate') { const title = (prompt('शीर्षक:', 'आजचे बाजारभाव') || '').trim(); const rows = (prompt('वस्तू=दर, स्वल्पविरामाने (उदा. कापूस=7200, कांदा=2450):') || '').split(',').map((x) => x.split('=').map((y) => y.trim())).filter((r) => r[0] && r[1]).map((r) => [r[0], r[1].replace(/[^\d]/g, ''), '0']); if (title && rows.length) p = { id, type: 'rate', title, unit: '₹', rows }; }
-    if (t === 'offer') { const title = (prompt('उत्पादनाचं नाव:') || '').trim(); const price = +(prompt('किंमत (₹):') || 0); const ph = (prompt('संपर्क क्रमांक:', D.mine.ch && D.mine.ch.phone || '') || '').trim(); if (title && price) p = { id, type: 'offer', title, price, mrp: 0, phone: ph }; }
-    if (t === 'alert') { const x = (prompt('अलर्ट संदेश:') || '').trim(); const h = +(prompt('किती तासांसाठी?', '12') || 12); if (x) p = { id, type: 'alert', text: x, hours: h }; }
+    if (t === 'text') { const x = ((await window.titviPrompt('पोस्ट लिहा:')) || '').trim(); if (x) p = { id, type: 'text', text: x }; }
+    if (t === 'poll') { const q = ((await window.titviPrompt('प्रश्न:')) || '').trim(); const o = ((await window.titviPrompt('पर्याय (स्वल्पविरामाने वेगळे करा):', 'हो, नाही')) || '').split(',').map((x) => x.trim()).filter(Boolean); if (q && o.length >= 2) p = { id, type: 'poll', q, opts: o, votes: o.map(() => 0) }; }
+    if (t === 'rate') { const title = ((await window.titviPrompt('शीर्षक:', 'आजचे बाजारभाव')) || '').trim(); const rows = ((await window.titviPrompt('वस्तू=दर, स्वल्पविरामाने (उदा. कापूस=7200, कांदा=2450):')) || '').split(',').map((x) => x.split('=').map((y) => y.trim())).filter((r) => r[0] && r[1]).map((r) => [r[0], r[1].replace(/[^\d]/g, ''), '0']); if (title && rows.length) p = { id, type: 'rate', title, unit: '₹', rows }; }
+    if (t === 'offer') { const title = ((await window.titviPrompt('उत्पादनाचं नाव:')) || '').trim(); const price = +((await window.titviPrompt('किंमत (₹):')) || 0); const ph = ((await window.titviPrompt('संपर्क क्रमांक:', D.mine.ch && D.mine.ch.phone || '')) || '').trim(); if (title && price) p = { id, type: 'offer', title, price, mrp: 0, phone: ph }; }
+    if (t === 'alert') { const x = ((await window.titviPrompt('अलर्ट संदेश:')) || '').trim(); const h = +((await window.titviPrompt('किती तासांसाठी?', '12')) || 12); if (x) p = { id, type: 'alert', text: x, hours: h }; }
     if (!p) return; p.at = Date.now(); D.myPosts.unshift(p); save(); VD.render(); toast('पोस्ट झाली ✓');
   };
 
@@ -177,7 +177,7 @@
       return VD.head(T[0], MR(D.notes.length) + ' नोट्स', T[1]) + (ks.length ? ks.map((vid) => { const v = VD.v(vid); if (!v) return ''; return `<div class="vd-card"><div class="vd-cardh" onclick="VD.go('notes','${jsq(vid)}')">${VD.img(v, '', 'width:64px;height:36px;border-radius:8px;object-fit:cover')}<b>${U(v.title)}</b>${I('b_chev', 16)}</div>${by[vid].sort((a, b) => a.t - b.t).map((n) => `<div class="vd-note-r"><button class="vd-tm" onclick="VD.open('${jsq(vid)}',${n.t})">${fmt(n.t)}</button><p>${U(n.text)}</p></div>`).join('')}</div>`; }).join('') : VD.empty('l_note', 'अजून नोट्स नाहीत', 'व्हिडिओ पाहताना “माझ्या नोट्स” मध्ये लिहा'));
     }
     const vids = ids.map(VD.v).filter(Boolean).filter(VD.allowed);
-    const clear = k === 'hist' && vids.length ? `<button class="vd-all" onclick="if(confirm('इतिहास पुसायचा?')){VD.D.hist={};VD.save();VD.render()}">पुसा</button>` : '';
+    const clear = k === 'hist' && vids.length ? `<button class="vd-all" onclick="titviConfirm('इतिहास पुसायचा?').then((y)=>{if(y){VD.D.hist={};VD.save();VD.render()}})">पुसा</button>` : '';
     return VD.head(T[0], MR(vids.length) + ' व्हिडिओ', T[1], clear) + (vids.length ? vids.map((v) => VD.vrow(v, k === 'hist' ? { meta: `${U(VD.ch(v.ch).short)} • ${D.hist[v.id].done ? 'पूर्ण पाहिला' : fmt(D.hist[v.id].pos) + ' पर्यंत'}` } : null)).join('') : VD.empty(T[1], 'इथे अजून काही नाही', k === 'dl' ? 'व्हिडिओवर “डाउनलोड” दाबा — नेटशिवाय पाहता येईल' : ''));
   };
 
@@ -256,16 +256,16 @@
     if (u.desc && window.titviAsk) { const t = String(await window.titviAsk('या वर्णनावरून व्हिडिओसाठी एक छोटं, आकर्षक मराठी शीर्षक दे (फक्त शीर्षक): ' + u.desc) || '').replace(/^["“]|["”]$/g, ''); if (t) { u.title = t.slice(0, 90); VD.render(); return; } }
     if (u.desc) { u.title = u.desc.split(/[.?!।\n]/)[0].slice(0, 70); VD.render(); toast('वर्णनावरून सुचवलं'); } else toast('आधी वर्णन लिहा — त्यावरून शीर्षक सुचवू');
   };
-  VD.upSched = () => {
+  VD.upSched = async () => {
     const u = S.up; if (u.sched) { u.sched = false; u.publishAt = 0; VD.render(); return; }
     const def = new Date(Date.now() + 864e5); def.setHours(8, 0, 0, 0);
-    const s = prompt('कधी प्रकाशित करायचं? (YYYY-MM-DD HH:MM)', def.toISOString().slice(0, 10) + ' 08:00'); if (!s) return;
+    const s = (await window.titviPrompt('कधी प्रकाशित करायचं? (YYYY-MM-DD HH:MM)', def.toISOString().slice(0, 10) + ' 08:00')); if (!s) return;
     const t = new Date(s.replace(' ', 'T')).getTime(); if (!t || t < Date.now()) { toast('भविष्यातली वेळ लिहा'); return; }
     u.sched = true; u.publishAt = t; VD.render();
   };
-  VD.upChapter = () => {
+  VD.upChapter = async () => {
     const u = S.up; const list = u.chapters.map((c) => `${fmt(c[0])} ${c[1]}`).join('\n');
-    const s = prompt(`अध्याय: प्रत्येक ओळीत “मिनिट:सेकंद नाव” (उदा. 0:00 ओळख)\n\nआत्ता:\n${list || '—'}`, list.replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d)));
+    const s = (await window.titviPrompt(`अध्याय: प्रत्येक ओळीत “मिनिट:सेकंद नाव” (उदा. 0:00 ओळख)\n\nआत्ता:\n${list || '—'}`, list.replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d))));
     if (s == null) return;
     u.chapters = s.split('\n').map((l) => { const m = l.trim().match(/^(\d+):(\d{1,2})\s+(.+)$/); return m ? [(+m[1]) * 60 + (+m[2]), m[3]] : null; }).filter(Boolean).sort((a, b) => a[0] - b[0]);
     if (u.chapters.length && u.chapters[0][0] > 0) u.chapters.unshift([0, 'सुरुवात']);
@@ -278,17 +278,17 @@
     return out;
   }
   VD.upCc = async (inp) => { const f = inp.files && inp.files[0]; if (!f) return; const cc = parseSubs(await f.text()); if (!cc.length) { toast('सबटायटल फाईल वाचता आली नाही'); return; } S.up.cc = cc; VD.render(); toast(MR(cc.length) + ' ओळी जोडल्या ✓'); };
-  VD.upQuiz = () => {
-    const u = S.up; const t = prompt('कोणत्या वेळी प्रश्न यावा? (मिनिट:सेकंद)', '0:30'); if (!t) return; const m = t.match(/(\d+):(\d+)/); if (!m) return;
-    const q = (prompt('प्रश्न:') || '').trim(); if (!q) return;
-    const opts = (prompt('४ पर्याय, स्वल्पविरामाने (पहिला बरोबर):') || '').split(',').map((x) => x.trim()).filter(Boolean); if (opts.length < 2) { toast('किमान २ पर्याय हवेत'); return; }
-    const exp = (prompt('स्पष्टीकरण (ऐच्छिक):') || '').trim();
+  VD.upQuiz = async () => {
+    const u = S.up; const t = (await window.titviPrompt('कोणत्या वेळी प्रश्न यावा? (मिनिट:सेकंद)', '0:30')); if (!t) return; const m = t.match(/(\d+):(\d+)/); if (!m) return;
+    const q = ((await window.titviPrompt('प्रश्न:')) || '').trim(); if (!q) return;
+    const opts = ((await window.titviPrompt('४ पर्याय, स्वल्पविरामाने (पहिला बरोबर):')) || '').split(',').map((x) => x.trim()).filter(Boolean); if (opts.length < 2) { toast('किमान २ पर्याय हवेत'); return; }
+    const exp = ((await window.titviPrompt('स्पष्टीकरण (ऐच्छिक):')) || '').trim();
     const correct = opts[0]; const sh = opts.slice().sort(() => Math.random() - 0.5);
     u.quiz.push({ t: (+m[1]) * 60 + (+m[2]), q, opts: sh, c: sh.indexOf(correct), exp }); u.quiz.sort((a, b) => a.t - b.t); VD.render();
   };
-  VD.upNotes = () => { const s = prompt('नोट्स लिहा (प्रेक्षकांना “नोट्स” मध्ये दिसतील):', S.up.notesText || ''); if (s == null) return; S.up.notesText = s.trim(); VD.render(); };
-  VD.upProduct = () => { const t = (prompt('उत्पादनाचं नाव (रिकामं = काढा):', (S.up.product || {}).title || '') || '').trim(); if (!t) { S.up.product = null; VD.render(); return; } const p = +(prompt('किंमत ₹:', '') || 0); const mrp = +(prompt('मूळ किंमत ₹ (ऐच्छिक):', '') || 0); S.up.product = { title: t, price: p, mrp: mrp > p ? mrp : Math.round(p * 1.0001) }; VD.render(); };
-  VD.upCancel = () => { if (S.up && !confirm('हा व्हिडिओ टाकणं रद्द करायचं?')) return; S.up = null; VD.render(); };
+  VD.upNotes = async () => { const s = (await window.titviPrompt('नोट्स लिहा (प्रेक्षकांना “नोट्स” मध्ये दिसतील):', S.up.notesText || '')); if (s == null) return; S.up.notesText = s.trim(); VD.render(); };
+  VD.upProduct = async () => { const t = ((await window.titviPrompt('उत्पादनाचं नाव (रिकामं = काढा):', (S.up.product || {}).title || '')) || '').trim(); if (!t) { S.up.product = null; VD.render(); return; } const p = +((await window.titviPrompt('किंमत ₹:', '')) || 0); const mrp = +((await window.titviPrompt('मूळ किंमत ₹ (ऐच्छिक):', '')) || 0); S.up.product = { title: t, price: p, mrp: mrp > p ? mrp : Math.round(p * 1.0001) }; VD.render(); };
+  VD.upCancel = async () => { if (S.up && !(await window.titviConfirm('हा व्हिडिओ टाकणं रद्द करायचं?'))) return; S.up = null; VD.render(); };
   VD.upNext = () => { const u = S.up; if (!u.title.trim()) { toast('शीर्षक लिहा'); return; } if (!u.dur) { toast('व्हिडिओ अजून तयार होत आहे…'); return; } u.step = 'rights'; u.rstep = 1; VD.render(); const m = document.getElementById('mainView'); if (m) m.scrollTop = 0; };
   // हक्क तपासणी — ४ पायऱ्या
   VD.rightsStep = () => {
@@ -329,8 +329,8 @@
     if (v.thumbId) { const tb = await media().get(v.thumbId); if (tb) S.up.thumbs = [{ blob: tb, url: URL.createObjectURL(tb) }]; }
     VD.render();
   };
-  VD.upDel = async (id) => { if (!confirm('ड्राफ्ट काढायचा?')) return; const v = D.mine.videos.find((x) => x.id === id); D.mine.videos = D.mine.videos.filter((x) => x.id !== id); save(); if (v && media()) { media().del(v.mediaId); if (v.thumbId) media().del(v.thumbId); } VD.render(); };
-  VD.myDel = async (id) => { if (!confirm('हा व्हिडिओ कायमचा काढायचा?')) return; const v = D.mine.videos.find((x) => x.id === id); D.mine.videos = D.mine.videos.filter((x) => x.id !== id); save(); if (v && media()) { media().del(v.mediaId); if (v.thumbId) media().del(v.thumbId); } if (P.cur && P.cur.id === id) P.close(); VD.render(); };
+  VD.upDel = async (id) => { if (!(await window.titviConfirm('ड्राफ्ट काढायचा?'))) return; const v = D.mine.videos.find((x) => x.id === id); D.mine.videos = D.mine.videos.filter((x) => x.id !== id); save(); if (v && media()) { media().del(v.mediaId); if (v.thumbId) media().del(v.thumbId); } VD.render(); };
+  VD.myDel = async (id) => { if (!(await window.titviConfirm('हा व्हिडिओ कायमचा काढायचा?'))) return; const v = D.mine.videos.find((x) => x.id === id); D.mine.videos = D.mine.videos.filter((x) => x.id !== id); save(); if (v && media()) { media().del(v.mediaId); if (v.thumbId) media().del(v.thumbId); } if (P.cur && P.cur.id === id) P.close(); VD.render(); };
 
   // ---------- स्टुडिओ (बोर्ड १५) ----------
   V.studio = () => {
@@ -355,7 +355,7 @@
       ${VD.sec('chat', 'कमेंट्स सांभाळा')}<div class="vd-card">${VD.srow('m_shield', `${MR(D.hidden || 0)} कमेंट्स थांबवल्या`, 'ब्लॉक शब्द: ' + MR(D.blocked.length) + ' — ' + esc(D.blocked.join(', ')))}<button class="vd-btn wide" onclick="VD.blockEdit()">${I('b_edit', 18)}ब्लॉक शब्द बदला</button></div>
       <small class="vd-note pad">आकडे सध्या फक्त या फोनवरचे आहेत. सर्व्हर जोडल्यावर सगळ्या प्रेक्षकांचे आकडे दिसतील.</small>`;
   };
-  VD.blockEdit = () => { const s = prompt('ब्लॉक करायचे शब्द (स्वल्पविरामाने):', D.blocked.join(', ')); if (s == null) return; D.blocked = s.split(',').map((x) => x.trim()).filter(Boolean); save(); VD.render(); };
+  VD.blockEdit = async () => { const s = (await window.titviPrompt('ब्लॉक करायचे शब्द (स्वल्पविरामाने):', D.blocked.join(', '))); if (s == null) return; D.blocked = s.split(',').map((x) => x.trim()).filter(Boolean); save(); VD.render(); };
 
   // ---------- लाईव्ह (बोर्ड १६) ----------
   VD.liveCard = () => {
@@ -400,7 +400,7 @@
     const r = LV.rec; LV.rec = null;
     const stopAll = () => { if (LV.stream) LV.stream.getTracks().forEach((t) => t.stop()); LV.stream = null; clearInterval(LV.tick); };
     if (!r) { stopAll(); return; }
-    if (ask && !confirm('लाईव्ह संपवायचं? रेकॉर्डिंग तुमच्या चॅनलवर जतन होईल.')) { LV.rec = r; return; }
+    if (ask && !(await window.titviConfirm('लाईव्ह संपवायचं? रेकॉर्डिंग तुमच्या चॅनलवर जतन होईल.'))) { LV.rec = r; return; }
     const secs = (Date.now() - LV.start) / 1000;
     r.onstop = async () => {
       stopAll(); const b = new Blob(LV.chunks, { type: r.mimeType || 'video/webm' }); LV.chunks = [];
@@ -413,9 +413,9 @@
     try { r.stop(); } catch (e) { stopAll(); }
   };
   VD.lvSay = () => { const i = document.getElementById('vdLIn'); const x = (i && i.value || '').trim(); if (!x) return; LV.chat.push({ who: meName(), text: x }); VD.render(); };
-  VD.lvPoll = () => { const q = (prompt('पोलचा प्रश्न:', 'पुढचा विषय?') || '').trim(); if (!q) return; const o = (prompt('पर्याय (स्वल्पविरामाने):', 'समास, वाक्यप्रचार, म्हणी') || '').split(',').map((x) => x.trim()).filter(Boolean); if (o.length < 2) return; LV.poll = { q, opts: o, votes: o.map(() => 0) }; VD.render(); };
+  VD.lvPoll = async () => { const q = ((await window.titviPrompt('पोलचा प्रश्न:', 'पुढचा विषय?')) || '').trim(); if (!q) return; const o = ((await window.titviPrompt('पर्याय (स्वल्पविरामाने):', 'समास, वाक्यप्रचार, म्हणी')) || '').split(',').map((x) => x.trim()).filter(Boolean); if (o.length < 2) return; LV.poll = { q, opts: o, votes: o.map(() => 0) }; VD.render(); };
   VD.lvVote = (i) => { if (LV.poll) { LV.poll.votes[i]++; VD.render(); } };
-  VD.lvPin = () => { const q = prompt('पिन करायचा प्रश्न (रिकामं = काढा):', LV.pin || ''); if (q == null) return; LV.pin = q.trim(); VD.render(); };
+  VD.lvPin = async () => { const q = (await window.titviPrompt('पिन करायचा प्रश्न (रिकामं = काढा):', LV.pin || '')); if (q == null) return; LV.pin = q.trim(); VD.render(); };
 
   // ---------- जवळचे चॅनल (बोर्ड १७) ----------
   V.nearby = () => {
@@ -430,7 +430,7 @@
       ${vids.length ? VD.sec('v_play', 'जवळचे व्हिडिओ') + vids.map((v) => VD.vrow(v, { meta: `${U(VD.ch(v.ch).short)} • ${MR(VD.ch(v.ch).km)} किमी • ${num(v.views)} व्ह्यूज` })).join('') : VD.empty('v_pin', 'या परिसरात अजून चॅनल नाहीत', 'गावाचं नाव बदलून पाहा, किंवा तुमचं चॅनल बनवा')}
       <div class="vd-card vd-warnc">${I('m_shield', 40)}<span><b>व्हायरल व्हिडिओवर लगेच विश्वास ठेवू नका</b><small>“उद्या वादळ”, “मोफत योजना” असे व्हिडिओ आधी तपासा. हवामानासाठी भारतीय हवामान विभागाची (IMD) अधिकृत माहिती पाहा.</small><button class="vd-link" onclick="window.open('https://mausam.imd.gov.in','_blank')">${I('b_globe', 16)}mausam.imd.gov.in</button></span></div>${VD.nav('')}`;
   };
-  VD.setPlace = () => { const p = (prompt('तुमचं गाव / शहर:', D.place) || '').trim(); if (!p) return; D.place = p; save(); VD.render(); };
+  VD.setPlace = async () => { const p = ((await window.titviPrompt('तुमचं गाव / शहर:', D.place)) || '').trim(); if (!p) return; D.place = p; save(); VD.render(); };
 
   // ---------- मुलांचा मोड (बोर्ड १८) ----------
   VD.kidsEnter = () => {
@@ -445,13 +445,13 @@
     if (!/^\d{4}$/.test(a)) { toast('४ अंकी PIN लिहा'); return; } if (a !== b) { toast('दोन्ही PIN सारखे नाहीत'); return; }
     D.kids.pin = a; save(); VD.closeSheet(); VD.kidsEnter();
   };
-  VD.kidsExit = () => {
-    const p = prompt('बाहेर पडण्यासाठी पालकांचा PIN:'); if (p == null) return;
+  VD.kidsExit = async () => {
+    const p = (await window.titviPrompt('बाहेर पडण्यासाठी पालकांचा PIN:')); if (p == null) return;
     if (p !== D.kids.pin) { toast('PIN चुकीचा'); return; }
     D.kids.on = false; save(); P.close(); VD.home(); toast('मुलांचा मोड बंद');
   };
-  VD.kidsSettings = () => {
-    const p = prompt('सेटिंग्जसाठी पालकांचा PIN:'); if (p !== D.kids.pin) { if (p != null) toast('PIN चुकीचा'); return; }
+  VD.kidsSettings = async () => {
+    const p = (await window.titviPrompt('सेटिंग्जसाठी पालकांचा PIN:')); if (p !== D.kids.pin) { if (p != null) toast('PIN चुकीचा'); return; }
     const kc = VD.chans().filter((c) => c.kids || VD.list((v) => v.ch === c.id && v.kids).length || (c.mine && D.mine.videos.some((v) => v.kids)));
     VD.sheet('पालक सेटिंग्ज', `<div class="vd-form"><label>रोजची वेळ</label><div class="vd-speeds">${[30, 45, 60, 90, 120].map((m) => `<button class="${D.kids.limit === m ? 'on' : ''}" onclick="VD.D.kids.limit=${m};VD.save();VD.closeSheet();VD.render()">${MR(m)} मि.</button>`).join('')}</div><label>मंजूर चॅनल</label>${kc.map((c) => VD.srowSw('v_kids', esc(c.name), esc(c.cat || ''), !!D.kids.ok[c.id], `VD.D.kids.ok['${jsq(c.id)}']=VD.D.kids.ok['${jsq(c.id)}']?0:1;VD.save();VD.closeSheet();VD.render()`)).join('')}<button class="vd-ghost" onclick="VD.D.kids.sec=0;VD.save();VD.closeSheet();VD.render()">${I('b_repeat', 20)}आजची वेळ पुन्हा सुरू करा</button><button class="vd-ghost" onclick="VD.D.kids.pin='';VD.D.kids.on=false;VD.save();VD.closeSheet();VD.home()">PIN काढा व बाहेर पडा</button></div>`);
   };

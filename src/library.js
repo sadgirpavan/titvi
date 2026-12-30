@@ -88,7 +88,7 @@
       if (/\.titvi\.json$/i.test(f.name)) { await importPack(f); continue; }
       const hash = await hashBlob(f);
       const dup = D.items.find((x) => x.hash === hash);
-      if (dup && !confirm(`"${f.name}" आधीच लायब्ररीत आहे (${dup.title}). तरी पुन्हा जोडायची?`)) continue;
+      if (dup && !(await window.titviConfirm(`"${f.name}" आधीच लायब्ररीत आहे (${dup.title}). तरी पुन्हा जोडायची?`))) continue;
       let mediaId = '';
       try { mediaId = await media().put(f); } catch (e) { alert('फाइल जतन करता आली नाही — फोनमध्ये जागा तपासा.'); continue; }
       const title = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
@@ -438,7 +438,7 @@
     opts.push({ label: it.later ? '"नंतर वाचा" मधून काढा' : 'नंतर वाचा / ऐका', ill: 'hour', fn: () => { it.later = !it.later; save(); render(); toast(it.later ? 'नंतर वाचा रांगेत ✓' : 'रांगेतून काढलं'); } });
     if (it.kind === 'book' || it.kind === 'file') opts.push({ label: 'श्रेणी बदला (' + catName(it.cat) + ')', ill: 'tag', fn: () => menu('श्रेणी', CATS.map(([k, l, ill]) => ({ label: l, ill, fn: () => { it.cat = k; save(); render(); } }))) });
     if (it.kind === 'book' && isPdf(it)) opts.push({ label: 'नोट्स व हायलाइट्स', ill: 'note', fn: () => notesOf(it.id) });
-    opts.push({ label: 'नाव बदला', ill: 'note', fn: () => { const n = prompt('नवीन नाव:', it.title); if (n && n.trim()) { it.title = n.trim(); save(); render(); } } });
+    opts.push({ label: 'नाव बदला', ill: 'note', fn: async () => { const n = (await window.titviPrompt('नवीन नाव:', it.title)); if (n && n.trim()) { it.title = n.trim(); save(); render(); } } });
     if (it.kind === 'file' || it.kind === 'book') opts.push({ label: 'फोल्डरमध्ये हलवा', ill: 'folder', fn: () => folderPick(it) });
     opts.push({ label: it.private ? 'खाजगीतून बाहेर काढा' : 'खाजगी फोल्डरमध्ये हलवा', ill: 'lock', fn: () => { if (!it.private && !D.set.pinHash) { toast('आधी PIN ठरवा'); S.pinStage = 'new1'; go('lock'); return; } it.private = !it.private; save(); render(); toast(it.private ? 'खाजगीत हलवलं 🔒' : 'बाहेर काढलं'); } });
     if (it.mediaId || it.text || it.url) opts.push({ label: 'चॅटमध्ये शेअर करा', ill: 'chat', fn: () => share({ item: it }) });
@@ -447,7 +447,7 @@
     menu(esc(it.title), opts);
   }
   async function removeItem(it, silent) {
-    if (!silent && !confirm(`"${it.title}" काढायचं? फोनमधूनही ही प्रत जाईल.`)) return;
+    if (!silent && !(await window.titviConfirm(`"${it.title}" काढायचं? फोनमधूनही ही प्रत जाईल.`))) return;
     D.items = D.items.filter((x) => x !== it); D.notes = D.notes.filter((n) => n.itemId !== it.id); D.cards = D.cards.filter((c) => c.itemId !== it.id);
     const sharedUse = it.mediaId && (it.src || D.items.some((x) => x.mediaId === it.mediaId));
     if (it.mediaId && !sharedUse) media().del(it.mediaId); if (it.textId) media().del(it.textId);
@@ -456,7 +456,7 @@
   async function download(it) { const u = await media().url(it.mediaId); if (!u) { toast('फाइल सापडली नाही'); return; } const a = document.createElement('a'); a.href = u; a.download = it.name || (it.title + (isPdf(it) ? '.pdf' : '')); a.click(); toast('फोनमध्ये सेव्ह करत आहे…'); }
   function folderPick(it) {
     const opts = D.folders.map((f) => ({ label: f.name, ill: 'folder', fn: () => { it.folder = f.id; save(); render(); toast('हलवलं ✓'); } }));
-    opts.push({ label: '+ नवीन फोल्डर', ill: 'folderg', fn: () => { const n = prompt('फोल्डरचं नाव:'); if (n && n.trim()) { const f = { id: uid('d'), name: n.trim() }; D.folders.push(f); it.folder = f.id; save(); render(); } } });
+    opts.push({ label: '+ नवीन फोल्डर', ill: 'folderg', fn: async () => { const n = (await window.titviPrompt('फोल्डरचं नाव:')); if (n && n.trim()) { const f = { id: uid('d'), name: n.trim() }; D.folders.push(f); it.folder = f.id; save(); render(); } } });
     if (it.folder) opts.push({ label: 'फोल्डरमधून काढा', ill: 'dup', fn: () => { it.folder = ''; save(); render(); } });
     menu('फोल्डर निवडा', opts);
   }
@@ -571,7 +571,7 @@
     hydrate();
   }
   function memRepost(id) { closeSheet(true); if (window.openTab) window.openTab('status'); setTimeout(() => { if (window.stRepostMemory) window.stRepostMemory(id); }, 250); }
-  function memDel(id) { if (!confirm('ही आठवण कायमची काढायची?')) return; const a = mems().filter((x) => x.id !== id); try { localStorage.setItem(MEM_KEY, JSON.stringify(a)); } catch (e) {} closeSheet(true); render(); }
+  async function memDel(id) { if (!(await window.titviConfirm('ही आठवण कायमची काढायची?'))) return; const a = mems().filter((x) => x.id !== id); try { localStorage.setItem(MEM_KEY, JSON.stringify(a)); } catch (e) {} closeSheet(true); render(); }
   async function collage() {
     const now = new Date(); const arr = mems().filter((m) => { const d = new Date(m.time); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
     const pool = (arr.length ? arr : mems()).slice(0, 9); if (!pool.length) { toast('कोलाजसाठी आठवणी नाहीत'); return; }
@@ -740,7 +740,7 @@
     }
     toast(chat.name + ' यांना पाठवलं ✓');
   }
-  function copy(t) { const done = () => toast('कॉपी केलं ✓ — चॅटमध्ये पेस्ट करा'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => { prompt('कॉपी करा:', t); }); else prompt('कॉपी करा:', t); }
+  async function copy(t) { const done = () => toast('कॉपी केलं ✓ — चॅटमध्ये पेस्ट करा'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, async () => { (await window.titviPrompt('कॉपी करा:', t)); }); else (await window.titviPrompt('कॉपी करा:', t)); }
 
   // ---------- रेंडर व नेव्हिगेशन ----------
   const V = { home: homeView, search: searchView, books: booksView, saved: savedView, files: filesView, memories: memoriesView, storage: storageView, lock: lockView, private: privateView };
@@ -788,7 +788,7 @@
     bookSortPick: () => menu('क्रम', [['recent', 'अलीकडे उघडलेले'], ['name', 'नावानुसार'], ['progress', 'प्रगतीनुसार']].map(([k, l]) => ({ label: l, ill: 'tag', fn: () => { S.bookSort = k; render(); } }))),
     toggleSet: (k) => { D.set[k] = !D.set[k]; save(); render(); }, savedSrc: (k) => { S.savedSrc = k; render(); }, savedOpenV: (id) => { const x = chBookmarks().find((y) => y.id === id); if (x) savedOpen(x); },
     files: (t) => { S.fileType = t || 'all'; S.folder = ''; go('files'); }, fileType: (t) => { S.fileType = t; render(); }, toggleGrid: () => { S.fileGrid = !S.fileGrid; render(); }, setFolder: (f) => { S.folder = S.folder === f ? '' : f; render(); },
-    fileSortPick: () => menu('क्रम', [['date', 'तारीख'], ['size', 'आकार'], ['name', 'नाव']].map(([k, l]) => ({ label: l, ill: 'tag', fn: () => { S.fileSort = k; render(); } }))), newFolder: () => { const n = prompt('फोल्डरचं नाव:'); if (n && n.trim()) { D.folders.push({ id: uid('d'), name: n.trim() }); save(); render(); } }, dupSheet,
+    fileSortPick: () => menu('क्रम', [['date', 'तारीख'], ['size', 'आकार'], ['name', 'नाव']].map(([k, l]) => ({ label: l, ill: 'tag', fn: () => { S.fileSort = k; render(); } }))), newFolder: async () => { const n = (await window.titviPrompt('फोल्डरचं नाव:')); if (n && n.trim()) { D.folders.push({ id: uid('d'), name: n.trim() }); save(); render(); } }, dupSheet,
     openMemories, memChip: (k) => { S.memChip = k; render(); }, memOpen, memRepost, memDel, collage, memLock,
     refreshStore, cleanCache: () => cleanCache(0), autoCleanPick: () => menu('जुने कॅशे साफ करा', [[7, '७ दिवसांनी'], [30, '३० दिवसांनी'], [90, '९० दिवसांनी'], [0, 'कधीच नाही']].map(([k, l]) => ({ label: l, ill: 'hour', fn: () => { D.set.autoClean = k; save(); render(); } }))), backup, restore,
     pinKey, pinDel: () => { S.pinBuf = S.pinBuf.slice(0, -1); render(); }, pinForgot, pinSetup, openPrivate, lockNow: () => { S.unlocked = false; toast('लॉक केलं 🔒'); back(); },

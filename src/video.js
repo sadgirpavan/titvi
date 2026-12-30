@@ -480,7 +480,7 @@
   VD.later = (id) => { const i = D.later.indexOf(id); if (i >= 0) { D.later.splice(i, 1); toast('“नंतर पाहा” मधून काढलं'); } else { D.later.unshift(id); toast('“नंतर पाहा” मध्ये ठेवलं ✓'); } save(); render(); VD.closeSheet(); };
   VD.download = async (id) => {
     const v = VD.v(id); if (!v || !media()) return;
-    if (D.dl[id]) { if (!confirm('डाउनलोड केलेला व्हिडिओ फोनमधून काढायचा?')) return; await media().del(D.dl[id]); delete D.dl[id]; save(); render(); toast('डाउनलोड काढलं'); return; }
+    if (D.dl[id]) { if (!(await window.titviConfirm('डाउनलोड केलेला व्हिडिओ फोनमधून काढायचा?'))) return; await media().del(D.dl[id]); delete D.dl[id]; save(); render(); toast('डाउनलोड काढलं'); return; }
     if (v.mine) { toast('हा तुमचा व्हिडिओ आधीच फोनमध्ये आहे'); return; }
     toast('डाउनलोड सुरू…');
     try {
@@ -495,7 +495,7 @@
     VD.sheet('शेअर करा', `<div class="vd-menu">${VD.mi('chat', 'टिटवी चॅटमध्ये पाठवा', `VD.shareTo('${jsq(id)}',${at || 0})`, 'मित्र टॅप करून इथेच पाहतील')}${VD.mi('b_share', 'इतर ॲपमध्ये शेअर', `VD.shareOut('${jsq(txt)}')`)}${VD.mi('b_link', 'मजकूर कॉपी करा', `VD.copy('${jsq(txt)}')`)}</div>`, esc(v.title));
   };
   VD.shareOut = async (txt) => { VD.closeSheet(); try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { return; } VD.copy(txt); };
-  VD.copy = async (txt) => { VD.closeSheet(); try { await navigator.clipboard.writeText(txt); toast('कॉपी झालं ✓'); } catch (e) { prompt('कॉपी करा:', txt); } };
+  VD.copy = async (txt) => { VD.closeSheet(); try { await navigator.clipboard.writeText(txt); toast('कॉपी झालं ✓'); } catch (e) { (await window.titviPrompt('कॉपी करा:', txt)); } };
   // चॅटमध्ये व्हिडिओ कार्ड
   VD.shareTo = (id, at, mode, end) => {
     const v = VD.v(id); if (!v) return;

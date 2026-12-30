@@ -13,7 +13,23 @@
     window.TITVI_V = _m ? _m[1].slice(0, 10) : Date.now();
     // लॉगिन नसेल तर ॲप दिसण्याआधीच रजिस्टर/लॉगिन पानाचा पडदा
     try { if (!window.TITVI_NOGATE && !(JSON.parse(localStorage.getItem('titvi_cloud_v1') || '{}') || {}).uid) document.documentElement.classList.add('gate'); } catch (e) {}
-    document.write('<link rel="stylesheet" href="./style.css?v=' + window.TITVI_V + '" />');
+    // चित्रं प्रत्येक अपडेटला पुन्हा डाउनलोड होऊ नयेत म्हणून ती एका ठरलेल्या आवृत्तीच्या पत्त्यावरून (फोनमध्ये जपलेली राहतात).
+    // नवीन चित्र त्या आवृत्तीत नसेल तर आत्ताच्या आवृत्तीतून येतं. चित्र बदललं तर TITVI_PIN पुढे न्या (tools/build.py तपासतं).
+    window.TITVI_PIN = 'be871c579e389a4fb18701826a07d0585f71ae92';
+    window.TITVI_BASE = _m ? document.baseURI.replace(/[^/]*$/, '') : './';
+    window.TITVI_SHA = _m ? _m[1] : '';
+    document.write('<link rel="stylesheet" href="' + window.TITVI_BASE + 'style.css?v=' + window.TITVI_V + '" />');
+    (function () {
+      var b = document.querySelector('base'), pin = window.TITVI_BASE.replace(/@[0-9a-f]{40}\//, '@' + window.TITVI_PIN + '/');
+      if (b && _m && window.TITVI_SHA !== window.TITVI_PIN) b.href = pin;
+      // चित्र आलं नाही तर: आधी आत्ताची आवृत्ती, मग थोड्या वेळाने दोनदा पुन्हा प्रयत्न
+      document.addEventListener('error', function (e) {
+        var i = e.target; if (!i || i.tagName !== 'IMG' || !/\/(img|rl|vd)\//.test(i.src) || /^(data|blob):/.test(i.src)) return;
+        var n = +(i.dataset.rt || 0), u = i.src.split('?')[0]; if (n > 2) return; i.dataset.rt = n + 1;
+        if (_m && n % 2 === 0 && u.indexOf(pin) === 0 && pin !== window.TITVI_BASE) { i.src = window.TITVI_BASE + u.slice(pin.length); return; }
+        setTimeout(function () { if (i.isConnected) i.src = u + '?r=' + n; }, 1200 * (n + 1));
+      }, true);
+    })();
   </script>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&display=swap" />
@@ -115,13 +131,13 @@
 
   <script>
     // सगळं ॲप एकाच फाइलमध्ये (वेगाने लोड)
-    document.write('<script src="./titvi.bundle.js?v=' + window.TITVI_V + '"><\/script>');
+    document.write('<script src="' + window.TITVI_BASE + 'titvi.bundle.js?v=' + window.TITVI_V + '"><\/script>');
   </script>
   <script>
     // नवीन आवृत्ती तपासणी: ॲप उघडल्यावर, परत ॲपमध्ये आल्यावर, आणि दर २ मिनिटांनी
     (function () {
       if (!window.Capacitor) return;
-      var cur = ((document.baseURI || '').match(/@([0-9a-f]{40})\//) || [])[1] || '';
+      var cur = window.TITVI_SHA || '';
       var busy = false, shown = '';
       function isSha(x) { return /^[0-9a-f]{40}$/.test((x || '').trim()); }
       function tfetch(u, o, ms) { var c = new AbortController(); setTimeout(function () { c.abort(); }, ms || 6000); o = o || {}; o.signal = c.signal; return fetch(u, o); }

@@ -21,9 +21,9 @@
     PS.go('compose');
   };
   const hasContent = () => C.text.trim() || C.media.length || C.parts.some((x) => x.trim()) || C.card.big.trim() || C.poll.opts.some((x) => x.trim()) || C.voice || C.ba.a || C.ba.b;
-  PS.composeBack = () => {
+  PS.composeBack = async () => {
     if (!C.edit && hasContent()) {
-      if (confirm('हे मसुद्यात जतन करायचं? ("रद्द" दाबलं तर लिहिलेलं जाईल)')) PS.saveDraft(true);
+      const y = (await window.titviConfirm('हे मसुद्यात जतन करायचं? ("नको" दाबलं तर लिहिलेलं जाईल)')); if (y === null) return; if (y) PS.saveDraft(true);
     }
     C = PS.C = blank(); if (!PS.back()) PS.home();
   };
@@ -112,7 +112,7 @@ ${C.edit ? '' : `<label class="ps-row">${I('nw/cal', 32)}<span><b>नंतर �
 ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>${U(PS.me().name)}</b><span class="ps-h">@${U(PS.me().h)}</span></div>${ed}${quote}${ai}${rowsOpt}${off}</div>`;
   };
   PS.after.compose = () => { const t = document.getElementById('psTx'); if (t && !t.value) setTimeout(() => t.focus(), 80); };
-  PS.pickPlace = () => { const p = prompt('जागा (गाव / तालुका):', C.place || D.me.place || ''); if (p == null) return; C.place = p.trim().slice(0, 40); PS.render(); };
+  PS.pickPlace = async () => { const p = (await window.titviPrompt('जागा (गाव / तालुका):', C.place || D.me.place || '')); if (p == null) return; C.place = p.trim().slice(0, 40); PS.render(); };
 
   // ---------- फोटो ----------
   async function shrink(file, max) {

@@ -391,9 +391,9 @@
 
   // एडिटर कृती
   const ED = () => S.ed && S.ed.st;
-  window.stEdClose = () => {
+  window.stEdClose = async () => {
     const st = ED(); const dirty = st && ((st.layers || []).some((l) => !l.placeholder) || (st.strokes || []).length || st.kind !== 'text');
-    if (dirty && !confirm('हा स्टेटस सोडायचा? (ड्राफ्ट सेव्ह करायचा असेल तर ⬇ दाबा)')) return;
+    if (dirty && !(await window.titviConfirm('हा स्टेटस सोडायचा? (ड्राफ्ट सेव्ह करायचा असेल तर ⬇ दाबा)'))) return;
     stopMedia(); S.ed = null; pickedQueue = []; setTimeout(() => X('clean', 0, items), 50); S.view = 'home'; S.stack = []; render();
   };
   window.stAddText = () => { const st = ED(); st.layers.push({ t: 'text', text: 'नवीन मजकूर', x: 50, y: 50, size: 28, color: st.dark ? '#24124a' : '#ffffff', font: 'bold', shadow: st.kind === 'photo' ? 1 : 0 }); S.ed.sel = st.layers.length - 1; S.ed.mode = 'move'; S.ed.full = 0; S.ed.panel = ''; render(); stEditText(S.ed.sel); };
@@ -537,14 +537,14 @@
       try { const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=mr&zoom=10&lat=${p.coords.latitude}&lon=${p.coords.longitude}`); const j = await r.json(); const a = j.address || {}; if (el) el.value = [a.village || a.town || a.city || a.county, a.state_district || a.state].filter(Boolean).join(', ') || ll; } catch (e) { if (el) el.value = ll; }
     }, () => toast('ठिकाणाची परवानगी द्या'), { timeout: 10000 });
   };
-  window.stEditSticker = (i) => {
+  window.stEditSticker = async (i) => {
     const L = ED().layers[i];
     if (L.t === 'tag') window.StX.mention(i);
-    else if (L.t === 'poll' || L.t === 'ask' || L.t === 'meter') { const q = prompt('प्रश्न:', L.q); if (q) { L.q = q; render(); } }
-    else if (L.t === 'loc') { const q = prompt('ठिकाण:', L.text); if (q) { L.text = q; render(); } }
-    else if (L.t === 'count') { const q = prompt('नाव:', L.label); if (q) { L.label = q; render(); } }
-    else if (L.t === 'link') { const q = prompt('लिंक:', L.url); if (q) { L.url = q; render(); } }
-    else if (L.t === 'quiz') { const q = prompt('प्रश्न:', L.q); if (q) { L.q = q; render(); } }
+    else if (L.t === 'poll' || L.t === 'ask' || L.t === 'meter') { const q = (await window.titviPrompt('प्रश्न:', L.q)); if (q) { L.q = q; render(); } }
+    else if (L.t === 'loc') { const q = (await window.titviPrompt('ठिकाण:', L.text)); if (q) { L.text = q; render(); } }
+    else if (L.t === 'count') { const q = (await window.titviPrompt('नाव:', L.label)); if (q) { L.label = q; render(); } }
+    else if (L.t === 'link') { const q = (await window.titviPrompt('लिंक:', L.url)); if (q) { L.url = q; render(); } }
+    else if (L.t === 'quiz') { const q = (await window.titviPrompt('प्रश्न:', L.q)); if (q) { L.q = q; render(); } }
   };
 
   // ---------- म्युझिक ----------
@@ -695,7 +695,7 @@
   window.MRs = MR; window.S_share = () => S.share;
   window.stShare = (k, v, re) => { S.share[k] = v; if (re) render(); };
   window.stCapAI = () => { const c = captionsFor(S.ed.st); S.share.caption = c[Math.floor(Math.random() * c.length)]; render(); };
-  window.stCapTag = () => { const t = prompt('टॅग (उदा. सह्याद्री):'); if (t) { S.share.caption = (S.share.caption + ' #' + t.replace(/\s+/g, '')).trim(); render(); } };
+  window.stCapTag = async () => { const t = (await window.titviPrompt('टॅग (उदा. सह्याद्री):')); if (t) { S.share.caption = (S.share.caption + ' #' + t.replace(/\s+/g, '')).trim(); render(); } };
   window.stHidePick = () => {
     const names = PEOPLE.map((p) => p.n).concat((window.titviChatList ? window.titviChatList() : []).filter((c) => !c.self).map((c) => c.name)).filter((n, k, a) => a.indexOf(n) === k);
     sheet('यांच्यापासून लपवा', `<div class="st-checklist">${names.map((n) => `<label><input type="checkbox" value="${esc(n)}" ${S.share.hide.includes(n) ? 'checked' : ''}> ${avatar(n, 34)} <span>${U(n)}</span></label>`).join('')}</div>`, (d) => { S.share.hide = [...d.querySelectorAll('input:checked')].map((x) => x.value); render(); }, 'जतन करा');
@@ -851,7 +851,7 @@
   window.stMeter = (li, v) => { const st = curSt(); if (!st) return; st.layers[li].val = v; save(); toast('तुमचं उत्तर नोंदवलं ✓'); stPause(false); render(); };
   window.stVote = (li, k) => { const st = curSt(); if (!st) return; const L = st.layers[li]; if (L.mine != null) return; L.mine = k; L.votes[k] = (L.votes[k] || 0) + 1; save(); if (st.cid && window.TitviStory) window.TitviStory.vote(st, li, k); render(); };
   window.stQuiz = (li, k) => { const st = curSt(); const L = st.layers[li]; if (L.mine != null) return; L.mine = k; save(); render(); toast(k === L.correct ? '🎉 बरोबर!' : '❌ चुकलं — बरोबर: ' + L.opts[L.correct]); };
-  window.stAsk = (li) => { stPause(true); const st = curSt(); const L = st.layers[li]; const a = prompt(L.q); stPause(false); if (a && a.trim()) { L.answers = L.answers || []; L.answers.push({ by: ME.n, text: a.trim(), time: Date.now() }); save(); if (st.cid) { const c = (window.titviChatList ? window.titviChatList() : []).find((x) => x.name === st.author); if (c) window.titviSendToChat(c.id, '💬 स्टेटस: ' + L.q + '\n' + a.trim()); } toast('उत्तर पाठवलं ✓'); } };
+  window.stAsk = async (li) => { stPause(true); const st = curSt(); const L = st.layers[li]; const a = (await window.titviPrompt(L.q)); stPause(false); if (a && a.trim()) { L.answers = L.answers || []; L.answers.push({ by: ME.n, text: a.trim(), time: Date.now() }); save(); if (st.cid) { const c = (window.titviChatList ? window.titviChatList() : []).find((x) => x.name === st.author); if (c) window.titviSendToChat(c.id, '💬 स्टेटस: ' + L.q + '\n' + a.trim()); } toast('उत्तर पाठवलं ✓'); } };
   window.stReact = (e) => { const st = curSt(); st.reacts = st.reacts || {}; if (st.myReact) st.reacts[st.myReact] = Math.max(0, (st.reacts[st.myReact] || 1) - 1); st.myReact = st.myReact === e ? null : e; if (st.myReact) { st.reacts[e] = (st.reacts[e] || 0) + 1; toast(e + ' पाठवलं'); } save(); if (st.cid && window.TitviStory) window.TitviStory.react(st, st.myReact); render(); };
   window.stReply = () => {
     const inp = document.getElementById('stReplyIn'); const t = (inp && inp.value || '').trim(); if (!t) return; const st = curSt();
@@ -881,8 +881,8 @@
   window.stFav = () => { const a = curSt().author; const k = SET.fav.indexOf(a); if (k >= 0) SET.fav.splice(k, 1); else SET.fav.push(a); saveSet(); toast(k >= 0 ? 'फेव्हरेटमधून काढलं' : '⭐ फेव्हरेट केलं'); stPause(false); };
   window.stSnooze = () => { SET.snooze[curSt().author] = Date.now() + DAY; saveSet(); toast('२४ तास स्नूझ केलं'); closeStatusViewer(); };
   window.stMute = () => { const a = curSt().author; const k = SET.muted.indexOf(a); if (k >= 0) SET.muted.splice(k, 1); else SET.muted.push(a); saveSet(); toast(k >= 0 ? 'अनम्यूट केलं' : 'म्यूट केलं'); closeStatusViewer(); };
-  window.stReport = () => { const r = prompt('काय चुकीचं आहे? (अश्लील, फसवणूक, खोटी माहिती…)'); if (r) toast('तक्रार नोंदवली. धन्यवाद.'); stPause(false); };
-  window.stDeleteSt = () => { const st = curSt(); if (!confirm('हा स्टेटस काढायचा?')) { stPause(false); return; } items = items.filter((s) => s !== st); save(); if (st.mine && window.TitviStory) window.TitviStory.del(st); toast('स्टेटस काढला'); if (!authorList(ME.n).length) closeStatusViewer(); else { S.vw.i = Math.max(0, S.vw.i - 1); render(); } };
+  window.stReport = async () => { const r = (await window.titviPrompt('काय चुकीचं आहे? (अश्लील, फसवणूक, खोटी माहिती…)')); if (r) toast('तक्रार नोंदवली. धन्यवाद.'); stPause(false); };
+  window.stDeleteSt = async () => { const st = curSt(); if (!(await window.titviConfirm('हा स्टेटस काढायचा?'))) { stPause(false); return; } items = items.filter((s) => s !== st); save(); if (st.mine && window.TitviStory) window.TitviStory.del(st); toast('स्टेटस काढला'); if (!authorList(ME.n).length) closeStatusViewer(); else { S.vw.i = Math.max(0, S.vw.i - 1); render(); } };
   window.stToMemory = () => { const st = curSt(); const m = getJ(MEM_KEY, []); if (!m.some((x) => x.id === st.id)) { m.unshift(Object.assign({}, st, { archivedAt: Date.now() })); setJ(MEM_KEY, m.slice(0, 200)); } toast('आठवणीत ठेवलं ✓'); stPause(false); };
   window.stReshare = () => {
     const st = curSt(); const chats = window.titviChatList ? window.titviChatList() : [];

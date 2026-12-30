@@ -111,7 +111,7 @@
   // ---------- डेटा व गुणवत्ता ----------
   S.qNet = (navigator.connection && navigator.connection.type === 'wifi') ? 'wifi' : 'mob';
   M.setQuality = (v) => { if (S.qNet === 'wifi') D.set.qualityWifi = v; else D.set.quality = v; M.save(); if (window.titviSetting) { try { window.titviSetting('musicQuality', v === 'low' ? 'low' : v === 'high' ? 'high' : 'normal'); } catch (e) {} } M.render(); };
-  M.setLimit = () => { const v = parseInt(prompt('ऑफलाइन गाण्यांसाठी जास्तीत जास्त जागा (MB मध्ये)', D.set.limitMB) || '', 10); if (v >= 100) { D.set.limitMB = v; M.save(); M.render(); } };
+  M.setLimit = async () => { const v = parseInt((await window.titviPrompt('ऑफलाइन गाण्यांसाठी जास्तीत जास्त जागा (MB मध्ये)', D.set.limitMB)) || '', 10); if (v >= 100) { D.set.limitMB = v; M.save(); M.render(); } };
   M.cacheSize = () => { let n = 0; try { n += (localStorage.getItem('titvi_mu_lyr') || '').length * 2; } catch (e) {} return n; };
   M.clearCache = () => { try { localStorage.removeItem('titvi_mu_lyr'); sessionStorage.removeItem('titvi_au_host'); } catch (e) {} M.lyr = null; toast('कॅशे साफ केली ✓ — ऑफलाइन गाणी सुरक्षित'); M.render(); };
   V.quality = () => {
@@ -136,7 +136,7 @@
   };
 
   // ---------- हक्क व परवाने ----------
-  M.report = () => { const t = M.cur(); const v = (prompt('काय चुकीचं दिसलं? (गाण्याचं नाव व कारण लिहा)', t ? t.title + ' — ' : '') || '').trim(); if (!v) return; D.reports.push({ text: v.slice(0, 300), at: Date.now(), song: t ? t.id : '' }); M.save(); toast('धन्यवाद — तक्रार नोंदवली ✓'); };
+  M.report = async () => { const t = M.cur(); const v = ((await window.titviPrompt('काय चुकीचं दिसलं? (गाण्याचं नाव व कारण लिहा)', t ? t.title + ' — ' : '')) || '').trim(); if (!v) return; D.reports.push({ text: v.slice(0, 300), at: Date.now(), song: t ? t.id : '' }); M.save(); toast('धन्यवाद — तक्रार नोंदवली ✓'); };
   M.openUrl = (u) => { try { window.open(u, '_blank'); } catch (e) { location.href = u; } };
   V.rights = () => {
     const card = (ill, bg, t, s, badge) => `<div class="mu-card row">${`<span class="mu-plic big" style="background:linear-gradient(150deg,${bg})">${I(ill, 40)}</span>`}<span class="t"><b>${t}</b><small>${s}</small></span>${badge || ''}</div>`;

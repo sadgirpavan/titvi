@@ -269,18 +269,19 @@
   // ---------- क्रिया ----------
   const A = {
     editName: () => window.editProfileName && window.editProfileName(),
-    editHandle: () => {
-      const v = (prompt('तुमचं @यूजरनेम (इंग्रजी अक्षरं, अंक, _):', localStorage.getItem('titvi_handle_v1') || '') || '').trim().replace(/^@/, '');
+    editHandle: async () => {
+      const ok = (x) => /^[a-zA-Z0-9_]{3,20}$/.test(x.trim().replace(/^@/, ''));
+      const v = ((await window.titviPrompt('तुमचं @यूजरनेम (इंग्रजी अक्षरं, अंक, _):', localStorage.getItem('titvi_handle_v1') || '', { max: 21, check: (x) => (ok(x) ? '' : '३ ते २० अक्षरं: a-z, 0-9 आणि _ एवढंच वापरा.') })) || '').trim().replace(/^@/, '').toLowerCase();
       if (!v) return;
-      if (!/^[a-zA-Z0-9_]{3,20}$/.test(v)) { alert('३ ते २० अक्षरं: a-z, 0-9 आणि _ एवढंच वापरा.'); return; }
-      localStorage.setItem('titvi_handle_v1', v.toLowerCase()); rerender(); window.TitviCloud && window.TitviCloud.syncMe().then(rerender);
+      localStorage.setItem('titvi_handle_v1', v); rerender(); if (window.TitviCloud) { await window.TitviCloud.syncMe(); rerender(); }
+      if (localStorage.getItem('titvi_handle_v1') === v && window.titviToast) window.titviToast('@' + v + ' यूजरनेम ठेवलं ✓');
     },
-    editBio: () => {
-      const v = prompt('माझ्याबद्दल (बायो):', localStorage.getItem('titvi_bio_v1') || '');
+    editBio: async () => {
+      const v = (await window.titviPrompt('माझ्याबद्दल (बायो):', localStorage.getItem('titvi_bio_v1') || '', { max: 140 }));
       if (v === null) return; localStorage.setItem('titvi_bio_v1', v.trim().slice(0, 140)); rerender();
     },
-    editContact: () => {
-      const v = prompt('मोबाइल नंबर किंवा ईमेल:', localStorage.getItem('titvi_contact_v1') || '');
+    editContact: async () => {
+      const v = (await window.titviPrompt('मोबाइल नंबर किंवा ईमेल:', localStorage.getItem('titvi_contact_v1') || ''));
       if (v === null) return; localStorage.setItem('titvi_contact_v1', v.trim()); rerender();
     },
     changePin: () => window.changeChatPin && window.changeChatPin(),
@@ -311,8 +312,8 @@
     backupChats: () => window.TitviMore && window.TitviMore.backup(),
     restoreChats: () => window.TitviMore && window.TitviMore.restore(),
     easy: () => window.titviEasy && window.titviEasy(),
-    clearChats: () => {
-      if (!confirm('सगळ्या चॅट्समधले मेसेज साफ करायचे? हे परत आणता येणार नाही.')) return;
+    clearChats: async () => {
+      if (!(await window.titviConfirm('सगळ्या चॅट्समधले मेसेज साफ करायचे? हे परत आणता येणार नाही.'))) return;
       ['titvi_chats_v4', 'titvi_chats_v3', 'titvi_chats_v2', 'titvi_chats_v1'].forEach((k) => localStorage.removeItem(k));
       location.reload();
     },
@@ -325,16 +326,16 @@
       try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } } catch (e) {}
       alert('🧹 जुना कॅशे साफ झाला. तुमच्या चॅट्स, फोटो, गाणी व पुस्तकं सुरक्षित आहेत.');
     },
-    clearAi: () => { if (confirm('टिटवी AI सोबतच्या गप्पांचा इतिहास साफ करायचा?')) { window.TitviAI && TitviAI.clear(); alert('AI इतिहास साफ झाला.'); } },
+    clearAi: async () => { if ((await window.titviConfirm('टिटवी AI सोबतच्या गप्पांचा इतिहास साफ करायचा?'))) { window.TitviAI && TitviAI.clear(); alert('AI इतिहास साफ झाला.'); } },
     resetAll: () => window.resetTitviLocalData && window.resetTitviLocalData(),
-    deleteAccount: () => {
-      if (!confirm('खातं डिलीट केल्यावर या फोनवरचा टिटवीचा सगळा डेटा जाईल. पुढे जायचं?')) return;
+    deleteAccount: async () => {
+      if (!(await window.titviConfirm('खातं डिलीट केल्यावर या फोनवरचा टिटवीचा सगळा डेटा जाईल. पुढे जायचं?'))) return;
       const wipe = () => {
       Object.keys(localStorage).filter((k) => k.startsWith('titvi_')).forEach((k) => localStorage.removeItem(k));
       try { indexedDB.deleteDatabase('titvi_media_v1'); indexedDB.deleteDatabase('titvi_music_v1'); } catch (e) {}
       location.reload(); };
       if (window.TitviCloud && window.TitviCloud.email()) return window.TitviCloud.remove(wipe); // सर्व्हरवरचं खातंही (पासवर्ड लागतो)
-      if (prompt('खात्री करण्यासाठी DELETE असं लिहा:') !== 'DELETE') return;
+      if ((await window.titviPrompt('खात्री करण्यासाठी DELETE असं लिहा:')) !== 'DELETE') return;
       wipe();
     },
     invite: async () => {
@@ -343,28 +344,28 @@
       try { await navigator.clipboard.writeText(text); alert('आमंत्रणाचा मेसेज कॉपी झाला. WhatsApp/SMS मध्ये पेस्ट करा.'); } catch (e) { alert(text); }
     },
     help: () => alert('❓ मदत\n\n• सेटिंग्समध्ये 🔍 शोधा वापरा\n• काही अडलं तर स्क्रीनशॉट काढून पाठवा\n• "नंतर" लिहिलेल्या सेटिंग्ज अजून चालू नाहीत'),
-    report: () => { const t = prompt('काय अडचण आली ते थोडक्यात लिहा:'); if (t) { const r = JSON.parse(localStorage.getItem('titvi_reports_v1') || '[]'); r.push({ t, d: Date.now() }); localStorage.setItem('titvi_reports_v1', JSON.stringify(r)); alert('धन्यवाद! तक्रार नोंदवली.'); } },
+    report: async () => { const t = (await window.titviPrompt('काय अडचण आली ते थोडक्यात लिहा:')); if (t) { const r = JSON.parse(localStorage.getItem('titvi_reports_v1') || '[]'); r.push({ t, d: Date.now() }); localStorage.setItem('titvi_reports_v1', JSON.stringify(r)); alert('धन्यवाद! तक्रार नोंदवली.'); } },
     terms: () => alert('📜 नियम व प्रायव्हसी\n\n• मित्रांशी केलेले चॅट, ग्रुप, स्टेटस आणि कॉल सांकेतिक होऊन सर्व्हरमार्फत (Google Firebase) जातात; मजकूर फक्त तुम्हा दोघांना वाचता येतो.\n• सर्व्हरवर तुमचं नाव, यूजरनेम, ईमेल, प्रोफाइल फोटो आणि कोणाशी कधी बोललात , ग्रुपची नावं आणि सदस्य एवढी माहिती असते.\n• गाणी, पुस्तकं आणि बाकीची माहिती फोनमध्येच राहते.\n• टिटवी तुमचा डेटा विकत नाही.\n• इतरांना त्रास देणारा, बेकायदेशीर कंटेंट पाठवू नका.\n• सविस्तर पॉलिसी Play Store प्रकाशनावेळी जोडली जाईल.'),
     logout: () => window.TitviCloud && window.TitviCloud.logout(),
     cloudLogin: () => window.TitviCloud && window.TitviCloud.friend(),
-    myCode: async () => { const u = window.TitviCloud.uid(); try { await navigator.clipboard.writeText(u); alert('📋 खाते कोड कॉपी झाला:\n\n' + u + '\n\nहा कोड गुप्त नाही. मदत मागताना पाठवता येतो.'); } catch (e) { prompt('खाते कोड:', u); } },
+    myCode: async () => { const u = window.TitviCloud.uid(); try { await navigator.clipboard.writeText(u); alert('📋 खाते कोड कॉपी झाला:\n\n' + u + '\n\nहा कोड गुप्त नाही. मदत मागताना पाठवता येतो.'); } catch (e) { (await window.titviPrompt('खाते कोड:', u)); } },
     sessions: () => alert('📱 या खात्याचे मेसेज एका वेळी एकाच फोनवर येतात.\n\nदुसऱ्या फोनवर लॉगिन केलं तर तिथे मेसेज सुरू होतात आणि इथे तसा इशारा दिसतो.'),
-    blocked: () => {
+    blocked: async () => {
       const list = JSON.parse(localStorage.getItem('titvi_blocked_v1') || '[]');
-      const add = prompt((list.length ? 'ब्लॉक केलेले:\n' + list.join('\n') + '\n\n' : 'अजून कोणी ब्लॉक नाही.\n\n') + 'ब्लॉक करायचं नाव लिहा (रिकामं सोडलं तर काही बदल नाही):');
+      const add = (await window.titviPrompt((list.length ? 'ब्लॉक केलेले:\n' + list.join('\n') + '\n\n' : 'अजून कोणी ब्लॉक नाही.\n\n') + 'ब्लॉक करायचं नाव लिहा (रिकामं सोडलं तर काही बदल नाही):'));
       if (add && add.trim()) { list.push(add.trim()); localStorage.setItem('titvi_blocked_v1', JSON.stringify(list)); alert(add.trim() + ' ब्लॉक केलं.'); }
     },
-    closeFriends: () => {
-      const v = prompt('क्लोज फ्रेंड्सची नावं (स्वल्पविराम , ने वेगळी):', localStorage.getItem('titvi_close_friends_v1') || '');
+    closeFriends: async () => {
+      const v = (await window.titviPrompt('क्लोज फ्रेंड्सची नावं (स्वल्पविराम , ने वेगळी):', localStorage.getItem('titvi_close_friends_v1') || ''));
       if (v !== null) { localStorage.setItem('titvi_close_friends_v1', v); rerender(); }
     },
-    mutedWords: () => {
-      const v = prompt('म्यूट शब्द (हे शब्द असलेले मेसेज/पोस्ट कमी दाखवा) — स्वल्पविराम , ने वेगळे:', S.mutedWords);
+    mutedWords: async () => {
+      const v = (await window.titviPrompt('म्यूट शब्द (हे शब्द असलेले मेसेज/पोस्ट कमी दाखवा) — स्वल्पविराम , ने वेगळे:', S.mutedWords));
       if (v !== null) { S.mutedWords = v.trim(); save(); rerender(); }
     },
-    quietTime: () => {
-      const f = prompt('शांत वेळ कधीपासून? (उदा. 22:00)', S.quietFrom); if (!f || !/^\d{1,2}:\d{2}$/.test(f)) return;
-      const t = prompt('कधीपर्यंत? (उदा. 07:00)', S.quietTo); if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return;
+    quietTime: async () => {
+      const f = (await window.titviPrompt('शांत वेळ कधीपासून? (उदा. 22:00)', S.quietFrom)); if (!f || !/^\d{1,2}:\d{2}$/.test(f)) return;
+      const t = (await window.titviPrompt('कधीपर्यंत? (उदा. 07:00)', S.quietTo)); if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return;
       S.quietFrom = f.padStart(5, '0'); S.quietTo = t.padStart(5, '0'); S.quiet = true; save(); rerender();
     },
     hexUp: (t) => { const o = S.hexOrder.split(','); const i = o.indexOf(t); if (i > 0) { [o[i - 1], o[i]] = [o[i], o[i - 1]]; S.hexOrder = o.join(','); save(); rerender(); } },
@@ -373,12 +374,12 @@
     openLibrary: () => window.openTab && window.openTab('library'),
     openGames: () => window.openTab && window.openTab('gems'),
     soon: () => alert('हे लवकरच येतंय 🙂'),
-    schedInfo: () => alert('⏰ कोणतीही चॅट उघडा → वर ⋮ दाबा → “शेड्यूल मेसेज” → मेसेज व वेळ टाका. ठरलेल्या वेळी मेसेज आपोआप जाईल.'),
+    schedInfo: () => alert('शेड्यूल मेसेज\nकोणतीही चॅट उघडा → वर ⋮ दाबा → “शेड्यूल” → मेसेज लिहा आणि वेळ निवडा.'),
     folderInfo: () => { alert('📁 चॅट यादीत वर कुटुंब/मित्र/काम/अभ्यास फोल्डर्स आहेत. चॅट उघडा → ⋮ → “फोल्डरमध्ये टाका”.'); window.openTab && window.openTab('chats'); },
     profilePhoto: () => pickImage('titvi_avatar_media_v1'),
     coverPhoto: () => pickImage('titvi_cover_media_v1'),
-    editPhone: () => { const v = prompt('मोबाइल नंबर:', localStorage.getItem('titvi_phone_v1') || ''); if (v !== null) { localStorage.setItem('titvi_phone_v1', v.trim()); rerender(); } },
-    editEmail: () => { const v = prompt('ईमेल:', localStorage.getItem('titvi_email_v1') || ''); if (v !== null) { if (v && !/^\S+@\S+\.\S+$/.test(v.trim())) { alert('ईमेल बरोबर टाका.'); return; } localStorage.setItem('titvi_email_v1', v.trim()); rerender(); } },
+    editPhone: async () => { const v = (await window.titviPrompt('मोबाइल नंबर:', localStorage.getItem('titvi_phone_v1') || '', { max: 16, check: (x) => (!x.trim() || /^\+?[\d ०-९-]{10,16}$/.test(x.trim()) ? '' : 'मोबाइल नंबर बरोबर टाका.') })); if (v !== null) { localStorage.setItem('titvi_phone_v1', v.trim()); rerender(); } },
+    editEmail: async () => { const lg = window.TitviCloud && window.TitviCloud.email(); if (lg) { alert('तुमचा लॉगिन ईमेल\n' + lg + '\nटिटवीत याच ईमेलने लॉगिन होतं, म्हणून तो इथून बदलता येत नाही.'); return; } const v = (await window.titviPrompt('ईमेल:', localStorage.getItem('titvi_email_v1') || '', { max: 120, check: (x) => (!x.trim() || /^\S+@\S+\.\S+$/.test(x.trim()) ? '' : 'ईमेल बरोबर टाका.') })); if (v !== null) { localStorage.setItem('titvi_email_v1', v.trim()); rerender(); } },
     qr: () => showQr(),
     loginHistory: () => { const h = JSON.parse(localStorage.getItem('titvi_login_hist_v1') || '[]'); alert('🕒 लॉगिन इतिहास (हा फोन):\n\n' + (h.slice(0, 10).map((t) => new Date(t).toLocaleString('mr-IN')).join('\n') || 'नोंद नाही')); },
     hiddenStatus: () => editList('titvi_hide_status_v1', 'स्टेटस कोणापासून लपवायचं'),
@@ -389,7 +390,7 @@
     openAi: () => window.openTab && window.openTab('ai'),
     toggleNewsCat: (v) => { const a = S.newsCats.split(',').filter(Boolean); const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); S.newsCats = a.join(','); save(); rerender(); },
     activity: () => { const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); days.push(`${d.slice(5)} : ${usage[d] || 0} मिनिटं`); } alert('📊 गेल्या ७ दिवसांचा वापर:\n\n' + days.join('\n')); },
-    feedback: () => { const t = prompt('टिटवीबद्दल तुमचं मत / सूचना:'); if (t) { const r = JSON.parse(localStorage.getItem('titvi_feedback_v1') || '[]'); r.push({ t, d: Date.now() }); localStorage.setItem('titvi_feedback_v1', JSON.stringify(r)); alert('धन्यवाद! 🙏'); } }
+    feedback: async () => { const t = (await window.titviPrompt('टिटवीबद्दल तुमचं मत / सूचना:')); if (t) { const r = JSON.parse(localStorage.getItem('titvi_feedback_v1') || '[]'); r.push({ t, d: Date.now() }); localStorage.setItem('titvi_feedback_v1', JSON.stringify(r)); alert('धन्यवाद! 🙏'); } }
   };
   function pickImage(key) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
@@ -399,15 +400,15 @@
     };
     inp.click();
   }
-  function editList(key, title) {
+  async function editList(key, title) {
     const list = JSON.parse(localStorage.getItem(key) || '[]');
-    const v = prompt(`${title}\n(नावं स्वल्पविराम , ने वेगळी करा)`, list.join(', '));
+    const v = (await window.titviPrompt(`${title}\n(नावं स्वल्पविराम , ने वेगळी करा)`, list.join(', ')));
     if (v === null) return;
     localStorage.setItem(key, JSON.stringify(v.split(',').map((x) => x.trim()).filter(Boolean))); rerender();
   }
-  function showQr() {
-    const handle = localStorage.getItem('titvi_handle_v1');
-    if (!handle) { alert('आधी @यूजरनेम ठेवा.'); A.editHandle(); return; }
+  async function showQr() {
+    if (!localStorage.getItem('titvi_handle_v1')) await A.editHandle(); // QR साठी आधी यूजरनेम
+    const handle = localStorage.getItem('titvi_handle_v1'); if (!handle) return;
     const el = document.createElement('div'); el.className = 'app-lock';
     el.innerHTML = `<div class="app-lock-box qr-box"><div style="font-weight:800;font-size:18px;">माझा टिटवी QR</div><div id="qrHere" class="qr-here">QR बनवत आहे...</div><div style="color:#7c3aed;font-weight:700;">@${esc(handle)}</div><button class="app-lock-cancel">बंद करा</button></div>`;
     document.body.appendChild(el);
@@ -438,7 +439,7 @@
       X('editBio', 'बायो', ls('titvi_bio_v1', 'काहीतरी लिहा...')),
       X('qr', 'माझा QR कोड', 'स्कॅन करून लोक तुम्हाला जोडतील'),
       X('editPhone', 'मोबाइल नंबर (बदला)', ls('titvi_phone_v1', 'जोडा')),
-      X('editEmail', 'ईमेल (बदला)', ls('titvi_email_v1', 'जोडा')),
+      window.TitviCloud && window.TitviCloud.email() ? X('editEmail', 'ईमेल', esc(window.TitviCloud.email())) : X('editEmail', 'ईमेल (बदला)', ls('titvi_email_v1', 'जोडा')),
       X('sessions', 'लिंक केलेले डिव्हाइस', 'कुठे कुठे टिटवी उघडं आहे'),
       X('loginHistory', 'लॉगिन इतिहास', 'या फोनवर टिटवी कधी उघडलं'),
       X('downloadData', 'खात्याचा डेटा डाउनलोड करा', 'सगळ्या चॅट्स व सेटिंग्सची प्रत'),

@@ -693,10 +693,10 @@
   };
 
   // ---------- फॉलो, रिअ‍ॅक्शन, बुकमार्क, शेअर ----------
-  window.chnFollow = (e, id) => {
+  window.chnFollow = async (e, id) => {
     if (e) e.stopPropagation(); const c = find(id); if (!c) return;
     if (!c.following && c.safe.approval && !c.mine) { c.requested = !c.requested; save(); toast(c.requested ? 'जॉईन विनंती पाठवली — अ‍ॅडमिन मंजूर करतील' : 'विनंती रद्द'); render(true); return; }
-    if (c.following && S.view === 'info' && !confirm(`"${c.name}" चॅनल सोडायचा?`)) return;
+    if (c.following && S.view === 'info' && !(await window.titviConfirm(`"${c.name}" चॅनल सोडायचा?`))) return;
     c.following = !c.following; c.followers += c.following ? 1 : -1; if (c.following) bump(c, 'f');
     save(); render(true); toast(c.following ? 'फॉलो केले ✓' : 'चॅनल सोडला');
   };
@@ -713,7 +713,7 @@
   };
   async function shareText(txt) {
     try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { return; }
-    try { await navigator.clipboard.writeText(txt); toast('कॉपी झालं — कुठेही पेस्ट करा'); } catch (e) { prompt('कॉपी करा:', txt); }
+    try { await navigator.clipboard.writeText(txt); toast('कॉपी झालं — कुठेही पेस्ट करा'); } catch (e) { (await window.titviPrompt('कॉपी करा:', txt)); }
   }
   window.chnShare = (cid, pid) => {
     const c = find(cid); const p = c && c.posts.find((x) => x.id === pid); if (!p) return;
@@ -725,19 +725,19 @@
   };
   function chLink(c) { const exp = c.safe.expiry; return `https://titvi.app/${c.handle}${c.privacy === 'private' && exp !== 'never' ? '?exp=' + (Date.now() + (exp === '24h' ? 864e5 : 6048e5)) : ''}`; }
   window.chnShareCh = () => { const c = cur(); shareText(`टिटवीवर "${c.name}" चॅनल फॉलो करा 👉 ${chLink(c)}`); };
-  window.chnCopyLink = async () => { const c = cur(); try { await navigator.clipboard.writeText(chLink(c)); toast('लिंक कॉपी झाली ✓'); } catch (e) { prompt('कॉपी करा:', chLink(c)); } };
+  window.chnCopyLink = async () => { const c = cur(); try { await navigator.clipboard.writeText(chLink(c)); toast('लिंक कॉपी झाली ✓'); } catch (e) { (await window.titviPrompt('कॉपी करा:', chLink(c))); } };
   window.chnShareBoard = (rank, pts) => { const c = cur(); shareText(`🏆 "${c.name}" चॅनलच्या लीडरबोर्डवर माझा रँक #${rank} (${pts} गुण)! तुम्हीही टिटवीवर क्विझ सोडवा.`); };
   window.chnMute = () => { const c = cur(); c.muted = !c.muted; save(); render(true); toast(c.muted ? '🔕 म्यूट केलं' : '🔔 सूचना चालू'); };
-  window.chnReport = () => { const r = prompt('काय चुकीचं आहे? (स्पॅम, फसवणूक, खोटी माहिती, अपमानास्पद…)'); if (r) toast('रिपोर्ट नोंदवला. धन्यवाद.'); };
-  window.chnInfoMenu = () => { const c = cur(); const a = prompt(`निवडा:\n1 = लिंक कॉपी\n2 = शेअर\n3 = तक्रार${c.mine ? '\n4 = अ‍ॅडमिन पॅनल' : ''}`); if (a === '1') chnCopyLink(); else if (a === '2') chnShareCh(); else if (a === '3') chnReport(); else if (a === '4' && c.mine) chnGo('admin'); };
-  window.chnReactPick = () => {
+  window.chnReport = async () => { const r = (await window.titviPrompt('काय चुकीचं आहे? (स्पॅम, फसवणूक, खोटी माहिती, अपमानास्पद…)')); if (r) toast('रिपोर्ट नोंदवला. धन्यवाद.'); };
+  window.chnInfoMenu = async () => { const c = cur(); const a = (await window.titviPrompt(`निवडा:\n1 = लिंक कॉपी\n2 = शेअर\n3 = तक्रार${c.mine ? '\n4 = अ‍ॅडमिन पॅनल' : ''}`)); if (a === '1') chnCopyLink(); else if (a === '2') chnShareCh(); else if (a === '3') chnReport(); else if (a === '4' && c.mine) chnGo('admin'); };
+  window.chnReactPick = async () => {
     const c = cur(); const all = ['👍', '❤️', '🔥', '💯', '😂', '😮', '🙏', '👏'];
-    const t = prompt('कोणत्या प्रतिक्रिया चालू ठेवायच्या? (रिकामं ठेवलं तर बंद)\nउपलब्ध: ' + all.join(' '), (c.safe.reactions || []).join(' '));
+    const t = (await window.titviPrompt('कोणत्या प्रतिक्रिया चालू ठेवायच्या? (रिकामं ठेवलं तर बंद)\nउपलब्ध: ' + all.join(' '), (c.safe.reactions || []).join(' ')));
     if (t == null) return; c.safe.reactions = [...new Set(t.split(/\s+/).filter((x) => all.includes(x)))].slice(0, 6); save(); render(true);
   };
-  window.chnEditPin = () => { const c = cur(); const t = prompt('पिन संदेश (रिकामा = काढा):', c.pinned || ''); if (t == null) return; c.pinned = t.trim(); save(); render(true); toast('पिन संदेश जतन ✓'); };
-  window.chnDelPost = (cid, pid) => { const c = find(cid); if (!c || !confirm('ही पोस्ट काढायची?')) return; c.posts = c.posts.filter((p) => p.id !== pid); save(); render(true); };
-  window.chnDeleteCh = () => { const c = cur(); if (!confirm(`"${c.name}" चॅनल कायमचा काढायचा? हे परत येणार नाही.`)) return; channels = channels.filter((x) => x !== c); save(); S.stack = []; S.view = 'directory'; S.ch = null; render(); toast('चॅनल काढला'); };
+  window.chnEditPin = async () => { const c = cur(); const t = (await window.titviPrompt('पिन संदेश (रिकामा = काढा):', c.pinned || '')); if (t == null) return; c.pinned = t.trim(); save(); render(true); toast('पिन संदेश जतन ✓'); };
+  window.chnDelPost = async (cid, pid) => { const c = find(cid); if (!c || !(await window.titviConfirm('ही पोस्ट काढायची?'))) return; c.posts = c.posts.filter((p) => p.id !== pid); save(); render(true); };
+  window.chnDeleteCh = async () => { const c = cur(); if (!(await window.titviConfirm(`"${c.name}" चॅनल कायमचा काढायचा? हे परत येणार नाही.`))) return; channels = channels.filter((x) => x !== c); save(); S.stack = []; S.view = 'directory'; S.ch = null; render(); toast('चॅनल काढला'); };
 
   // ---------- क्विझ / पोल उत्तरं ----------
   function answer(c, p, i) {
@@ -880,7 +880,7 @@
   // ---------- चर्चा कृती ----------
   window.chnAsk = () => { const c = cur(); const inp = document.getElementById('qaIn'); const t = (inp && inp.value || '').trim(); if (!t) return; c.qa.unshift({ id: 'a' + Date.now(), text: t, time: Date.now(), up: 0 }); save(); render(true); };
   window.chnQaUp = (id) => { const q = cur().qa.find((x) => x.id === id); if (!q) return; q.upd = !q.upd; q.up = (q.up || 0) + (q.upd ? 1 : -1); save(); render(true); };
-  window.chnQaAns = (id) => { const q = cur().qa.find((x) => x.id === id); if (!q) return; const a = prompt('उत्तर लिहा:', q.ans || ''); if (a == null) return; q.ans = a.trim(); save(); render(true); };
+  window.chnQaAns = async (id) => { const q = cur().qa.find((x) => x.id === id); if (!q) return; const a = (await window.titviPrompt('उत्तर लिहा:', q.ans || '')); if (a == null) return; q.ans = a.trim(); save(); render(true); };
   window.chnQaDel = (id) => { const c = cur(); c.qa = c.qa.filter((x) => x.id !== id); save(); render(true); };
   window.chnBlock = (id) => { const m = (cur().members || []).find((x) => x.id === id); if (!m) return; m.blocked = !m.blocked; save(); render(true); };
   window.chnRole = (id) => { const m = (cur().members || []).find((x) => x.id === id); if (!m) return; const r = ['सदस्य', 'मॉडरेटर', 'को-अ‍ॅडमिन']; m.role = r[(r.indexOf(m.role) + 1) % r.length]; save(); render(true); toast(m.name + ' → ' + m.role); };
@@ -909,7 +909,7 @@
     c.notes.unshift({ id: 'n' + Date.now(), title: f.name.replace(/\.pdf$/i, ''), mediaId: id, mime: f.type || 'application/pdf', size: f.size, time: Date.now() }); save(); render(true); toast('PDF जोडली ✓');
   };
   window.chnBmNote = () => { const c = cur(); const i = bookmarks.findIndex((b) => b.ch === c.id && b.note === S.note); if (i >= 0) bookmarks.splice(i, 1); else bookmarks.unshift({ ch: c.id, note: S.note, time: Date.now() }); saveBm(); render(true); toast(i >= 0 ? 'बुकमार्क काढला' : '🔖 सेव्ह केलं — "माझा संग्रह" मध्ये'); };
-  window.chnNoteMenu = () => { const c = cur(); const n = c.notes.find((x) => x.id === S.note); const a = prompt(`निवडा:\n1 = शेअर करा${c.mine ? '\n2 = नोट्स काढा' : ''}`); if (a === '1') { if (c.safe.lock && !c.mine) { alert('🔒 फॉरवर्ड बंद आहे.'); return; } shareText(`📄 ${n.title}\n\n${n.body}\n— ${c.name} (टिटवी)`); } else if (a === '2' && c.mine && confirm('या नोट्स काढायच्या?')) { c.notes = c.notes.filter((x) => x !== n); save(); chnBack(); } };
+  window.chnNoteMenu = async () => { const c = cur(); const n = c.notes.find((x) => x.id === S.note); const a = (await window.titviPrompt(`निवडा:\n1 = शेअर करा${c.mine ? '\n2 = नोट्स काढा' : ''}`)); if (a === '1') { if (c.safe.lock && !c.mine) { alert('🔒 फॉरवर्ड बंद आहे.'); return; } shareText(`📄 ${n.title}\n\n${n.body}\n— ${c.name} (टिटवी)`); } else if (a === '2' && c.mine && (await window.titviConfirm('या नोट्स काढायच्या?'))) { c.notes = c.notes.filter((x) => x !== n); save(); chnBack(); } };
   window.chnFontStep = () => { const c = cur(); const f = S.font || c.safe.font || 16; S.font = f >= 21 ? 14 : f + 2; render(true); };
   window.chnPage = (d, wrap) => { const n = cur().notes.find((x) => x.id === S.note); const L = pagesOf(n).length; let p = S.page + d; if (wrap && p >= L) p = 0; if (p < 0 || p >= L || p === S.page) return; stopSpeak(); S.page = p; render(); };
   window.chnSummary = () => {

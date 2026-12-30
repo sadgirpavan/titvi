@@ -245,7 +245,7 @@
     g.textAlign = 'right'; g.font = 'italic 700 30px sans-serif'; g.fillStyle = '#1e3a8a'; g.fillText(ch.name, 1090, 700); g.fillStyle = '#44403c'; g.font = '500 22px sans-serif'; g.fillText('चॅनलचे नाव', 1090, 735);
     const im = new Image(); im.onload = () => { g.drawImage(im, 540, 640, 120, 120); }; im.src = './img/vd/logo.webp';
   };
-  VD.certName = (cid) => { const n = prompt('प्रमाणपत्रावर कोणतं नाव हवं?', D.certName || localStorage.getItem('titvi_profile_name_v1') || ''); if (n == null) return; D.certName = n.trim(); save(); VD.render(); };
+  VD.certName = async (cid) => { const n = (await window.titviPrompt('प्रमाणपत्रावर कोणतं नाव हवं?', D.certName || localStorage.getItem('titvi_profile_name_v1') || '')); if (n == null) return; D.certName = n.trim(); save(); VD.render(); };
   VD.certSave = async () => {
     const cv = document.getElementById('vdCert'); if (!cv) return;
     cv.toBlob(async (b) => {
@@ -276,7 +276,7 @@
   VD.timer = (min, label) => {
     clearInterval(TMR); let left = min * 60;
     let f = document.getElementById('vdTimer'); if (!f) { f = document.createElement('button'); f.id = 'vdTimer'; f.className = 'vd-timer'; document.body.appendChild(f); }
-    f.onclick = () => { if (confirm('टायमर बंद करायचा?')) { clearInterval(TMR); f.remove(); } };
+    f.onclick = async () => { if ((await window.titviConfirm('टायमर बंद करायचा?'))) { clearInterval(TMR); f.remove(); } };
     const upd = () => { f.innerHTML = `${I('b_clock', 22)}<b>${fmt(left)}</b><small>${esc(label)}</small>`; };
     upd(); toast(MR(min) + ' मिनिटांचा टायमर सुरू');
     TMR = setInterval(() => { left--; upd(); if (left <= 0) { clearInterval(TMR); f.remove(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {} VD.say('टायमर संपला. ' + label); toast('टायमर संपला: ' + label); } }, 1000);
@@ -329,8 +329,8 @@
   };
   VD.cdel = (id, cid) => { D.comments[id] = (D.comments[id] || []).filter((c) => c.id !== cid); save(); VD.render(); };
   VD.clike = (id, cid) => { D.clikes[id + cid] = D.clikes[id + cid] ? 0 : 1; if (!D.clikes[id + cid]) delete D.clikes[id + cid]; save(); VD.render(); };
-  VD.creply = (id, cid) => {
-    const x = (prompt('उत्तर लिहा:') || '').trim(); if (!x) return;
+  VD.creply = async (id, cid) => {
+    const x = ((await window.titviPrompt('उत्तर लिहा:')) || '').trim(); if (!x) return;
     const mine = (D.comments[id] || []).find((c) => c.id === cid);
     if (mine) { (mine.rep = mine.rep || []).push({ who: me(), av: 'a_you', text: x }); }
     else { (D.comments[id] = D.comments[id] || []).push({ id: 'm' + Date.now(), who: me(), av: 'a_you', t: null, text: '↳ ' + x, likes: 0, at: Date.now(), mine: 1 }); }

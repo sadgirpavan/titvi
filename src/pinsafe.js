@@ -195,9 +195,9 @@
       (el) => { el.querySelector('#psCancel').onclick = close; el.querySelector('#psReq').onclick = () => { put(RST, { at: Date.now() + WAIT_RESET }); close(); alert('⏳ विनंती नोंदवली.\n\n२४ तासांनी पुन्हा "PIN विसरलात?" दाबा आणि नवीन PIN ठेवा. तुमचे चॅट सुरक्षित राहतील.'); }; });
   }
   let offered = false;
-  function offerQuestion() {
+  async function offerQuestion() {
     if (offered || !has() || hasRec()) return; offered = true;
-    if (confirm('PIN विसरल्यास चॅट न गमावता नवीन PIN ठेवता यावा म्हणून सुरक्षा प्रश्न ठेवायचा का?')) question();
+    if ((await window.titviConfirm('PIN विसरल्यास चॅट न गमावता नवीन PIN ठेवता यावा म्हणून सुरक्षा प्रश्न ठेवायचा का?'))) question();
   }
   function change() {
     if (!has()) return setNew(() => question(null, true), 'तुमचा स्वतःचा PIN ठेवा');

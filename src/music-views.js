@@ -145,7 +145,7 @@
   M.qDel = (i) => { if (D.set.qlock) { toast('रांग लॉक आहे'); return; } const Q = M.Q; Q.list.splice(i, 1); if (i < Q.idx) Q.idx--; M.render(); };
   M.qClear = () => { if (D.set.qlock) { toast('रांग लॉक आहे'); return; } const Q = M.Q; if (!cur()) return; Q.list = [Q.list[Q.idx]]; Q.idx = 0; toast('रांग साफ केली'); M.render(); };
   M.qShuffle = () => { if (D.set.qlock) { toast('रांग लॉक आहे'); return; } const Q = M.Q; const rest = Q.list.slice(Q.idx + 1); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } Q.list = Q.list.slice(0, Q.idx + 1).concat(rest); M.render(); };
-  M.qSave = () => { const Q = M.Q; if (!Q.list.length) return; const name = (prompt('प्लेलिस्टचं नाव', 'माझी रांग') || '').trim(); if (!name) return; D.playlists.push({ id: 'p_' + Date.now(), name: name.slice(0, 40), ill: 'm_queue', col: 'sky', note: 'रांगेतून', tracks: Q.list.map(M.slim) }); M.save(); toast('प्लेलिस्ट बनवली ✓'); };
+  M.qSave = async () => { const Q = M.Q; if (!Q.list.length) return; const name = ((await window.titviPrompt('प्लेलिस्टचं नाव', 'माझी रांग')) || '').trim(); if (!name) return; D.playlists.push({ id: 'p_' + Date.now(), name: name.slice(0, 40), ill: 'm_queue', col: 'sky', note: 'रांगेतून', tracks: Q.list.map(M.slim) }); M.save(); toast('प्लेलिस्ट बनवली ✓'); };
   M.qPlayAt = (i) => { const t = M.Q.list[i]; if (t) M.play(t); };
   V.queue = () => {
     const t = cur(); const Q = M.Q;
@@ -356,7 +356,7 @@
     const r = D.recordings.find((x) => x.id === id); if (!r) return;
     M.sheet(r.song.title + ' — ' + (r.mode === 'duet' ? 'ड्युएट' : 'कव्हर'), `<div class="mu-menu"><button class="mu-mi" onclick="MU.closeSheet();MU.recPlay('${id}')">${I('b_play', 32)}<span>ऐका</span></button><button class="mu-mi" onclick="MU.recShare('${id}')">${I('chat', 32)}<span>चॅटमध्ये पाठवा</span></button><button class="mu-mi red" onclick="MU.recDel('${id}')">${I('b_trash', 32)}<span>काढा</span></button></div>`);
   };
-  M.recDel = async (id) => { const r = D.recordings.find((x) => x.id === id); if (!r || !confirm('हे रेकॉर्डिंग काढायचं?')) return; try { await window.TitviMedia.del(r.mid); } catch (e) {} D.recordings = D.recordings.filter((x) => x.id !== id); M.save(); M.closeSheet(); M.render(); };
+  M.recDel = async (id) => { const r = D.recordings.find((x) => x.id === id); if (!r || !(await window.titviConfirm('हे रेकॉर्डिंग काढायचं?'))) return; try { await window.TitviMedia.del(r.mid); } catch (e) {} D.recordings = D.recordings.filter((x) => x.id !== id); M.save(); M.closeSheet(); M.render(); };
   M.recShare = (id) => {
     const r = D.recordings.find((x) => x.id === id); const chats = (window.titviChatList && window.titviChatList()) || [];
     if (!r || !chats.length) { toast('आधी एखादी चॅट सुरू करा'); return; }

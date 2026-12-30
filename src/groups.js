@@ -72,6 +72,7 @@
   const R = () => ({ '👍': 0, '❤️': 0, '🔥': 0, '💯': 0 });
   const OLD = new Set(['sai', 'patil', 'agri', 'news', 'shinde', 'ent']); // जुने नमुना ग्रुप: फोनमधूनही काढा
   const OFF = (c) => !!c && c.id === 'titvi';
+  const UN = (c) => (OFF(c) ? esc(c.name) : U(c.name)); // अधिकृत ग्रुपचं नाव ॲपचंच आहे, म्हणून भाषेनुसार बदलतं
   const DEFAULTS = [
     { id: 'titvi', name: 'टिटवी अधिकृत ग्रुप', handle: 'titvi', desc: 'टिटवीच्या नवीन सुविधा, सूचना आणि टिप्स इथे मिळतील. हा ग्रुप टिटवी टीम चालवते.', followers: 0, cat: 'तंत्रज्ञान', verified: true, following: true, founded: Date.UTC(2026, 11, 29), pinned: '', notes: [],
       posts: [
@@ -165,10 +166,10 @@
       ${window.TitviMore && (S.arch || S.cat === 'सगळे' || S.cat === 'माझे') ? window.TitviMore.groupsHtml(S.arch) : '<div id="cdGs" hidden></div>'}
       <div id="grpList">${list.length ? list.map((c) => {
         const last = c.posts[0];
-        const lt = !last ? U(c.desc) : last.type === 'quiz' ? '✅ क्विझ: ' + U(last.question) : last.type === 'poll' ? '📊 पोल: ' + U(last.question) : last.type === 'product' ? '🛍️ ' + U(last.title) + ' — ₹' + esc(last.price) : last.type === 'rate' ? '📈 ' + U(last.title) : U(last.text);
+        const lt = !last ? U(c.desc) : last.type === 'quiz' ? '✅ क्विझ: ' + U(last.question) : last.type === 'poll' ? '📊 पोल: ' + U(last.question) : last.type === 'product' ? '🛍️ ' + U(last.title) + ' — ₹' + esc(last.price) : last.type === 'rate' ? '📈 ' + U(last.title) : OFF(c) && !last.og ? `<span>${esc(last.text.split('\n').find((x) => x.trim()) || '')}</span>` : U(last.text);
         return `<div class="chn-card chn-row${c.top ? ' top' : ''}" onclick="chatRowTap('${c.id}',grpOpen)" onpointerdown="chatRowDown(event,'${c.id}',grpRowMenu)" oncontextmenu="event.preventDefault()">
           ${avatar(c)}
-          <div class="chn-info"><div class="n"><span class="nm">${U(c.name)}</span>${ver(c)}${c.mine ? '<span class="chn-mine">माझा</span>' : ''}</div>
+          <div class="chn-info"><div class="n"><span class="nm">${UN(c)}</span>${ver(c)}${c.mine ? '<span class="chn-mine">माझा</span>' : ''}</div>
             <div class="m">${OFF(c) ? '📢 ' + mem(c) : `${catOf(c)[1]} ${esc(c.cat)} • ${mem(c)}`}${c.privacy === 'private' ? ' • 🔒' : ''}</div>
             <div class="m last">${lt}</div></div>
           <span class="gr-bd">${badge(c)}</span>${c.mine || c.following ? '' : `<button class="chn-follow" onclick="grpFollow(event,'${c.id}')">${c.requested ? 'विनंती पाठवली' : '+ जॉईन'}</button>`}
@@ -228,7 +229,7 @@
       body = `<span class="chn-badge farm">📈 बाजारभाव • ${esc(p.unit || '₹')}</span><div class="chn-q">${U(p.title)}</div>
         <div class="chn-rates">${p.rows.map(([n, v, ch]) => { const d = +ch || 0; return `<div><span>${U(n)}</span><b>₹${Number(v).toLocaleString('en-IN')}</b><i class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + Math.abs(d) : '—'}</i></div>`; }).join('')}</div>`;
     } else {
-      body = `${p.mediaId ? `<img class="chn-pimg" data-media="${esc(p.mediaId)}" alt="" onclick="openMediaFull('${esc(p.mediaId)}')">` : ''}<div class="chn-text">${linkify(p.text || '')}</div>`;
+      body = `${p.mediaId ? `<img class="chn-pimg" data-media="${esc(p.mediaId)}" alt="" onclick="openMediaFull('${esc(p.mediaId)}')">` : ''}<div class="chn-text"${OFF(c) && !p.og ? '' : ' data-notr'}>${linkify(p.text || '')}</div>`;
     }
     const reacts = p.sys ? [] : (c.safe.reactions || []).filter(Boolean);
     return `<div class="chn-card chn-post" data-post="${p.id}">${body}
@@ -284,7 +285,7 @@
     const posts = S.tab === 'all' ? c.posts : c.posts.filter((p) => p.type === S.tab);
     const alertP = (c.alert && c.alert.until > Date.now()) ? c.alert : null;
     const right2 = `<button class="chn-ib" onclick="grpGo('info')" aria-label="माहिती">${I('info')}</button>${c.mine ? `<button class="chn-ib" onclick="grpGo('admin')" aria-label="अ‍ॅडमिन">${I('gear')}</button>` : ''}`;
-    return `${topbar(U(c.name) + ' ' + ver(c), OFF(c) ? mem(c) : `${mem(c)} • ${catOf(c)[1]} ${esc(c.cat)}`, right2, { logo: c })}
+    return `${topbar(UN(c) + ' ' + ver(c), OFF(c) ? mem(c) : `${mem(c)} • ${catOf(c)[1]} ${esc(c.cat)}`, right2, { logo: c })}
       <div class="chn-pad">
       ${alertP ? `<div class="chn-flash">⚡ <div><b>${U(alertP.text)}</b><small>फक्त ${until(alertP.until)} बाकी</small></div></div>` : ''}
       ${c.pinned ? `<div class="chn-pin" ${c.mine ? `onclick="grpEditPin()"` : ''}>${I('pin', 18)}<div><b>पिन केलेला संदेश:</b> ${U(c.pinned)}</div></div>` : ''}
@@ -305,7 +306,7 @@
   // ---------- ४. ग्रुप माहिती ----------
   function infoView() {
     const c = cur(); if (!c) return '';
-    if (OFF(c)) return `${topbar('ग्रुप माहिती', '', '')}<div class="chn-pad"><div class="chn-hero2">${avatar(c, 96)}<h2>${U(c.name)} ${ver(c)}</h2><small>${mem(c)}</small>
+    if (OFF(c)) return `${topbar('ग्रुप माहिती', '', '')}<div class="chn-pad"><div class="chn-hero2">${avatar(c, 96)}<h2>${UN(c)} ${ver(c)}</h2><small>${mem(c)}</small>
       <div class="chn-pills3"><button class="p1" onclick="grpMute()">${I(c.muted ? 'bell' : 'belloff', 16)} ${c.muted ? 'अनम्यूट' : 'म्यूट'}</button></div></div>
       <div class="chn-card"><div class="chn-sh"><b>ग्रुपविषयी</b></div><div class="chn-text">${linkify(c.desc)}</div><div class="chn-mut">इथे फक्त टिटवी टीम पोस्ट करते. तुम्ही प्रतिक्रिया देऊ शकता.</div></div></div>`;
     const lnk = `titvi.app/${c.handle}`;
@@ -321,7 +322,7 @@
     const curT = mt.find((x) => x[0] === S.atab) || mt[1];
     return `${topbar('ग्रुप माहिती', '', `<button class="chn-ib" onclick="grpInfoMenu()">${I('more')}</button>`)}
       <div class="chn-pad">
-        <div class="chn-hero2">${avatar(c, 96)}<h2>${U(c.name)} ${ver(c)}</h2><small>${fmt(c.followers)} सदस्य • ${catOf(c)[1]} ${esc(c.cat)}${c.privacy === 'private' ? ' • 🔒 खाजगी' : ''}</small>
+        <div class="chn-hero2">${avatar(c, 96)}<h2>${UN(c)} ${ver(c)}</h2><small>${fmt(c.followers)} सदस्य • ${catOf(c)[1]} ${esc(c.cat)}${c.privacy === 'private' ? ' • 🔒 खाजगी' : ''}</small>
           <div class="chn-pills3">
             <button class="p1" onclick="grpMute()">${I(c.muted ? 'bell' : 'belloff', 16)} ${c.muted ? 'अनम्यूट' : 'म्यूट'}</button>
             <button class="p2" onclick="grpShareCh()">${I('share', 16)} शेअर</button>
@@ -360,7 +361,7 @@
     const cols = ['#93c5fd', '#d8b4fe', '#99f6e4', '#a5b4fc', '#93c5fd', '#d8b4fe', '#99f6e4'];
     const grow = prev ? Math.round((wk - prev) * 100 / prev) : (wk ? 100 : 0);
     const st = (cls, ic, l, v, g) => `<div class="chn-st ${cls}"><span class="si">${I(ic, 20)}</span><small>${l}</small><b>${v}</b><em>${g}</em></div>`;
-    return `${topbar(U(c.name) + ' ' + ver(c), 'ग्रुप अ‍ॅडमिन पॅनल', `<button class="chn-ib" onclick="grpGo('info')">${I('info')}</button><button class="chn-ib" onclick="grpGo('advanced')">${I('gear')}</button>`, { logo: c })}
+    return `${topbar(UN(c) + ' ' + ver(c), 'ग्रुप अ‍ॅडमिन पॅनल', `<button class="chn-ib" onclick="grpGo('info')">${I('info')}</button><button class="chn-ib" onclick="grpGo('advanced')">${I('gear')}</button>`, { logo: c })}
       <div class="chn-pad">
         <div class="chn-h3">ग्रुप आकडेवारी (Analytics)</div>
         <div class="chn-grid2">
@@ -506,12 +507,12 @@
     const bm = bookmarks.some((b) => b.ch === c.id && b.note === n.id);
     const fs = S.font || c.safe.font || 16;
     const est = Math.max(1, Math.round(pages[S.page].join(' ').length / (14 * S.speed)));
-    return `${topbar(U(n.title), `${U(c.name)} • ${sizeT(n.size || (n.body || '').length * 3)} • पृष्ठ ${MR(S.page + 1)}/${MR(pages.length)}`, `<button class="chn-ib" onclick="grpFontStep()">${I('aa')}</button><button class="chn-ib ${bm ? 'on' : ''}" onclick="grpBmNote()">${I('bookmark')}</button><button class="chn-ib" onclick="grpNoteMenu()">${I('more')}</button>`)}
+    return `${topbar(U(n.title), `${UN(c)} • ${sizeT(n.size || (n.body || '').length * 3)} • पृष्ठ ${MR(S.page + 1)}/${MR(pages.length)}`, `<button class="chn-ib" onclick="grpFontStep()">${I('aa')}</button><button class="chn-ib ${bm ? 'on' : ''}" onclick="grpBmNote()">${I('bookmark')}</button><button class="chn-ib" onclick="grpNoteMenu()">${I('more')}</button>`)}
       <div class="chn-pad has-audio">
         <div class="chn-ai"><span class="sp">✦</span><div><b>AI सारांश (AI Summary)</b><small>या नोट्समधील महत्त्वाचे मुद्दे एका क्लिकवर</small></div><button class="chn-grad" onclick="grpSummary()">थोडक्यात वाचा ✨</button></div>
         <div id="grpSum"></div>
         <div class="chn-paper ${c.safe.lock && !c.mine ? 'nosel' : ''}" style="font-size:${fs}px">
-          <div class="pp-head">${U(c.name)} — ${esc(catOf(c)[0])}</div>
+          <div class="pp-head">${UN(c)} — ${esc(catOf(c)[0])}</div>
           <div class="pp-wm">${avatar(c, 150)}</div>
           ${S.page === 0 ? `<h3><mark>${U(n.title)}</mark></h3>` : ''}${noteHtml(pages[S.page])}
           ${pages.length > 1 ? `<div class="pp-nav"><button ${S.page === 0 ? 'disabled' : ''} onclick="grpPage(-1)">← मागील</button><span>पृष्ठ ${MR(S.page + 1)} / ${MR(pages.length)}</span><button ${S.page >= pages.length - 1 ? 'disabled' : ''} onclick="grpPage(1)">पुढील →</button></div>` : ''}
@@ -549,10 +550,10 @@
         : '<div class="chn-empty">🎉 एकही चुकलेला प्रश्न नाही!<br><small>ग्रुप्समधल्या क्विझ सोडवा — चुकलेले प्रश्न इथे आपोआप जमा होतील.</small></div>';
     } else if (S.stab === 'notes') {
       const ns = bookmarks.filter((b) => b.note).map((b) => { const c = find(b.ch); const n = c && c.notes.find((x) => x.id === b.note); return n ? [c, n] : null; }).filter(Boolean);
-      body = ns.length ? ns.map(([c, n]) => `<div class="chn-card chn-frow" onclick="grpOpenNoteOf('${c.id}','${n.id}')"><span class="fi">${n.mediaId ? 'PDF' : '📄'}</span><div><b>${U(n.title)}</b><small>${U(c.name)}</small></div>${I('chev', 18)}</div>`).join('') : '<div class="chn-empty">नोट्स वाचताना 🔖 दाबून सेव्ह करा.</div>';
+      body = ns.length ? ns.map(([c, n]) => `<div class="chn-card chn-frow" onclick="grpOpenNoteOf('${c.id}','${n.id}')"><span class="fi">${n.mediaId ? 'PDF' : '📄'}</span><div><b>${U(n.title)}</b><small>${UN(c)}</small></div>${I('chev', 18)}</div>`).join('') : '<div class="chn-empty">नोट्स वाचताना 🔖 दाबून सेव्ह करा.</div>';
     } else {
       const ps = bookmarks.filter((b) => b.pid).map((b) => { const c = find(b.ch); const p = c && c.posts.find((x) => x.id === b.pid); return p ? [c, p] : null; }).filter(Boolean);
-      body = ps.length ? ps.map(([c, p]) => `<div class="chn-mut chn-from" onclick="grpOpen('${c.id}')">${avatar(c, 22)} ${U(c.name)}</div>${postCard(c, p)}`).join('') : '<div class="chn-empty">पोस्टखाली "सेव्ह" दाबा — ती इथे दिसेल.</div>';
+      body = ps.length ? ps.map(([c, p]) => `<div class="chn-mut chn-from" onclick="grpOpen('${c.id}')">${avatar(c, 22)} ${UN(c)}</div>${postCard(c, p)}`).join('') : '<div class="chn-empty">पोस्टखाली "सेव्ह" दाबा — ती इथे दिसेल.</div>';
     }
     return `${topbar('माझा अभ्यास संग्रह', 'टिटवी ग्रुप्स', '')}
       <div class="chn-pad"><div class="chn-chips big">${tabs.map(([k, l]) => `<button class="${S.stab === k ? 'on' : ''}" onclick="grpSTab('${k}')">${l}</button>`).join('')}</div>${body}</div>`;
@@ -584,7 +585,7 @@
         <div class="chn-card chn-list">${all.slice(3).map((x, i) => `<div class="lr ${x.me ? 'me' : ''}"><span class="rk">${MR(i + 4)}</span><span class="pav sm">${U(x.n.charAt(0))}</span><b>${U(x.n)}</b><span>${MR(x.p.toLocaleString('en-IN'))} गुण ${i === 0 ? '🏅' : ''}</span></div>`).join('')}</div>
         <div class="chn-mut center">बाकी खेळाडू नमुना आहेत; सर्व्हर जोडल्यावर खरे सदस्य दिसतील.</div>
       </div>
-      <div class="chn-myrank2"><small>तुमचा रँक: #${MR(rank)}</small><div><span class="pav me">तु</span><div class="nm"><b>तुम्ही</b><small>${U(c.name)}</small></div><div class="pt"><b>${MR(myPts)} गुण</b><small>${rank > 1 ? 'पुढील रँकसाठी +' + MR(need) + ' गुण हवेत' : 'तुम्ही पहिले आहात! 👑'}</small></div></div></div>`;
+      <div class="chn-myrank2"><small>तुमचा रँक: #${MR(rank)}</small><div><span class="pav me">तु</span><div class="nm"><b>तुम्ही</b><small>${UN(c)}</small></div><div class="pt"><b>${MR(myPts)} गुण</b><small>${rank > 1 ? 'पुढील रँकसाठी +' + MR(need) + ' गुण हवेत' : 'तुम्ही पहिले आहात! 👑'}</small></div></div></div>`;
   }
 
   // ---------- ११. चर्चा / सदस्य / कॉलॅब ----------
@@ -607,7 +608,7 @@
         <select id="coCh" class="chn-in">${channels.filter((x) => x.id !== c.id).map((x) => `<option value="${x.id}">${U(x.name)}</option>`).join('')}</select>
         <textarea id="coT" class="chn-in" rows="2" placeholder="उदा. रविवारी दोन्ही ग्रुपच्या सदस्यांसाठी खास ऑफर / सराव चाचणी"></textarea><button class="chn-grad big" onclick="grpCollab()">🤝 कॉलॅब पोस्ट करा</button></div>`;
     else body = `<div class="chn-card"><b>💾 ऑफलाइन पॅक</b><div class="chn-mut" style="margin:4px 0 10px">नेट नसतानाही या ग्रुपच्या पोस्ट आणि नोट्स वाचता येतात.</div>
-        <div class="chn-mem"><div style="flex:1"><b>${U(c.name)}</b><small>${MR(c.posts.length)} पोस्ट • ${MR(c.notes.length)} नोट्स • शेवटचं सिंक: ${c.synced ? when(c.synced) : 'अजून नाही'}</small></div><button class="chn-grad sm" onclick="grpSync()">सिंक करा</button></div></div>`;
+        <div class="chn-mem"><div style="flex:1"><b>${UN(c)}</b><small>${MR(c.posts.length)} पोस्ट • ${MR(c.notes.length)} नोट्स • शेवटचं सिंक: ${c.synced ? when(c.synced) : 'अजून नाही'}</small></div><button class="chn-grad sm" onclick="grpSync()">सिंक करा</button></div></div>`;
     return `${topbar('चर्चा व सदस्य', esc(c.name))}<div class="chn-pad"><div class="chn-chips">${tabs.map(([k, l]) => `<button class="${S.ctab === k ? 'on' : ''}" onclick="grpCTab('${k}')">${l}</button>`).join('')}</div>${body}</div>`;
   }
 
@@ -674,12 +675,12 @@
     const q = (ic, t, a, on) => `<button class="cr-q${on ? ' on' : ''}" onclick="${A(a)}"><span><img src="./img/${ic}.webp" alt="" /></span><small>${t}</small></button>`;
     const row2 = (ic, t, a, cls = '') => `<button class="cr-row ${cls}" onclick="${A(a)}"><img src="./img/${ic}.webp" alt="" /><span>${t}</span></button>`;
     document.body.insertAdjacentHTML('beforeend', `<div class="cr-bg" id="crSheet" onclick="if(event.target===this)this.remove()"><div class="cr-sheet"><i class="cr-grab"></i>
-      <div class="cr-head">${avatar(c, 40)}<b>${U(c.name)}</b></div>
+      <div class="cr-head">${avatar(c, 40)}<b>${UN(c)}</b></div>
       <div class="cr-qs four">${q('vd/g_pin', c.top ? 'पिन काढा' : 'पिन', 'pin', c.top)}${q('nw/n_archive', c.archived ? 'बाहेर काढा' : 'आर्काइव', 'arch', c.archived)}${q('cl/cl_bell', c.muted ? 'आवाज चालू' : 'म्यूट', 'mute', c.muted)}${OFF(c) ? '' : q('rl/rl_share', 'शेअर', 'share')}</div>
       <div class="cr-list">${row2('cl/cl_group', 'ग्रुपची माहिती', 'info')}${OFF(c) ? '' : `${row2('rl/rl_link', 'लिंक कॉपी करा', 'link')}${c.mine ? row2('rl/rl_pencil', 'ग्रुप सांभाळा (ॲडमिन)', 'admin') : row2('rl/rl_flag', 'तक्रार करा', 'report')}${c.mine ? row2('rl/rl_trash', 'ग्रुप काढून टाका', 'del', 'danger') : c.following ? row2('cl/cl_block', 'ग्रुप सोडा', 'leave', 'danger') : row2('cl/cl_adduser', 'ग्रुप जॉईन करा', 'leave')}`}</div>
     </div></div>`);
   };
-  window.grpRowAct = (id, a) => {
+  window.grpRowAct = async (id, a) => {
     const c = find(id); shut(); if (!c) return; S.ch = id;
     if (a === 'pin') { if (!c.top && channels.filter((x) => x.top).length >= 3) { alert('जास्तीत जास्त ३ ग्रुप पिन करता येतात'); return; } c.top = !c.top; if (c.top) c.archived = false; toast(c.top ? '📌 ग्रुप सगळ्यात वर ठेवला' : 'पिन काढली'); }
     else if (a === 'arch') { c.archived = !c.archived; if (c.archived) c.top = false; toast(c.archived ? '📦 आर्काइव केला: वर "आर्काइव केलेले" मध्ये दिसेल' : 'ग्रुप पुन्हा यादीत आला'); }
@@ -689,7 +690,7 @@
     else if (a === 'info' || a === 'admin') return grpGo(a);
     else if (a === 'report') return grpReport();
     else if (a === 'del') return grpDeleteCh();
-    else if (a === 'leave') { if (c.following && !confirm(`"${c.name}" ग्रुप सोडायचा?`)) return; return grpFollow(null, id); }
+    else if (a === 'leave') { if (c.following && !(await window.titviConfirm(`"${c.name}" ग्रुप सोडायचा?`))) return; return grpFollow(null, id); }
     save(); render(true);
   };
   window.grpCat = (k) => { S.cat = k; render(true); };
@@ -725,10 +726,10 @@
   };
 
   // ---------- फॉलो, रिअ‍ॅक्शन, बुकमार्क, शेअर ----------
-  window.grpFollow = (e, id) => {
+  window.grpFollow = async (e, id) => {
     if (e) e.stopPropagation(); const c = find(id); if (!c) return;
     if (!c.following && c.safe.approval && !c.mine) { c.requested = !c.requested; save(); toast(c.requested ? 'जॉईन विनंती पाठवली — अ‍ॅडमिन मंजूर करतील' : 'विनंती रद्द'); render(true); return; }
-    if (c.following && S.view === 'info' && !confirm(`"${c.name}" ग्रुप सोडायचा?`)) return;
+    if (c.following && S.view === 'info' && !(await window.titviConfirm(`"${c.name}" ग्रुप सोडायचा?`))) return;
     c.following = !c.following; c.followers += c.following ? 1 : -1; if (c.following) bump(c, 'f');
     save(); render(true); toast(c.following ? 'जॉईन केले ✓' : 'ग्रुप सोडला');
   };
@@ -746,7 +747,7 @@
   };
   async function shareText(txt) {
     try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { return; }
-    try { await navigator.clipboard.writeText(txt); toast('कॉपी झालं — कुठेही पेस्ट करा'); } catch (e) { prompt('कॉपी करा:', txt); }
+    try { await navigator.clipboard.writeText(txt); toast('कॉपी झालं — कुठेही पेस्ट करा'); } catch (e) { (await window.titviPrompt('कॉपी करा:', txt)); }
   }
   window.grpShare = (cid, pid) => {
     const c = find(cid); const p = c && c.posts.find((x) => x.id === pid); if (!p) return;
@@ -758,19 +759,19 @@
   };
   function chLink(c) { const exp = c.safe.expiry; return `https://titvi.app/${c.handle}${c.privacy === 'private' && exp !== 'never' ? '?exp=' + (Date.now() + (exp === '24h' ? 864e5 : 6048e5)) : ''}`; }
   window.grpShareCh = () => { const c = cur(); shareText(`टिटवीवर "${c.name}" ग्रुप जॉईन करा 👉 ${chLink(c)}`); };
-  window.grpCopyLink = async () => { const c = cur(); try { await navigator.clipboard.writeText(chLink(c)); toast('लिंक कॉपी झाली ✓'); } catch (e) { prompt('कॉपी करा:', chLink(c)); } };
+  window.grpCopyLink = async () => { const c = cur(); try { await navigator.clipboard.writeText(chLink(c)); toast('लिंक कॉपी झाली ✓'); } catch (e) { (await window.titviPrompt('कॉपी करा:', chLink(c))); } };
   window.grpShareBoard = (rank, pts) => { const c = cur(); shareText(`🏆 "${c.name}" ग्रुपच्या लीडरबोर्डवर माझा रँक #${rank} (${pts} गुण)! तुम्हीही टिटवीवर क्विझ सोडवा.`); };
   window.grpMute = () => { const c = cur(); c.muted = !c.muted; save(); render(true); toast(c.muted ? '🔕 म्यूट केलं' : '🔔 सूचना चालू'); };
-  window.grpReport = () => { const r = prompt('काय चुकीचं आहे? (स्पॅम, फसवणूक, खोटी माहिती, अपमानास्पद…)'); if (r) toast('रिपोर्ट नोंदवला. धन्यवाद.'); };
-  window.grpInfoMenu = () => { const c = cur(); const a = prompt(`निवडा:\n1 = लिंक कॉपी\n2 = शेअर\n3 = तक्रार${c.mine ? '\n4 = अ‍ॅडमिन पॅनल' : ''}`); if (a === '1') grpCopyLink(); else if (a === '2') grpShareCh(); else if (a === '3') grpReport(); else if (a === '4' && c.mine) grpGo('admin'); };
-  window.grpReactPick = () => {
+  window.grpReport = async () => { const r = (await window.titviPrompt('काय चुकीचं आहे? (स्पॅम, फसवणूक, खोटी माहिती, अपमानास्पद…)')); if (r) toast('रिपोर्ट नोंदवला. धन्यवाद.'); };
+  window.grpInfoMenu = async () => { const c = cur(); const a = (await window.titviPrompt(`निवडा:\n1 = लिंक कॉपी\n2 = शेअर\n3 = तक्रार${c.mine ? '\n4 = अ‍ॅडमिन पॅनल' : ''}`)); if (a === '1') grpCopyLink(); else if (a === '2') grpShareCh(); else if (a === '3') grpReport(); else if (a === '4' && c.mine) grpGo('admin'); };
+  window.grpReactPick = async () => {
     const c = cur(); const all = ['👍', '❤️', '🔥', '💯', '😂', '😮', '🙏', '👏'];
-    const t = prompt('कोणत्या प्रतिक्रिया चालू ठेवायच्या? (रिकामं ठेवलं तर बंद)\nउपलब्ध: ' + all.join(' '), (c.safe.reactions || []).join(' '));
+    const t = (await window.titviPrompt('कोणत्या प्रतिक्रिया चालू ठेवायच्या? (रिकामं ठेवलं तर बंद)\nउपलब्ध: ' + all.join(' '), (c.safe.reactions || []).join(' ')));
     if (t == null) return; c.safe.reactions = [...new Set(t.split(/\s+/).filter((x) => all.includes(x)))].slice(0, 6); save(); render(true);
   };
-  window.grpEditPin = () => { const c = cur(); const t = prompt('पिन संदेश (रिकामा = काढा):', c.pinned || ''); if (t == null) return; c.pinned = t.trim(); save(); render(true); toast('पिन संदेश जतन ✓'); };
-  window.grpDelPost = (cid, pid) => { const c = find(cid); if (!c || !confirm('ही पोस्ट काढायची?')) return; const op = c.posts.find((x) => x.id === pid); if (op && op.og) window.TitviOfficial.remove(op).catch(() => toast('काढता आली नाही. इंटरनेट पाहा.')); c.posts = c.posts.filter((p) => p.id !== pid); save(); render(true); };
-  window.grpDeleteCh = () => { const c = cur(); if (!confirm(`"${c.name}" ग्रुप कायमचा काढायचा? हे परत येणार नाही.`)) return; channels = channels.filter((x) => x !== c); save(); S.stack = []; S.view = 'directory'; S.ch = null; render(); toast('ग्रुप काढला'); };
+  window.grpEditPin = async () => { const c = cur(); const t = (await window.titviPrompt('पिन संदेश (रिकामा = काढा):', c.pinned || '')); if (t == null) return; c.pinned = t.trim(); save(); render(true); toast('पिन संदेश जतन ✓'); };
+  window.grpDelPost = async (cid, pid) => { const c = find(cid); if (!c || !(await window.titviConfirm('ही पोस्ट काढायची?'))) return; const op = c.posts.find((x) => x.id === pid); if (op && op.og) window.TitviOfficial.remove(op).catch(() => toast('काढता आली नाही. इंटरनेट पाहा.')); c.posts = c.posts.filter((p) => p.id !== pid); save(); render(true); };
+  window.grpDeleteCh = async () => { const c = cur(); if (!(await window.titviConfirm(`"${c.name}" ग्रुप कायमचा काढायचा? हे परत येणार नाही.`))) return; channels = channels.filter((x) => x !== c); save(); S.stack = []; S.view = 'directory'; S.ch = null; render(); toast('ग्रुप काढला'); };
 
   // ---------- क्विझ / पोल उत्तरं ----------
   function answer(c, p, i) {
@@ -914,7 +915,7 @@
   // ---------- चर्चा कृती ----------
   window.grpAsk = () => { const c = cur(); const inp = document.getElementById('qaIn'); const t = (inp && inp.value || '').trim(); if (!t) return; c.qa.unshift({ id: 'a' + Date.now(), text: t, time: Date.now(), up: 0 }); save(); render(true); };
   window.grpQaUp = (id) => { const q = cur().qa.find((x) => x.id === id); if (!q) return; q.upd = !q.upd; q.up = (q.up || 0) + (q.upd ? 1 : -1); save(); render(true); };
-  window.grpQaAns = (id) => { const q = cur().qa.find((x) => x.id === id); if (!q) return; const a = prompt('उत्तर लिहा:', q.ans || ''); if (a == null) return; q.ans = a.trim(); save(); render(true); };
+  window.grpQaAns = async (id) => { const q = cur().qa.find((x) => x.id === id); if (!q) return; const a = (await window.titviPrompt('उत्तर लिहा:', q.ans || '')); if (a == null) return; q.ans = a.trim(); save(); render(true); };
   window.grpQaDel = (id) => { const c = cur(); c.qa = c.qa.filter((x) => x.id !== id); save(); render(true); };
   window.grpBlock = (id) => { const m = (cur().members || []).find((x) => x.id === id); if (!m) return; m.blocked = !m.blocked; save(); render(true); };
   window.grpRole = (id) => { const m = (cur().members || []).find((x) => x.id === id); if (!m) return; const r = ['सदस्य', 'मॉडरेटर', 'को-अ‍ॅडमिन']; m.role = r[(r.indexOf(m.role) + 1) % r.length]; save(); render(true); toast(m.name + ' → ' + m.role); };
@@ -943,7 +944,7 @@
     c.notes.unshift({ id: 'n' + Date.now(), title: f.name.replace(/\.pdf$/i, ''), mediaId: id, mime: f.type || 'application/pdf', size: f.size, time: Date.now() }); save(); render(true); toast('PDF जोडली ✓');
   };
   window.grpBmNote = () => { const c = cur(); const i = bookmarks.findIndex((b) => b.ch === c.id && b.note === S.note); if (i >= 0) bookmarks.splice(i, 1); else bookmarks.unshift({ ch: c.id, note: S.note, time: Date.now() }); saveBm(); render(true); toast(i >= 0 ? 'बुकमार्क काढला' : '🔖 सेव्ह केलं — "माझा संग्रह" मध्ये'); };
-  window.grpNoteMenu = () => { const c = cur(); const n = c.notes.find((x) => x.id === S.note); const a = prompt(`निवडा:\n1 = शेअर करा${c.mine ? '\n2 = नोट्स काढा' : ''}`); if (a === '1') { if (c.safe.lock && !c.mine) { alert('🔒 फॉरवर्ड बंद आहे.'); return; } shareText(`📄 ${n.title}\n\n${n.body}\n— ${c.name} (टिटवी)`); } else if (a === '2' && c.mine && confirm('या नोट्स काढायच्या?')) { c.notes = c.notes.filter((x) => x !== n); save(); grpBack(); } };
+  window.grpNoteMenu = async () => { const c = cur(); const n = c.notes.find((x) => x.id === S.note); const a = (await window.titviPrompt(`निवडा:\n1 = शेअर करा${c.mine ? '\n2 = नोट्स काढा' : ''}`)); if (a === '1') { if (c.safe.lock && !c.mine) { alert('🔒 फॉरवर्ड बंद आहे.'); return; } shareText(`📄 ${n.title}\n\n${n.body}\n— ${c.name} (टिटवी)`); } else if (a === '2' && c.mine && (await window.titviConfirm('या नोट्स काढायच्या?'))) { c.notes = c.notes.filter((x) => x !== n); save(); grpBack(); } };
   window.grpFontStep = () => { const c = cur(); const f = S.font || c.safe.font || 16; S.font = f >= 21 ? 14 : f + 2; render(true); };
   window.grpPage = (d, wrap) => { const n = cur().notes.find((x) => x.id === S.note); const L = pagesOf(n).length; let p = S.page + d; if (wrap && p >= L) p = 0; if (p < 0 || p >= L || p === S.page) return; stopSpeak(); S.page = p; render(); };
   window.grpSummary = () => {

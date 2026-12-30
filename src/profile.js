@@ -7,8 +7,8 @@ function getProfileName() {
   return localStorage.getItem(PROFILE_NAME_KEY) || 'टिटवी वापरकर्ता';
 }
 
-window.editProfileName = function editProfileName() {
-  const next = (prompt('तुमचे नाव बदला:', getProfileName()) || '').trim();
+window.editProfileName = async function editProfileName() {
+  const next = ((await window.titviPrompt('तुमचे नाव बदला:', getProfileName())) || '').trim();
   if (!next) return;
   localStorage.setItem(PROFILE_NAME_KEY, next);
   window.TitviCloud && window.TitviCloud.syncMe();
@@ -19,8 +19,8 @@ window.changeChatPin = function changeChatPin() {
   window.TitviPin ? window.TitviPin.change() : alert('PIN बदलता आला नाही');
 };
 
-window.resetTitviLocalData = function resetTitviLocalData() {
-  if (!confirm('स्थानिक चॅट्स, ग्रुप्स, स्टेटस, कॉल्स आणि हब (News, Reels, Posts, Gems) डेटा रीसेट करायचा का?')) return;
+window.resetTitviLocalData = async function resetTitviLocalData() {
+  if (!(await window.titviConfirm('स्थानिक चॅट्स, ग्रुप्स, स्टेटस, कॉल्स आणि हब (News, Reels, Posts, Gems) डेटा रीसेट करायचा का?'))) return;
   ['titvi_chats_v1', 'titvi_chats_v2', 'titvi_groups_v1', 'titvi_groups_v3', 'titvi_status_v1', 'titvi_calls_v1', 'titvi_top_hub_v1', 'titvi_games_state_v1', 'titvi_ai_messages_v1', 'titvi_ai_v2', 'titvi_posts_v2', 'titvi_posts_v3', 'titvi_games_v2', 'titvi_ludo_v1', 'titvi_video_v1', 'titvi_news_v1'].forEach((k) => localStorage.removeItem(k));
   alert('डेटा रीसेट झाला.');
   // Reload so every module re-reads its (now default) data instead of keeping old data in memory.

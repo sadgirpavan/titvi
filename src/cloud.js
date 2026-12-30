@@ -21,7 +21,7 @@
   let sdkP = null;
   function sdk() {
     return sdkP || (sdkP = new Promise((ok, bad) => {
-      const s = document.createElement('script'); s.src = './fb.sdk.js?v=' + (window.TITVI_V || '1');
+      const s = document.createElement('script'); s.src = './fb.sdk.js?v=' + (window.TITVI_SHA ? window.TITVI_PIN.slice(0, 10) : window.TITVI_V || '1');
       s.onload = () => (window.TitviFB ? ok(window.TitviFB) : bad(new Error('sdk'))); s.onerror = () => bad(new Error('network')); document.head.appendChild(s);
     }).then((f) => {
       F = f; const app = F.initializeApp(CFG), emu = window.TITVI_EMU; // TITVI_EMU: फक्त चाचणीसाठी
@@ -442,7 +442,7 @@
   }
   async function logout() {
     if (!st.uid && !st.email) return login(false);
-    if (!confirm('लॉगआउट करायचं? तुमचे चॅट या फोनमध्ये जपून राहतील आणि पुन्हा लॉगिन केल्यावर दिसतील.')) return;
+    if (!(await window.titviConfirm('लॉगआउट करायचं? तुमचे चॅट या फोनमध्ये जपून राहतील आणि पुन्हा लॉगिन केल्यावर दिसतील.'))) return;
     here(0);
     try { await sdk(); await F.signOut(auth); } catch (e) { alert(say(e)); return; }
     const mine = api().all().filter((c) => c.cloud || c.self); try { if (st.uid && mine.length) localStorage.setItem(STASH + st.uid, JSON.stringify(api().pack(mine))); } catch (e) {}
@@ -478,7 +478,7 @@
       return '';
     },
     async resume() { try { await sdk(); if (!auth.currentUser) { st.wait = false; save(); return login(false, st.email); } await auth.currentUser.reload(); await after(); } catch (e) { alert(say(e)); } },
-    async here() { if (!confirm('हे खातं आता या फोनवर वापरायचं? दुसऱ्या फोनवर नवीन मेसेज येणार नाहीत.')) return; try { await claim(); api().render(); flush(); } catch (e) { alert(say(e)); } },
+    async here() { if (!(await window.titviConfirm('हे खातं आता या फोनवर वापरायचं? दुसऱ्या फोनवर नवीन मेसेज येणार नाहीत.'))) return; try { await claim(); api().render(); flush(); } catch (e) { alert(say(e)); } },
     opened(rid) { active = RID.test(rid || '') || GID.test(rid || '') ? rid : ''; typSeen = 0; setTimeout(showP, 30); if (active) { seen(active); } if (on) watchReads(); },
     gone(rid) { if (GID.test(rid) && rooms.has(rid)) F.setDoc(D('rooms', rid), { m: rooms.get(rid).m.filter((u) => u !== me) }, { merge: true }).catch(() => {}); if (RID.test(rid) || GID.test(rid)) { R(rid).gone = 1; save(); } },
     block(rid, v) { if (on && rooms.has(rid)) F.setDoc(D('rooms', rid), { bl: { [me]: !!v } }, { merge: true }).catch(() => toast('इंटरनेट आल्यावर पुन्हा प्रयत्न करा')); },

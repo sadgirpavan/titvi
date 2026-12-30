@@ -186,7 +186,7 @@
     await M.loadLocal(); toast(n ? MR(n) + ' नवीन गाणी जोडली ✓' : 'ही गाणी आधीच आहेत'); render();
   };
   M.delLocal = async (id) => {
-    if (!confirm('हे गाणं टिटवीमधून काढायचं? (फोनमधलं मूळ गाणं तसंच राहील)')) return;
+    if (!(await window.titviConfirm('हे गाणं टिटवीमधून काढायचं? (फोनमधलं मूळ गाणं तसंच राहील)'))) return;
     try { const d = await db(); await new Promise((res) => { const tx = d.transaction('songs', 'readwrite'); tx.objectStore('songs').delete(id); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {}
     if (cur && cur.id === id) stop();
     await M.loadLocal(); render();
@@ -244,8 +244,8 @@
   M.autoOffline = autoOffline;
   function addRecent(t) { D.recent = [slim(t)].concat(D.recent.filter((x) => x.id !== t.id)).slice(0, 40); }
   M.pl = (id) => D.playlists.find((p) => p.id === id);
-  M.newPlaylist = (t) => {
-    const name = (prompt('नवीन प्लेलिस्टचं नाव', t ? t.title + ' सोबत' : 'माझी प्लेलिस्ट') || '').trim();
+  M.newPlaylist = async (t) => {
+    const name = ((await window.titviPrompt('नवीन प्लेलिस्टचं नाव', t ? t.title + ' सोबत' : 'माझी प्लेलिस्ट')) || '').trim();
     if (!name) return null;
     const ills = ['m_playlist', 'm_heart', 'm_lotus', 'm_kandil', 'm_flute', 'm_tabla', 'm_boat', 'm_radio'];
     const cols = ['pink', 'violet', 'teal', 'gold', 'sky', 'indigo', 'green'];
@@ -254,8 +254,8 @@
   };
   M.addToPl = (pid, t) => { const p = M.pl(pid); if (!p || !t) return; if (!p.tracks.some((x) => x.id === t.id)) p.tracks.push(slim(t)); save(); M.closeSheet(); toast('"' + p.name + '" मध्ये जोडलं ✓'); render(); };
   M.removeFromPl = (pid, id) => { const p = M.pl(pid); if (!p) return; p.tracks = p.tracks.filter((x) => x.id !== id); save(); render(); };
-  M.delPl = (pid) => { const p = M.pl(pid); if (!p || !confirm('"' + p.name + '" प्लेलिस्ट काढायची?')) return; D.playlists = D.playlists.filter((x) => x.id !== pid); save(); M.closeSheet(); if (S.view === 'list') back(); else render(); };
-  M.renamePl = (pid) => { const p = M.pl(pid); if (!p) return; const n = (prompt('नवीन नाव', p.name) || '').trim(); if (n) { p.name = n.slice(0, 40); save(); M.closeSheet(); render(); } };
+  M.delPl = async (pid) => { const p = M.pl(pid); if (!p || !(await window.titviConfirm('"' + p.name + '" प्लेलिस्ट काढायची?'))) return; D.playlists = D.playlists.filter((x) => x.id !== pid); save(); M.closeSheet(); if (S.view === 'list') back(); else render(); };
+  M.renamePl = async (pid) => { const p = M.pl(pid); if (!p) return; const n = ((await window.titviPrompt('नवीन नाव', p.name)) || '').trim(); if (n) { p.name = n.slice(0, 40); save(); M.closeSheet(); render(); } };
 
   // ---------- आकडेवारी (माझं संगीत वर्ष) ----------
   let acc = 0, lastTick = 0;
@@ -605,7 +605,7 @@
     const fest = Object.entries(M.FEST).sort((a, b) => (b[1].m.includes(m) ? 1 : 0) - (a[1].m.includes(m) ? 1 : 0));
     const recent = D.recent.slice(0, 4);
     const picks = recent.length >= 3 ? recent : (trend || []).slice(3, 7);
-    const gCard = (k) => { const g = M.GEN[k]; return `<button class="mu-g g-${k} ${g.dark ? 'dk' : ''}" onclick="MU.openCat('gen','${k}')"><img src="${IMG}${g.img}.webp" alt=""><span class="mu-gt"><b>${g.t}</b><small>${g.en}</small></span><span class="mu-gs">${g.s}</span><span class="mu-garr">${I('b_chev', 15)}</span></button>`; };
+    const gCard = (k) => { const g = M.GEN[k]; return `<button class="mu-g g-${k} ${g.dark ? 'dk' : ''}" onclick="MU.openCat('gen','${k}')"><img src="${IMG}${g.img}.webp" alt=""><span class="mu-gt"><b>${g.t}</b><small>${window.getAppLang && window.getAppLang() === 'en' ? '' : g.en}</small></span><span class="mu-gs">${g.s}</span><span class="mu-garr">${I('b_chev', 15)}</span></button>`; };
     return `<div class="mu-pg mu-home">
       <div class="mu-top"><button class="mu-back" onclick="openTab('chats')" aria-label="टिटवी होम">${I('b_back', 22)}</button><img class="mu-logo" src="${window.titviLogo()}" data-tlogo alt="टिटवी" onerror="this.style.display='none'"><div class="mu-tt"><h1>टिटवी <span class="mu-grad">म्युझिक</span></h1><small>तुमचा आवाज, तुमची शैली</small></div>
         ${M.dots ? M.dots() : ''}</div>

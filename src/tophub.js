@@ -70,18 +70,18 @@ window.saveReelToggle = function saveReelToggle(id) {
   window.renderTopHubModule('reel');
 };
 
-window.replyReel = function replyReel(id) {
+window.replyReel = async function replyReel(id) {
   const r = hubState.reels.find((item) => item.id === id);
   if (!r) return;
-  const text = (prompt('रीलवर रिप्लाय लिहा:') || '').trim();
+  const text = ((await window.titviPrompt('रीलवर रिप्लाय लिहा:')) || '').trim();
   if (!text) return;
   r.replies.push(text);
   saveHub(hubState);
   window.renderTopHubModule('reel');
 };
 
-window.addNewPost = function addNewPost() {
-  const text = (prompt('नवीन पोस्ट लिहा:') || '').trim();
+window.addNewPost = async function addNewPost() {
+  const text = ((await window.titviPrompt('नवीन पोस्ट लिहा:')) || '').trim();
   if (!text) return;
   hubState.posts.unshift({
     id: `p-${Date.now()}`,
