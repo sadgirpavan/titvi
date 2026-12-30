@@ -218,7 +218,7 @@
     const ms = p.media || []; if (!ms.length) return '';
     const blur = p.sens && D.set.blur && !PS.mine(p);
     const n = Math.min(ms.length, 4);
-    return `<div class="ps-media m${n}${blur ? ' blur' : ''}" onclick="event.stopPropagation();PS.viewer('${p.id}',0)">${ms.slice(0, 4).map((m, i) => `<img src="${esc(PS.src(m))}"${PS.midAttr(m)} alt="${esc(p.alt || '')}" onclick="event.stopPropagation();PS.viewer('${p.id}',${i})">`).join('')}${ms.length > 4 ? `<span class="more">+${MR(ms.length - 4)}</span>` : ''}${blur ? `<span class="ps-sens" onclick="event.stopPropagation();this.parentNode.classList.remove('blur');this.remove()">${I('p_hide', 26)}संवेदनशील फोटो — बघण्यासाठी दाबा</span>` : ''}</div>`;
+    return `<div class="ps-media m${n}${blur ? ' blur' : ''}" onclick="event.stopPropagation();PS.viewer('${p.id}',0)">${ms.slice(0, 4).map((m, i) => `<img src="${esc(PS.src(m))}"${PS.midAttr(m)} alt="${esc(p.alt || '')}" onclick="event.stopPropagation();PS.viewer('${p.id}',${i})">`).join('')}${ms.length > 4 ? `<span class="more">+${MR(ms.length - 4)}</span>` : ''}${blur ? `<span class="ps-sens" onclick="event.stopPropagation();this.parentNode.classList.remove('blur');this.remove()">${I('p_hide', 26)}संवेदनशील फोटो, बघण्यासाठी दाबा</span>` : ''}</div>`;
   }
   function pollHtml(p) {
     const P = p.poll; const my = D.votes[p.id];
@@ -250,7 +250,7 @@
   function helpHtml(p) {
     const h = p.help || {}; const K = (DATA.helpKinds || {})[h.kind] || ['मदत हवी', '#7c3aed', 'mu/group'];
     const n = (h.helpers || 0) + (D.helped[p.id] ? 1 : 0);
-    const act = h.done ? `<span class="ps-hdone">${I('nw/b_check', 18)}मदत मिळाली — धन्यवाद!</span>`
+    const act = h.done ? `<span class="ps-hdone">${I('nw/b_check', 18)}मदत मिळाली, धन्यवाद!</span>`
       : PS.mine(p) ? `<button class="ps-btn ghost sm" onclick="event.stopPropagation();PS.helpDone('${p.id}')">${I('nw/b_check', 18)}मदत मिळाली</button>`
         : `<button class="ps-btn ${D.helped[p.id] ? 'ghost' : 'grad'} sm" onclick="event.stopPropagation();PS.help('${p.id}')">${I(D.helped[p.id] ? 'nw/b_check' : 'r_namaste', 18)}${D.helped[p.id] ? 'तुम्ही मदत करताय' : 'मी मदत करतो'}</button>`;
     return `<div class="ps-help${h.done ? ' done' : ''}" style="--hc:${K[1]}"><div class="ps-hh">${I(K[2], 22)}<b>${K[0]}</b>${p.km ? `<span>${I('vd/v_pin', 13)}${MR(p.km)} किमी</span>` : ''}</div><div class="ps-hf"><small>${MR(n)} जण मदत करतायत</small>${act}</div></div>`;
@@ -328,7 +328,7 @@ ${PS.body(p)}${th}${PS.acts(p)}</div></div></article>`;
     const tabs = PS.tabs([['people', 'mu/group', 'माझे लोक'], ['village', 'nw/n_house', 'गावात'], ['topics', 'p_hash', 'विषय']], S.tab, 'PS.setTab');
     let pre = '';
     if (PS.pending) pre += `<div class="ps-undo">${I('nw/b_clock', 22)}<span>पोस्ट ${MR(PS.pending.left)} सेकंदात जाईल</span><button class="ps-chip sm" onclick="PS.undoPost()">थांबवा</button></div>`;
-    const lim = D.set.limit; if (lim && D.usage.d === today() && D.usage.s >= lim * 60) pre += `<div class="ps-calm">${I('p_chai', 44)}<span><b>आज ${MR(lim)} मिनिटं पोस्ट बघून झाल्या</b><small>थोडा ब्रेक घ्या — डोळ्यांना आराम, मनाला शांतता ☕</small></span></div>`;
+    const lim = D.set.limit; if (lim && D.usage.d === today() && D.usage.s >= lim * 60) pre += `<div class="ps-calm">${I('p_chai', 44)}<span><b>आज ${MR(lim)} मिनिटं पोस्ट बघून झाल्या</b><small>थोडा ब्रेक घ्या, डोळ्यांना आराम, मनाला शांतता ☕</small></span></div>`;
     if (S.tab === 'village') {
       const room = (DATA.rooms || []).find((r) => r.live);
       if (room) pre += `<div class="ps-livebar" onclick="PS.go('room','${room.id}')">${I('p_chavadi', 46)}<span><em class="ps-live">थेट</em><small>चावडी • #${esc(room.tag)}</small><b>${U(room.title)}</b><i>${room.spk.slice(0, 4).map((x, i) => PS.av(x, 26, 'margin-left:' + (i ? -8 : 0) + 'px;border:2px solid #fff')).join('')}<small>${MR(room.lis + (D.hands.joined ? 1 : 0))} जण ऐकत आहेत</small></i></span><button class="ps-chip sm" onclick="event.stopPropagation();PS.go('room','${room.id}')">${I('nw/b_play', 16)}ऐका</button></div>`;
@@ -359,7 +359,7 @@ ${PS.body(p)}${th}${PS.acts(p)}</div></div></article>`;
     if (p.type === 'repost') return V.post(p.of);
     if (!PS.viewedOnce || PS.viewedOnce !== id) { PS.viewedOnce = id; D.views[id] = (D.views[id] || 0) + 1; save(); }
     const u = PS.user(p.u); const c = PS.cnt(p); const dt = new Date(p.t);
-    const hm = dt.toLocaleTimeString('mr-IN', { hour: 'numeric', minute: '2-digit' });
+    const hm = dt.toLocaleTimeString(window.titviLoc(), { hour: 'numeric', minute: '2-digit' });
     const rxs = DATA.rx.filter(([key]) => c.x[key]).map(([key, ic]) => `<span class="ps-chip sm${D.rx[id] === key ? ' on' : ''}">${I(ic, 17)}${k(c.x[key])}</span>`).join('');
     const reps = PS.repliesHtml(id);
     return PS.head('पोस्ट', p.thread ? 'साखळी • भाग ' + MR(p.part) + '/' + MR(p.total) : '', PS.rb('nw/b_more', 'आणखी', `PS.menu('${id}')`)) +
@@ -385,7 +385,7 @@ ${PS.mine(p) ? `<button class="ps-row-btn" onclick="PS.go('insights','${id}')">$
   PS.repliesHtml = (pid) => {
     const all = (DATA.replies[pid] || []).map((r) => Object.assign({}, r, { sub: (r.sub || []).concat((D.replies[pid] || []).filter((m) => m.parent === r.id)) }))
       .concat((D.replies[pid] || []).filter((m) => !m.parent).map((r) => Object.assign({}, r, { sub: (D.replies[pid] || []).filter((m) => m.parent === r.id) })));
-    if (!all.length) return `<div class="ps-noreply">${I('nw/chat', 34)}<span>अजून उत्तर नाही — पहिलं उत्तर तुम्ही द्या</span></div>`;
+    if (!all.length) return `<div class="ps-noreply">${I('nw/chat', 34)}<span>अजून उत्तर नाही, पहिलं उत्तर तुम्ही द्या</span></div>`;
     return all.filter((r) => !D.blocked.includes(r.u)).map((r) => `<div class="ps-rpg">${replyRow(r, pid, false)}${(r.sub || []).map((s) => replyRow(s, pid, true, r.id)).join('')}</div>`).join('');
   };
   PS.replyTo = null;
@@ -459,7 +459,7 @@ ${PS.mine(p) ? `<button class="ps-row-btn" onclick="PS.go('insights','${id}')">$
     const u = PS.user(p.u);
     let t = p.type === 'card' ? (p.card.big + ' ' + (p.card.small || '')) : p.type === 'voice' ? ((p.text || '') + ' ' + ((p.voice || {}).text || '')) : (p.text || '');
     if (p.type === 'poll') t += '\n' + p.poll.opts.map((o, i) => (i + 1) + ') ' + o).join('\n');
-    return `${u.name} (@${u.h}) — टिटवी पोस्ट:\n${t.replace(/@ME\b/g, '@' + myHandle()).trim()}`;
+    return `${u.name} (@${u.h}), टिटवी पोस्ट:\n${t.replace(/@ME\b/g, '@' + myHandle()).trim()}`;
   };
   PS.share = (id) => {
     const p = PS.get(id); if (!p) return;
@@ -482,7 +482,7 @@ ${chats.length ? `<button class="ps-btn grad wide" onclick="PS.sendToChats('${id
     try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { return; }
     PS.copyText(t);
   };
-  PS.copyText = async (t) => { try { await navigator.clipboard.writeText(t); toast('कॉपी झालं — कुठेही पेस्ट करा'); } catch (e) { toast('कॉपी करता आलं नाही'); } };
+  PS.copyText = async (t) => { try { await navigator.clipboard.writeText(t); toast('कॉपी झालं, कुठेही पेस्ट करा'); } catch (e) { toast('कॉपी करता आलं नाही'); } };
   PS.copyPost = (id) => { PS.closeSheet(); PS.copyText(PS.postText(PS.get(id))); };
 
   // ---------- पोस्टचा मेनू ----------
@@ -523,7 +523,7 @@ ${chats.length ? `<button class="ps-btn grad wide" onclick="PS.sendToChats('${id
     save(); PS.dirty(); PS.closeSheet(); toast(ids.length > 1 ? 'पूर्ण साखळी हटवली' : 'पोस्ट हटवली');
     if (S.view === 'post' || S.view === 'thread') { if (!PS.back()) PS.home(); } else render();
   };
-  PS.hide = (id) => { D.hidden.push(id); save(); PS.closeSheet(); toast('पोस्ट लपवली — सेटिंगमधून परत आणता येईल'); if (S.view === 'post') { if (!PS.back()) PS.home(); } else render(); };
+  PS.hide = (id) => { D.hidden.push(id); save(); PS.closeSheet(); toast('पोस्ट लपवली, सेटिंगमधून परत आणता येईल'); if (S.view === 'post') { if (!PS.back()) PS.home(); } else render(); };
   PS.block = async (u) => {
     if (!(await window.titviConfirm(PS.user(u).name + ' यांना ब्लॉक करायचं? त्यांच्या पोस्ट व उत्तरं दिसणार नाहीत.'))) return;
     if (!D.blocked.includes(u)) D.blocked.push(u); D.follows = D.follows.filter((x) => x !== u); save(); PS.closeSheet(); toast('ब्लॉक केलं'); if (!PS.back()) PS.home();
@@ -532,7 +532,7 @@ ${chats.length ? `<button class="ps-btn grad wide" onclick="PS.sendToChats('${id
     const rs = [['p_mute', 'शिवीगाळ / अपमान'], ['nw/n_check', 'खोटी माहिती'], ['p_block', 'फसवणूक / स्पॅम'], ['p_hide', 'अश्लील / संवेदनशील'], ['nw/m_shield', 'मुलांसाठी धोकादायक'], ['nw/b_more', 'इतर']];
     PS.sheet('तक्रार का?', `<div class="ps-menu">${rs.map(([ic, t]) => PS.row(ic, t, '', '', `PS.doReport('${id}','${jsq(t)}')`)).join('')}</div><p class="ps-p">तुमचं नाव लेखकाला कळणार नाही.</p>`);
   };
-  PS.doReport = (id, why) => { D.reported.push({ id, why, t: Date.now() }); if (!D.hidden.includes(id)) D.hidden.push(id); save(); PS.closeSheet(); toast('तक्रार नोंदवली — पोस्ट तुमच्यासाठी लपवली'); if (S.view === 'post') { if (!PS.back()) PS.home(); } else render(); };
+  PS.doReport = (id, why) => { D.reported.push({ id, why, t: Date.now() }); if (!D.hidden.includes(id)) D.hidden.push(id); save(); PS.closeSheet(); toast('तक्रार नोंदवली, पोस्ट तुमच्यासाठी लपवली'); if (S.view === 'post') { if (!PS.back()) PS.home(); } else render(); };
   PS.history = (id) => {
     const h = D.hist[id] || []; const p = PS.get(id);
     PS.sheet('बदलांचा इतिहास', `<div class="ps-hist"><div><small>आत्ताची</small><p>${U(p.text)}</p></div>${h.slice().reverse().map((x) => `<div><small>${ago(x.t)} पूर्वीची</small><p>${U(x.text)}</p></div>`).join('')}</div>`);
@@ -572,7 +572,7 @@ ${chats.length ? `<button class="ps-btn grad wide" onclick="PS.sendToChats('${id
   // ---------- बोलून लिहा ----------
   PS.dictate = (inputId) => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast('या फोनमध्ये बोलून लिहायची सोय नाही — कृपया टाइप करा'); return; }
+    if (!SR) { toast('या फोनमध्ये बोलून लिहायची सोय नाही, कृपया टाइप करा'); return; }
     const rec = new SR(); rec.lang = 'mr-IN'; rec.interimResults = false;
     toast('बोला… ऐकतोय');
     rec.onresult = (e) => { const t = e.results[0][0].transcript || ''; const i = document.getElementById(inputId); if (i) { i.value = (i.value ? i.value + ' ' : '') + t; i.dispatchEvent(new Event('input')); i.focus(); } };

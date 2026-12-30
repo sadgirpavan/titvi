@@ -185,8 +185,8 @@
     const turn = G.turn, ph = G.phase;
     ttT = setTimeout(() => {
       ttT = 0; const G2 = g(); if (!G2 || !root || view !== 'game' || G2.turn !== turn || G2.phase !== ph) return;
-      if (ph === 'roll') { toast('वेळ संपली — फासा आपोआप टाकला'); doRoll(); }
-      else if (ph === 'move') { const mv = legal(G2, cur().c, G2.dice); if (mv.length) { toast('वेळ संपली — चाल आपोआप खेळली'); doMove(botPick(G2, cur().c, G2.dice, mv, 'mid')); } }
+      if (ph === 'roll') { toast('वेळ संपली, फासा आपोआप टाकला'); doRoll(); }
+      else if (ph === 'move') { const mv = legal(G2, cur().c, G2.dice); if (mv.length) { toast('वेळ संपली, चाल आपोआप खेळली'); doMove(botPick(G2, cur().c, G2.dice, mv, 'mid')); } }
     }, ms);
   }
   // ५ मिनिटांचे घड्याळ
@@ -676,10 +676,10 @@ ${resumeB}
     }
     const btn = active ? `<button class="ld-cb gr big" onclick="LD.tourPlay()">${I('mu/b_play', 34)}<span>${TROUND[T.round]} खेळा<small>विरुद्ध ${esc(T.names[tourOpp(T)])} • ${['सोपं', 'मध्यम', 'कठीण'][T.round]}</small></span></button>`
       : `<button class="ld-cb or big" onclick="LD.tourNew()">${I('b_crown', 34)}<span>${T ? 'नवी स्पर्धा सुरू करा' : 'स्पर्धा सुरू करा'}</span></button>`;
-    const state = !T ? '' : T.won ? `<p class="ld-tst won">🏆 तुम्ही टिटवी महासंग्राम जिंकलात! +${MR(TXP)} XP</p>` : T.out ? `<p class="ld-tst out">या वेळी बाहेर पडलात — पुन्हा प्रयत्न करा!</p>` : '';
+    const state = !T ? '' : T.won ? `<p class="ld-tst won">🏆 तुम्ही टिटवी महासंग्राम जिंकलात! +${MR(TXP)} XP</p>` : T.out ? `<p class="ld-tst out">या वेळी बाहेर पडलात, पुन्हा प्रयत्न करा!</p>` : '';
     return `${profBar()}<div class="ld-panel c-gold">${secHead('b_trophy', 'टिटवी महासंग्राम', '८ खेळाडू • ३ फेऱ्या • प्रत्येक डाव झटपट')}
 <div class="ld-tinfo"><span class="t1">${I('b_star', 24)} विजेत्याला <b>${MR(TXP)} XP</b></span><span class="t2">${I('b_crown', 24)} जिंकल्या <b>${MR(P.tw)}</b>/${MR(P.tp)}</span></div>${state}${btn}</div>
-${T ? `<div class="ld-panel c-purple">${bracket}</div>` : `<div class="ld-panel c-purple"><div class="ld-rules"><b>कसं चालतं?</b><ul><li>तुम्ही आणि ७ संगणक खेळाडू — एकूण ८ जण.</li><li>प्रत्येक फेरी एकास-एक झटपट डाव: दोन सोंगट्या घरी नेणारा पुढे.</li><li>फेरीगणिक संगणक अधिक हुशार खेळतो.</li><li>तिन्ही फेऱ्या जिंका — चषक आणि ★ ${MR(TXP)} XP!</li></ul></div></div>`}`;
+${T ? `<div class="ld-panel c-purple">${bracket}</div>` : `<div class="ld-panel c-purple"><div class="ld-rules"><b>कसं चालतं?</b><ul><li>तुम्ही आणि ७ संगणक खेळाडू, एकूण ८ जण.</li><li>प्रत्येक फेरी एकास-एक झटपट डाव: दोन सोंगट्या घरी नेणारा पुढे.</li><li>फेरीगणिक संगणक अधिक हुशार खेळतो.</li><li>तिन्ही फेऱ्या जिंका, चषक आणि ★ ${MR(TXP)} XP!</li></ul></div></div>`}`;
   }
   // ----- सजावट: फासे, सोंगट्या, बोर्ड (सगळं मोफत)
   function diceThumb(k) {
@@ -747,7 +747,7 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
   const tgl = (k, ic, t, sub) => { const on = k === 'v3d' ? ST.set.v3d !== false : !!ST.set[k]; return `<button class="ld-tgl${on ? ' on' : ''}" onclick="LD.tog('${k}')"><span class="ti">${I(ic, 32)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><i class="sw"></i></button>`; };
   function rulesHtml() {
     return `<div class="ld-rules"><b>${I('b_star', 22)} क्लासिक</b><ul><li>सोंगटी बाहेर काढायला ६ पडावे लागतात.</li><li>६ पडले, सोंगटी मारली किंवा घरी पोहोचली की पुन्हा पाळी.</li><li>सलग तीन वेळा ६ पडले तर पाळी जाते.</li><li>⭐ घरांवर आणि एका घरावर एकाच रंगाच्या दोन सोंगट्या असतील तर त्या मारता येत नाहीत.</li><li>घरी पोहोचायला नेमका आकडा पडावा लागतो. चारही सोंगट्या आधी घरी नेणारा जिंकतो.</li></ul></div>
-<div class="ld-rules"><b>${I('b_bolt', 22)} झटपट</b><ul><li>१ किंवा ६ पडले तरी सोंगटी बाहेर येते.</li><li>ज्याच्या दोन सोंगट्या आधी घरी पोहोचतील तो जिंकतो — डाव लवकर संपतो.</li></ul></div>
+<div class="ld-rules"><b>${I('b_bolt', 22)} झटपट</b><ul><li>१ किंवा ६ पडले तरी सोंगटी बाहेर येते.</li><li>ज्याच्या दोन सोंगट्या आधी घरी पोहोचतील तो जिंकतो, डाव लवकर संपतो.</li></ul></div>
 <div class="ld-rules"><b>${I('b_clock', 22)} ५ मिनिटे</b><ul><li>१ किंवा ६ वर सोंगटी बाहेर. प्रत्येक पावलाला १ गुण.</li><li>सोंगटी मारली की +१५ गुण; मारली गेलेल्या सोंगटीचे गुण जातात.</li><li>सोंगटी घरी पोहोचली की +२५ गुण.</li><li>५ मिनिटे संपल्यावर सर्वात जास्त गुण असलेला जिंकतो.</li></ul></div>
 <div class="ld-rules"><b>${I('b_clock', 22)} चालीसाठी वेळ</b><ul><li>प्रत्येक चालीसाठी २० सेकंद (५ मिनिटांच्या खेळात १२). वेळ संपली की टिटवी तुमची चाल खेळते. मेनूतून बंद करता येते.</li></ul></div>`;
   }
@@ -765,12 +765,12 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
   LD.mclaim = (k) => {
     const P = mDay(); const m = MISS.find((x) => x.k === k); if (!m || P.mc.includes(k) || (P.mp[k] || 0) < m.n) return;
     coinFx(root && root.querySelector(`.ld-mis button[onclick*="'${k}'"]`));
-    P.mc.push(k); addC(m.r); const up = addXp(m.r); save(); SND.home(); toast(`✅ ${m.t} — ★ +${MR(m.r)} XP`);
+    P.mc.push(k); addC(m.r); const up = addXp(m.r); save(); SND.home(); toast(`✅ ${m.t}, ★ +${MR(m.r)} XP`);
     later(() => { refreshLobby(); if (up) banner(`🎉 स्तर ${MR(up)} गाठला!`, '#7c3aed'); }, 350);
   };
   const PRZ = [50, 100, 20, 200, 30, 150, 10, 500];
   LD.free = () => {
-    const P = ST.prof; if (P.free === today()) { toast('आजची मोफत नाणी घेतली आहेत — उद्या पुन्हा या'); return; }
+    const P = ST.prof; if (P.free === today()) { toast('आजची मोफत नाणी घेतली आहेत, उद्या पुन्हा या'); return; }
     P.free = today(); addC(100); save(); coinFx(root && root.querySelector('.lr-free')); SND.home(); toast('🎁 १०० नाणी मिळाली!'); later(refreshLobby, 700);
   };
   LD.wheel = () => {
@@ -778,7 +778,7 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     sheet(`<div class="ld-rh">फिरवा आणि जिंका</div><div class="lr-wh"><i class="ptr"></i><div class="w" id="lrW">${PRZ.map((n, i) => `<span style="transform:rotate(${i * 45 + 22.5}deg)"><b>${MR(n)}</b></span>`).join('')}</div></div><p class="ld-dsub">रोज एकदा मोफत</p><button class="ld-cb ${did ? 'gray' : 'gr'}" id="lrSp" onclick="LD.spin()"><span>${did ? 'उद्या पुन्हा या' : 'फिरवा!'}</span></button>`);
   };
   LD.spin = () => {
-    const P = ST.prof; const w = document.getElementById('lrW'); if (!w || P.spin === today()) { toast('आजचं चाक फिरवून झालं — उद्या पुन्हा या'); return; }
+    const P = ST.prof; const w = document.getElementById('lrW'); if (!w || P.spin === today()) { toast('आजचं चाक फिरवून झालं, उद्या पुन्हा या'); return; }
     const W = [18, 14, 20, 7, 18, 10, 11, 2]; let r = Math.random() * 100, i = 0; while (r >= W[i]) { r -= W[i]; i++; }
     P.spin = today(); addC(PRZ[i]); save(); SND.roll(); w.style.transform = `rotate(${360 * 6 - (i * 45 + 22.5)}deg)`;
     setTimeout(() => { SND.home(); toast(`🎉 ${MR(PRZ[i])} नाणी जिंकलात!`); const b = document.getElementById('lrSp'); if (b) { b.className = 'ld-cb gray'; b.innerHTML = '<span>उद्या पुन्हा या</span>'; } const c = root && root.querySelector('.lr-coin b'); if (c) c.textContent = MR(P.coins); }, 4200);
@@ -807,8 +807,8 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     const inSheet = !!document.getElementById('ldSheet');
     if (ST.set[C.key] === k) { toast(`${it.t} आधीच वापरात आहे`); return; }
     if (!owns(cat, k)) {
-      if (ST.prof.coins < it.price) { toast(`आणखी ${MR(it.price - ST.prof.coins)} नाणी हवीत — खेळा किंवा मोफत कॉइन्स घ्या`); return; }
-      if (askK !== cat + k) { askK = cat + k; toast(`${it.t} — ${MR(it.price)} नाणी. घ्यायला पुन्हा टॅप करा`); setTimeout(() => { askK = ''; }, 4000); return; }
+      if (ST.prof.coins < it.price) { toast(`आणखी ${MR(it.price - ST.prof.coins)} नाणी हवीत, खेळा किंवा मोफत कॉइन्स घ्या`); return; }
+      if (askK !== cat + k) { askK = cat + k; toast(`${it.t}, ${MR(it.price)} नाणी. घ्यायला पुन्हा टॅप करा`); setTimeout(() => { askK = ''; }, 4000); return; }
       askK = ''; addC(-it.price); ST.set[OWN[cat]].push(k); SND.home();
     }
     ST.set[C.key] = k; save(); toast(`✓ ${it.t}`); tone(880, 0.06, 'triangle', 0.06);
@@ -849,8 +849,8 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
       return `<div class="ld-rk r${i} ${k}${many ? ' sm' : ''}"><span class="med ${k}">${i === 0 ? '<i class="crown">👑</i>' : ''}<em>${i + 1}</em></span><span class="pin big">${pawnSvg(c)}</span><span class="nm"><b>${esc(pl.me && solo() ? 'तुम्ही' : pl.name)}</b>${timed ? `<small class="sc">${i === 0 ? 'विजेता • ' : ''}${MR(score(G, c))} गुण</small>` : i === 0 ? '<small>विजेता</small>' : ''}</span>${pl.me || coin[i] ? `<span class="rw">${cupSvg(ck)}<b>+${coin[i]}</b>${starSvg(ck)}</span>` : ''}</div>`;
     }).join('');
     const tr = G.tour !== undefined && G.rw ? G.rw.tour : '';
-    const sub = tr === 'won' ? `🏆 टिटवी महासंग्राम जिंकलात! +${MR(TXP)} XP` : tr === 'next' ? `${TROUND[G.tour]} जिंकलात! पुढे ${TROUND[G.tour + 1]}` : tr === 'out' ? `${esc(winner ? winner.name : '')} जिंकले — स्पर्धेतून बाहेर` :
-      solo() ? (iWon ? 'अभिनंदन! तुम्ही जिंकलात!' : `${esc(winner ? winner.name : '')} जिंकले — पुढच्या वेळी नक्की!`) : `अभिनंदन! ${esc(winner ? winner.name : '')} जिंकले!`;
+    const sub = tr === 'won' ? `🏆 टिटवी महासंग्राम जिंकलात! +${MR(TXP)} XP` : tr === 'next' ? `${TROUND[G.tour]} जिंकलात! पुढे ${TROUND[G.tour + 1]}` : tr === 'out' ? `${esc(winner ? winner.name : '')} जिंकले, स्पर्धेतून बाहेर` :
+      solo() ? (iWon ? 'अभिनंदन! तुम्ही जिंकलात!' : `${esc(winner ? winner.name : '')} जिंकले, पुढच्या वेळी नक्की!`) : `अभिनंदन! ${esc(winner ? winner.name : '')} जिंकले!`;
     const CC = ['#fde047', '#f472b6', '#60a5fa', '#4ade80', '#fb923c', '#ffffff', '#c084fc'];
     let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     const conf = Array.from({ length: 46 }, () => `<i style="left:${(rnd() * 100).toFixed(1)}%;top:${(-10 - rnd() * 60).toFixed(1)}%;background:${CC[Math.floor(rnd() * CC.length)]};width:${6 + Math.floor(rnd() * 6)}px;height:${10 + Math.floor(rnd() * 10)}px;animation-duration:${(3 + rnd() * 3).toFixed(2)}s;animation-delay:-${(rnd() * 5).toFixed(2)}s"></i>`).join('');
@@ -879,7 +879,7 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     if (pl.net) { say(`${of(pl)} पाळी…`); later(netPump, 60); netIdle(); }
     else if (pl.bot) { say(`${of(pl)} पाळी…`); later(() => doRoll(), 600); }
     else {
-      say(solo() ? 'तुमची पाळी — फासा टॅप करा 🎲' : `<b style="color:${HEX[pl.c][0]}">${esc(pl.name)}</b> — तुमची पाळी, फासा टॅप करा 🎲`);
+      say(solo() ? 'तुमची पाळी, फासा टॅप करा 🎲' : `<b style="color:${HEX[pl.c][0]}">${esc(pl.name)}</b>, तुमची पाळी, फासा टॅप करा 🎲`);
       if (!quiet) { banner(solo() ? 'तुमची पाळी!' : `${esc(pl.name)}ची पाळी!`, HEX[pl.c][1]); SND.turn(); }
       startTT(); if (G.net) later(netPump, 60);
     }
@@ -906,12 +906,12 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     const G = g(); const pl = cur();
     if (!resumed) {
       if (d === 6) { G.sixes++; G.sixCount[pl.c] = (G.sixCount[pl.c] || 0) + 1; if (pl.me) mAdd('six'); } else G.sixes = 0;
-      if (G.sixes === 3) { say('तीन वेळा सहा — पाळी गेली 😮'); G.sixes = 0; later(nextTurn, 1100); return; }
+      if (G.sixes === 3) { say('तीन वेळा सहा, पाळी गेली 😮'); G.sixes = 0; later(nextTurn, 1100); return; }
       if (d === 6) { SND.six(); fx('६!', 'six'); }
     }
     const mv = legal(G, pl.c, d);
     if (!mv.length) {
-      say(d === 6 ? 'सहा! पण हलवता येईल अशी सोंगटी नाही — पुन्हा टाका' : 'हलवता येईल अशी सोंगटी नाही');
+      say(d === 6 ? 'सहा! पण हलवता येईल अशी सोंगटी नाही, पुन्हा टाका' : 'हलवता येईल अशी सोंगटी नाही');
       later(() => { if (d === 6) turnStart(true); else nextTurn(); }, 750); return;
     }
     G.phase = 'move'; save();
@@ -920,7 +920,7 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     marks(mv);
     const same = mv.every((i) => G.pw[pl.c][i] === G.pw[pl.c][mv[0]]);
     if (ST.set.auto && (mv.length === 1 || (same && G.pw[pl.c][mv[0]] === -1))) { say(d === 6 ? 'सहा! 🎉' : `फासा: ${MR(d)}`); later(() => doMove(mv[0]), 420); }
-    else { say(d === 6 ? 'सहा! 🎉 चमकणारी सोंगटी निवडा' : `फासा: ${MR(d)} — चमकणारी सोंगटी निवडा`); startTT(); }
+    else { say(d === 6 ? 'सहा! 🎉 चमकणारी सोंगटी निवडा' : `फासा: ${MR(d)}, चमकणारी सोंगटी निवडा`); startTT(); }
   }
   function doMove(i, far) {
     const G = g(); if (!G || G.phase !== 'move') return;
@@ -981,7 +981,7 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
     else G.players.filter((p) => !G.rank.includes(p.c)).sort((a, b) => progress(G, b.c) - progress(G, a.c)).forEach((p) => G.rank.push(p.c));
     G.phase = 'over';
     const w = G.players.find((p) => p.c === G.rank[0]);
-    say(why === 'time' ? `⏰ वेळ संपली — ${esc(w.name)} जिंकले!` : `🏆 ${esc(w.name)} जिंकले!`);
+    say(why === 'time' ? `⏰ वेळ संपली, ${esc(w.name)} जिंकले!` : `🏆 ${esc(w.name)} जिंकले!`);
     try {
       const me = G.players.find((p) => p.me); const myRank = me ? G.rank.indexOf(me.c) : -1;
       if (window.GM && GM.D) {
@@ -1009,14 +1009,14 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
   let NET = { code: '', log: '', off: null, d: null };
   const netX = () => window.TitviCloud && window.TitviCloud.callsReady && window.TitviCloud.x();
   const netRef = (c) => { const x = netX(); return x.F.doc(x.db, 'gameRooms', c); }, evs = () => NET.log.match(/../g) || [];
-  function netPush(ev) { const G = g(); NET.log += ev; G.pos = evs().length; G.nlog = NET.log; const x = netX(); if (x) x.F.setDoc(netRef(G.net), { log: NET.log }, { merge: true }).catch(() => toast('नेट कमी आहे — चाल पोहोचली नाही')); }
+  function netPush(ev) { const G = g(); NET.log += ev; G.pos = evs().length; G.nlog = NET.log; const x = netX(); if (x) x.F.setDoc(netRef(G.net), { log: NET.log }, { merge: true }).catch(() => toast('नेट कमी आहे, चाल पोहोचली नाही')); }
   function netPump() {
     const G = g(); if (!G || !G.net || !root || view !== 'game' || G.phase === 'over') return; const e = evs(); if ((G.pos || 0) >= e.length) return;
     if (e.length - G.pos > 8) { render(); return; } const ev = e[G.pos], v = +ev[1];
     if (G.phase === 'roll' && ev[0] === 'r') { G.pos++; doRoll(v); } else if (G.phase === 'move' && ev[0] === 'm') { G.pos++; if (legal(G, cur().c, G.dice).includes(v)) doMove(v, 1); else render(); } else if (G.phase !== 'busy') G.pos++;
   }
   // मित्राचं नेट गेलं तर डाव अडकू नये: थोड्या वेळाने त्याची चाल दुसरा फोन खेळतो
-  function netIdle() { const G = g(), p = G.pos || 0, t = G.turn, k = G.players.filter((q) => q.net && q !== cur()).filter((q) => G.players.indexOf(q) < G.players.findIndex((z) => z.me)).length; later(() => { const H = g(); if (H !== G || (G.pos || 0) !== p || G.turn !== t || evs().length > p) return; toast(cur().name + ' यांचं नेट गेलं — त्यांची चाल आपोआप'); if (G.phase === 'roll') doRoll(); else if (G.phase === 'move') { const mv = legal(G, cur().c, G.dice); if (mv.length) doMove(botPick(G, cur().c, G.dice, mv, 'mid')); } }, 40000 + k * 9000); }
+  function netIdle() { const G = g(), p = G.pos || 0, t = G.turn, k = G.players.filter((q) => q.net && q !== cur()).filter((q) => G.players.indexOf(q) < G.players.findIndex((z) => z.me)).length; later(() => { const H = g(); if (H !== G || (G.pos || 0) !== p || G.turn !== t || evs().length > p) return; toast(cur().name + ' यांचं नेट गेलं, त्यांची चाल आपोआप'); if (G.phase === 'roll') doRoll(); else if (G.phase === 'move') { const mv = legal(G, cur().c, G.dice); if (mv.length) doMove(botPick(G, cur().c, G.dice, mv, 'mid')); } }, 40000 + k * 9000); }
   function netReplay(G) { // यादीवरून पट पुन्हा मांडणं
     if (NET.code !== G.net) netSub(G.net, G.nlog || ''); const B = board(G.N), next = () => { G.sixes = 0; let n = 0; do { G.turn = (G.turn + 1) % G.players.length; n++; } while (G.rank.includes(cur().c) && n < 8); G.phase = 'roll'; G.dice = null; };
     G.players.forEach((p) => { G.pw[p.c] = [-1, -1, -1, -1]; }); Object.assign(G, { turn: G.first, dice: null, sixes: 0, phase: 'roll', rank: [], caps: {}, sixCount: {} }); let over = false; const e = evs();
@@ -1085,7 +1085,7 @@ ${bot ? '' : `<div class="ld-lbl">खेळाडूंची नावं</div>
   LD.back = () => {
     if (!root) return false;
     if (document.getElementById('ldSheet')) { document.getElementById('ldSheet').remove(); return true; }
-    if (view === 'game') { clearT(); save(); view = 'lobby'; render(); toast('डाव जतन केला — नंतर पुढे खेळा'); return true; }
+    if (view === 'game') { clearT(); save(); view = 'lobby'; render(); toast('डाव जतन केला, नंतर पुढे खेळा'); return true; }
     if (view === 'lobby' && tab !== 'home') { tab = 'home'; render(); return true; }
     if (view === 'setup' || view === 'result') { if (view === 'result') ST.game = null; save(); view = 'lobby'; render(); return true; }
     return LD.close();

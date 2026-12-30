@@ -12,7 +12,7 @@
   const toast = (m) => (window.titviToast ? window.titviToast(m) : alert(m));
   const fmtSize = (n) => !n ? '०' : n >= 1073741824 ? MR((n / 1073741824).toFixed(1)) + ' GB' : n >= 1048576 ? MR((n / 1048576).toFixed(1)) + ' MB' : MR(Math.max(1, Math.round(n / 1024))) + ' KB';
   const dayKey = (t) => { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const ago = (t) => { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'आत्ताच'; if (m < 60) return MR(m) + ' मि.पूर्वी'; const h = Math.round(m / 60); if (h < 24) return MR(h) + ' तासांपूर्वी'; const d = Math.round(h / 24); return d === 1 ? 'काल' : d < 30 ? MR(d) + ' दिवसांपूर्वी' : new Date(t).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' }); };
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'आत्ताच'; if (m < 60) return MR(m) + ' मि.पूर्वी'; const h = Math.round(m / 60); if (h < 24) return MR(h) + ' तासांपूर्वी'; const d = Math.round(h / 24); return d === 1 ? 'काल' : d < 30 ? MR(d) + ' दिवसांपूर्वी' : new Date(t).toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'short' }); };
   const uid = (p) => (p || 'i') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   // ---------- चित्रं व आयकॉन ----------
@@ -61,7 +61,7 @@
     return d;
   }
   const D = load();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { toast('फोनमध्ये जागा कमी आहे — काही जतन झालं नाही'); return false; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { toast('फोनमध्ये जागा कमी आहे, काही जतन झालं नाही'); return false; } };
   const byId = (id) => D.items.find((x) => x.id === id);
   function logAdd(f) { const k = dayKey(); const L = D.log[k] = D.log[k] || { min: 0, pages: 0, notes: 0, cards: 0 }; Object.keys(f).forEach((x) => { L[x] = (L[x] || 0) + f[x]; }); save(); }
   function streak() { let n = 0; for (let i = 0; i < 400; i++) { const L = D.log[dayKey(Date.now() - i * DAY)]; if (L && (L.min || L.cards || L.pages)) n++; else if (i > 0) break; } return n; }
@@ -90,7 +90,7 @@
       const dup = D.items.find((x) => x.hash === hash);
       if (dup && !(await window.titviConfirm(`"${f.name}" आधीच लायब्ररीत आहे (${dup.title}). तरी पुन्हा जोडायची?`))) continue;
       let mediaId = '';
-      try { mediaId = await media().put(f); } catch (e) { alert('फाइल जतन करता आली नाही — फोनमध्ये जागा तपासा.'); continue; }
+      try { mediaId = await media().put(f); } catch (e) { alert('फाइल जतन करता आली नाही, फोनमध्ये जागा तपासा.'); continue; }
       const title = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
       const m = { name: f.name, mime: f.type || '' };
       let kind = kindHint || 'file';
@@ -101,7 +101,7 @@
       D.items.unshift(it); added++;
     }
     save();
-    if (added) { toast(`${MR(added)} जोडलं ✓ — योग्य फोल्डरमध्ये ठेवलं`); bgWork(); }
+    if (added) { toast(`${MR(added)} जोडलं ✓ योग्य फोल्डरमध्ये ठेवलं`); bgWork(); }
     return added;
   }
 
@@ -178,7 +178,7 @@
   function scanSheet() {
     sheet('स्कॅन → PDF', `<div class="lb-scan">${SCAN.pages.map((p, i) => `<div class="lb-scanpg"><img src="${p.url}" alt="पान ${MR(i + 1)}"><span>${MR(i + 1)}</span><button class="lb-x" onclick="TL.scanDel(${i})" aria-label="पान काढा">${ic('x', 12)}</button></div>`).join('')}<button class="lb-scanadd" onclick="TL.scanAdd()">${I('scan', 46)}<span>${SCAN.pages.length ? 'पुढचं पान' : 'पहिलं पान काढा'}</span></button></div>
       <label class="lb-check"><input type="checkbox" ${SCAN.doc ? 'checked' : ''} onchange="TL.scanDoc(this.checked)"> दस्तऐवज रंग (काळा-पांढरा, स्पष्ट अक्षरं)</label>
-      <input id="lbScanName" class="lb-in" placeholder="PDF चं नाव (उदा. इतिहास नोट्स)" value="स्कॅन ${new Date().toLocaleDateString('mr-IN')}">`, async () => {
+      <input id="lbScanName" class="lb-in" placeholder="PDF चं नाव (उदा. इतिहास नोट्स)" value="स्कॅन ${new Date().toLocaleDateString(window.titviLoc())}">`, async () => {
       if (!SCAN.pages.length) { alert('आधी किमान एक पान काढा'); return false; }
       const name = (document.getElementById('lbScanName').value || 'स्कॅन').trim();
       const blob = makePdf(SCAN.pages); const f = new File([blob], name + '.pdf', { type: 'application/pdf' });
@@ -252,7 +252,7 @@
       <div class="lb-chips">${chip(true, 'पुस्तके', "TL.go('books')", 'ebook')}${chip(false, 'सेव्ह केलेले', "TL.go('saved')", 'bmk')}${chip(false, 'फाइल्स', "TL.go('files')", 'folder')}${chip(false, 'ऑडिओ', "TL.go('audio')", 'music')}${chip(false, 'आठवणी', "TL.openMemories()", 'photo')}</div>
       <div class="lb-sec">${ic('pin', 17, 'style="color:#7c3aed"')}<b>पिन केलेले व नंतर वाचा</b><button class="lb-link" onclick="TL.go('books')">सर्व पहा ›</button></div>
       ${pinned.length ? `<div class="lb-pinrow">${pinned.map((x) => `<button class="lb-pin" onclick="TL.open('${x.id}')">${x.kind === 'audio' ? `<span class="lb-pinaud">${I('music', 40)}</span>` : cover(x, 46, 66)}<span class="lb-pint"><b>${U(x.title)}</b>${x.kind === 'audio' ? `<small>${x.audio.dur ? MR(Math.max(0, Math.round((x.audio.dur - x.audio.pos) / 60))) + ' मि. उरले' : 'ऐकायचं बाकी'}</small>` : x.pages ? `<small>${MR(Math.round((x.page / x.pages) * 100))}% वाचले</small><i class="lb-bar"><i style="width:${Math.round((x.page / x.pages) * 100)}%"></i></i>` : `<small>${x.later ? 'नंतर वाचा' : 'नवीन'}</small>`}${x.later ? '<em>नंतर</em>' : x.pinned ? '<em class="p">पिन</em>' : ''}</span></button>`).join('')}</div>`
-        : `<button class="lb-pinempty" onclick="TL.addSheet()">${I('ebook', 44)}<span><b>पहिलं पुस्तक जोडा</b><small>फोनमधली PDF, नोट्स किंवा ऑडिओ — इंटरनेटशिवाय वाचा</small></span></button>`}
+        : `<button class="lb-pinempty" onclick="TL.addSheet()">${I('ebook', 44)}<span><b>पहिलं पुस्तक जोडा</b><small>फोनमधली PDF, नोट्स किंवा ऑडिओ, इंटरनेटशिवाय वाचा</small></span></button>`}
       <div class="lb-sec">${I('folder', 20)}<b>स्मार्ट ऑटो-फोल्डर्स</b><small>आपोआप वर्गीकरण</small></div>
       <div class="lb-folds">
         ${card('f1', 'x_books', 88, 'मराठी साहित्य', MR(cnt('साहित्य')) + ' पुस्तके • कादंबरी, कथा', "TL.books('साहित्य')")}
@@ -311,7 +311,7 @@
     sheet('लिंक सेव्ह करा', `<input id="lbLU" class="lb-in" placeholder="https://…" inputmode="url"><input id="lbLT" class="lb-in" placeholder="नाव (उदा. भरती जाहिरात)">`, () => {
       let u = document.getElementById('lbLU').value.trim(); if (!u) return false; if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
       const t = document.getElementById('lbLT').value.trim() || u.replace(/^https?:\/\//, '').slice(0, 50);
-      D.items.unshift({ id: uid('l'), kind: 'link', title: t, url: u, cat: guessCat(t + u), added: Date.now(), later: true }); save(); toast('लिंक सेव्ह ✓ — "नंतर वाचा" मध्ये'); render();
+      D.items.unshift({ id: uid('l'), kind: 'link', title: t, url: u, cat: guessCat(t + u), added: Date.now(), later: true }); save(); toast('लिंक सेव्ह ✓ "नंतर वाचा" मध्ये'); render();
     }, 'सेव्ह करा');
   }
   async function addPrivate() {
@@ -333,7 +333,7 @@
       if (dur < 1) { closeSheet(true); return; }
       const mediaId = await media().put(blob);
       if (cb) { closeSheet(true); cb({ mediaId, dur, size: blob.size, mime: blob.type }); return; }
-      const title = (document.getElementById('lbRecN') || {}).value || ('व्हॉईस नोट ' + new Date().toLocaleString('mr-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+      const title = (document.getElementById('lbRecN') || {}).value || ('व्हॉईस नोट ' + new Date().toLocaleString(window.titviLoc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
       D.items.unshift({ id: uid('v'), kind: 'audio', title, name: title + '.webm', mime: blob.type, size: blob.size, mediaId, cat: guessCat(title), added: Date.now(), audio: { sub: 'voice', pos: 0, dur, marks: [], chapters: [] } }); save(); closeSheet(true); toast('व्हॉईस नोट जतन ✓'); render();
     };
     r.start();
@@ -342,7 +342,7 @@
   }
   function dictate(id) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast('बोलून लिहिण्याची सोय नाही — कीबोर्डवरील 🎤 वापरा'); document.getElementById(id)?.focus(); return; }
+    if (!SR) { toast('बोलून लिहिण्याची सोय नाही, कीबोर्डवरील 🎤 वापरा'); document.getElementById(id)?.focus(); return; }
     const r = new SR(); r.lang = 'mr-IN'; r.onresult = (e) => { const el = document.getElementById(id); if (el) { el.value = (el.value + ' ' + e.results[0][0].transcript).trim(); el.dispatchEvent(new Event('input')); } }; r.onerror = () => toast('आवाज ओळखता आला नाही'); r.start(); toast('बोला…');
   }
 
@@ -372,7 +372,7 @@
       const pages = await textOf(it); if (!pages) continue;
       for (let p = 0; p < pages.length && inText.length < 30; p++) { const t = pages[p] || ''; const i = t.toLowerCase().indexOf(q); if (i >= 0) inText.push({ it, p: p + 1, s: snip(t, i) }); }
     }
-    const titleHit = pool.filter((x) => (x.title + ' ' + (x.name || '') + ' ' + catName(x.cat) + ' ' + (x.text || '') + ' ' + new Date(x.added).toLocaleDateString('mr-IN')).toLowerCase().includes(q));
+    const titleHit = pool.filter((x) => (x.title + ' ' + (x.name || '') + ' ' + catName(x.cat) + ' ' + (x.text || '') + ' ' + new Date(x.added).toLocaleDateString(window.titviLoc())).toLowerCase().includes(q));
     const notes = D.notes.filter((n) => ((n.text || '') + ' ' + (n.note || '') + ' ' + (n.q || '')).toLowerCase().includes(q) && (!byId(n.itemId) || visible(byId(n.itemId))));
     const aud = pool.filter((x) => x.kind === 'audio' && (x.title.toLowerCase().includes(q) || (x.audio.marks || []).some((m) => (m.label || '').toLowerCase().includes(q)) || (x.audio.chapters || []).some((c) => (c.title || '').toLowerCase().includes(q)) || D.notes.some((n) => n.itemId === x.id && (n.text || '').toLowerCase().includes(q))));
     const files = titleHit.filter((x) => x.kind === 'file' || x.kind === 'link' || x.kind === 'saved');
@@ -390,7 +390,7 @@
   function voiceSearch() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (S.view !== 'search') go('search');
-    if (!SR) { toast('बोलून शोधण्याची सोय नाही — कीबोर्डवरील 🎤 वापरा'); setTimeout(() => document.getElementById('lbQ')?.focus(), 100); return; }
+    if (!SR) { toast('बोलून शोधण्याची सोय नाही, कीबोर्डवरील 🎤 वापरा'); setTimeout(() => document.getElementById('lbQ')?.focus(), 100); return; }
     const r = new SR(); r.lang = 'mr-IN'; r.onresult = (e) => { const v = e.results[0][0].transcript; S.q = v; const el = document.getElementById('lbQ'); if (el) el.value = v; runSearch(); }; r.onerror = () => toast('आवाज ओळखता आला नाही'); r.start(); toast('बोला…');
   }
 
@@ -413,7 +413,7 @@
       }
       body += `<div class="lb-sec">${I('ebook', 22)}<b>तुमचं पुस्तक कपाट</b><small>${MR(list.length)}</small></div>`;
       body += list.length ? `<div class="lb-shelf">${list.map((x, i) => { const pct = x.pages ? Math.round(x.page / x.pages * 100) : 0; return `<div class="lb-bk ${tints[i % 4]}"><button class="lb-bkm" onclick="TL.open('${x.id}')">${cover(x, 62, 94)}<span><b>${U(x.title)}</b><small>${catName(x.cat)}${x.pinned ? ' • पिन' : ''}</small><small class="pc">${x.pages ? MR(pct) + '% वाचले' : 'नवीन'}</small><i class="lb-bar"><i style="width:${pct}%"></i></i></span></button><button class="lb-dots" onclick="TL.itemMenu('${x.id}')" aria-label="पर्याय">${ic('more', 18)}</button></div>`; }).join('')}</div>`
-        : empty('ebook', S.bookCat === 'all' ? 'अजून पुस्तकं नाहीत' : catName(S.bookCat) + ' मध्ये अजून काही नाही', 'फोनमधली PDF / ई-बुक जोडा — ॲपमध्येच वाचा, हायलाइट करा, ऐका.', `<button class="lb-grad lb-pbtn" onclick="TL.addKind('book')">${ic('plus', 16)} PDF जोडा</button>`);
+        : empty('ebook', S.bookCat === 'all' ? 'अजून पुस्तकं नाहीत' : catName(S.bookCat) + ' मध्ये अजून काही नाही', 'फोनमधली PDF / ई-बुक जोडा, ॲपमध्येच वाचा, हायलाइट करा, ऐका.', `<button class="lb-grad lb-pbtn" onclick="TL.addKind('book')">${ic('plus', 16)} PDF जोडा</button>`);
       body += `<button class="lb-lowram ${D.set.lowRam ? 'on' : ''}" onclick="TL.toggleSet('lowRam')">${I('heat', 40)}<span><b>लो-रॅम मोड ${D.set.lowRam ? 'चालू' : 'बंद'}</b><small>मोठी PDF पानानुसार उघडते, फोन अडकत नाही</small></span><i class="lb-sw ${D.set.lowRam ? 'on' : ''}"><i></i></i></button>`;
     }
     return `<div class="lb-pg">${head('पुस्तके', MR(all.length) + ' पुस्तके • सगळी ऑफलाइन', 'ebook', `<button class="lb-circ" onclick="TL.bookSortPick()" aria-label="क्रम">${ic('filter', 20)}</button><button class="lb-grad lb-add" onclick="TL.addKind('book')">${ic('plus', 15)}PDF</button>`)}<div class="lb-chips">${chips}</div>${body}</div>`;
@@ -499,7 +499,7 @@
     return `<div class="lb-pg">${head('सेव्ह केलेले', 'चॅट, गट, चॅनल, रील्स व स्टेटसमधून • ' + MR(all.length), 'bmk', `<button class="lb-circ" onclick="TL.go('search')" aria-label="शोधा">${ic('search', 20)}</button>`)}
       <div class="lb-chips">${srcs.map(([k, l, ill]) => chip(S.savedSrc === k, l, `TL.savedSrc('${k}')`, ill)).join('')}</div>
       ${all.length ? `<div class="lb-tagbar">${I('ai', 22)}<span>आपोआप टॅग: <b>${Object.entries(tags).slice(0, 4).map(([t, n]) => esc(t) + ' ' + MR(n)).join(' • ')}</b></span></div>` : ''}
-      ${list.length ? `<div class="lb-mason"><div>${cols[0].map(card).join('')}</div><div>${cols[1].map(card).join('')}</div></div>` : empty('bmk', 'अजून काही सेव्ह केलं नाही', 'स्टेटस पाहताना ⋮ → "लायब्ररीत सेव्ह" किंवा चॅनलमध्ये 🔖 दाबा — इथे जमा होईल.')}</div>`;
+      ${list.length ? `<div class="lb-mason"><div>${cols[0].map(card).join('')}</div><div>${cols[1].map(card).join('')}</div></div>` : empty('bmk', 'अजून काही सेव्ह केलं नाही', 'स्टेटस पाहताना ⋮ → "लायब्ररीत सेव्ह" किंवा चॅनलमध्ये 🔖 दाबा, इथे जमा होईल.')}</div>`;
   }
   function savedOpen(x) {
     const body = (x.stype === 'image' || x.stype === 'video') && (x.mediaId || x.img) ? (x.mediaId ? `<img class="lb-video" data-media="${esc(x.mediaId)}" alt="">` : `<img class="lb-video" src="${esc(x.img)}" alt="">`) : `<p class="lb-ptext">${esc(x.text || x.title)}</p>`;
@@ -551,14 +551,14 @@
     const chips = [['all', 'सर्व ' + MR(all.length), ''], ['text', 'सुविचार', 'note'], ['photo', 'फोटो', 'photo'], ['voice', 'व्हॉईस', 'mic'], ['rate', 'बाजारभाव', 'sprout'], ['video', 'व्हिडिओ', 'clap']];
     const list = all.filter((m) => S.memChip === 'all' || memKind(m) === S.memChip);
     const t = new Date(); const yr = all.find((m) => { const d = new Date(m.time); return d.getDate() === t.getDate() && d.getMonth() === t.getMonth() && d.getFullYear() < t.getFullYear(); });
-    const groups = {}; list.forEach((m) => { const k = new Date(m.time).toLocaleDateString('mr-IN', { month: 'long', year: 'numeric' }); (groups[k] = groups[k] || []).push(m); });
-    const tile = (m) => { const d = new Date(m.time).toLocaleDateString('mr-IN', { day: '2-digit', month: 'short' }); const k = memKind(m);
+    const groups = {}; list.forEach((m) => { const k = new Date(m.time).toLocaleDateString(window.titviLoc(), { month: 'long', year: 'numeric' }); (groups[k] = groups[k] || []).push(m); });
+    const tile = (m) => { const d = new Date(m.time).toLocaleDateString(window.titviLoc(), { day: '2-digit', month: 'short' }); const k = memKind(m);
       const inner = k === 'photo' ? (m.mediaId ? `<img data-media="${esc(m.mediaId)}" alt="">` : m.img ? `<img src="${esc(m.img)}" alt="">` : '') : k === 'voice' ? `<span class="lb-mwave">${[14, 26, 40, 22, 34, 18, 30, 12].map((h) => `<i style="height:${h}px"></i>`).join('')}</span>` : k === 'rate' && m.rate ? `<span class="lb-mrate"><b>बाजारभाव</b>${m.rate.rows.slice(0, 3).map((r) => `${esc(r[0])} ₹${esc(r[1])}`).join('<br>')}</span>` : k === 'video' ? `<i class="lb-play">${ic('play', 14)}</i>` : `<b class="lb-mtext">${esc(memText(m).slice(0, 60))}</b>`;
       const bg = k === 'text' || k === 'voice' ? (String(m.bg || '').startsWith('url') ? '' : m.bg || '') : '';
       return `<button class="lb-mt k-${k}" style="${bg ? 'background:' + esc(bg) : ''}" onclick="TL.memOpen('${esc(m.id)}')">${inner}<span class="lb-mdate">${d}</span>${k === 'voice' ? `<span class="lb-mdur">व्हॉईस ${MR(Math.round((m.voice && m.voice.dur) || 0))} से.</span>` : ''}</button>`; };
     return `<div class="lb-pg warm">${head('माझ्या आठवणी', 'जुने स्टेटस • फक्त तुम्हाला दिसतात', 'photo', `<span class="lb-privb">${I('lock', 18)}खाजगी</span>`)}
       <div class="lb-chips">${chips.map(([k, l, ill]) => chip(S.memChip === k, l, `TL.memChip('${k}')`, ill)).join('')}</div>
-      ${yr ? `<div class="lb-yr">${yr.mediaId ? `<img data-media="${esc(yr.mediaId)}" alt="">` : I('cal', 56)}<div><b>मागच्या वर्षी आज</b><small>${new Date(yr.time).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short', year: 'numeric' })} • ${esc(memText(yr).slice(0, 30) || 'स्टेटस')}</small></div><button class="lb-pill" onclick="TL.memRepost('${esc(yr.id)}')">पुन्हा टाका</button></div>` : ''}
+      ${yr ? `<div class="lb-yr">${yr.mediaId ? `<img data-media="${esc(yr.mediaId)}" alt="">` : I('cal', 56)}<div><b>मागच्या वर्षी आज</b><small>${new Date(yr.time).toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'short', year: 'numeric' })} • ${esc(memText(yr).slice(0, 30) || 'स्टेटस')}</small></div><button class="lb-pill" onclick="TL.memRepost('${esc(yr.id)}')">पुन्हा टाका</button></div>` : ''}
       ${Object.keys(groups).length ? Object.entries(groups).map(([k, arr]) => `<div class="lb-mhead">${I('cal', 24)}<b>${k}</b><i></i><small>${MR(arr.length)} स्टेटस</small></div><div class="lb-mgrid">${arr.map(tile).join('')}</div>`).join('')
         : empty('photo', 'अजून आठवणी नाहीत', 'तुमचे स्टेटस २४ तासांनंतर इथे खाजगीरीत्या जमा होतात (स्टेटस सेटिंग्जमध्ये "ऑटो-आर्काइव्ह" चालू ठेवा).')}
       <div class="lb-mbar"><button class="lb-pill gold" onclick="TL.memLock()">${I('lock', 24)}${D.set.memLock ? 'लॉक चालू' : 'PIN लॉक'}</button><button class="lb-grad lb-big" onclick="TL.collage()"><span class="lb-wc">${I('photo', 22)}</span>महिन्याचा कोलाज बनवा</button></div></div>`;
@@ -567,7 +567,7 @@
     const m = mems().find((x) => x.id === id); if (!m) return;
     const k = memKind(m);
     const body = k === 'photo' && (m.mediaId || m.img) ? (m.mediaId ? `<img class="lb-video" data-media="${esc(m.mediaId)}" alt="">` : `<img class="lb-video" src="${esc(m.img)}" alt="">`) : `<div class="lb-mview" style="background:${esc(String(m.bg || '#4c1d95').startsWith('url') ? '#4c1d95' : m.bg || '#4c1d95')}">${esc(memText(m) || (k === 'voice' ? '🎙️ व्हॉईस स्टेटस' : k === 'rate' ? (m.rate ? m.rate.title : '') : 'स्टेटस'))}</div>`;
-    sheet(new Date(m.time).toLocaleDateString('mr-IN', { day: 'numeric', month: 'long', year: 'numeric' }), body + `<div class="lb-row"><button class="lb-pill on" onclick="TL.memRepost('${esc(m.id)}')">पुन्हा स्टेटस टाका</button><button class="lb-pill red" onclick="TL.memDel('${esc(m.id)}')">काढा</button></div>`);
+    sheet(new Date(m.time).toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'long', year: 'numeric' }), body + `<div class="lb-row"><button class="lb-pill on" onclick="TL.memRepost('${esc(m.id)}')">पुन्हा स्टेटस टाका</button><button class="lb-pill red" onclick="TL.memDel('${esc(m.id)}')">काढा</button></div>`);
     hydrate();
   }
   function memRepost(id) { closeSheet(true); if (window.openTab) window.openTab('status'); setTimeout(() => { if (window.stRepostMemory) window.stRepostMemory(id); }, 250); }
@@ -588,8 +588,8 @@
       else { const g = x.createLinearGradient(cx, cy, cx + cell, cy + cell); g.addColorStop(0, '#8b3dff'); g.addColorStop(1, '#ec4899'); x.fillStyle = g; x.fillRect(cx, cy, cell, cell); x.fillStyle = '#fff'; x.font = '700 34px Mukta, sans-serif'; x.textAlign = 'center'; const t = memText(m).slice(0, 40) || 'आठवण'; x.fillText(t.slice(0, 20), cx + cell / 2, cy + cell / 2 - 10); x.fillText(t.slice(20, 40), cx + cell / 2, cy + cell / 2 + 34); }
       x.restore();
     }
-    x.fillStyle = '#fff'; x.font = '800 46px Mukta, sans-serif'; x.textAlign = 'center'; x.fillText(now.toLocaleDateString('mr-IN', { month: 'long', year: 'numeric' }) + ' — माझ्या आठवणी', S2 / 2, S2 + 75);
-    c.toBlob(async (b) => { if (!b) return; const f = new File([b], 'कोलाज ' + now.toLocaleDateString('mr-IN', { month: 'long', year: 'numeric' }) + '.jpg', { type: 'image/jpeg' }); await addFiles([f], 'file', { cat: 'इतर' }); const u = URL.createObjectURL(b); sheet('तुमचा कोलाज', `<img class="lb-video" src="${u}" alt="कोलाज"><div class="lb-row"><a class="lb-pill on" href="${u}" download="titvi-collage.jpg">फोनमध्ये सेव्ह</a></div><div class="lb-hint">"फाइल्स व मीडिया" मध्येही जतन केला.</div>`); }, 'image/jpeg', 0.88);
+    x.fillStyle = '#fff'; x.font = '800 46px Mukta, sans-serif'; x.textAlign = 'center'; x.fillText(now.toLocaleDateString(window.titviLoc(), { month: 'long', year: 'numeric' }) + ', माझ्या आठवणी', S2 / 2, S2 + 75);
+    c.toBlob(async (b) => { if (!b) return; const f = new File([b], 'कोलाज ' + now.toLocaleDateString(window.titviLoc(), { month: 'long', year: 'numeric' }) + '.jpg', { type: 'image/jpeg' }); await addFiles([f], 'file', { cat: 'इतर' }); const u = URL.createObjectURL(b); sheet('तुमचा कोलाज', `<img class="lb-video" src="${u}" alt="कोलाज"><div class="lb-row"><a class="lb-pill on" href="${u}" download="titvi-collage.jpg">फोनमध्ये सेव्ह</a></div><div class="lb-hint">"फाइल्स व मीडिया" मध्येही जतन केला.</div>`); }, 'image/jpeg', 0.88);
   }
   function openMemories() { if (D.set.memLock && !S.unlocked && D.set.pinHash) { S.lockNext = 'memories'; S.pinStage = 'unlock'; go('lock'); return; } go('memories'); }
   function memLock() { if (!D.set.pinHash) { S.lockNext = 'memlock'; S.pinStage = 'new1'; go('lock'); return; } D.set.memLock = !D.set.memLock; save(); render(); toast(D.set.memLock ? 'आठवणी PIN ने लॉक ✓' : 'आठवणींचा लॉक काढला'); }
@@ -645,9 +645,9 @@
   }
   async function importPack(f) {
     try { const d = JSON.parse(await f.text()); if (d.app !== 'titvi-pack') throw 0;
-      const it = { id: uid('p'), kind: 'note', title: 'स्टडी पॅक: ' + (d.title || ''), text: (d.notes || []).map((n) => '• ' + (n.text || '') + (n.note ? ' — ' + n.note : '')).join('\n'), cat: guessCat(d.title), added: Date.now(), size: f.size };
+      const it = { id: uid('p'), kind: 'note', title: 'स्टडी पॅक: ' + (d.title || ''), text: (d.notes || []).map((n) => '• ' + (n.text || '') + (n.note ? ', ' + n.note : '')).join('\n'), cat: guessCat(d.title), added: Date.now(), size: f.size };
       D.items.unshift(it); (d.notes || []).forEach((n) => D.notes.push(Object.assign({}, n, { id: uid('n'), itemId: it.id }))); (d.cards || []).forEach((c) => D.cards.push(Object.assign({}, c, { id: uid('c'), itemId: it.id, due: Date.now(), ivl: 0 })));
-      save(); toast('स्टडी पॅक आयात ✓ — ' + MR((d.cards || []).length) + ' फ्लॅशकार्ड्स');
+      save(); toast('स्टडी पॅक आयात ✓ ' + MR((d.cards || []).length) + ' फ्लॅशकार्ड्स');
     } catch (e) { alert('स्टडी पॅक उघडता आला नाही.'); }
   }
 
@@ -655,11 +655,11 @@
   async function pinHash(p) { try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('titvi-lib:' + p)); return Array.from(new Uint8Array(h)).map((x) => x.toString(16).padStart(2, '0')).join(''); } catch (e) { let h = 0; for (const c of 'titvi' + p) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h; } }
   function lockView() {
     const stage = S.pinStage || (D.set.pinHash ? 'unlock' : 'new1');
-    const titles = { unlock: ['खाजगी फोल्डर', 'उघडण्यासाठी तुमचा ४ अंकी PIN टाका'], new1: ['नवीन PIN ठरवा', '४ अंक निवडा — लक्षात ठेवा'], new2: ['PIN पुन्हा टाका', 'खात्रीसाठी तोच PIN'], old: ['जुना PIN टाका', 'PIN बदलण्यासाठी'] };
+    const titles = { unlock: ['खाजगी फोल्डर', 'उघडण्यासाठी तुमचा ४ अंकी PIN टाका'], new1: ['नवीन PIN ठरवा', '४ अंक निवडा, लक्षात ठेवा'], new2: ['PIN पुन्हा टाका', 'खात्रीसाठी तोच PIN'], old: ['जुना PIN टाका', 'PIN बदलण्यासाठी'] };
     const [t, s] = titles[stage]; const locked = S.lockUntil > Date.now();
     const key = (d) => `<button class="lb-key" onclick="TL.pinKey('${d}')" ${locked ? 'disabled' : ''}>${MR(d)}</button>`;
     return `<div class="lb-pg lock"><div class="lb-top"><button class="lb-circ" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button></div>
-      <div class="lb-lockc"><div class="lb-lockic">${I('lock', 74)}</div><h1>${t}</h1><small>${locked ? 'खूप चुकीचे प्रयत्न — ' + MR(Math.ceil((S.lockUntil - Date.now()) / 1000)) + ' सेकंद थांबा' : s}</small>
+      <div class="lb-lockc"><div class="lb-lockic">${I('lock', 74)}</div><h1>${t}</h1><small>${locked ? 'खूप चुकीचे प्रयत्न, ' + MR(Math.ceil((S.lockUntil - Date.now()) / 1000)) + ' सेकंद थांबा' : s}</small>
       <div class="lb-dots4" role="img" aria-label="${MR(S.pinBuf.length)} अंक टाकले">${[0, 1, 2, 3].map((i) => `<i class="${i < S.pinBuf.length ? 'on' : ''}"></i>`).join('')}</div></div>
       <div class="lb-keys">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key).join('')}<span></span>${key('0')}<button class="lb-key bk" onclick="TL.pinDel()" aria-label="मागचा अंक पुसा">${ic('bksp', 26)}</button></div>
       <div class="lb-lockf">${stage === 'unlock' && D.set.pinQ ? '<button class="lb-link" onclick="TL.pinForgot()">PIN विसरलात? बॅकअप प्रश्नाने उघडा</button>' : ''}<small>३ चुकीच्या प्रयत्नांनंतर ३० सेकंद थांबावं लागेल</small></div></div>`;
@@ -672,7 +672,7 @@
     await new Promise((r) => setTimeout(r, 120));
     if (stage === 'new1') { S.pinTmp = p; S.pinStage = 'new2'; render(); return; }
     if (stage === 'new2') {
-      if (p !== S.pinTmp) { toast('PIN जुळला नाही — पुन्हा ठरवा'); S.pinStage = 'new1'; render(); return; }
+      if (p !== S.pinTmp) { toast('PIN जुळला नाही, पुन्हा ठरवा'); S.pinStage = 'new1'; render(); return; }
       D.set.pinHash = await pinHash(p); save(); S.unlocked = true;
       sheet('बॅकअप प्रश्न (PIN विसरल्यास)', `<input id="lbPQ" class="lb-in" placeholder="प्रश्न (उदा. माझ्या शाळेचं नाव?)"><input id="lbPA" class="lb-in" placeholder="उत्तर">`, async () => { const q = document.getElementById('lbPQ').value.trim(), a = document.getElementById('lbPA').value.trim().toLowerCase(); if (q && a) { D.set.pinQ = q; D.set.pinA = await pinHash('a:' + a); save(); } afterUnlock(); }, 'जतन करा', () => afterUnlock());
       toast('PIN ठरला ✓'); return;
@@ -692,7 +692,7 @@
     render();
   }
   function pinForgot() {
-    sheet(esc(D.set.pinQ), `<input id="lbFA" class="lb-in" placeholder="उत्तर">`, async () => { const a = document.getElementById('lbFA').value.trim().toLowerCase(); if (await pinHash('a:' + a) === D.set.pinA) { S.pinStage = 'new1'; S.unlocked = true; render(); toast('बरोबर — नवीन PIN ठरवा'); } else { toast('उत्तर चुकीचं'); return false; } }, 'तपासा');
+    sheet(esc(D.set.pinQ), `<input id="lbFA" class="lb-in" placeholder="उत्तर">`, async () => { const a = document.getElementById('lbFA').value.trim().toLowerCase(); if (await pinHash('a:' + a) === D.set.pinA) { S.pinStage = 'new1'; S.unlocked = true; render(); toast('बरोबर, नवीन PIN ठरवा'); } else { toast('उत्तर चुकीचं'); return false; } }, 'तपासा');
   }
   function pinSetup() { S.lockNext = 'none'; S.pinStage = D.set.pinHash ? 'old' : 'new1'; go('lock'); }
   function openPrivate() { if (!D.set.pinHash) { S.lockNext = 'private'; S.pinStage = 'new1'; go('lock'); return; } if (!S.unlocked) { S.lockNext = 'private'; S.pinStage = 'unlock'; go('lock'); return; } go('private'); }
@@ -700,7 +700,7 @@
     const list = D.items.filter((x) => x.private);
     return `<div class="lb-pg">${head('खाजगी फोल्डर', 'PIN लॉक • फक्त तुम्हाला', 'lock', `<button class="lb-grad lb-add" onclick="TL.addPrivate()">${ic('plus', 15)}जोडा</button>`)}
       ${list.length ? `<div class="lb-list">${list.map((x) => `<div class="lb-li"><button class="lb-lim" onclick="TL.open('${x.id}')">${fileIcon(x, 40)}<div><b>${U(x.title)}</b><small>${fmtSize(x.size)} • ${ago(x.added)}</small></div></button><button class="lb-dots" onclick="TL.itemMenu('${x.id}')" aria-label="पर्याय">${ic('more', 18)}</button></div>`).join('')}</div>`
-        : empty('folderr', 'खाजगी फोल्डर रिकामा आहे', 'आधार, जमीन कागद, गुणपत्रिका… इथे ठेवा — PIN शिवाय कोणालाही दिसणार नाहीत.')}
+        : empty('folderr', 'खाजगी फोल्डर रिकामा आहे', 'आधार, जमीन कागद, गुणपत्रिका… इथे ठेवा, PIN शिवाय कोणालाही दिसणार नाहीत.')}
       <button class="lb-pill" style="margin:14px" onclick="TL.lockNow()">${I('lock', 22)} आत्ता लॉक करा</button></div>`;
   }
 
@@ -717,7 +717,7 @@
         <label class="lb-check"><input type="checkbox" checked onchange="TL.shareOpt('notes',this.checked)"> माझ्या खाजगी नोट्स लपवा</label>
         <label class="lb-check"><input type="checkbox" checked onchange="TL.shareOpt('nums',this.checked)"> फोन नंबर व ई-मेल लपवा</label>
         ${o.page && it && isPdf(it) ? '<label class="lb-check"><input type="checkbox" onchange="TL.shareOpt(\'page\',this.checked)"> पुस्तकातलं मूळ पान फोटो म्हणून जोडा</label>' : ''}</div>` : ''}
-      ${it && (D.notes.some((n) => n.itemId === it.id) || D.cards.some((c) => c.itemId === it.id)) ? `<div class="lb-pack"><div class="h">${I('ebook', 40)}<div><b>स्टडी पॅक — एका क्लिकमध्ये</b><small>नोट्स, हायलाइट्स व फ्लॅशकार्ड्स एका छोट्या फाइलमध्ये</small></div></div><div class="lb-packg"><span>${MR(D.notes.filter((n) => n.itemId === it.id && n.type === 'highlight').length)} हायलाइट्स</span><span>${MR(D.notes.filter((n) => n.itemId === it.id && n.type === 'note').length)} नोट्स</span><span>${MR(D.cards.filter((c) => c.itemId === it.id).length)} फ्लॅशकार्ड्स</span><span>${MR(D.notes.filter((n) => n.itemId === it.id && n.type === 'mistake').length)} चुकलेले प्रश्न</span></div><label class="lb-check"><input type="checkbox" id="lbPackOn"> स्टडी पॅक सोबत पाठवा</label></div>` : ''}`;
+      ${it && (D.notes.some((n) => n.itemId === it.id) || D.cards.some((c) => c.itemId === it.id)) ? `<div class="lb-pack"><div class="h">${I('ebook', 40)}<div><b>स्टडी पॅक, एका क्लिकमध्ये</b><small>नोट्स, हायलाइट्स व फ्लॅशकार्ड्स एका छोट्या फाइलमध्ये</small></div></div><div class="lb-packg"><span>${MR(D.notes.filter((n) => n.itemId === it.id && n.type === 'highlight').length)} हायलाइट्स</span><span>${MR(D.notes.filter((n) => n.itemId === it.id && n.type === 'note').length)} नोट्स</span><span>${MR(D.cards.filter((c) => c.itemId === it.id).length)} फ्लॅशकार्ड्स</span><span>${MR(D.notes.filter((n) => n.itemId === it.id && n.type === 'mistake').length)} चुकलेले प्रश्न</span></div><label class="lb-check"><input type="checkbox" id="lbPackOn"> स्टडी पॅक सोबत पाठवा</label></div>` : ''}`;
     sheet('शेअर करा', html, () => doShare(), 'पाठवा');
   }
   async function doShare() {
@@ -725,7 +725,7 @@
     let text = o.text || (it ? (it.kind === 'link' ? it.title + '\n' + it.url : it.text || '') : '');
     if (o.note && !safe.notes) text += '\nनोट: ' + o.note;
     if (safe.nums) text = maskSafe(text);
-    if (o.text) text = `📖 ${o.title || (it && it.title) || ''}${o.page ? ' — पान ' + MR(o.page) : ''}\n“${text}”\n— टिटवी लायब्ररी`;
+    if (o.text) text = `📖 ${o.title || (it && it.title) || ''}${o.page ? ', पान ' + MR(o.page) : ''}\n“${text}”\n— टिटवी लायब्ररी`;
     if (to === '_copy') { copy(text || (it && it.title) || ''); return; }
     if (to === '_status') { if (window.openTab) window.openTab('status'); setTimeout(() => window.stTextNew && window.stTextNew(text.slice(0, 280)), 250); return; }
     const chat = ((window.titviChatList && window.titviChatList()) || []).find((c) => c.id === to);
@@ -740,7 +740,7 @@
     }
     toast(chat.name + ' यांना पाठवलं ✓');
   }
-  async function copy(t) { const done = () => toast('कॉपी केलं ✓ — चॅटमध्ये पेस्ट करा'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, async () => { (await window.titviPrompt('कॉपी करा:', t)); }); else (await window.titviPrompt('कॉपी करा:', t)); }
+  async function copy(t) { const done = () => toast('कॉपी केलं ✓ चॅटमध्ये पेस्ट करा'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, async () => { (await window.titviPrompt('कॉपी करा:', t)); }); else (await window.titviPrompt('कॉपी करा:', t)); }
 
   // ---------- रेंडर व नेव्हिगेशन ----------
   const V = { home: homeView, search: searchView, books: booksView, saved: savedView, files: filesView, memories: memoriesView, storage: storageView, lock: lockView, private: privateView };
@@ -781,7 +781,7 @@
     D, S, save, render, go, back, esc, MR, toast, I, ic, fmtSize, ago, dayKey, uid, sheet, closeSheet, menu, head, chip, cover, empty, hydrate, byId, logAdd, streak, isPdf, isTxt, isImg, isVid, isAud, catName, guessCat, CATS,
     media, openPdf, makeCover, extractText, textOf, TEXTS, addFiles, pickFiles, share, copy, dictate, recordVoice, itemMenu, open, download, removeItem, fileIcon,
     addSheet, addKind, noteEditor, linkSave, addPrivate, scanAdd, scanDel: (i) => { const p = SCAN.pages.splice(i, 1)[0]; if (p) URL.revokeObjectURL(p.url); scanSheet(); }, scanDoc: (v) => { SCAN.doc = v; },
-    importChat: (id) => { importChatFile(id); addSheet(); }, offlineInfo: () => toast(`${MR(D.items.filter((x) => x.mediaId).length)} फाइल्स फोनमध्येच आहेत — इंटरनेटशिवाय उघडतात ${navigator.onLine ? '' : '(सध्या ऑफलाइन)'}`),
+    importChat: (id) => { importChatFile(id); addSheet(); }, offlineInfo: () => toast(`${MR(D.items.filter((x) => x.mediaId).length)} फाइल्स फोनमध्येच आहेत, इंटरनेटशिवाय उघडतात ${navigator.onLine ? '' : '(सध्या ऑफलाइन)'}`),
     voiceSearch, qIn, qSet: (v) => { S.q = v; render(); }, qType: (k) => { S.qType = k; render(); }, qTagPick: () => menu('टॅग', [{ label: 'सगळे', fn: () => { S.qTag = ''; render(); } }].concat(CATS.map(([k, l, ill]) => ({ label: l, ill, fn: () => { S.qTag = k; render(); } })))),
     qDatePick: () => menu('तारीख', [['any', 'कधीही'], ['today', 'आज'], ['week', 'या आठवड्यात'], ['month', 'या महिन्यात']].map(([k, l]) => ({ label: l, ill: 'cal', fn: () => { S.qDate = k; render(); } }))),
     books: (c) => { S.bookCat = c || 'all'; go('books'); }, bookCat: (c) => { S.bookCat = c; if (c === 'free' && !S.free.list.length && !S.free.loading) freeSearch(''); render(); }, freeSearch,

@@ -37,5 +37,14 @@
   window.titviPrompt = (m, d, o) => show('p', m, d, o || {});
   window.titviConfirm = (m, o) => show('c', m, null, o || {});
   window.alert = (m) => { if (document.body) show('a', m, null, {}); else native(m); };
-  window.titviDialogBack = () => { if (!cur) return false; cur.back(); return true; };
+  // सगळ्या भाषांची यादी (लॉगिनचं पहिलं पान आणि सेटिंग्ज)
+  let lang = null;
+  window.titviLangPick = (done) => {
+    if (lang) lang.remove(); const c = window.getAppLang(), L = window.TITVI_LANGS || [], G = (g) => L.filter((x) => x[2] === g).map((x) => `<button type="button" data-l="${x[0]}" class="${x[0] === c ? 'on' : ''}" lang="${x[0]}">${esc(x[1].replace(/\s*\([^)]*\)$/, ''))}</button>`).join('');
+    const el = lang = document.createElement('div'); el.className = 'cr-bg lng'; el.setAttribute('data-notr', ''); el.innerHTML = `<div class="cr-sheet tcm-s"><i class="cr-grab"></i><div class="tcm-h"><img src="./img/mu/b_globe.webp" alt=""><b>Language</b><button type="button" aria-label="Close">✕</button></div><div class="tcm-ls">${G('in')}</div><div class="lng-l"></div><div class="tcm-ls">${G('world')}</div></div>`;
+    const off = () => { el.remove(); if (lang === el) lang = null; };
+    el.onclick = (e) => { const b = e.target.closest('button'); if (e.target === el || (b && !b.dataset.l)) { off(); return; } if (b) { off(); window.setAppLang(b.dataset.l); if (done) done(b.dataset.l); } };
+    document.body.appendChild(el); const o = el.querySelector('.on'); if (o) o.scrollIntoView({ block: 'nearest' });
+  };
+  window.titviDialogBack = () => { if (lang) { lang.remove(); lang = null; return true; } if (!cur) return false; cur.back(); return true; };
 })();

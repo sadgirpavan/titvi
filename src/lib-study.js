@@ -25,7 +25,7 @@
     return `<div class="lb-pg"><div class="lb-top"><button class="lb-circ" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button>${it ? TL.cover(it, 30, 44) : I('note', 38)}<div class="lb-tt"><h1>माझ्या नोट्स</h1><small>${it ? esc(it.title) + ' • ' : ''}${MR(all.length)} गोष्टी</small></div><button class="lb-pill" onclick="TL.notesTxt()">${I('pdf', 22)}TXT</button></div>
       <div class="lb-chips">${chips.map(([k, l, ill]) => TL.chip(f === k, l + ' ' + MR(cnt(k)), `TL.noteChip('${k}')`, ill)).join('')}</div>
       ${list.length ? `<div class="lb-ncs">${list.slice(0, 120).map(card).join('')}</div>` : TL.empty('note', 'अजून नोट्स नाहीत', 'पुस्तक "मजकूर" मोडमध्ये उघडा, ओळ निवडा आणि हायलाइट, व्हॉईस नोट किंवा फ्लॅशकार्ड बनवा. सराव प्रश्नांतले चुकलेले इथे जमा होतात.')}
-      <div class="lb-darkhint">${I('link', 30)}<span>परिच्छेदाच्या 🔗 ने लिंक कॉपी करा — चॅटमध्ये पाठवल्यावर मित्राला पुस्तक, पान व ओळ दिसते</span></div></div>`;
+      <div class="lb-darkhint">${I('link', 30)}<span>परिच्छेदाच्या 🔗 ने लिंक कॉपी करा, चॅटमध्ये पाठवल्यावर मित्राला पुस्तक, पान व ओळ दिसते</span></div></div>`;
   }
   let noteAudio = null;
   async function playNote(id, btn) {
@@ -44,7 +44,7 @@
   function redoMistakes(itemId) {
     const ms = D.notes.filter((n) => n.type === 'mistake' && (!itemId || n.itemId === itemId));
     if (!ms.length) return;
-    TL.quiz(ms.map((m) => ({ q: m.q, opts: m.opts, correct: m.correct, page: m.page })), TL.byId(itemId), 0, 'चुकलेले प्रश्न — पुन्हा');
+    TL.quiz(ms.map((m) => ({ q: m.q, opts: m.opts, correct: m.correct, page: m.page })), TL.byId(itemId), 0, 'चुकलेले प्रश्न, पुन्हा');
   }
 
   // ---------- ८. फ्लॅशकार्ड्स ----------
@@ -58,7 +58,7 @@
     const it = c && c.itemId ? TL.byId(c.itemId) : null;
     const next = D.cards.filter((x) => x.due > Date.now()).sort((a, b) => a.due - b.due)[0];
     const body = !D.cards.length ? TL.empty('target', 'अजून फ्लॅशकार्ड्स नाहीत', 'पुस्तकातली ओळ निवडा → "फ्लॅशकार्ड", किंवा खालचं बटण दाबून स्वतः कार्ड बनवा. टिटवी योग्य दिवशी पुन्हा विचारेल.', `<button class="lb-grad lb-pbtn" onclick="TL.cardFrom('')">${ic('plus', 16)} नवीन कार्ड</button>`)
-      : !c ? `<div class="lb-empty">${I('flame', 84)}<b>आजचं रिविजन पूर्ण 🎉</b><small>${next ? 'पुढचं कार्ड ' + new Date(next.due).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' }) + ' ला' : ''}</small><button class="lb-pill on" onclick="TL.cardAll()">तरीही सगळ्यांचा सराव करा</button></div>`
+      : !c ? `<div class="lb-empty">${I('flame', 84)}<b>आजचं रिविजन पूर्ण 🎉</b><small>${next ? 'पुढचं कार्ड ' + new Date(next.due).toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'short' }) + ' ला' : ''}</small><button class="lb-pill on" onclick="TL.cardAll()">तरीही सगळ्यांचा सराव करा</button></div>`
         : `<div class="lb-fstack"><i></i><i></i><div class="lb-fcard ${S.cardFlip ? 'flip' : ''}" onclick="TL.cardFlip()"><div class="h"><span class="g">${esc(c.tag || 'व्याख्या व नियम')}</span>${it ? `<span class="o">${esc(it.title.slice(0, 22))}${c.page ? ' • पान ' + MR(c.page) : ''}</span>` : ''}</div>
           <div class="m"><span class="lb-fill">${I('ebook', 88)}</span><small>कार्ड ${MR(Math.min(today + 1, today + due.length))} • ${MR(due.length)} बाकी</small><b class="q">${esc(S.cardFlip ? c.a : c.q)}</b>${S.cardFlip ? `<small class="qa">प्रश्न: ${esc(c.q.slice(0, 90))}</small>` : ''}</div>
           <button class="lb-flipb" onclick="event.stopPropagation();TL.cardFlip()">${ic('back', 16, 'style="transform:rotate(90deg)"')}${S.cardFlip ? 'प्रश्न पहा' : 'उत्तर पहा'}</button><small class="t">कार्डवर टॅप करून उलटा</small></div></div>
@@ -86,7 +86,7 @@
     if (F.left <= 0) {
       F.run = false; clearInterval(F.tm); if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]);
       try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.4); } catch (e) {}
-      if (!F.brk) { TL.logAdd({ min: F.dur }); toast('🎉 ' + MR(F.dur) + ' मिनिटांचं फोकस सत्र पूर्ण! ५ मिनिटं विश्रांती घ्या'); F.brk = true; F.dur = 5; F.left = 300; } else { toast('विश्रांती संपली — पुन्हा वाचूया!'); F.brk = false; F.dur = 25; F.left = 1500; }
+      if (!F.brk) { TL.logAdd({ min: F.dur }); toast('🎉 ' + MR(F.dur) + ' मिनिटांचं फोकस सत्र पूर्ण! ५ मिनिटं विश्रांती घ्या'); F.brk = true; F.dur = 5; F.left = 300; } else { toast('विश्रांती संपली, पुन्हा वाचूया!'); F.brk = false; F.dur = 25; F.left = 1500; }
       if (TL.S.view === 'focus') TL.render();
     }
   }
@@ -104,8 +104,8 @@
         <div class="lb-ring"><svg width="196" height="196" viewBox="0 0 200 200" role="img" aria-label="टायमर"><defs><linearGradient id="lbfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="14"/><circle id="lbFR" cx="100" cy="100" r="86" fill="none" stroke="url(#lbfg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(540 * pct).toFixed(0)} 540" transform="rotate(-90 100 100)"/></svg><div><b id="lbFT">${MR(Math.floor(F.left / 60))}:${MR(String(F.left % 60).padStart(2, '0'))}</b><small>${F.brk ? 'विश्रांती' : MR(F.dur) + ' मि. फोकस सत्र'}</small></div></div>
         <div class="lb-fbtns"><button class="lb-fb" onclick="TL.focusReset()" aria-label="पुन्हा सुरू">${ic('back', 20, 'style="transform:rotate(-45deg)"')}</button><button class="lb-fb big" onclick="TL.focusToggle()" aria-label="${F.run ? 'थांबवा' : 'सुरू करा'}">${ic(F.run ? 'pause' : 'play', 22)}</button><button class="lb-fb wide" onclick="TL.focusBreak()">५ मि. ब्रेक</button></div>
         <div class="lb-fdur">${[15, 25, 45].map((n) => `<button class="${F.dur === n && !F.brk ? 'on' : ''}" onclick="TL.focusDur(${n})">${MR(n)} मि.</button>`).join('')}</div>
-        <small class="lb-fnote">फोन बाजूला ठेवा — वेळ संपल्यावर कंपन व आवाज येईल</small></div>
-      <div class="lb-cal"><div class="h">${I('cal', 24)}<b>${now.toLocaleDateString('mr-IN', { month: 'long' })} — वाचनाचे दिवस</b><span>${MR(read)} / ${MR(now.getDate())} दिवस</span></div><div class="lb-calg">${cells}</div><div class="lb-leg">कमी<i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i>जास्त</div></div>
+        <small class="lb-fnote">फोन बाजूला ठेवा, वेळ संपल्यावर कंपन व आवाज येईल</small></div>
+      <div class="lb-cal"><div class="h">${I('cal', 24)}<b>${now.toLocaleDateString(window.titviLoc(), { month: 'long' })}, वाचनाचे दिवस</b><span>${MR(read)} / ${MR(now.getDate())} दिवस</span></div><div class="lb-calg">${cells}</div><div class="lb-leg">कमी<i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i>जास्त</div></div>
       <div class="lb-stats"><div>${I('hour', 34)}<b>${MR(Math.floor(wmin / 60))} ता. ${MR(wmin % 60)} मि.</b><small>या आठवड्यात</small></div><div>${I('ebook', 34)}<b>${MR(wpg)} पानं</b><small>वाचली</small></div><div>${I('note', 34)}<b>${MR(wn)} नोट्स</b><small>लिहिल्या</small></div></div>
       <div class="lb-goalb"><div><b>आजचं ध्येय: ${MR(D.set.goalMin)} मि. (${MR(tmin)} झाले)</b><i class="lb-bar"><i style="width:${gp}%"></i></i></div><button class="lb-pill" onclick="TL.goalMin()">ध्येय बदला</button></div></div>`;
   }

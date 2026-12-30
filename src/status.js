@@ -70,12 +70,12 @@
         { t: 'poll', q: 'आजची मराठी व्याकरण क्विझ सोडवली का?', opts: ['हो', 'नाही'], votes: [100, 28], x: 50, y: 70 }], views: 142, reacts: { '👍': 9, '❤️': 6, '👏': 4 } },
     { id: 's2', author: 'आई', time: now - 15 * 6e4, kind: 'photo', img: IMG + 'family.jpg', layers: [{ t: 'text', text: 'आजची छोटीशी पार्टी! 🎂', x: 50, y: 18, size: 26, color: '#ffffff', font: 'bold', shadow: 1 }], views: 24, reacts: { '❤️': 12, '😍': 5 } },
     { id: 's3', author: 'आई', time: now - 10 * 6e4, kind: 'photo', img: IMG + 'park.jpg', layers: [{ t: 'loc', text: 'पुणे', x: 26, y: 86 }], views: 18, reacts: { '❤️': 8 } },
-    { id: 's4', author: 'कृषी सल्ला गट', time: now - 3 * H, kind: 'voice', bg: W('#14532d', '#065f46'), voice: { src: '', dur: 42, caption: 'आजचा हवामान व बाजारभाव अपडेट — कापूस ७२०० रुपये क्विंटल, पावसाची शक्यता कमी.' }, views: 850, reacts: { '🙏': 30, '👍': 22 } },
+    { id: 's4', author: 'कृषी सल्ला गट', time: now - 3 * H, kind: 'voice', bg: W('#14532d', '#065f46'), voice: { src: '', dur: 42, caption: 'आजचा हवामान व बाजारभाव अपडेट, कापूस ७२०० रुपये क्विंटल, पावसाची शक्यता कमी.' }, views: 850, reacts: { '🙏': 30, '👍': 22 } },
     { id: 's5', author: 'स्नेहा देशमुख', time: now - 5 * H, kind: 'text', bg: W('#eefcf7', '#fdf2f8'), font: 'bold', dark: true, tag: 'पोल',
       layers: [{ t: 'text', text: 'रविवारची मराठी व्याकरण सराव चाचणी घ्यायची का? 📝', x: 50, y: 32, size: 25, color: '#1d2433', font: 'bold' }, { t: 'poll', q: 'तुमचं मत?', opts: ['हो', 'नाही'], votes: [301, 49], x: 50, y: 64 }], views: 1200, reacts: { '❤️': 40, '💯': 12 } },
     { id: 's6', author: 'सागर पाटील', time: now - 6 * H, kind: 'photo', img: IMG + 'sunrise.jpg', layers: [{ t: 'text', text: 'शेतातलं सकाळचं दृश्य 🌾', x: 50, y: 22, size: 26, color: '#fff8e1', font: 'bold', shadow: 1 }, { t: 'sticker', text: 'मस्त शेतकरी!', style: 'green', x: 30, y: 74, size: 30 }], views: 96, reacts: { '🔥': 10 } },
     { id: 's7', author: 'प्रियांका देशमुख', time: now - 8 * H, kind: 'photo', img: IMG + 'rain.jpg', layers: [{ t: 'text', text: 'पावसाळी गाव… ☔💙', x: 50, y: 20, size: 26, color: '#ffffff', font: 'pretty', shadow: 1 }], views: 77, reacts: { '😍': 7 } },
-    { id: 's8', author: 'अमोल जाधव', time: now - 9 * H, kind: 'rate', bg: W('#ecfdf5', '#f0f9ff'), rate: { title: 'आजचे बाजारभाव — येवला', unit: '₹/क्विंटल', rows: [['कांदा', '2150', '+80'], ['मका', '2100', '-20'], ['सोयाबीन', '4650', '+40']] }, views: 310, reacts: { '👍': 25 } },
+    { id: 's8', author: 'अमोल जाधव', time: now - 9 * H, kind: 'rate', bg: W('#ecfdf5', '#f0f9ff'), rate: { title: 'आजचे बाजारभाव, येवला', unit: '₹/क्विंटल', rows: [['कांदा', '2150', '+80'], ['मका', '2100', '-20'], ['सोयाबीन', '4650', '+40']] }, views: 310, reacts: { '👍': 25 } },
     { id: 's9', author: 'प्रिया', time: now - 11 * H, kind: 'text', bg: W('#1e1b4b', '#4338ca'), font: 'bold', layers: [{ t: 'count', label: 'पोलीस भरती लेखी परीक्षा', date: now + 18 * DAY, x: 50, y: 40 }, { t: 'ask', q: 'मला अभ्यासाबद्दल काहीही विचारा!', x: 50, y: 70, answers: [] }], views: 54, reacts: {} },
     { id: 's10', author: 'दादा', time: now - 13 * H, kind: 'photo', img: IMG + 'temple.jpg', once: true, blur: true, layers: [{ t: 'text', text: 'देवदर्शन 🙏', x: 50, y: 18, size: 28, color: '#fff', font: 'bold', shadow: 1 }], views: 33, reacts: {} }
   ];
@@ -173,7 +173,7 @@
       center = `<div class="st-voice"><button class="st-vplay" onclick="event.stopPropagation();stVoicePlay()" aria-label="ऐका">${I('play', 28)}</button><div class="st-vwave">${bars.map((b) => `<i style="height:${b}px"></i>`).join('')}</div><b>${MR(Math.floor((st.voice.dur || 0) / 60))}:${MR(String(Math.round((st.voice.dur || 0) % 60)).padStart(2, '0'))}</b>${st.voice.caption ? `<p>${U(st.voice.caption)}</p>` : ''}</div>`;
     }
     if (st.kind === 'rate' && st.rate) {
-      center = `<div class="st-rate"><div class="rh"><b>${U(st.rate.title)}</b><small>${esc(st.rate.unit || '')}</small></div>${st.rate.rows.map(([n, v, c]) => { const d = +c || 0; return `<div class="rr"><span>${U(n)}</span><b>₹${Number(v).toLocaleString('en-IN')}</b><i class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + Math.abs(d) : '—'}</i></div>`; }).join('')}<small class="rf">${new Date(st.time || Date.now()).toLocaleDateString('mr-IN', { day: 'numeric', month: 'long' })} • टिटवी</small></div>`;
+      center = `<div class="st-rate"><div class="rh"><b>${U(st.rate.title)}</b><small>${esc(st.rate.unit || '')}</small></div>${st.rate.rows.map(([n, v, c]) => { const d = +c || 0; return `<div class="rr"><span>${U(n)}</span><b>₹${Number(v).toLocaleString('en-IN')}</b><i class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + Math.abs(d) : '—'}</i></div>`; }).join('')}<small class="rf">${new Date(st.time || Date.now()).toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'long' })} • टिटवी</small></div>`;
     }
     return `<div class="st-stage ${st.dark ? 'darktext' : ''}" id="stStage" style="background:${st.bg || '#111'}">${(st.fit || aspC) && st.kind === 'photo' ? bg.replace('class="st-bgimg"', 'class="st-bgimg bk"').replace(aspC || '\u0000', '') : ''}${bg}${vig}${X('over', '', st, edit)}${frameHtml(st.frame)}${center}${strokesSvg(st.strokes)}${(st.layers || []).map((L, i) => layerHtml(L, i, edit, st)).join('')}${st.music ? `<div class="st-musicchip">${I('music', 14)} ${U(st.music.name)}</div>` : ''}</div>`;
   }
@@ -187,7 +187,7 @@
     const poll = (st.layers || []).find((l) => l.t === 'poll'); const txt = (st.layers || []).find((l) => l.t === 'text'); const cnt = (st.layers || []).find((l) => l.t === 'count');
     let h = `<div class="st-cprev text" style="background:${st.dark ? st.bg : 'linear-gradient(90deg,#fff7e6,#fdf0f7)'}">`;
     if (txt) h += `<div class="t" style="${st.dark ? '' : ''}">${U(txt.text)}</div>`;
-    if (cnt) h += `<div class="t">⏳ ${esc(cnt.label)} — ${MR(Math.max(0, Math.ceil((cnt.date - Date.now()) / DAY)))} दिवस बाकी</div>`;
+    if (cnt) h += `<div class="t">⏳ ${esc(cnt.label)}, ${MR(Math.max(0, Math.ceil((cnt.date - Date.now()) / DAY)))} दिवस बाकी</div>`;
     if (poll) { const tot = poll.votes.reduce((a, b) => a + b, 0) || 1; h += poll.opts.map((o, k) => `<div class="pr"><span>${U(o)} (${MR(Math.round(poll.votes[k] * 100 / tot))}%)</span><div><i style="width:${Math.round(poll.votes[k] * 100 / tot)}%"></i></div></div>`).join(''); }
     return h + '</div>';
   }
@@ -250,7 +250,7 @@
       <div class="sq-mk3">${mk("stPick('camera')", 'rl/rl_camera', 'कॅमेरा')}${mk("stPick('image')", 'rl/rl_gallery', 'फोटो')}${mk("stPick('video')", 'vd/v_play', 'व्हिडिओ')}${mk("stGo('voice')", 'cl/cl_mic', 'आवाज')}${mk('stTextNew()', 'rl/rl_pencil', 'लिहा')}${mk('stTemplates()', 'rl/rl_wand', 'तयार')}</div>
       ${drafts.length ? `<button class="st-linkbtn" onclick="stCloseSheet();stGo('drafts')">${I('bookmark', 15)} ${MR(drafts.length)} ड्राफ्ट्स पूर्ण करा</button>` : ''}</div></div>`;
   }
-  const QUOTES = ['मेहनतीला पर्याय नाही, सातत्य असेल तर यश नक्की!', 'प्रयत्नांती परमेश्वर.', 'जिथे इच्छा, तिथे मार्ग.', 'आजचा दिवस तुमचा आहे — मनापासून जगा!', 'छोटे छोटे प्रयत्न मोठे यश घडवतात.', 'वाचाल तर वाचाल.', 'हसत राहा, पुढे चालत राहा.', 'शिस्त हीच यशाची पहिली पायरी.', 'स्वप्नं मोठी ठेवा आणि मेहनत त्याहून मोठी.', 'चांगले विचार, चांगले दिवस.'];
+  const QUOTES = ['मेहनतीला पर्याय नाही, सातत्य असेल तर यश नक्की!', 'प्रयत्नांती परमेश्वर.', 'जिथे इच्छा, तिथे मार्ग.', 'आजचा दिवस तुमचा आहे, मनापासून जगा!', 'छोटे छोटे प्रयत्न मोठे यश घडवतात.', 'वाचाल तर वाचाल.', 'हसत राहा, पुढे चालत राहा.', 'शिस्त हीच यशाची पहिली पायरी.', 'स्वप्नं मोठी ठेवा आणि मेहनत त्याहून मोठी.', 'चांगले विचार, चांगले दिवस.'];
   const FESTS = [['दीपावलीच्या हार्दिक शुभेच्छा! 🪔', '#7c2d12', '#ea580c'], ['गणपती बाप्पा मोरया! 🙏', '#9a3412', '#f59e0b'], ['गुढीपाडव्याच्या शुभेच्छा! 🚩', '#be185d', '#f97316'], ['मकर संक्रांतीच्या शुभेच्छा! तिळगूळ घ्या, गोड बोला 🪁', '#0e7490', '#f59e0b'], ['होळीच्या रंगीत शुभेच्छा! 🎨', '#7e22ce', '#ec4899'], ['दसऱ्याच्या हार्दिक शुभेच्छा! 🌼', '#b45309', '#facc15'], ['शिवजयंतीच्या शुभेच्छा! जय शिवराय 🚩', '#9a3412', '#dc2626'], ['नववर्षाच्या हार्दिक शुभेच्छा! 🎉', '#1e1b4b', '#7c3aed']];
   function templatesSheet() {
     return `<div class="st-sheet" onclick="stCloseSheet()"><div class="st-sheetbox" onclick="event.stopPropagation()"><div class="st-handle"></div>
@@ -286,8 +286,8 @@
       pickedQueue = [];
       let bad = 0;
       for (const f of fs) { const blob = await shrink(f); if (!blob) { bad++; continue; } const id = await window.TitviMedia.put(blob); pickedQueue.push({ kind: 'photo', mediaId: id, localUrl: URL.createObjectURL(blob), filter: 'none', layers: [], strokes: [] }); }
-      if (!pickedQueue.length) { alert('हा फोटो उघडता आला नाही. तो HEIC प्रकारचा असेल — दुसरा फोटो निवडा, किंवा फोनच्या कॅमेरा सेटिंगमध्ये फोटो प्रकार JPEG ठेवा.'); return; }
-      if (bad) toast(MR(bad) + ' फोटो उघडता आले नाहीत — बाकी जोडले');
+      if (!pickedQueue.length) { alert('हा फोटो उघडता आला नाही. तो HEIC प्रकारचा असेल, दुसरा फोटो निवडा, किंवा फोनच्या कॅमेरा सेटिंगमध्ये फोटो प्रकार JPEG ठेवा.'); return; }
+      if (bad) toast(MR(bad) + ' फोटो उघडता आले नाहीत, बाकी जोडले');
       if (pickedQueue.length > 1) { S.stack.push(S.view); S.view = 'picked'; render(); } else startEditor(pickedQueue[0], []);
     } catch (e) { stErr(kind === 'video' ? 'व्हिडिओ जोडता आला नाही' : 'फोटो जोडता आला नाही', e); } };
     filePick(inp);
@@ -407,7 +407,7 @@
   window.stQuoteFill = () => { const t = document.getElementById('stTxtIn'); if (t) t.value = QUOTES[Math.floor(Math.random() * QUOTES.length)]; };
   window.stDictate = (id) => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast('या फोनमध्ये बोलून लिहिण्याची सोय नाही — Google कीबोर्डवरील 🎤 वापरा'); document.getElementById(id)?.focus(); return; }
+    if (!SR) { toast('या फोनमध्ये बोलून लिहिण्याची सोय नाही, Google कीबोर्डवरील 🎤 वापरा'); document.getElementById(id)?.focus(); return; }
     const r = new SR(); r.lang = 'mr-IN'; r.interimResults = false; r.onresult = (e) => { const t = document.getElementById(id); if (t) t.value = (t.value + ' ' + e.results[0][0].transcript).trim(); }; r.onerror = () => toast('आवाज ओळखता आला नाही'); r.start(); toast('बोला…');
   };
   window.stLayerSet = (k, v, noRender) => { const L = ED().layers[S.ed.sel]; if (!L) return; L[k] = v; if (noRender) { const el = document.querySelector(`#stStage .st-l[data-i="${S.ed.sel}"]`); if (el) { const tmp = document.createElement('div'); tmp.innerHTML = layerHtml(L, S.ed.sel, true, ED()); const n = tmp.firstChild; el.replaceWith(n); applyScale(n, L); } } else keepSc(render); };
@@ -453,7 +453,7 @@
   window.stSaveDraft = () => {
     const st = ED(); const d = getJ(DRAFT_KEY, []);
     const copy = Object.assign({}, st); delete copy.localUrl; copy.draftAt = Date.now(); copy.id = 'd' + Date.now();
-    d.unshift(copy); if (setJ(DRAFT_KEY, d.slice(0, 20))) toast('ड्राफ्ट सेव्ह झाला ✓ — "नवीन स्टेटस" मध्ये मिळेल');
+    d.unshift(copy); if (setJ(DRAFT_KEY, d.slice(0, 20))) toast('ड्राफ्ट सेव्ह झाला ✓ "नवीन स्टेटस" मध्ये मिळेल');
   };
 
   // ओढणे (drag) आणि ड्रॉइंग
@@ -521,7 +521,7 @@
     else if (t === 'count') body = `<input id="kL" class="st-in" placeholder="कशाचं? (उदा. पोलीस भरती परीक्षा)" maxlength="40"><input id="kD" class="st-in" type="date"><button class="st-grad big" onclick="stMakeCount()">काउंटडाउन जोडा</button>`;
     else if (t === 'link') body = `<input id="kU" class="st-in" placeholder="https://…" inputmode="url"><input id="kT" class="st-in" placeholder="नाव (उदा. नवीन रील पाहा)" maxlength="40"><button class="st-grad big" onclick="stMakeLink()">लिंक जोडा</button>`;
     else if (t === 'meter') body = `<input id="kQ" class="st-in" placeholder="प्रश्न (उदा. किती आवडलं?)" maxlength="50"><div class="st-emogrid">${['😍', '🔥', '😂', '👏', '🙏', '💯'].map((e) => `<button onclick="stAddLayer({t:'meter',emo:'${e}',q:document.getElementById('kQ').value.trim()||'किती आवडलं?'})">${e}</button>`).join('')}</div><div class="st-note">इमोजी निवडला की मीटर जोडला जाईल. मित्र तो ओढून उत्तर देतील.</div>`;
-    else if (t === 'time') body = `<button class="st-grad big" onclick="stAddLayer({t:'sticker',text:'${new Date().toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit' })}',style:'dark',size:34})">आत्ताची वेळ जोडा</button><button class="st-grad big" style="margin-top:8px" onclick="stAddLayer({t:'sticker',text:'${new Date().toLocaleDateString('mr-IN', { weekday: 'long', day: 'numeric', month: 'long' })}',style:'purple',size:22})">आजची तारीख जोडा</button>`;
+    else if (t === 'time') body = `<button class="st-grad big" onclick="stAddLayer({t:'sticker',text:'${new Date().toLocaleTimeString(window.titviLoc(), { hour: '2-digit', minute: '2-digit' })}',style:'dark',size:34})">आत्ताची वेळ जोडा</button><button class="st-grad big" style="margin-top:8px" onclick="stAddLayer({t:'sticker',text:'${new Date().toLocaleDateString(window.titviLoc(), { weekday: 'long', day: 'numeric', month: 'long' })}',style:'purple',size:22})">आजची तारीख जोडा</button>`;
     sheet('स्टेटसमध्ये जोडा', `<div class="st-tabs">${tabs.map(([k, l]) => `<button class="${t === k ? 'on' : ''}" onclick="stStickers('${k}')">${l}</button>`).join('')}</div>${body}`);
   };
   window.stAddLayer = (L) => { closeSheet(); const st = ED(); const used = st.layers.map((l) => l.y); let y = 58; for (const c of [42, 28, 56, 16, 68]) { if (!used.some((u) => Math.abs(u - c) < 12)) { y = c; break; } } st.layers.push(Object.assign({ x: 50, y }, L)); S.ed.sel = st.layers.length - 1; S.ed.full = 0; S.ed.panel = ''; S.ed.mode = 'move'; render(); X('hint', 0); };
@@ -553,7 +553,7 @@
     sheet('पार्श्वसंगीत', `${m ? `<div class="st-musicrow">${I('music', 18)} <b>${U(m.name)}</b><button class="st-pill red" onclick="stMusicDel()">काढा</button></div>
       <label class="st-lab">गाण्याची सुरुवात: <b id="mS">${MR(m.start)}</b> सेकंद<input type="range" min="0" max="${Math.max(0, (m.dur || 60) - 15)}" value="${m.start}" oninput="stMusicSet('start',+this.value)"></label>
       <div class="st-row">${[15, 30].map((v) => `<button class="st-pill ${m.len === v ? 'on' : ''}" onclick="stMusicSet('len',${v},1)">${MR(v)} सेकंद</button>`).join('')}<button class="st-pill" onclick="stMusicPreview()">${I('play', 14)} ऐका</button></div>
-      <label class="st-lab">आवाज: <b id="mV">${MR(Math.round(m.vol * 100))}%</b><input type="range" min="0.1" max="1" step="0.05" value="${m.vol}" oninput="stMusicSet('vol',+this.value)"></label>` : '<div class="st-note">फोनमधलं गाणं निवडा — स्टेटससोबत १५ किंवा ३० सेकंद वाजेल.</div>'}
+      <label class="st-lab">आवाज: <b id="mV">${MR(Math.round(m.vol * 100))}%</b><input type="range" min="0.1" max="1" step="0.05" value="${m.vol}" oninput="stMusicSet('vol',+this.value)"></label>` : '<div class="st-note">फोनमधलं गाणं निवडा, स्टेटससोबत १५ किंवा ३० सेकंद वाजेल.</div>'}
       <button class="st-grad big" onclick="stMusicPick()">${I('music', 16)} ${m ? 'दुसरं गाणं निवडा' : 'गाणं निवडा'}</button>`);
   };
   window.stMusicPick = () => {
@@ -570,14 +570,14 @@
   const AIBG = [['sunrise.jpg', 'शेतावरचा सूर्योदय'], ['night.jpg', 'चांदणी रात्र'], ['rain.jpg', 'पावसाळी शेत'], ['fort.jpg', 'सह्याद्रीचा किल्ला'], ['view.jpg', 'डोंगरावरचं गाव'], ['village.jpg', 'गावची सकाळ']];
   function captionsFor(st) {
     const h = new Date().getHours(); const base = h < 11 ? ['शुभ सकाळ! नवा दिवस, नवी उमेद ☀️', 'सकाळची ताजी हवा आणि गरम चहा ☕'] : h < 17 ? ['आजचा दिवस मस्त चाललाय! 😊', 'कामात मन लावलं की वेळ कसा जातो कळत नाही'] : ['संध्याकाळचा गारवा आणि आपली माणसं ❤️', 'सूर्यास्ताचा हा सोनेरी क्षण… 🌅'];
-    const byKind = { photo: ['माझं गाव, माझी ओळख 🚩', 'या क्षणाची आठवण कायम राहील ✨', 'निसर्गाच्या कुशीत 🌿'], video: ['हा क्षण नक्की पाहा! 🎬', 'आजचा छोटासा व्हिडिओ'], text: QUOTES.slice(0, 3), voice: ['माझा आवाज, माझं मत 🎙️'], rate: ['आजचे ताजे बाजारभाव — शेतकरी मित्रांनो नक्की पाहा 🌾'] };
+    const byKind = { photo: ['माझं गाव, माझी ओळख 🚩', 'या क्षणाची आठवण कायम राहील ✨', 'निसर्गाच्या कुशीत 🌿'], video: ['हा क्षण नक्की पाहा! 🎬', 'आजचा छोटासा व्हिडिओ'], text: QUOTES.slice(0, 3), voice: ['माझा आवाज, माझं मत 🎙️'], rate: ['आजचे ताजे बाजारभाव, शेतकरी मित्रांनो नक्की पाहा 🌾'] };
     return base.concat(byKind[st.kind] || []);
   }
   window.stAI = (focus) => {
     const st = ED(); const caps = captionsFor(st);
     sheet('AI टूल्स', `<div class="st-aitabs"><b>${I('spark', 16)} AI बॅकग्राउंड</b><small>फोटोऐवजी तयार पार्श्वभूमी</small></div>
       <div class="st-aibg">${AIBG.map(([f, n]) => `<button onclick="stAIbg('${f}')"><img src="${IMG + f}" alt=""><span>${n}</span></button>`).join('')}</div>
-      <div class="st-aitabs"><b>${I('spark', 16)} AI कॅप्शन सूचना</b><small>टॅप करा — स्टेटसवर जोडलं जाईल</small></div>
+      <div class="st-aitabs"><b>${I('spark', 16)} AI कॅप्शन सूचना</b><small>टॅप करा, स्टेटसवर जोडलं जाईल</small></div>
       ${caps.map((c) => `<button class="st-capt" onclick="stAICap(this.textContent)">${esc(c)}</button>`).join('')}
       ${st.kind === 'photo' ? `<div class="st-aitabs"><b>${I('spark', 16)} फोटो सुधारा</b></div><div class="st-row"><button class="st-pill" onclick="stAIfix('fresh')">ऑटो सुधारणा</button><button class="st-pill" onclick="stAIfix('gold')">सोनेरी प्रकाश</button><button class="st-pill" onclick="stAIfix('drama')">ठसठशीत</button></div>` : ''}
       <div class="st-note">टीप: हे पर्याय फोनवरच चालतात. नवीन चित्र बनवणारा खरा AI सर्व्हर जोडल्यावर येईल.</div>`);
@@ -595,7 +595,7 @@
   window.stFestPick = (k) => { closeSheet(); const [t, a, b] = FESTS[k]; stTextNew(t, W(a, b), [{ t: 'emoji', text: t.match(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u) ? t.match(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u)[0] : '🌼', size: 70, x: 50, y: 72 }]); ED().tag = 'सण शुभेच्छा'; ED().layers[0].color = '#fff8e1'; render(); };
   window.stTplRate = (edit) => {
     const cur = edit && ED() && ED().rate;
-    sheet('बाजारभाव कार्ड', `<input id="rT" class="st-in" placeholder="शीर्षक (उदा. आजचे बाजारभाव — जळगाव)" value="${esc(cur ? cur.title : 'आजचे बाजारभाव')}"><input id="rU" class="st-in" value="${esc(cur ? cur.unit : '₹/क्विंटल')}" placeholder="एकक"><label class="st-lab">प्रत्येक ओळीत: वस्तू, दर, बदल</label><textarea id="rR" class="st-in" rows="5" placeholder="कापूस, 7200, +150&#10;सोयाबीन, 4650, -40">${cur ? cur.rows.map((r) => r.join(', ')).join('\n') : 'कापूस, 7200, +150\nसोयाबीन, 4650, -40\nतूर, 9800, +200'}</textarea>`, () => {
+    sheet('बाजारभाव कार्ड', `<input id="rT" class="st-in" placeholder="शीर्षक (उदा. आजचे बाजारभाव, जळगाव)" value="${esc(cur ? cur.title : 'आजचे बाजारभाव')}"><input id="rU" class="st-in" value="${esc(cur ? cur.unit : '₹/क्विंटल')}" placeholder="एकक"><label class="st-lab">प्रत्येक ओळीत: वस्तू, दर, बदल</label><textarea id="rR" class="st-in" rows="5" placeholder="कापूस, 7200, +150&#10;सोयाबीन, 4650, -40">${cur ? cur.rows.map((r) => r.join(', ')).join('\n') : 'कापूस, 7200, +150\nसोयाबीन, 4650, -40\nतूर, 9800, +200'}</textarea>`, () => {
       const rows = val('rR').split('\n').map((l) => l.split(/[,，]/).map((x) => x.trim())).filter((r) => r[0] && r[1]).map((r) => [r[0], r[1].replace(/[^0-9.]/g, ''), (r[2] || '0').replace(/[^0-9.+-]/g, '')]);
       if (!rows.length) { alert('किमान एक दर लिहा (उदा. कापूस, 7200, +150)'); return false; }
       const rate = { title: val('rT') || 'आजचे बाजारभाव', unit: val('rU'), rows };
@@ -607,7 +607,7 @@
   window.stTplAsk = () => stTextNew('तुमचे प्रश्न पाठवा 👇', TBG[7], [{ t: 'ask', q: 'मला काहीही विचारा!', answers: [], x: 50, y: 64 }]);
   window.stTplWeather = () => {
     toast('हवामान शोधत आहे…');
-    const fail = () => stTextNew('आजचं हवामान ☀️', W('#0ea5e9', '#1d4ed8'), [{ t: 'weather', temp: '—', desc: 'माहिती मिळाली नाही — इंटरनेट/ठिकाण तपासा', city: 'माझं गाव', x: 50, y: 62 }]);
+    const fail = () => stTextNew('आजचं हवामान ☀️', W('#0ea5e9', '#1d4ed8'), [{ t: 'weather', temp: '—', desc: 'माहिती मिळाली नाही, इंटरनेट/ठिकाण तपासा', city: 'माझं गाव', x: 50, y: 62 }]);
     if (!navigator.geolocation) { fail(); return; }
     navigator.geolocation.getCurrentPosition(async (p) => {
       try {
@@ -726,11 +726,11 @@
       Object.assign(s, { id: 'm' + nowT + k, author: ME.n, mine: true, time: schedAt || nowT + k, schedAt: schedAt || 0, caption: sh.caption, aud: sh.aud, hide: sh.hide, once: sh.once, blur: sh.blur, noReply: sh.noReply, views: 0, reacts: {}, replies: [], viewers: [], net: REAL() ? 1 : 0 });
       items.push(s); added.push(s); last = s;
     });
-    if (!saveRoom()) { items = items.filter((x) => !added.includes(x)); S.view = 'share'; render(); alert('स्टेटस जतन करता आला नाही — फोनमध्ये जागा कमी आहे. सेटिंग्ज → स्टोरेज मधून थोडी जागा मोकळी करा आणि पुन्हा “स्टेटस पोस्ट करा” दाबा.'); return; }
+    if (!saveRoom()) { items = items.filter((x) => !added.includes(x)); S.view = 'share'; render(); alert('स्टेटस जतन करता आला नाही, फोनमध्ये जागा कमी आहे. सेटिंग्ज → स्टोरेज मधून थोडी जागा मोकळी करा आणि पुन्हा “स्टेटस पोस्ट करा” दाबा.'); return; }
     stopMedia(); pickedQueue = []; X('clean', 0, items);
     S.ed = null; S.share = null; S.stack = [];
     if (window.TitviStory) setTimeout(window.TitviStory.flush, 200);
-    if (schedAt) { S.view = 'home'; render(); toast('शेड्यूल झालं ✓ ' + new Date(schedAt).toLocaleString('mr-IN', { dateStyle: 'medium', timeStyle: 'short' })); return; }
+    if (schedAt) { S.view = 'home'; render(); toast('शेड्यूल झालं ✓ ' + new Date(schedAt).toLocaleString(window.titviLoc(), { dateStyle: 'medium', timeStyle: 'short' })); return; }
     openViewer(ME.n, authorList(ME.n).length - 1, true);
   }
   function uploadView() {
@@ -770,7 +770,7 @@
 
   window.stOpenAuthor = (a) => {
     const arr = authorList(a); const st = arr.find((s) => !seen.includes(s.id)) || arr[0];
-    if (st && st.once && seen.includes(st.id) && !st.mine) { toast('हा स्टेटस एकदाच पाहता येतो — तुम्ही पाहिला आहे'); return; }
+    if (st && st.once && seen.includes(st.id) && !st.mine) { toast('हा स्टेटस एकदाच पाहता येतो, तुम्ही पाहिला आहे'); return; }
     openViewer(a);
   };
   function viewerView() {
@@ -823,7 +823,7 @@
     }, 60);
   }
   function balance(v) { try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const s = ac.createMediaElementSource(v); const c = ac.createDynamicsCompressor(); c.threshold.value = -24; c.ratio.value = 4; s.connect(c); c.connect(ac.destination); } catch (e) {} }
-  window.stVoicePlay = async () => { const V = S.vw; const st = V && authorList(V.a)[V.i]; if (!st || !st.voice) return; if (!st.voice.id) { toast('हा नमुना व्हॉईस आहे — खऱ्या व्हॉईससाठी स्वतः रेकॉर्ड करा'); return; } const u = await window.TitviMedia.url(st.voice.id); if (!u) return; if (vMedia) { vMedia.pause(); } vMedia = new Audio(u); vMedia.play().catch(() => {}); };
+  window.stVoicePlay = async () => { const V = S.vw; const st = V && authorList(V.a)[V.i]; if (!st || !st.voice) return; if (!st.voice.id) { toast('हा नमुना व्हॉईस आहे, खऱ्या व्हॉईससाठी स्वतः रेकॉर्ड करा'); return; } const u = await window.TitviMedia.url(st.voice.id); if (!u) return; if (vMedia) { vMedia.pause(); } vMedia = new Audio(u); vMedia.play().catch(() => {}); };
   // पुढे/मागे: आधी त्याच मित्राचे, मग यादीतला पुढचा/मागचा मित्र. "एकदाच पाहा" वाला पाहिलेला पुन्हा उघडत नाही.
   const vOk = (x) => !(x.once && !x.mine && seen.includes(x.id));
   const vAuthors = () => [...new Set(live().filter((x) => !x.mine && !SET.muted.includes(x.author)).sort((a, b) => b.time - a.time).map((x) => x.author))];
@@ -850,7 +850,7 @@
   const curSt = () => S.vw && authorList(S.vw.a)[S.vw.i];
   window.stMeter = (li, v) => { const st = curSt(); if (!st) return; st.layers[li].val = v; save(); toast('तुमचं उत्तर नोंदवलं ✓'); stPause(false); render(); };
   window.stVote = (li, k) => { const st = curSt(); if (!st) return; const L = st.layers[li]; if (L.mine != null) return; L.mine = k; L.votes[k] = (L.votes[k] || 0) + 1; save(); if (st.cid && window.TitviStory) window.TitviStory.vote(st, li, k); render(); };
-  window.stQuiz = (li, k) => { const st = curSt(); const L = st.layers[li]; if (L.mine != null) return; L.mine = k; save(); render(); toast(k === L.correct ? '🎉 बरोबर!' : '❌ चुकलं — बरोबर: ' + L.opts[L.correct]); };
+  window.stQuiz = (li, k) => { const st = curSt(); const L = st.layers[li]; if (L.mine != null) return; L.mine = k; save(); render(); toast(k === L.correct ? '🎉 बरोबर!' : '❌ चुकलं, बरोबर: ' + L.opts[L.correct]); };
   window.stAsk = async (li) => { stPause(true); const st = curSt(); const L = st.layers[li]; const a = (await window.titviPrompt(L.q)); stPause(false); if (a && a.trim()) { L.answers = L.answers || []; L.answers.push({ by: ME.n, text: a.trim(), time: Date.now() }); save(); if (st.cid) { const c = (window.titviChatList ? window.titviChatList() : []).find((x) => x.name === st.author); if (c) window.titviSendToChat(c.id, '💬 स्टेटस: ' + L.q + '\n' + a.trim()); } toast('उत्तर पाठवलं ✓'); } };
   window.stReact = (e) => { const st = curSt(); st.reacts = st.reacts || {}; if (st.myReact) st.reacts[st.myReact] = Math.max(0, (st.reacts[st.myReact] || 1) - 1); st.myReact = st.myReact === e ? null : e; if (st.myReact) { st.reacts[e] = (st.reacts[e] || 0) + 1; toast(e + ' पाठवलं'); } save(); if (st.cid && window.TitviStory) window.TitviStory.react(st, st.myReact); render(); };
   window.stReply = () => {
@@ -963,7 +963,7 @@
           <div class="st-srow"><div><b>फक्त पुढचे ३ स्टेटस प्री-लोड</b><small>डेटा बचत, फोन गरम होत नाही</small></div>${sw('preload')}</div>
           <div class="st-srow"><div><b>डेटा लिमिट मोड</b><small>फोटो आपोआप लहान, धूसर हलका प्रिव्ह्यू</small></div>${sw('dataLimit')}</div>
           <div class="st-lh2">स्नूझ / म्यूट केलेले (${MR(muted.length)})</div>
-          ${muted.length ? muted.map((n) => `<div class="st-srow">${avatar(n, 34)}<div><b>${U(n)}</b><small>${SET.muted.includes(n) ? 'म्यूट' : 'स्नूझ — ' + left(SET.snooze[n] - DAY)}</small></div><button class="st-pill" onclick="stUnmute('${esc(n)}')">काढा</button></div>`).join('') : '<div class="st-note l">कोणीही नाही</div>'}
+          ${muted.length ? muted.map((n) => `<div class="st-srow">${avatar(n, 34)}<div><b>${U(n)}</b><small>${SET.muted.includes(n) ? 'म्यूट' : 'स्नूझ, ' + left(SET.snooze[n] - DAY)}</small></div><button class="st-pill" onclick="stUnmute('${esc(n)}')">काढा</button></div>`).join('') : '<div class="st-note l">कोणीही नाही</div>'}
         </div>
         
       </div></div>`;
@@ -975,7 +975,7 @@
   function memoriesView() {
     const mem = getJ(MEM_KEY, []);
     return `<div class="st-lt"><div class="st-top"><button class="st-ib" onclick="stBack()" aria-label="मागे">${I('back', 23)}</button><div class="st-tt"><b>माझ्या आठवणी</b><small>फक्त तुम्हाला दिसतात</small></div></div>
-      <div class="st-pad">${mem.length ? `<div class="st-memgrid">${mem.map((m) => `<button onclick="stViewMemory('${m.id}')" style="background:${m.bg || '#222'}">${m.kind === 'photo' ? (m.mediaId ? `<img data-media="${esc(m.mediaId)}" alt="">` : `<img src="${esc(m.img)}" alt="">`) : `<span>${esc(((m.layers || []).find((l) => l.t === 'text') || {}).text || { voice: '🎙️', rate: '📈', video: '🎬' }[m.kind] || '')}</span>`}<small>${new Date(m.time).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</small></button>`).join('')}</div>` : '<div class="st-empty">अजून आठवणी नाहीत. तुमचे स्टेटस २४ तासांनी इथे जमा होतील.</div>'}</div></div>`;
+      <div class="st-pad">${mem.length ? `<div class="st-memgrid">${mem.map((m) => `<button onclick="stViewMemory('${m.id}')" style="background:${m.bg || '#222'}">${m.kind === 'photo' ? (m.mediaId ? `<img data-media="${esc(m.mediaId)}" alt="">` : `<img src="${esc(m.img)}" alt="">`) : `<span>${esc(((m.layers || []).find((l) => l.t === 'text') || {}).text || { voice: '🎙️', rate: '📈', video: '🎬' }[m.kind] || '')}</span>`}<small>${new Date(m.time).toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'short', year: 'numeric' })}</small></button>`).join('')}</div>` : '<div class="st-empty">अजून आठवणी नाहीत. तुमचे स्टेटस २४ तासांनी इथे जमा होतील.</div>'}</div></div>`;
   }
   window.stViewMemory = (id) => {
     const m = getJ(MEM_KEY, []).find((x) => x.id === id); if (!m) return;
@@ -992,7 +992,7 @@
   function schedView() {
     const sc = items.filter((s) => s.mine && s.schedAt && s.schedAt > Date.now()).sort((a, b) => a.schedAt - b.schedAt);
     return `<div class="st-lt"><div class="st-top"><button class="st-ib" onclick="stBack()" aria-label="मागे">${I('back', 23)}</button><div class="st-tt"><b>शेड्यूल्ड स्टेटस</b><small>वेळ आल्यावर आपोआप पोस्ट होतील</small></div></div>
-      <div class="st-pad">${sc.length ? sc.map((s) => `<div class="st-draftrow"><span style="background:${s.bg || '#333'}">${s.img ? `<img src="${esc(s.img)}" alt="">` : s.mediaId && s.kind === 'photo' ? `<img data-media="${esc(s.mediaId)}" alt="">` : ''}</span><div><b>${esc(((s.layers || []).find((l) => l.t === 'text') || {}).text || s.caption || 'स्टेटस')}</b><small>🕒 ${new Date(s.schedAt).toLocaleString('mr-IN', { dateStyle: 'medium', timeStyle: 'short' })}</small></div><button class="st-pill on" onclick="stSchedNow('${s.id}')">आत्ता</button><button class="st-pill red" onclick="stSchedDel('${s.id}')">${I('trash', 14)}</button></div>`).join('') : '<div class="st-empty">काहीही शेड्यूल केलेलं नाही.</div>'}</div></div>`;
+      <div class="st-pad">${sc.length ? sc.map((s) => `<div class="st-draftrow"><span style="background:${s.bg || '#333'}">${s.img ? `<img src="${esc(s.img)}" alt="">` : s.mediaId && s.kind === 'photo' ? `<img data-media="${esc(s.mediaId)}" alt="">` : ''}</span><div><b>${esc(((s.layers || []).find((l) => l.t === 'text') || {}).text || s.caption || 'स्टेटस')}</b><small>🕒 ${new Date(s.schedAt).toLocaleString(window.titviLoc(), { dateStyle: 'medium', timeStyle: 'short' })}</small></div><button class="st-pill on" onclick="stSchedNow('${s.id}')">आत्ता</button><button class="st-pill red" onclick="stSchedDel('${s.id}')">${I('trash', 14)}</button></div>`).join('') : '<div class="st-empty">काहीही शेड्यूल केलेलं नाही.</div>'}</div></div>`;
   }
   window.stSchedNow = (id) => { const s = items.find((x) => x.id === id); if (s) { s.schedAt = 0; s.time = Date.now(); save(); toast('पोस्ट झाला ✓'); render(); } };
   window.stSchedDel = (id) => { items = items.filter((x) => x.id !== id); save(); render(); };

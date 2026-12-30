@@ -80,12 +80,12 @@
       posts: [
         { id: 'q1', type: 'quiz', tag: 'मराठी व्याकरण', question: "'तिचे मुख चंद्रासारखे सुंदर आहे.' या वाक्यातील अलंकार ओळखा?", options: ['उत्प्रेक्षा', 'अपन्हुती', 'उपमा', 'रूपक'], correct: 2, votes: [5, 9, 82, 4], explanation: "'सारखे' हा साम्यवाचक शब्द असल्याने हा उपमा अलंकार आहे.", views: 6300, react: { '👍': 6, '❤️': 2, '🔥': 1, '💯': 0 }, time: now - 36e5 },
         { id: 'q2', type: 'quiz', tag: 'क्रियापद', question: "'आईने मुलाला पुस्तक वाचविले.' या वाक्यातील क्रियापदाचा प्रकार ओळखा.", options: ['शक्य क्रियापद', 'प्रयोजक क्रियापद', 'संयुक्त क्रियापद', 'अकर्मक क्रियापद'], correct: 1, votes: [7, 86, 6, 1], explanation: 'जेव्हा कर्ता स्वतः क्रिया न करता दुसऱ्याकडून करवून घेतो, तेव्हा प्रयोजक क्रियापद होते.', views: 5900, react: { '👍': 9, '❤️': 3, '🔥': 2, '💯': 1 }, time: now - 72e5 },
-        { id: 'q3', type: 'quiz', tag: 'समास', question: "'पीतांबर' या शब्दाचा समास ओळखा.", options: ['कर्मधारय', 'बहुव्रीही', 'द्वंद्व', 'तत्पुरुष'], correct: 1, votes: [41, 48, 5, 6], explanation: 'पिवळे आहे अंबर ज्याचे तो (श्रीकृष्ण) — इतर पदाचा बोध होतो म्हणून बहुव्रीही.', views: 4100, react: R(), time: now - 9e6 },
+        { id: 'q3', type: 'quiz', tag: 'समास', question: "'पीतांबर' या शब्दाचा समास ओळखा.", options: ['कर्मधारय', 'बहुव्रीही', 'द्वंद्व', 'तत्पुरुष'], correct: 1, votes: [41, 48, 5, 6], explanation: 'पिवळे आहे अंबर ज्याचे तो (श्रीकृष्ण), इतर पदाचा बोध होतो म्हणून बहुव्रीही.', views: 4100, react: R(), time: now - 9e6 },
         { id: 'pl1', type: 'poll', question: 'पुढचा सराव पेपर कोणत्या दिवशी घ्यावा?', options: ['शनिवार', 'रविवार'], votes: [120, 310], anon: true, views: 2100, react: R(), time: now - 2e7 }
       ],
       notes: [{ id: 'n1', title: 'प्रकरण ३ : अलंकार व त्यांचे प्रकार', size: 9.5 * 1048576,
         body: '१. शब्दालंकार: शब्दांच्या विशिष्ट वापरामुळे जेव्हा भाषेला सौंदर्य प्राप्त होते, तेव्हा त्याला शब्दालंकार म्हणतात.\n- अनुप्रास अलंकार: उदा. काकूने काकाचे कामाचे कागद…\n- यमक अलंकार: उदा. मना सज्जना भक्तिपंथेचि जावे…\n- श्लेष अलंकार: एकच शब्द वाक्यात दोन अर्थांनी वापरणे.\n२. अर्थालंकार: शब्दांच्या अर्थामुळे भाषेचे सौंदर्य वाढल्यास अर्थालंकार होतो.\n- उपमा अलंकार: दोन वस्तूंतील साम्य दाखवण्यासाठी सम, सारखा, गत, परी हे शब्द येतात. उदा. तिचे मुख चंद्रासारखे सुंदर आहे.\n- उत्प्रेक्षा अलंकार: जणू, काय, गमते, भासे.\n- रूपक अलंकार: उपमेय आणि उपमान एकरूप मानणे.' }] },
-    { id: 'patil', name: 'पाटील कापड केंद्र', handle: 'patil_kapad', desc: 'साड्या, ड्रेस मटेरियल आणि लग्नाचा बस्ता — योग्य दरात. होम डिलिव्हरी उपलब्ध.', followers: 3200, cat: 'बिझनेस', verified: false, following: false, founded: now - 200 * 864e5, contact: '9876543210',
+    { id: 'patil', name: 'पाटील कापड केंद्र', handle: 'patil_kapad', desc: 'साड्या, ड्रेस मटेरियल आणि लग्नाचा बस्ता, योग्य दरात. होम डिलिव्हरी उपलब्ध.', followers: 3200, cat: 'बिझनेस', verified: false, following: false, founded: now - 200 * 864e5, contact: '9876543210',
       pinned: 'दिवाळी ऑफर: प्रत्येक खरेदीवर १०% सूट!', notes: [],
       posts: [
         { id: 'pr1', type: 'product', title: 'पैठणी साडी (रेशमी)', price: '4500', mrp: '5500', desc: 'हातमागावरची अस्सल पैठणी, ६ रंगांत उपलब्ध.', contact: '9876543210', time: now - 5e6, views: 1800, react: { '👍': 40, '❤️': 31, '🔥': 12, '💯': 4 } },
@@ -94,15 +94,15 @@
     { id: 'agri', name: 'कृषी सल्ला महाराष्ट्र', handle: 'krushi_salla', desc: 'आजचे बाजारभाव, हवामान अंदाज आणि नवीन सरकारी योजना.', followers: 1200000, cat: 'शेती', verified: true, following: false, founded: now - 900 * 864e5,
       pinned: '', notes: [],
       posts: [
-        { id: 'rt1', type: 'rate', title: 'आजचे बाजारभाव — जळगाव बाजार समिती', unit: '₹/क्विंटल', rows: [['कापूस', '7200', '+150'], ['सोयाबीन', '4650', '-40'], ['तूर', '9800', '+200'], ['मका', '2150', '0']], time: now - 4e6, views: 8800, react: { '👍': 210, '❤️': 18, '🔥': 5, '💯': 9 } },
-        { id: 'ap1', type: 'text', text: '🌾 पेरणीपूर्वी माती परीक्षण करून घ्या — खताचा खर्च कमी होतो.', time: now - 5e7, views: 8800, react: R() }
+        { id: 'rt1', type: 'rate', title: 'आजचे बाजारभाव, जळगाव बाजार समिती', unit: '₹/क्विंटल', rows: [['कापूस', '7200', '+150'], ['सोयाबीन', '4650', '-40'], ['तूर', '9800', '+200'], ['मका', '2150', '0']], time: now - 4e6, views: 8800, react: { '👍': 210, '❤️': 18, '🔥': 5, '💯': 9 } },
+        { id: 'ap1', type: 'text', text: '🌾 पेरणीपूर्वी माती परीक्षण करून घ्या, खताचा खर्च कमी होतो.', time: now - 5e7, views: 8800, react: R() }
       ] },
     { id: 'news', name: 'मराठी ताज्या बातम्या', handle: 'marathi_batmya', desc: 'महाराष्ट्रातील महत्त्वाच्या घडामोडी', followers: 4200000, cat: 'बातम्या', verified: true, following: true, founded: now - 1500 * 864e5, pinned: '', notes: [],
       posts: [{ id: 'np1', type: 'text', text: '📰 आजच्या ठळक बातम्या लवकरच इथे दिसतील.', time: now - 18e5, views: 22000, react: { '👍': 120, '❤️': 14, '🔥': 30, '💯': 2 } }] },
     { id: 'shinde', name: 'शिंदे इलेक्ट्रिकल सर्व्हिस', handle: 'shinde_electric', desc: 'घरगुती वायरिंग, इन्व्हर्टर, सोलर बसवणे व दुरुस्ती. एका कॉलवर सेवा.', followers: 850, cat: 'व्यवसाय', verified: false, following: false, founded: now - 120 * 864e5, contact: '9123456780', pinned: '', notes: [],
       posts: [{ id: 'sv1', type: 'product', title: 'सोलर पॅनल बसवणे (३ kW)', price: '135000', mrp: '', desc: 'सरकारी सबसिडीची संपूर्ण मदत. ५ वर्षे सर्व्हिस वॉरंटी.', contact: '9123456780', time: now - 8e6, views: 400, react: R() }] },
     { id: 'ent', name: 'मराठी कट्टा मनोरंजन', handle: 'marathi_katta', desc: 'सिनेमा, रील्स आणि विनोद', followers: 950000, cat: 'मनोरंजन', verified: false, following: false, founded: now - 700 * 864e5, pinned: '', notes: [],
-      posts: [{ id: 'ep1', type: 'text', text: '😄 आजचा विनोद: गुरुजी — "उशिरा का आलास?" बंड्या — "घंटा लवकर वाजली!"', time: now - 4e6, views: 15000, react: { '👍': 90, '❤️': 40, '🔥': 12, '💯': 6 } }] }
+      posts: [{ id: 'ep1', type: 'text', text: '😄 आजचा विनोद: गुरुजी, "उशिरा का आलास?" बंड्या, "घंटा लवकर वाजली!"', time: now - 4e6, views: 15000, react: { '👍': 90, '❤️': 40, '🔥': 12, '💯': 6 } }] }
   ];
 
   function norm(c) {
@@ -132,6 +132,7 @@
   const saveBm = () => { try { localStorage.setItem(BM_KEY, JSON.stringify(bookmarks)); } catch (e) {} };
 
   function toast(msg) {
+    msg = window.titviPlain ? window.titviPlain(msg) : msg;
     let t = document.getElementById('chnToast');
     if (!t) { t = document.createElement('div'); t.id = 'chnToast'; t.className = 'chn-toast'; document.body.appendChild(t); }
     t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800);
@@ -145,9 +146,9 @@
   const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n | 0);
   const ago = (t) => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? m + ' मि.' : m < 1440 ? Math.round(m / 60) + ' तास' : Math.round(m / 1440) + ' दिवस'; };
   const when = (t) => { const d = new Date(t), n = new Date(); const y = new Date(); y.setDate(n.getDate() - 1);
-    const hm = d.toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit' });
+    const hm = d.toLocaleTimeString(window.titviLoc(), { hour: '2-digit', minute: '2-digit' });
     if (d.toDateString() === n.toDateString()) return 'आज, ' + hm; if (d.toDateString() === y.toDateString()) return 'काल, ' + hm;
-    return d.toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' }) + ' • ' + hm; };
+    return d.toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'short' }) + ' • ' + hm; };
   const sizeT = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((n || 0) / 1024)) + ' KB';
   const hue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
   const avatar = (c, size) => {
@@ -178,14 +179,14 @@
     const list = channels.filter((c) => (S.cat === 'सगळे' || c.cat === S.cat || (S.cat === 'माझे' && (c.following || c.mine)))
       && (!q || c.name.toLowerCase().includes(q) || (c.desc || '').toLowerCase().includes(q) || (c.cat || '').includes(q)));
     const miss = mistakes.filter((m) => m.state !== 'ok').length;
-    return `<div class="chn-dhead"><div><b>टिटवी चॅनेल्स</b><small>शिक्षण, व्यवसाय, शेती, बातम्या — सर्व प्रकार</small></div>
+    return `<div class="chn-dhead"><div><b>टिटवी चॅनेल्स</b><small>शिक्षण, व्यवसाय, शेती, बातम्या, सर्व प्रकार</small></div>
         <button class="chn-grad" onclick="chnGo('create')">${I('plus', 16)} नवीन चॅनल</button></div>
       <div class="chn-seg"><button class="on">📢 चॅनेल्स</button><button onclick="chnGo('study')">🎯 माझा संग्रह${miss ? ` (${MR(miss)})` : ''}</button></div>
       <div class="chn-searchw">${I('search', 18)}<input class="chn-search" placeholder="चॅनल, व्यवसाय किंवा विषय शोधा..." value="${esc(S.q)}" oninput="chnSearch(this.value)"></div>
       <div class="chn-chips">${[['सगळे', '🌐'], ['माझे', '⭐'], ...CATS.map((x) => [x[0], x[1]])].map(([k, e]) => `<button class="${S.cat === k ? 'on' : ''}" onclick="chnCat('${k}')">${e} ${k}</button>`).join('')}</div>
       <div id="chnList">${list.length ? list.map((c) => {
         const last = c.posts[0];
-        const lt = !last ? U(c.desc) : last.type === 'quiz' ? '✅ क्विझ: ' + U(last.question) : last.type === 'poll' ? '📊 पोल: ' + U(last.question) : last.type === 'product' ? '🛍️ ' + U(last.title) + ' — ₹' + esc(last.price) : last.type === 'rate' ? '📈 ' + U(last.title) : U(last.text);
+        const lt = !last ? U(c.desc) : last.type === 'quiz' ? '✅ क्विझ: ' + U(last.question) : last.type === 'poll' ? '📊 पोल: ' + U(last.question) : last.type === 'product' ? '🛍️ ' + U(last.title) + ', ₹' + esc(last.price) : last.type === 'rate' ? '📈 ' + U(last.title) : U(last.text);
         return `<div class="chn-card chn-row" onclick="chnOpen('${c.id}')">
           ${avatar(c)}
           <div class="chn-info"><div class="n">${U(c.name)} ${ver(c)}${c.mine ? ' <span class="chn-mine">माझा</span>' : ''}</div>
@@ -214,7 +215,7 @@
           <label class="chn-fl">कॅटेगरी निवडा</label>
           <div class="chn-chips wrap">${CATS.map((x) => `<button type="button" class="${d.cat === x[0] ? 'on' : ''}" onclick="chnDraft('cat','${x[0]}',1)">${x[1]} ${x[0]}${d.cat === x[0] ? ' ✓' : ''}</button>`).join('')}</div>
           ${biz ? `<label class="chn-fl">संपर्क नंबर (ग्राहकांसाठी)</label><input id="cfC" class="chn-in" type="tel" maxlength="13" value="${esc(d.contact)}" placeholder="उदा. 98xxxxxxxx" oninput="chnDraft('contact',this.value)">` : ''}
-          <div class="chn-hint">${catOf(d)[2].map((t) => PT[t][0] + ' ' + PT[t][1]).join(' • ')} — या चॅनलमध्ये सहज पाठवता येईल</div>
+          <div class="chn-hint">${catOf(d)[2].map((t) => PT[t][0] + ' ' + PT[t][1]).join(' • ')}, या चॅनलमध्ये सहज पाठवता येईल</div>
         </div>
         <div class="chn-card"><label class="chn-fl">चॅनलचा प्रकार</label>
           <div class="chn-type">
@@ -277,7 +278,7 @@
     }).join('')}</div>${tm && started ? `<div class="chn-timer" id="tmr_${p.id}">⏱ ${MR(Math.max(0, Math.ceil((started - Date.now()) / 1000)))} सेकंद</div>` : ''}`;
     return `<span class="chn-badge">✅ क्विझ • ${esc(p.tag || 'सराव')}${p.anon ? ' • गोपनीय' : ''}</span>
       <div class="chn-q">${U(p.question)}</div>${opts}
-      ${answered ? `<div class="chn-exp">${p.selected === p.correct ? '🎉 बरोबर! +१० गुण' : p.selected === -1 ? '⏱ वेळ संपली — योग्य उत्तर: <b>' + U(p.options[p.correct]) + '</b>' : '❌ चुकलं — योग्य उत्तर: <b>' + U(p.options[p.correct]) + '</b>'}${p.explanation ? '<br>' + esc(p.explanation) : ''}</div>` : ''}`;
+      ${answered ? `<div class="chn-exp">${p.selected === p.correct ? '🎉 बरोबर! +१० गुण' : p.selected === -1 ? '⏱ वेळ संपली, योग्य उत्तर: <b>' + U(p.options[p.correct]) + '</b>' : '❌ चुकलं, योग्य उत्तर: <b>' + U(p.options[p.correct]) + '</b>'}${p.explanation ? '<br>' + esc(p.explanation) : ''}</div>` : ''}`;
   }
   function pollBody(c, p) {
     const voted = Array.isArray(p.mine) && p.mine.length;
@@ -348,7 +349,7 @@
           <div class="chn-text">${linkify(c.desc || '')}</div>
           <div class="chn-linkrow">टिटवी लिंक: <a onclick="chnCopyLink()">${esc(lnk)}</a> ${I('copy', 14)}</div>
           ${c.contact ? `<div class="chn-linkrow">संपर्क: <a href="tel:${esc(c.contact)}">${esc(c.contact)}</a></div>` : ''}
-          <div class="chn-mut">स्थापना: ${new Date(c.founded).toLocaleDateString('mr-IN', { day: 'numeric', month: 'long', year: 'numeric' })} • अ‍ॅडमिन: ${c.mine ? 'तुम्ही' : esc(c.name) + ' टीम'}</div></div>
+          <div class="chn-mut">स्थापना: ${new Date(c.founded).toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'long', year: 'numeric' })} • अ‍ॅडमिन: ${c.mine ? 'तुम्ही' : esc(c.name) + ' टीम'}</div></div>
         <div class="chn-card"><div class="chn-sh"><b>साहित्य आणि मीडिया</b><small>${curT[1]} • ${MR(curT[2])}</small></div>
           <div class="chn-mtabs">${mt.map(([k, l]) => `<button class="${S.atab === k ? 'on' : ''}" onclick="chnATab('${k}')">${l}</button>`).join('')}</div>${media}</div>
         <div class="chn-card"><div class="chn-sh"><b>सेटिंग्ज</b></div>
@@ -415,7 +416,7 @@
           <div class="chn-row2"><select class="chn-in" id="aC" style="flex:1;margin:0">${CATS.map((x) => `<option ${c.cat === x[0] ? 'selected' : ''}>${x[0]}</option>`).join('')}</select>
             <input class="chn-in" id="aT" type="tel" style="flex:1;margin:0" value="${esc(c.contact || '')}" placeholder="संपर्क नंबर"></div>
           <div class="chn-row2"><label class="chn-btn ghost">${I('camera', 16)} लोगो बदला<input type="file" accept="image/*" hidden onchange="chnLogoPick(this,1)"></label>
-            <button class="chn-btn ghost" onclick="chnTogglePrivacy()">${c.privacy === 'private' ? '🔒 खाजगी' : '🌐 सार्वजनिक'} — बदला</button></div></div>
+            <button class="chn-btn ghost" onclick="chnTogglePrivacy()">${c.privacy === 'private' ? '🔒 खाजगी' : '🌐 सार्वजनिक'}, बदला</button></div></div>
         <div class="chn-card"><div class="chn-sh2">${I('gear', 18)} <b>अ‍ॅडमिन टूल्स</b></div>
           ${row('cal', 'शेड्यूल्ड पोस्ट', 'वेळ ठरवून पोस्ट पब्लिश करा', `<span class="chn-bdg v">${MR(c.sched.length)} तयार</span>${I('chev', 18)}`, "chnGo('sched')")}
           ${row('edit', 'ड्राफ्ट्स', 'अपूर्ण पोस्ट आणि क्विझ', `<span class="chn-bdg o">${MR(c.drafts.length)}</span>${I('chev', 18)}`, "chnGo('drafts')")}
@@ -451,7 +452,7 @@
           <div class="chn-row2"><button class="chn-grad" onclick="chnSched(${kind === 'drafts'})">${kind === 'drafts' ? 'ड्राफ्ट सेव्ह' : 'शेड्यूल करा'}</button><button class="chn-btn ghost" onclick="chnQuizNew()">✅ क्विझ / पोल</button></div></div>
         ${list.length ? list.map((i) => `<div class="chn-card"><span class="chn-bdg ${kind === 'drafts' ? 'o' : 'v'}">${kind === 'drafts' ? 'ड्राफ्ट' : 'शेड्यूल्ड'}${i.post ? ' • ' + (PT[i.post.type] || ['', ''])[1] : ''}</span>
             <div class="chn-text" style="margin:8px 0">${esc(i.post ? (i.post.question || i.post.title || i.post.text) : i.text)}</div>
-            ${i.at ? `<div class="chn-mut">🕒 ${new Date(i.at).toLocaleString('mr-IN', { dateStyle: 'medium', timeStyle: 'short' })}</div>` : ''}
+            ${i.at ? `<div class="chn-mut">🕒 ${new Date(i.at).toLocaleString(window.titviLoc(), { dateStyle: 'medium', timeStyle: 'short' })}</div>` : ''}
             <div class="chn-row2"><button class="chn-btn ghost" onclick="chnSchedNow('${kind}','${i.id}')">${I('send', 15)} आत्ता पोस्ट करा</button><button class="chn-btn ghost" onclick="chnSchedDel('${kind}','${i.id}')">${I('trash', 15)} काढा</button></div></div>`).join('')
           : `<div class="chn-empty">अजून काही नाही.</div>`}
       </div>`;
@@ -528,7 +529,7 @@
         <div class="chn-ai"><span class="sp">✦</span><div><b>AI सारांश (AI Summary)</b><small>या नोट्समधील महत्त्वाचे मुद्दे एका क्लिकवर</small></div><button class="chn-grad" onclick="chnSummary()">थोडक्यात वाचा ✨</button></div>
         <div id="chnSum"></div>
         <div class="chn-paper ${c.safe.lock && !c.mine ? 'nosel' : ''}" style="font-size:${fs}px">
-          <div class="pp-head">${U(c.name)} — ${esc(catOf(c)[0])}</div>
+          <div class="pp-head">${U(c.name)}, ${esc(catOf(c)[0])}</div>
           <div class="pp-wm">${avatar(c, 150)}</div>
           ${S.page === 0 ? `<h3><mark>${U(n.title)}</mark></h3>` : ''}${noteHtml(pages[S.page])}
           ${pages.length > 1 ? `<div class="pp-nav"><button ${S.page === 0 ? 'disabled' : ''} onclick="chnPage(-1)">← मागील</button><span>पृष्ठ ${MR(S.page + 1)} / ${MR(pages.length)}</span><button ${S.page >= pages.length - 1 ? 'disabled' : ''} onclick="chnPage(1)">पुढील →</button></div>` : ''}
@@ -563,13 +564,13 @@
             ${m.state === 'ok' ? `<button class="chn-btn ghost" onclick="chnMissDel(${k})">${I('trash', 15)} काढा</button>` : `<button class="chn-grad sm" onclick="chnRetryOpen(${k})">${I('refresh', 15)} पुन्हा सोडवा</button>`}</div>
         </div>`;
       }).join('') + `<div class="chn-foot3">${MR(mistakes.length)} पैकी सर्व प्रश्नांची रिव्हिजन केल्यास गुण वाढतील</div>`
-        : '<div class="chn-empty">🎉 एकही चुकलेला प्रश्न नाही!<br><small>चॅनेल्समधल्या क्विझ सोडवा — चुकलेले प्रश्न इथे आपोआप जमा होतील.</small></div>';
+        : '<div class="chn-empty">🎉 एकही चुकलेला प्रश्न नाही!<br><small>चॅनेल्समधल्या क्विझ सोडवा, चुकलेले प्रश्न इथे आपोआप जमा होतील.</small></div>';
     } else if (S.stab === 'notes') {
       const ns = bookmarks.filter((b) => b.note).map((b) => { const c = find(b.ch); const n = c && c.notes.find((x) => x.id === b.note); return n ? [c, n] : null; }).filter(Boolean);
       body = ns.length ? ns.map(([c, n]) => `<div class="chn-card chn-frow" onclick="chnOpenNoteOf('${c.id}','${n.id}')"><span class="fi">${n.mediaId ? 'PDF' : '📄'}</span><div><b>${U(n.title)}</b><small>${U(c.name)}</small></div>${I('chev', 18)}</div>`).join('') : '<div class="chn-empty">नोट्स वाचताना 🔖 दाबून सेव्ह करा.</div>';
     } else {
       const ps = bookmarks.filter((b) => b.pid).map((b) => { const c = find(b.ch); const p = c && c.posts.find((x) => x.id === b.pid); return p ? [c, p] : null; }).filter(Boolean);
-      body = ps.length ? ps.map(([c, p]) => `<div class="chn-mut chn-from" onclick="chnOpen('${c.id}')">${avatar(c, 22)} ${U(c.name)}</div>${postCard(c, p)}`).join('') : '<div class="chn-empty">पोस्टखाली "सेव्ह" दाबा — ती इथे दिसेल.</div>';
+      body = ps.length ? ps.map(([c, p]) => `<div class="chn-mut chn-from" onclick="chnOpen('${c.id}')">${avatar(c, 22)} ${U(c.name)}</div>${postCard(c, p)}`).join('') : '<div class="chn-empty">पोस्टखाली "सेव्ह" दाबा, ती इथे दिसेल.</div>';
     }
     return `${topbar('माझा अभ्यास संग्रह', 'टिटवी चॅनेल्स', '')}
       <div class="chn-pad"><div class="chn-chips big">${tabs.map(([k, l]) => `<button class="${S.stab === k ? 'on' : ''}" onclick="chnSTab('${k}')">${l}</button>`).join('')}</div>${body}</div>`;
@@ -695,7 +696,7 @@
   // ---------- फॉलो, रिअ‍ॅक्शन, बुकमार्क, शेअर ----------
   window.chnFollow = async (e, id) => {
     if (e) e.stopPropagation(); const c = find(id); if (!c) return;
-    if (!c.following && c.safe.approval && !c.mine) { c.requested = !c.requested; save(); toast(c.requested ? 'जॉईन विनंती पाठवली — अ‍ॅडमिन मंजूर करतील' : 'विनंती रद्द'); render(true); return; }
+    if (!c.following && c.safe.approval && !c.mine) { c.requested = !c.requested; save(); toast(c.requested ? 'जॉईन विनंती पाठवली, अ‍ॅडमिन मंजूर करतील' : 'विनंती रद्द'); render(true); return; }
     if (c.following && S.view === 'info' && !(await window.titviConfirm(`"${c.name}" चॅनल सोडायचा?`))) return;
     c.following = !c.following; c.followers += c.following ? 1 : -1; if (c.following) bump(c, 'f');
     save(); render(true); toast(c.following ? 'फॉलो केले ✓' : 'चॅनल सोडला');
@@ -709,18 +710,18 @@
   window.chnBm = (cid, pid) => {
     const i = bookmarks.findIndex((b) => b.ch === cid && b.pid === pid);
     if (i >= 0) bookmarks.splice(i, 1); else bookmarks.unshift({ ch: cid, pid, time: Date.now() });
-    saveBm(); render(true); toast(i >= 0 ? 'सेव्हमधून काढलं' : 'सेव्ह केलं — "माझा संग्रह" मध्ये पाहा');
+    saveBm(); render(true); toast(i >= 0 ? 'सेव्हमधून काढलं' : 'सेव्ह केलं, "माझा संग्रह" मध्ये पाहा');
   };
   async function shareText(txt) {
     try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { return; }
-    try { await navigator.clipboard.writeText(txt); toast('कॉपी झालं — कुठेही पेस्ट करा'); } catch (e) { (await window.titviPrompt('कॉपी करा:', txt)); }
+    try { await navigator.clipboard.writeText(txt); toast('कॉपी झालं, कुठेही पेस्ट करा'); } catch (e) { (await window.titviPrompt('कॉपी करा:', txt)); }
   }
   window.chnShare = (cid, pid) => {
     const c = find(cid); const p = c && c.posts.find((x) => x.id === pid); if (!p) return;
     if (c.safe.lock && !c.mine) { alert('🔒 या चॅनलने फॉरवर्ड बंद केलं आहे.'); return; }
     c.shares = (c.shares || 0) + 1; bump(c, 's'); save();
     const body = p.type === 'quiz' || p.type === 'poll' ? `${p.type === 'quiz' ? '✅' : '📊'} ${p.question}\n${p.options.map((o, i) => `${i + 1}) ${o}`).join('\n')}`
-      : p.type === 'product' ? `🛍️ ${p.title} — ₹${p.price}\n${p.desc || ''}` : p.type === 'rate' ? `📈 ${p.title}\n${p.rows.map((r) => `${r[0]}: ₹${r[1]}`).join('\n')}` : p.text;
+      : p.type === 'product' ? `🛍️ ${p.title}, ₹${p.price}\n${p.desc || ''}` : p.type === 'rate' ? `📈 ${p.title}\n${p.rows.map((r) => `${r[0]}: ₹${r[1]}`).join('\n')}` : p.text;
     shareText(`${body}\n— ${c.name} (टिटवी: titvi.app/${c.handle})`);
   };
   function chLink(c) { const exp = c.safe.expiry; return `https://titvi.app/${c.handle}${c.privacy === 'private' && exp !== 'never' ? '?exp=' + (Date.now() + (exp === '24h' ? 864e5 : 6048e5)) : ''}`; }
@@ -769,7 +770,7 @@
   window.chnRetryOpen = (k) => { S.retry = k; S.exp = null; render(true); };
   window.chnRetry = (k, i) => {
     const m = mistakes[k]; if (!m) return; S.retry = null;
-    if (i === m.correct) { m.state = 'ok'; addPoints(5); toast('🎉 बरोबर! हा प्रश्न सुधारला (+५ गुण)'); } else { m.state = 'again'; m.picked = i; toast('❌ पुन्हा चुकलं — स्पष्टीकरण वाचा'); }
+    if (i === m.correct) { m.state = 'ok'; addPoints(5); toast('🎉 बरोबर! हा प्रश्न सुधारला (+५ गुण)'); } else { m.state = 'again'; m.picked = i; toast('❌ पुन्हा चुकलं, स्पष्टीकरण वाचा'); }
     m.time = Date.now(); saveMiss(); render(true);
   };
   window.chnExp = (k) => { S.exp = S.exp === k ? null : k; render(true); };
@@ -811,9 +812,9 @@
       const n = val(d, 'pN'), pr = val(d, 'pP'); if (!n || !pr) { alert('नाव आणि किंमत लिहा'); return false; }
       const tel = val(d, 'pC'); if (tel && !c.contact) c.contact = tel;
       publish(c, { type: 'product', title: n, price: pr, mrp: val(d, 'pM'), desc: val(d, 'pD'), contact: tel, mediaId: pendingImg }); S.tab = 'all'; render(); toast('ऑफर पोस्ट झाली ✓'); }, 'पोस्ट करा');
-    if (k === 'rate') sheet('बाजारभाव / दरपत्रक', `<label class="chn-fl">शीर्षक</label><input id="rT" class="chn-in" placeholder="उदा. आजचे बाजारभाव — जळगाव">
+    if (k === 'rate') sheet('बाजारभाव / दरपत्रक', `<label class="chn-fl">शीर्षक</label><input id="rT" class="chn-in" placeholder="उदा. आजचे बाजारभाव, जळगाव">
       <label class="chn-fl">एकक</label><input id="rU" class="chn-in" value="₹/क्विंटल">
-      <label class="chn-fl">दर — प्रत्येक ओळीत: वस्तू, दर, बदल</label><textarea id="rR" class="chn-in" rows="5" placeholder="कापूस, 7200, +150&#10;सोयाबीन, 4650, -40&#10;तूर, 9800, +200"></textarea>`, (d) => {
+      <label class="chn-fl">दर, प्रत्येक ओळीत: वस्तू, दर, बदल</label><textarea id="rR" class="chn-in" rows="5" placeholder="कापूस, 7200, +150&#10;सोयाबीन, 4650, -40&#10;तूर, 9800, +200"></textarea>`, (d) => {
       const rows = val(d, 'rR').split('\n').map((l) => l.split(/[,，]/).map((x) => x.trim())).filter((r) => r[0] && r[1]).map((r) => [r[0], r[1].replace(/[^0-9.]/g, ''), (r[2] || '0').replace(/[^0-9.+-]/g, '')]);
       if (!val(d, 'rT') || !rows.length) { alert('शीर्षक आणि किमान एक दर लिहा (उदा. कापूस, 7200, +150)'); return false; }
       publish(c, { type: 'rate', title: val(d, 'rT'), unit: val(d, 'rU'), rows }); S.tab = 'all'; render(); toast('दरपत्रक पोस्ट झालं ✓'); }, 'पोस्ट करा');
@@ -908,7 +909,7 @@
     const id = await window.TitviMedia.put(f); const c = cur();
     c.notes.unshift({ id: 'n' + Date.now(), title: f.name.replace(/\.pdf$/i, ''), mediaId: id, mime: f.type || 'application/pdf', size: f.size, time: Date.now() }); save(); render(true); toast('PDF जोडली ✓');
   };
-  window.chnBmNote = () => { const c = cur(); const i = bookmarks.findIndex((b) => b.ch === c.id && b.note === S.note); if (i >= 0) bookmarks.splice(i, 1); else bookmarks.unshift({ ch: c.id, note: S.note, time: Date.now() }); saveBm(); render(true); toast(i >= 0 ? 'बुकमार्क काढला' : '🔖 सेव्ह केलं — "माझा संग्रह" मध्ये'); };
+  window.chnBmNote = () => { const c = cur(); const i = bookmarks.findIndex((b) => b.ch === c.id && b.note === S.note); if (i >= 0) bookmarks.splice(i, 1); else bookmarks.unshift({ ch: c.id, note: S.note, time: Date.now() }); saveBm(); render(true); toast(i >= 0 ? 'बुकमार्क काढला' : '🔖 सेव्ह केलं, "माझा संग्रह" मध्ये'); };
   window.chnNoteMenu = async () => { const c = cur(); const n = c.notes.find((x) => x.id === S.note); const a = (await window.titviPrompt(`निवडा:\n1 = शेअर करा${c.mine ? '\n2 = नोट्स काढा' : ''}`)); if (a === '1') { if (c.safe.lock && !c.mine) { alert('🔒 फॉरवर्ड बंद आहे.'); return; } shareText(`📄 ${n.title}\n\n${n.body}\n— ${c.name} (टिटवी)`); } else if (a === '2' && c.mine && (await window.titviConfirm('या नोट्स काढायच्या?'))) { c.notes = c.notes.filter((x) => x !== n); save(); chnBack(); } };
   window.chnFontStep = () => { const c = cur(); const f = S.font || c.safe.font || 16; S.font = f >= 21 ? 14 : f + 2; render(true); };
   window.chnPage = (d, wrap) => { const n = cur().notes.find((x) => x.id === S.note); const L = pagesOf(n).length; let p = S.page + d; if (wrap && p >= L) p = 0; if (p < 0 || p >= L || p === S.page) return; stopSpeak(); S.page = p; render(); };

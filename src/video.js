@@ -191,11 +191,11 @@
   // बोलून लिहा
   VD.listen = (onText, hint) => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast('या फोनवर बोलून लिहिण्याची सोय नाही — टाइप करा'); return; }
+    if (!SR) { toast('या फोनवर बोलून लिहिण्याची सोय नाही, टाइप करा'); return; }
     const r = new SR(); r.lang = 'mr-IN'; r.interimResults = false; r.maxAlternatives = 1;
     const o = VD.overlay(`<div class="vd-listen">${I('mic', 90)}<b>ऐकत आहे…</b><small>${hint || 'बोला'}</small><button class="vd-btn" onclick="VD.closeOverlay()">${I('b_close', 20)}थांबा</button></div>`, 'dim');
     r.onresult = (e) => { const t = ((e.results[0] || [])[0] || {}).transcript || ''; VD.closeOverlay(); if (t) onText(t); };
-    r.onerror = () => { VD.closeOverlay(); toast('आवाज ऐकू आला नाही — पुन्हा प्रयत्न करा'); };
+    r.onerror = () => { VD.closeOverlay(); toast('आवाज ऐकू आला नाही, पुन्हा प्रयत्न करा'); };
     r.onend = () => setTimeout(() => { if (o.isConnected) VD.closeOverlay(); }, 400);
     try { r.start(); } catch (e) { VD.closeOverlay(); }
   };
@@ -226,7 +226,7 @@
     el.addEventListener('pause', () => { updPP(); P.showCtl(true); saveHist(true); });
     el.addEventListener('ended', onEnded);
     el.addEventListener('loadedmetadata', () => { if (P.cur && !P.cur.dur && el.duration) P.cur.dur = el.duration; drawSegs(); });
-    el.addEventListener('error', () => { if (P.cur) toast(navigator.onLine ? 'व्हिडिओ चालू झाला नाही' : 'इंटरनेट नाही — डाउनलोड केलेले व्हिडिओच चालतील'); });
+    el.addEventListener('error', () => { if (P.cur) toast(navigator.onLine ? 'व्हिडिओ चालू झाला नाही' : 'इंटरनेट नाही, डाउनलोड केलेले व्हिडिओच चालतील'); });
     // टॅप: मध्ये = नियंत्रणे, कडेला डबल-टॅप = १० सेकंद
     const tap = box.querySelector('#vdTap'); let lastTap = 0, lastX = 0, tapT = 0;
     tap.addEventListener('click', (e) => {
@@ -321,7 +321,7 @@
       if (Date.now() - P.saveT > 5000) saveHist(false);
     }
     // झोप टायमर
-    if (P.sleepAt && Date.now() >= P.sleepAt) { P.sleepAt = 0; el.pause(); toast('झोप टायमर — व्हिडिओ थांबवला'); }
+    if (P.sleepAt && Date.now() >= P.sleepAt) { P.sleepAt = 0; el.pause(); toast('झोप टायमर, व्हिडिओ थांबवला'); }
   }
   function screenTick(dt) {
     const d = today();
@@ -329,7 +329,7 @@
     D.screen.sec += dt;
     const logd = (D.log[d] = D.log[d] || { views: 0, sec: 0, quiz: 0, mine: {} }); logd.sec += dt;
     if (P.cur && P.cur.mine) logd.mine[P.cur.id] = (logd.mine[P.cur.id] || 0) + dt;
-    if (D.set.breakRemind && D.screen.sec > 0 && Math.floor(D.screen.sec / 2700) > (D.screen.warned || 0)) { D.screen.warned = Math.floor(D.screen.sec / 2700); el.pause(); toast('४५ मिनिटं झाली — थोडा ब्रेक घ्या, डोळ्यांना आराम द्या'); }
+    if (D.set.breakRemind && D.screen.sec > 0 && Math.floor(D.screen.sec / 2700) > (D.screen.warned || 0)) { D.screen.warned = Math.floor(D.screen.sec / 2700); el.pause(); toast('४५ मिनिटं झाली, थोडा ब्रेक घ्या, डोळ्यांना आराम द्या'); }
     if (D.kids.on) {
       if (D.kids.day !== d) { D.kids.day = d; D.kids.sec = 0; }
       D.kids.sec += dt;
@@ -350,7 +350,7 @@
     const v = P.cur; const h = (D.hist[v.id] = D.hist[v.id] || {}); h.done = 1; h.pos = 0; h.at = Date.now(); save();
     VD.onDone && VD.onDone(v);
     if (S.view === 'radio') { const n2 = VD.nextOf(v); if (n2 && !P.sleepEp) { P.load(n2, 0); setTimeout(() => render(), 300); } P.sleepEp = false; return; }
-    if (P.sleepEp) { P.sleepEp = false; toast('झोप टायमर — भाग संपला'); return; }
+    if (P.sleepEp) { P.sleepEp = false; toast('झोप टायमर, भाग संपला'); return; }
     const nx = VD.nextOf(v);
     if (nx && (v.ent === 'series' ? D.set.autoEp : D.set.autoNext)) {
       let n = 5;
@@ -413,11 +413,11 @@
   P.seek = (t, play) => { if (!el || !P.cur) return; P.seeking = true; el.currentTime = Math.max(0, t); setTimeout(() => { P.seeking = false; }, 400); if (play !== false) el.play().catch(() => {}); onTime(); };
   P.skipIntro = () => { if (P.cur && P.cur.intro_end) { el.currentTime = P.cur.intro_end; } };
   P.toggleCC = () => { D.set.cc = !D.set.cc; save(); box.querySelector('#vdCCB').classList.toggle('off', !D.set.cc); P.lastCue = -2; onTime(); toast(D.set.cc ? 'सबटायटल चालू' : 'सबटायटल बंद'); };
-  P.toggleAudio = () => { D.set.audioOnly = !D.set.audioOnly; save(); box.classList.toggle('aonly', D.set.audioOnly); toast(D.set.audioOnly ? 'फक्त आवाज — स्क्रीन बंद ठेवूनही ऐका' : 'व्हिडिओ परत दिसेल'); if (S.view === 'controls') render(); };
+  P.toggleAudio = () => { D.set.audioOnly = !D.set.audioOnly; save(); box.classList.toggle('aonly', D.set.audioOnly); toast(D.set.audioOnly ? 'फक्त आवाज, स्क्रीन बंद ठेवूनही ऐका' : 'व्हिडिओ परत दिसेल'); if (S.view === 'controls') render(); };
   P.setSpeed = (s) => { D.set.speed = s; save(); if (el) el.playbackRate = s; const b = box && box.querySelector('#vdSpd'); if (b) b.textContent = MR(s) + 'x'; };
   P.cycleSpeed = () => { const L = [0.75, 1, 1.25, 1.5, 2]; const i = L.indexOf(D.set.speed); P.setSpeed(L[(i + 1) % L.length]); fx(`${I('b_clock', 26)}वेग ${MR(D.set.speed)}x`); };
   P.voiceT = () => { D.set.voice = !D.set.voice; save(); if (!D.set.voice) { VD.hush(); el.volume = 1; } fx(`${I('v_dub', 26)}मराठी आवाज ${D.set.voice ? 'चालू' : 'बंद'}`); };
-  P.lockUi = (on) => { box.classList.toggle('lockui', on); if (on) { box.querySelector('#vdCtl').classList.remove('show'); toast('स्क्रीन लॉक — उघडण्यासाठी “उघडा” दाबा'); } };
+  P.lockUi = (on) => { box.classList.toggle('lockui', on); if (on) { box.querySelector('#vdCtl').classList.remove('show'); toast('स्क्रीन लॉक, उघडण्यासाठी “उघडा” दाबा'); } };
   P.nextEp = () => { const n = P.cur && VD.nextOf(P.cur); if (n) { const full = P.isFull(); P.load(n, 0); if (!full) VD.go('watch', n.id); } };
   P.minimize = () => { if (P.isFull()) { P.exitFull(); return; } if (S.view === 'watch' || S.view === 'step') { VD.back() || VD.home(); } };
   P.expand = () => { if (!P.cur) return; if (S.view !== 'watch') VD.go('watch', P.cur.id); };
@@ -486,12 +486,12 @@
     try {
       const r = await fetch(v.src); if (!r.ok) throw new Error('net');
       const b = await r.blob(); const mid = await media().put(new File([b], v.id + '.mp4', { type: 'video/mp4' }));
-      D.dl[id] = mid; save(); render(); toast('डाउनलोड झालं — आता नेटशिवाय पाहता येईल ✓');
-    } catch (e) { toast('डाउनलोड झालं नाही — नेट तपासा'); }
+      D.dl[id] = mid; save(); render(); toast('डाउनलोड झालं, आता नेटशिवाय पाहता येईल ✓');
+    } catch (e) { toast('डाउनलोड झालं नाही, नेट तपासा'); }
   };
   VD.share = async (id, at) => {
     const v = VD.v(id); if (!v) return;
-    const txt = `टिटवी चॅनलवर पाहा: "${v.title}" — ${VD.ch(v.ch).name}${at ? ` (${fmt(at)} पासून)` : ''}`;
+    const txt = `टिटवी चॅनलवर पाहा: "${v.title}", ${VD.ch(v.ch).name}${at ? ` (${fmt(at)} पासून)` : ''}`;
     VD.sheet('शेअर करा', `<div class="vd-menu">${VD.mi('chat', 'टिटवी चॅटमध्ये पाठवा', `VD.shareTo('${jsq(id)}',${at || 0})`, 'मित्र टॅप करून इथेच पाहतील')}${VD.mi('b_share', 'इतर ॲपमध्ये शेअर', `VD.shareOut('${jsq(txt)}')`)}${VD.mi('b_link', 'मजकूर कॉपी करा', `VD.copy('${jsq(txt)}')`)}</div>`, esc(v.title));
   };
   VD.shareOut = async (txt) => { VD.closeSheet(); try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { return; } VD.copy(txt); };
@@ -509,11 +509,11 @@
     const msg = { type: 'video', video: { id: v.id, title: v.title, ch: VD.ch(v.ch).name, thumb: VD.thumbOf(v), dur: v.dur || 0, mine: v.mine ? 1 : 0 }, at: at || 0, end: end || 0, ts: Date.now(), text: mode === 'together' ? 'चला, एकत्र पाहूया! 🎬' : end ? 'ही क्लिप पाहा' : '' };
     if (mode === 'together') msg.together = 1;
     window.addChatAttachmentTo(chatId, msg);
-    VD.closeSheet(); toast(mode === 'together' ? 'आमंत्रण पाठवलं ✓ — त्यांनी टॅप केलं की त्याच वेळेपासून सुरू होईल' : 'पाठवलं ✓');
+    VD.closeSheet(); toast(mode === 'together' ? 'आमंत्रण पाठवलं ✓ त्यांनी टॅप केलं की त्याच वेळेपासून सुरू होईल' : 'पाठवलं ✓');
   };
   VD.cardHtml = (m) => {
     const v = m.video || {}; const data = esc(encodeURIComponent(JSON.stringify({ id: v.id, at: +m.at || 0, end: +m.end || 0, ts: m.ts || 0, tg: m.together ? 1 : 0 })));
-    const chip = m.together ? `${I('group', 16)}एकत्र पाहा — सामील व्हा` : m.end ? `${I('m_trim', 16)}क्लिप ${fmt(m.at)}–${fmt(m.end)}` : m.at ? `${I('b_clock', 16)}${fmt(m.at)} पासून पाहा` : `${I('v_play', 16)}टिटवी चॅनल`;
+    const chip = m.together ? `${I('group', 16)}एकत्र पाहा, सामील व्हा` : m.end ? `${I('m_trim', 16)}क्लिप ${fmt(m.at)}–${fmt(m.end)}` : m.at ? `${I('b_clock', 16)}${fmt(m.at)} पासून पाहा` : `${I('v_play', 16)}टिटवी चॅनल`;
     return `<div class="vd-chatcard ${m.together ? 'tg' : ''}" data-vdcard="${data}" onclick="event.stopPropagation();VD.openCard(this)"><img src="${esc(v.thumb || './img/vd/t_study0.webp')}" alt=""><span class="vd-ccshade"></span><span class="vd-cct"><b>${esc(v.title || 'व्हिडिओ')}</b><small>${esc(v.ch || '')}</small></span><span class="vd-ccchip">${chip}</span><span class="vd-ccplay">${I('b_playw', 42)}</span></div>`;
   };
   VD.openCard = (node) => {
@@ -522,7 +522,7 @@
       if (!v) { toast('हा व्हिडिओ फक्त पाठवणाऱ्याच्या फोनमध्ये आहे'); return; }
       let at = +o.at || 0; if (o.tg && o.ts) at += Math.max(0, (Date.now() - o.ts) / 1000); if (v.dur && at > v.dur - 3) at = 0;
       window.openTab && window.openTab('channel');
-      setTimeout(() => { VD.open(v.id, at); if (o.end) P.clipEnd = o.end; if (o.tg) toast('एकत्र पाहत आहात — पाठवणाऱ्याच्या वेळेनुसार सुरू'); }, 60);
+      setTimeout(() => { VD.open(v.id, at); if (o.end) P.clipEnd = o.end; if (o.tg) toast('एकत्र पाहत आहात, पाठवणाऱ्याच्या वेळेनुसार सुरू'); }, 60);
     } catch (e) { toast('कार्ड उघडलं नाही'); }
   };
   const oldMedia = window.titviMsgMedia;
@@ -571,7 +571,7 @@
         <div class="vd-pills">${feat.summary && feat.summary.length ? `<button class="vd-pill" onclick="VD.go('ask','${jsq(feat.id)}')">${I('ai', 18)}AI सारांश</button>` : ''}${feat.cc && feat.cc.length ? `<button class="vd-pill" onclick="VD.D.set.voice=true;VD.save();VD.open('${jsq(feat.id)}')">${I('v_dub', 18)}मराठी आवाज</button>` : ''}<button class="vd-pill" onclick="VD.D.set.audioOnly=true;VD.save();VD.open('${jsq(feat.id)}')">${I('x_phones', 18)}फक्त आवाज</button></div></div>`;
     }
     const subsC = VD.chans().filter((c) => D.subs[c.id]);
-    const subsH = VD.sec('v_subs', 'तुमचे चॅनल', VD.all_("VD.go('subs')", 'सर्व')) + (subsC.length ? `<div class="vd-row tight">${subsC.map((c) => { const live = DATA.live && DATA.live.ch === c.id; const fresh = VD.list((v) => v.ch === c.id && v.ago < 48 && !D.hist[v.id]).length; return `<button class="vd-subc" onclick="VD.go('channel','${jsq(c.id)}')">${VD.avatar(c, 58, live ? '#ef4444' : fresh ? '#fb923c' : '')}<span>${U(c.short || c.name)}</span>${live ? '<em>आज लाईव्ह</em>' : ''}</button>`; }).join('')}</div>` : `<div class="vd-hint">चॅनलचे सदस्य व्हा — त्यांचे नवीन व्हिडिओ इथे दिसतील</div>`);
+    const subsH = VD.sec('v_subs', 'तुमचे चॅनल', VD.all_("VD.go('subs')", 'सर्व')) + (subsC.length ? `<div class="vd-row tight">${subsC.map((c) => { const live = DATA.live && DATA.live.ch === c.id; const fresh = VD.list((v) => v.ch === c.id && v.ago < 48 && !D.hist[v.id]).length; return `<button class="vd-subc" onclick="VD.go('channel','${jsq(c.id)}')">${VD.avatar(c, 58, live ? '#ef4444' : fresh ? '#fb923c' : '')}<span>${U(c.short || c.name)}</span>${live ? '<em>आज लाईव्ह</em>' : ''}</button>`; }).join('')}</div>` : `<div class="vd-hint">चॅनलचे सदस्य व्हा, त्यांचे नवीन व्हिडिओ इथे दिसतील</div>`);
     const L = DATA.live; let liveH = '';
     if (L && VD.allowed({ rating: 'U' })) {
       const c = VD.ch(L.ch); const rk = 'live_' + today();
@@ -580,7 +580,7 @@
     const courses = DATA.courses.filter((c) => S.cat === 'all' || VD.ch(c.ch).cat === S.cat);
     const courseH = courses.length ? VD.sec('v_course', 'शिकण्यासाठी कोर्स', VD.all_("VD.go('courses')", 'सर्व')) + `<div class="vd-row">${courses.map((c) => VD.courseCard(c)).join('')}</div>` : '';
     const near = VD.list((v) => { const c = VD.ch(v.ch); return c.km > 0 && c.place === D.place && !v.ent; });
-    const nearH = near.length && (S.cat === 'all' || S.cat === 'near') ? VD.sec('v_pin', `जवळचे — ${esc(D.place)}`, VD.all_("VD.go('nearby')", 'नकाशा')) + near.slice(0, 3).map((v) => VD.vrow(v, { meta: `${U(VD.ch(v.ch).name)} ${VD.trust(VD.ch(v.ch))} • ${MR(VD.ch(v.ch).km)} किमी • ${num(v.views)} व्ह्यूज` })).join('') : '';
+    const nearH = near.length && (S.cat === 'all' || S.cat === 'near') ? VD.sec('v_pin', `जवळचे, ${esc(D.place)}`, VD.all_("VD.go('nearby')", 'नकाशा')) + near.slice(0, 3).map((v) => VD.vrow(v, { meta: `${U(VD.ch(v.ch).name)} ${VD.trust(VD.ch(v.ch))} • ${MR(VD.ch(v.ch).km)} किमी • ${num(v.views)} व्ह्यूज` })).join('') : '';
     const shown = new Set([feat && feat.id].concat(cont.map((v) => v.id)).concat(near.map((v) => v.id)));
     const more = pool.filter((v) => !shown.has(v.id)).slice(0, 12);
     const moreH = more.length ? VD.sec('v_play', 'आणखी पाहा') + more.map((v) => VD.vrow(v)).join('') : (!feat ? VD.empty('v_play', 'या प्रकारात अजून व्हिडिओ नाहीत', 'पहिला व्हिडिओ तुम्हीच टाका!', `<button class="vd-btn" onclick="VD.go('upload')">${I('v_cam', 22)}व्हिडिओ टाका</button>`) : '');
@@ -598,14 +598,14 @@
     if (D.reminders[k]) { delete D.reminders[k]; save(); render(); toast('आठवण काढली'); return; }
     D.reminders[k] = 1; save(); render();
     try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
-    toast('आठवण ठेवली ✓ — ॲप चालू असताना वेळ झाली की सांगू');
+    toast('आठवण ठेवली ✓ ॲप चालू असताना वेळ झाली की सांगू');
   };
   // वेळ झाली का? (ॲप चालू असताना)
   setInterval(() => {
     const L = DATA.live; if (!L) return; const k = 'live_' + today();
     if (D.reminders[k] === 1 && new Date().getHours() >= L.hour) {
       D.reminders[k] = 2; save(); toast(`लाईव्ह सुरू होण्याची वेळ: ${L.title}`);
-      try { if (window.Notification && Notification.permission === 'granted') new Notification('टिटवी चॅनल — लाईव्ह', { body: L.title }); } catch (e) {}
+      try { if (window.Notification && Notification.permission === 'granted') new Notification('टिटवी चॅनल, लाईव्ह', { body: L.title }); } catch (e) {}
     }
   }, 60000);
   // सूचना केंद्रासाठी: सबस्क्राइब केलेल्या चॅनलचे नवीन व्हिडिओ (गेले ३ दिवस)
@@ -650,20 +650,20 @@
   };
   VD.after.watch = () => { P.lastCh = -2; };
   VD.toggleAuto = (k) => { D.set[k] = !D.set[k]; save(); render(); };
-  VD.toggleStep = () => { D.set.step = !D.set.step; save(); render(); toast(D.set.step ? 'स्टेप मोड चालू — प्रत्येक पायरीनंतर थांबेल' : 'स्टेप मोड बंद'); };
+  VD.toggleStep = () => { D.set.step = !D.set.step; save(); render(); toast(D.set.step ? 'स्टेप मोड चालू, प्रत्येक पायरीनंतर थांबेल' : 'स्टेप मोड बंद'); };
   VD.contact = (chId) => {
     const c = VD.ch(chId); const ph = c.phone || '';
-    VD.sheet('संपर्क', `<div class="vd-menu">${ph ? VD.mi('m_phone', 'कॉल करा', `location.href='tel:${jsq(ph)}'`, ph) : ''}${VD.mi('chat', 'चॅनलला संदेश', `VD.closeSheet();VD.toast('संदेश सुविधा सर्व्हर जोडल्यावर — सध्या कॉल करा')`)}</div>`, esc(c.name) + ' • सावधान: आगाऊ पैसे पाठवू नका');
+    VD.sheet('संपर्क', `<div class="vd-menu">${ph ? VD.mi('m_phone', 'कॉल करा', `location.href='tel:${jsq(ph)}'`, ph) : ''}${VD.mi('chat', 'चॅनलला संदेश', `VD.closeSheet();VD.toast('संदेश सुविधा सर्व्हर जोडल्यावर, सध्या कॉल करा')`)}</div>`, esc(c.name) + ' • सावधान: आगाऊ पैसे पाठवू नका');
   };
   VD.stuck = (id) => {
     const t = el ? el.currentTime : 0; const v = VD.v(id); if (!v) return;
     (D.stuck[id] = D.stuck[id] || []).push(Math.round(t)); save();
-    VD.sheet('हे समजलं नाही?', `<div class="vd-menu">${VD.mi('b_prev', '१५ सेकंद मागे जाऊन परत पाहा', `VD.closeSheet();VD.P.seek(Math.max(0,VD.P.el().currentTime-15))`)}${VD.mi('ai', 'व्हिडिओला विचारा', `VD.closeSheet();VD.go('ask','${jsq(id)}')`, 'याच भागाबद्दल प्रश्न')}${VD.mi('v_q', 'कमेंटमध्ये प्रश्न लिहा', `VD.closeSheet();VD.go('comments','${jsq(id)}')`)}</div>`, `${fmt(t)} वर नोंद केली — ${v.mine ? 'तुमच्या स्टुडिओत दिसेल' : 'निर्मात्याला कळेल (सर्व्हर जोडल्यावर)'}`);
+    VD.sheet('हे समजलं नाही?', `<div class="vd-menu">${VD.mi('b_prev', '१५ सेकंद मागे जाऊन परत पाहा', `VD.closeSheet();VD.P.seek(Math.max(0,VD.P.el().currentTime-15))`)}${VD.mi('ai', 'व्हिडिओला विचारा', `VD.closeSheet();VD.go('ask','${jsq(id)}')`, 'याच भागाबद्दल प्रश्न')}${VD.mi('v_q', 'कमेंटमध्ये प्रश्न लिहा', `VD.closeSheet();VD.go('comments','${jsq(id)}')`)}</div>`, `${fmt(t)} वर नोंद केली, ${v.mine ? 'तुमच्या स्टुडिओत दिसेल' : 'निर्मात्याला कळेल (सर्व्हर जोडल्यावर)'}`);
   };
   VD.clip = (id) => {
     const v = VD.v(id); if (!v || !el) return; const t = Math.floor(el.currentTime); const d = Math.floor(v.dur || el.duration || 60);
     const a = Math.max(0, t - 10), b = Math.min(d, a + 30);
-    VD.sheet('क्लिप कापा', `<div class="vd-form"><label>सुरुवात <b id="vdCa">${fmt(a)}</b><input type="range" id="vdCsa" min="0" max="${d}" value="${a}" oninput="document.getElementById('vdCa').textContent=VD.fmt(this.value)"></label><label>शेवट <b id="vdCb">${fmt(b)}</b><input type="range" id="vdCsb" min="0" max="${d}" value="${b}" oninput="document.getElementById('vdCb').textContent=VD.fmt(this.value)"></label><small class="vd-note">क्लिप जास्तीत जास्त ६० सेकंदांची • चॅट किंवा गटात पाठवा — ते तेवढाच भाग पाहतील</small><button class="vd-cta" onclick="VD.clipSend('${jsq(id)}')">${I('chat', 26)}चॅटमध्ये पाठवा</button></div>`, esc(v.title));
+    VD.sheet('क्लिप कापा', `<div class="vd-form"><label>सुरुवात <b id="vdCa">${fmt(a)}</b><input type="range" id="vdCsa" min="0" max="${d}" value="${a}" oninput="document.getElementById('vdCa').textContent=VD.fmt(this.value)"></label><label>शेवट <b id="vdCb">${fmt(b)}</b><input type="range" id="vdCsb" min="0" max="${d}" value="${b}" oninput="document.getElementById('vdCb').textContent=VD.fmt(this.value)"></label><small class="vd-note">क्लिप जास्तीत जास्त ६० सेकंदांची • चॅट किंवा गटात पाठवा, ते तेवढाच भाग पाहतील</small><button class="vd-cta" onclick="VD.clipSend('${jsq(id)}')">${I('chat', 26)}चॅटमध्ये पाठवा</button></div>`, esc(v.title));
   };
   VD.clipSend = (id) => {
     let a = +document.getElementById('vdCsa').value, b = +document.getElementById('vdCsb').value;
@@ -686,7 +686,7 @@
       ${v && v.cc && v.cc.length ? row('v_cc', 'सबटायटल', s.cc ? 'मराठी ✓' : 'बंद', VD.sw(s.cc, 'VD.P.toggleCC();VD.controls()', 'सबटायटल')) : row('v_cc', 'सबटायटल', 'या व्हिडिओला सबटायटल नाहीत', '')}
       ${v && v.cc && v.cc.length ? `<div class="vd-speeds">${[['s', 'लहान'], ['m', 'मध्यम'], ['l', 'मोठी']].map(([k, l]) => `<button class="${s.ccSize === k ? 'on' : ''}" onclick="VD.D.set.ccSize='${k}';VD.save();VD.controls()">${l} अक्षरं</button>`).join('')}</div>` : ''}
       ${row('v_dub', 'मराठी आवाज (वाचून दाखवा)', 'सबटायटल फोनच्या मराठी आवाजात ऐका', VD.sw(s.voice, `VD.D.set.voice=!VD.D.set.voice;VD.save();if(!VD.D.set.voice)VD.hush();VD.controls()`, 'मराठी आवाज'))}
-      ${row('x_phones', 'फक्त आवाज', 'चित्र बंद — स्क्रीन बंद ठेवूनही ऐका', VD.sw(s.audioOnly, 'VD.P.toggleAudio();VD.controls()', 'फक्त आवाज'))}
+      ${row('x_phones', 'फक्त आवाज', 'चित्र बंद, स्क्रीन बंद ठेवूनही ऐका', VD.sw(s.audioOnly, 'VD.P.toggleAudio();VD.controls()', 'फक्त आवाज'))}
       ${v && v.steps ? row('v_step', 'स्टेप मोड', 'पायरी-पायरीने', VD.sw(s.step, 'VD.toggleStep();VD.controls()', 'स्टेप मोड')) : ''}
       ${row('m_sleep', 'झोप टायमर', sleep, '')}
       <div class="vd-speeds">${[[0, 'बंद'], [15, '१५ मि.'], [30, '३० मि.'], [60, '१ तास'], ['ep', 'भाग संपल्यावर']].map(([k, l]) => `<button onclick="VD.sleep('${k}')">${l}</button>`).join('')}</div>
@@ -710,7 +710,7 @@
       else if (/पुढ|next/i.test(t)) { if (D.set.step && P.cur && P.cur.steps) { el.play(); } else P.skip(10); }
       else if (/मागे|परत|back/i.test(t)) { if (D.set.step && P.cur && P.cur.steps && P.stepStop >= 0) P.seek(P.cur.steps[P.stepStop].t); else P.skip(-10); }
       else if (/चालू|सुरू|play/i.test(t)) { el && el.play(); }
-      else toast(`“${t}” — समजलं नाही`);
+      else toast(`“${t}”, समजलं नाही`);
     }, '“थांब”, “चालू”, “पुढे”, “मागे / परत दाखव”');
   };
   // Wi-Fi वर पुढचे व्हिडिओ आपोआप डाउनलोड

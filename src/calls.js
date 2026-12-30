@@ -43,7 +43,7 @@
   const blank = () => ({ log: migrate() || seed(), fav: ['राहुल देशमुख', 'प्रिया पाटील', 'आई'], sched: [], rem: [], notes: {}, phone: {}, ring: {}, defRing: 'titvi', block: [], quiet: { on: false, from: '22:00', to: '07:00' }, seenAt: 0 });
   let D;
   try { D = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { D = blank(); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { toast('फोनमध्ये जागा कमी आहे — कॉलची माहिती जतन झाली नाही'); return false; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { toast('फोनमध्ये जागा कमी आहे, कॉलची माहिती जतन झाली नाही'); return false; } };
   if (!localStorage.getItem(KEY)) save();
 
   const REAL = () => !!(window.TitviCloud && window.TitviCloud.logged());
@@ -242,17 +242,17 @@
         <div><img src="${IC('mu/b_globe')}" alt="" /><b>नेट</b><span id="tcNet">—</span></div>
       </div>
       <div class="tc-lbl">इफेक्ट</div><div class="tc-fxs">${Object.entries(FX).map(([k, [t, f]]) => `<button class="${(L.fx || 'none') === k ? 'on' : ''}" onclick="TC.lfx('${k}')"><i style="filter:${f}"></i>${t}</button>`).join('')}</div>
-      <p class="tc-note">हा फक्त तुमच्या फोनवरचा सराव आहे — कोणालाही दिसत नाही.</p></div>`;
+      <p class="tc-note">हा फक्त तुमच्या फोनवरचा सराव आहे, कोणालाही दिसत नाही.</p></div>`;
   }
   async function lobbyStart() {
     const v = document.getElementById('tcLobby'); if (!v) return;
     lobby = lobby || { facing: 'user', fx: 'none' };
     stop(lobby.cam); lobby.cam = await camOn(v, lobby.facing);
     const pm = document.getElementById('tcPmsg');
-    if (!lobby.cam) { if (pm) pm.textContent = 'कॅमेरा चालू झाला नाही — फोनच्या सेटिंगमध्ये टिटवीला कॅमेरा परवानगी द्या'; }
+    if (!lobby.cam) { if (pm) pm.textContent = 'कॅमेरा चालू झाला नाही, फोनच्या सेटिंगमध्ये टिटवीला कॅमेरा परवानगी द्या'; }
     else if (pm) pm.remove();
     const net = navigator.connection && navigator.connection.effectiveType;
-    const n = document.getElementById('tcNet'); if (n) n.textContent = navigator.onLine === false ? 'नेट नाही' : net === '4g' ? 'चांगलं ✓' : net ? 'कमी — आवाज कॉल चांगला' : 'चालू ✓';
+    const n = document.getElementById('tcNet'); if (n) n.textContent = navigator.onLine === false ? 'नेट नाही' : net === '4g' ? 'चांगलं ✓' : net ? 'कमी, आवाज कॉल चांगला' : 'चालू ✓';
     if (!lobby.mic) {
       try {
         lobby.mic = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -313,7 +313,7 @@
   // ---------- आठवणी तपासा (ॲप उघडं असताना) ----------
   setInterval(() => {
     const t = Date.now(); let ch = false;
-    D.sched.forEach((s) => { if (!s.told && s.at - (s.remind || 10) * MIN <= t && s.at > t - 30 * MIN) { s.told = 1; ch = true; toast(`📞 ${s.title} — ${until(s.at)} (${s.people.join(', ')})`); } });
+    D.sched.forEach((s) => { if (!s.told && s.at - (s.remind || 10) * MIN <= t && s.at > t - 30 * MIN) { s.told = 1; ch = true; toast(`📞 ${s.title}, ${until(s.at)} (${s.people.join(', ')})`); } });
     D.rem.forEach((r) => { if (!r.told && r.at <= t) { r.told = 1; ch = true; toast(`⏰ ${r.name} यांना कॉल करायची आठवण`); } });
     if (ch) { save(); if (view === 'home' && document.getElementById('tcWrap')) render(); }
   }, 30000);
@@ -347,8 +347,8 @@
     _quiet: () => { const Q = D.quiet; if (!Q.on) return false; const n = new Date(), t = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); return Q.from <= Q.to ? t >= Q.from && t < Q.to : t >= Q.from || t < Q.to; },
     _real: () => { if (D.real) return; D.real = 1; D.log = D.log.filter((x) => !/^k\d$/.test(x.id)); D.fav = D.fav.filter((n) => !['राहुल देशमुख', 'प्रिया पाटील', 'आई'].includes(n) || D.phone[n]); save(); },
     call: (name, kind, members, title) => {
-      const pr = person(name); if (REAL() && !(members && members.length > 1) && pr.chat && /^n2~/.test(pr.chat)) { if (D.block.includes(name)) { toast('हे ब्लॉक केलेले आहेत — आधी अनब्लॉक करा'); return; } if (!SERVER()) { toast('थोडं थांबा, अजून जोडत आहे'); return; } TC.callChat(pr.chat, kind); return; }
-      if (D.block.includes(name)) { toast('हे ब्लॉक केलेले आहेत — आधी अनब्लॉक करा'); return; }
+      const pr = person(name); if (REAL() && !(members && members.length > 1) && pr.chat && /^n2~/.test(pr.chat)) { if (D.block.includes(name)) { toast('हे ब्लॉक केलेले आहेत, आधी अनब्लॉक करा'); return; } if (!SERVER()) { toast('थोडं थांबा, अजून जोडत आहे'); return; } TC.callChat(pr.chat, kind); return; }
+      if (D.block.includes(name)) { toast('हे ब्लॉक केलेले आहेत, आधी अनब्लॉक करा'); return; }
       closeSheet(); lobbyStop();
       call = { name, kind: kind === 'video' ? 'video' : 'audio', members: members && members.length > 1 ? members : null, title: title || '', phase: 'dial', t0: Date.now(), facing: 'user' };
       view = 'call'; render();
@@ -386,7 +386,7 @@
     msg: (name) => {
       const p = person(name); closeSheet();
       if (p.chat && window.openChatThread) { window.openTab('chats'); setTimeout(() => window.openChatThread(p.chat), 60); }
-      else toast('यांच्याशी अजून चॅट नाही — चॅट्समधून नवीन चॅट सुरू करा');
+      else toast('यांच्याशी अजून चॅट नाही, चॅट्समधून नवीन चॅट सुरू करा');
     },
     fav: (name) => { const k = D.fav.indexOf(name); if (k >= 0) D.fav.splice(k, 1); else D.fav.push(name); save(); toast(k >= 0 ? 'आवडत्यांतून काढलं' : '⭐ आवडत्यांत ठेवलं'); openSheet(whoHtml(name)); render(); },
     favAdd: () => { const ps = people().filter((p) => !D.fav.includes(p.name)); openSheet(`<h3 class="tc-sh">आवडत्यांत कोण?</h3><div class="tc-plist">${ps.map((p) => `<button class="tc-prow" onclick="TC.fav('${esc(p.name)}');TC.close()">${avatar(p.name, 40)}<b>${U(p.name)}</b><img src="${IC('star')}" alt="" /></button>`).join('') || '<p class="tc-note">सगळे आधीच आवडत्यांत आहेत</p>'}</div>`); },
@@ -400,11 +400,11 @@
       const opts = [[30 * MIN, '३० मिनिटांनी'], [HR, '१ तासाने'], [eve - t, 'संध्याकाळी ७ वाजता'], [mor - t, 'उद्या सकाळी ९ वाजता']];
       openSheet(`<h3 class="tc-sh"><span>${U(name)}</span> <span>यांना कधी कॉल करायचा?</span></h3>${opts.map(([d, l]) => `<button class="tc-srow" onclick="TC.remAdd('${esc(name)}',${Math.round(d)})"><img src="${IC('alarm')}" alt="" /><span><b>${l}</b></span></button>`).join('')}<p class="tc-note">ॲप उघडं असताना वेळ झाली की आठवण दिसेल.</p>`);
     },
-    remAdd: (name, d) => { D.rem.push({ id: 'r' + Date.now(), name, at: Date.now() + d }); save(); closeSheet(); toast('⏰ आठवण ठेवली — ' + until(Date.now() + d)); view = 'home'; render(); },
+    remAdd: (name, d) => { D.rem.push({ id: 'r' + Date.now(), name, at: Date.now() + d }); save(); closeSheet(); toast('⏰ आठवण ठेवली, ' + until(Date.now() + d)); view = 'home'; render(); },
     remDel: (id) => { D.rem = D.rem.filter((r) => r.id !== id); save(); render(); },
     ringSheet: (name) => {
       const cur = name ? D.ring[name] || D.defRing : D.defRing;
-      openSheet(`<h3 class="tc-sh">${name ? '<span>' + U(name) + '</span> <span>यांचा रिंगटोन</span>' : 'मुख्य रिंगटोन'}</h3>${Object.entries(RINGS).map(([k, t]) => `<div class="tc-ring${cur === k ? ' on' : ''}"><button class="pl" onclick="TC.ringPlay('${k}')" aria-label="ऐका"><img src="${IC('bell')}" alt="" /></button><b onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${t}</b><i onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${cur === k ? '✓' : ''}</i></div>`).join('')}<p class="tc-note">हे आवाज टिटवी फोनमध्येच तयार करतं — कोणाचंही गाणं कॉपी केलेलं नाही.</p>`);
+      openSheet(`<h3 class="tc-sh">${name ? '<span>' + U(name) + '</span> <span>यांचा रिंगटोन</span>' : 'मुख्य रिंगटोन'}</h3>${Object.entries(RINGS).map(([k, t]) => `<div class="tc-ring${cur === k ? ' on' : ''}"><button class="pl" onclick="TC.ringPlay('${k}')" aria-label="ऐका"><img src="${IC('bell')}" alt="" /></button><b onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${t}</b><i onclick="TC.ringSet('${name ? esc(name) : ''}','${k}')">${cur === k ? '✓' : ''}</i></div>`).join('')}<p class="tc-note">हे आवाज टिटवी फोनमध्येच तयार करतं, कोणाचंही गाणं कॉपी केलेलं नाही.</p>`);
     },
     ringPlay: playRing,
     ringSet: (name, k) => { if (name) D.ring[name] = k; else D.defRing = k; save(); playRing(k); if (name) openSheet(whoHtml(name)); else TC.ringSheet(''); },
@@ -413,7 +413,7 @@
       openSheet(`<h3 class="tc-sh">कॉल्ससाठी शांत वेळ</h3><label class="tc-sw"><input type="checkbox" ${Q.on ? 'checked' : ''} onchange="TC.quiet('on',this.checked)" /><span></span>शांत वेळ चालू</label>
         <div class="tc-2"><label class="tc-t">पासून<input type="time" value="${Q.from}" onchange="TC.quiet('from',this.value)" /></label><label class="tc-t">पर्यंत<input type="time" value="${Q.to}" onchange="TC.quiet('to',this.value)" /></label></div>
         <button class="tc-srow" onclick="TC.ringSheet('')"><img src="${IC('bell')}" alt="" /><span><b>मुख्य रिंगटोन</b><small>${RINGS[D.defRing]}</small></span></button>
-        <p class="tc-note">या वेळेत येणारे टिटवी कॉल वाजणार नाहीत — ते मिस्ड कॉलमध्ये दिसतील.</p>`);
+        <p class="tc-note">या वेळेत येणारे टिटवी कॉल वाजणार नाहीत, ते मिस्ड कॉलमध्ये दिसतील.</p>`);
     },
     quiet: (k, v) => { D.quiet[k] = v; save(); const b = document.querySelector('#tcWrap .tc-head .tc-hb'); if (b) b.classList.toggle('on', !!D.quiet.on); },
     schedSheet: () => {
@@ -434,7 +434,7 @@
       const s = { id: 'p' + Date.now(), title, people: who, at, kind: document.getElementById('tcSK').value, remind: +document.getElementById('tcSR').value };
       D.sched.push(s); save();
       if (document.getElementById('tcSI').checked) inviteTo(s, who);
-      closeSheet(); toast('📅 कॉल ठरला — ' + until(at)); view = 'home'; render();
+      closeSheet(); toast('📅 कॉल ठरला, ' + until(at)); view = 'home'; render();
     },
     schedDel: async (id) => { if (!(await window.titviConfirm('हा ठरलेला कॉल काढायचा?'))) return; D.sched = D.sched.filter((s) => s.id !== id); save(); render(); },
     schedCall: (id) => { const s = D.sched.find((x) => x.id === id); if (s) TC.call(s.people[0], s.kind, s.people.length > 1 ? s.people : null, s.title); },

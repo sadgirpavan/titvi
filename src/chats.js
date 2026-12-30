@@ -246,7 +246,7 @@
     const row = (ic, t, fn, cls = '', sub = '') => `<button class="cr-row ${cls}" onclick="${fn}"><img src="./img/${ic}.webp" alt="" /><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
     const q = (ic, t, fn, on) => `<button class="cr-q${on ? ' on' : ''}" onclick="${fn}"><span><img src="./img/${ic}.webp" alt="" /></span><small>${t}</small></button>`;
     const A = (a) => `window.chatRowAct('${id}','${a}')`;
-    const muteSub = c.mutedUntil > Date.now() && c.mutedUntil < 9e15 ? 'पर्यंत: ' + new Date(c.mutedUntil).toLocaleString('mr-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+    const muteSub = c.mutedUntil > Date.now() && c.mutedUntil < 9e15 ? 'पर्यंत: ' + new Date(c.mutedUntil).toLocaleString(window.titviLoc(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
     crClose();
     document.body.insertAdjacentHTML('beforeend', `<div class="cr-bg" id="crSheet" onclick="if(event.target===this)this.remove()"><div class="cr-sheet">
       <i class="cr-grab"></i>
@@ -262,7 +262,7 @@
       ${open && !c.self ? row('nw/b_check', c.unread > 0 ? 'वाचलं म्हणून खूण करा' : 'न वाचलेलं म्हणून खूण करा', A('read')) : ''}
       ${open && !c.self ? row('gm/b_clock', 'गायब होणारे मेसेज', A('dis'), '', DIS[(c.disappear && c.disappear.ms) || 0] || 'बंद') : ''}
       ${c.self ? '' : row('rl/rl_pencil', c.nick ? 'टोपणनाव बदला / काढा' : 'टोपणनाव ठेवा', A('nick'), '', c.nick ? U(c.nick) : 'फक्त तुम्हाला दिसेल')}
-      ${c.self ? '' : row('cl/cl_alarm', c.remindAt ? 'उत्तराची आठवण काढा' : 'उत्तर द्यायची आठवण', A('remind'), '', c.remindAt ? new Date(c.remindAt).toLocaleString('mr-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '')}
+      ${c.self ? '' : row('cl/cl_alarm', c.remindAt ? 'उत्तराची आठवण काढा' : 'उत्तर द्यायची आठवण', A('remind'), '', c.remindAt ? new Date(c.remindAt).toLocaleString(window.titviLoc(), { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '')}
       ${row('rl/rl_lock', c.locked ? 'चॅट लॉक काढा' : 'चॅट लॉक करा (PIN)', A('lock'))}
       ${row('rl/rl_eyeoff', c.hidden ? 'लपवलेला चॅट पुन्हा दाखवा' : 'चॅट लपवा (हाईड)', A('hide'))}
       ${row('rl/rl_share', 'चॅट एक्सपोर्ट / शेअर', A('export'))}
@@ -293,7 +293,7 @@
     else if (act === 'star') c.starred = !c.starred;
     else if ((act === 'audio' || act === 'video') && c.cloud) { window.TC.callChat(id, act); return; }
     else if (act === 'audio' || act === 'video') { window.titviCallCall && window.titviCallCall(c.name, act); return; }
-    else if (act === 'dis') { const cur = (c.disappear && c.disappear.ms) || 0; return subSheet('गायब होणारे मेसेज — नवीन मेसेज किती वेळाने आपोआप जातील?', Object.entries(DIS).map(([ms, t]) => [t, A('disSet', +ms), +ms === cur])); }
+    else if (act === 'dis') { const cur = (c.disappear && c.disappear.ms) || 0; return subSheet('गायब होणारे मेसेज, नवीन मेसेज किती वेळाने आपोआप जातील?', Object.entries(DIS).map(([ms, t]) => [t, A('disSet', +ms), +ms === cur])); }
     else if (act === 'disSet') { c.disappear = val ? { ms: val, since: Date.now() } : null; tst(val ? `⏳ आतापासूनचे मेसेज ${DIS[val]}नी आपोआप जातील` : 'गायब होणारे मेसेज बंद'); }
     else if (act === 'nick') { const v = (await window.titviPrompt(`"${c.name}" यांचं टोपणनाव (फक्त तुम्हाला दिसेल). काढायचं असेल तर रिकामं ठेवा:`, c.nick || '')); if (v === null) return; c.nick = v.trim().slice(0, 40); }
     else if (act === 'remind') {
@@ -303,15 +303,15 @@
     }
     else if (act === 'remindAt') { c.remindAt = val; tst('⏰ आठवण ठेवली (ॲप उघडं असताना दिसेल)'); }
     else if (act === 'export') return needOpen(c, id, async () => {
-      const txt = `टिटवी चॅट — ${c.name}\n\n` + c.messages.map((m) => `${m.time || ''} ${m.from === 'me' ? 'मी' : c.name}: ${m.text || (window.titviMsgPreview ? window.titviMsgPreview(m) : '')}`).join('\n');
-      try { if (navigator.share) { await navigator.share({ title: 'टिटवी चॅट — ' + c.name, text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-      try { await navigator.clipboard.writeText(txt); tst('📋 पूर्ण चॅट कॉपी झाला — कुठेही पेस्ट करा'); } catch (e) { alert('शेअर/कॉपी झालं नाही'); }
+      const txt = `टिटवी चॅट, ${c.name}\n\n` + c.messages.map((m) => `${m.time || ''} ${m.from === 'me' ? 'मी' : c.name}: ${m.text || (window.titviMsgPreview ? window.titviMsgPreview(m) : '')}`).join('\n');
+      try { if (navigator.share) { await navigator.share({ title: 'टिटवी चॅट, ' + c.name, text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(txt); tst('📋 पूर्ण चॅट कॉपी झाला, कुठेही पेस्ट करा'); } catch (e) { alert('शेअर/कॉपी झालं नाही'); }
     }, 'चॅट शेअर करण्यासाठी PIN');
     else if (act === 'clear') return needOpen(c, id, async () => { if (!(await window.titviConfirm(`"${c.name}" मधले सगळे मेसेज साफ करायचे? चॅट यादीत राहील.`))) return; c.messages = []; c.unread = 0; done(); tst('🧹 मेसेज साफ केले'); }, 'मेसेज साफ करण्यासाठी PIN');
     else if (act === 'block') { if (!c.blocked && !(await window.titviConfirm(`"${c.name}" यांना ब्लॉक करायचं? त्यांचे मेसेज व कॉल येणार नाहीत.`))) return; c.blocked = !c.blocked; if (c.cloud) window.TitviCloud.block(c.id, c.blocked); tst(c.blocked ? '🚫 ब्लॉक केलं' : 'अनब्लॉक केलं'); }
-    else if (act === 'arch') { c.archived = !c.archived; if (c.archived) c.pinned = false; tst(c.archived ? '📦 आर्काइव केला — वर "आर्काइव केलेले" मध्ये दिसेल' : 'चॅट पुन्हा यादीत आला'); }
+    else if (act === 'arch') { c.archived = !c.archived; if (c.archived) c.pinned = false; tst(c.archived ? '📦 आर्काइव केला, वर "आर्काइव केलेले" मध्ये दिसेल' : 'चॅट पुन्हा यादीत आला'); }
     else if (act === 'lock') {
-      if (!c.locked) return withOwnPin(() => { c.locked = true; unlockedIds.delete(id); saveChats(); window.renderChatsModule(); tst('🔒 चॅट लॉक झाला — उघडताना PIN लागेल'); });
+      if (!c.locked) return withOwnPin(() => { c.locked = true; unlockedIds.delete(id); saveChats(); window.renderChatsModule(); tst('🔒 चॅट लॉक झाला, उघडताना PIN लागेल'); });
       return askPin('लॉक काढण्यासाठी PIN', () => { c.locked = false; c.hidden = false; saveChats(); window.renderChatsModule(); tst('लॉक काढला'); });
     }
     else if (act === 'hide') {
@@ -643,7 +643,7 @@
         <button class="search-filter-btn2" type="button" onclick="window.cycleChatFilter()" title="फिल्टर"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
         <button class="search-close-btn" type="button" onclick="window.closeChatSearch()" title="सर्च बंद करा" aria-label="सर्च बंद करा"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>` : ''}
-      ${hiddenMode ? `<button class="cr-arch hid" onclick="window.chatHideHidden()"><img src="./img/rl/rl_eyeoff.webp" alt="" /><span>लपवलेले चॅट — फक्त तुम्हाला दिसतात</span><b>✕</b></button>`
+      ${hiddenMode ? `<button class="cr-arch hid" onclick="window.chatHideHidden()"><img src="./img/rl/rl_eyeoff.webp" alt="" /><span>लपवलेले चॅट, फक्त तुम्हाला दिसतात</span><b>✕</b></button>`
         : showArchived ? `<button class="cr-arch back" onclick="window.chatShowArchived(false)"><span class="ar">‹</span><img src="./img/nw/n_archive.webp" alt="" /><span>आर्काइव केलेले चॅट</span><b>${archCount}</b></button>`
         : archCount && !q ? `<button class="cr-arch" onclick="window.chatShowArchived(true)"><img src="./img/nw/n_archive.webp" alt="" /><span>आर्काइव केलेले</span><b>${archCount}</b></button>` : ''}
       ${!q && !hiddenMode && !showArchived && window.TitviCloud ? window.TitviCloud.banner() : ''}

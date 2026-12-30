@@ -24,8 +24,8 @@
   A.addEventListener('timeupdate', () => {
     const it = cur(); if (!it) return;
     it.audio.pos = A.currentTime; if (Date.now() - AU.lastSave > 5000) { AU.lastSave = Date.now(); save(); }
-    if (AU.sleepEnd && Date.now() >= AU.sleepEnd) { A.pause(); AU.sleepEnd = 0; toast('स्लीप टायमर — ऑडिओ थांबवला 🌙'); }
-    if (AU.sleepCh) { const ch = chapters(it); const nx = ch.find((c) => c.t > (AU.chStart || 0) + 1); if (nx && A.currentTime >= nx.t) { A.pause(); AU.sleepCh = false; toast('अध्याय संपला — ऑडिओ थांबवला 🌙'); } }
+    if (AU.sleepEnd && Date.now() >= AU.sleepEnd) { A.pause(); AU.sleepEnd = 0; toast('स्लीप टायमर, ऑडिओ थांबवला 🌙'); }
+    if (AU.sleepCh) { const ch = chapters(it); const nx = ch.find((c) => c.t > (AU.chStart || 0) + 1); if (nx && A.currentTime >= nx.t) { A.pause(); AU.sleepCh = false; toast('अध्याय संपला, ऑडिओ थांबवला 🌙'); } }
     tick();
   });
   A.addEventListener('play', ui); A.addEventListener('pause', () => { const it = cur(); if (it) { it.audio.pos = A.currentTime; save(); } ui(); });
@@ -93,11 +93,11 @@
     const ch = chapters(it); let k = -1; ch.forEach((x, i) => { if (x.t <= pos + 0.5) k = i; });
     const notes = D.notes.filter((n) => n.itemId === it.id && n.type === 'anote').sort((x, y) => x.t - y.t);
     return `<div class="lb-pg"><div class="lb-top mini"><button class="lb-circ dk" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button><span class="lb-acov sm">${I(a.sub === 'voice' ? 'mic' : 'music', 40)}</span><div class="lb-tt"><h1>${U(it.title)}</h1><i class="lb-bar dk"><i id="lbAPB" style="width:${pos / d * 100}%"></i></i></div><button class="lb-aplay sm" onclick="TL.aToggle('${it.id}')" aria-label="${playing ? 'थांबवा' : 'वाजवा'}">${ic(playing ? 'pause' : 'play', 18)}</button></div>
-      <div class="lb-sec">${I('ebook', 24)}<b>अध्याय — टॅप करून थेट उडी</b>${a.auto && a.auto.length && !(a.chapters || []).length ? '<em class="lb-autob">आपोआप ओळखले</em>' : ''}</div>
+      <div class="lb-sec">${I('ebook', 24)}<b>अध्याय, टॅप करून थेट उडी</b>${a.auto && a.auto.length && !(a.chapters || []).length ? '<em class="lb-autob">आपोआप ओळखले</em>' : ''}</div>
       <div class="lb-chaps">${ch.map((c, i) => `<button class="lb-chap ${i === k ? 'now' : ''}" data-i="${i}" onclick="TL.aSeek(${c.t})"><span class="t">${fmtT(c.t)}</span><span class="n">${U(c.title)}</span>${i === k ? '<span class="eq"><i></i><i></i><i></i></span>' : c.mark ? '<em>बुकमार्क</em>' : i < k ? ic('check', 16, 'style="color:#6ee7b7"') : ic('chev', 16, 'style="color:#8b84a8"')}</button>`).join('')}</div>
       <div class="lb-row pad"><button class="lb-pill dk" onclick="TL.aChapter()">${ic('plus', 14)} इथे अध्याय (${fmtT(pos)})</button>${(a.chapters || []).length ? '<button class="lb-pill dk" onclick="TL.aChClear()">माझे अध्याय काढा</button>' : ''}</div>
       <div class="lb-sec">${I('ai', 24)}<b>व्हॉईस-टू-नोट</b><small>ऐकलेलं → लिहिलेलं</small></div>
-      <div class="lb-v2n"><small>या वेळेला नोट: <b>${fmtT(pos)}</b> • बोलून (🎤) किंवा लिहून</small><textarea id="lbV2N" class="lb-in" rows="3" placeholder="उदा. खेलरत्न पुरस्कार — ४ खेळाडू, नावं लक्षात ठेवा"></textarea>
+      <div class="lb-v2n"><small>या वेळेला नोट: <b>${fmtT(pos)}</b> • बोलून (🎤) किंवा लिहून</small><textarea id="lbV2N" class="lb-in" rows="3" placeholder="उदा. खेलरत्न पुरस्कार, ४ खेळाडू, नावं लक्षात ठेवा"></textarea>
         <div class="lb-row"><button class="lb-pill" onclick="TL.dictate('lbV2N')">${I('mic', 20)}बोलून</button><button class="lb-pill" onclick="TL.v2nCard()">${I('target', 20)}फ्लॅशकार्ड</button><button class="lb-grad lb-pbtn" onclick="TL.v2nSave()">${I('note', 20)}नोट जतन</button></div></div>
       ${notes.length ? `<div class="lb-ncs">${notes.map((n) => `<button class="lb-anote" onclick="TL.aSeek(${n.t})"><span>${fmtT(n.t)}</span><b>${U(n.text)}</b></button>`).join('')}</div>` : ''}
       <div class="lb-darkhint ok">${ic('check', 18)}<span>नोटवर टॅप केल्यावर ऑडिओ त्याच वेळेपासून वाजेल</span></div></div>`;
@@ -120,7 +120,7 @@
     aPlayer: (id) => { S.playerId = id; const it = TL.byId(id); if (it && AU.id !== id) playAudio(it); TL.go('player'); },
     aChapter: async () => { const it = TL.byId(S.playerId); if (!it) return; const t = (await window.titviPrompt('अध्यायाचं नाव (' + fmtT(A.currentTime || it.audio.pos) + '):')); if (!t) return; it.audio.chapters = it.audio.chapters || []; it.audio.chapters.push({ t: Math.round(AU.id === it.id ? A.currentTime : it.audio.pos), title: t.trim() }); save(); TL.render(); },
     aChClear: async () => { const it = TL.byId(S.playerId); if (it && (await window.titviConfirm('तुम्ही जोडलेले अध्याय काढायचे?'))) { it.audio.chapters = []; save(); TL.render(); } },
-    v2nSave: () => { const it = TL.byId(S.playerId); const v = (document.getElementById('lbV2N') || {}).value || ''; if (!it || !v.trim()) { toast('आधी नोट लिहा किंवा बोला'); return; } D.notes.push({ id: uid('n'), itemId: it.id, type: 'anote', t: Math.round(AU.id === it.id ? A.currentTime : it.audio.pos), text: v.trim(), time: Date.now() }); TL.logAdd({ notes: 1 }); save(); toast('नोट जतन ✓ — या वेळेशी जोडली'); TL.render(); },
+    v2nSave: () => { const it = TL.byId(S.playerId); const v = (document.getElementById('lbV2N') || {}).value || ''; if (!it || !v.trim()) { toast('आधी नोट लिहा किंवा बोला'); return; } D.notes.push({ id: uid('n'), itemId: it.id, type: 'anote', t: Math.round(AU.id === it.id ? A.currentTime : it.audio.pos), text: v.trim(), time: Date.now() }); TL.logAdd({ notes: 1 }); save(); toast('नोट जतन ✓ या वेळेशी जोडली'); TL.render(); },
     v2nCard: () => { const v = (document.getElementById('lbV2N') || {}).value || ''; if (!v.trim()) { toast('आधी नोट लिहा'); return; } TL.cardFrom(v.trim()); },
     seekNote: (id) => { const n = D.notes.find((x) => x.id === id); const it = n && TL.byId(n.itemId); if (!it) return; S.playerId = it.id; playAudio(it, n.t); TL.go('player'); }
   });

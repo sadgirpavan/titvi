@@ -21,7 +21,7 @@
       <div class="mu-seg"><button class="${S.libTab === 'pl' ? 'on' : ''}" onclick="MU.S.libTab='pl';MU.render()">${I('m_playlist', 26)}माझ्या प्लेलिस्ट</button><button class="${S.libTab === 'off' ? 'on' : ''}" onclick="MU.S.libTab='off';MU.render()">${I('b_download', 24)}ऑफलाइन • ${MR(off.length)}</button></div>
       ${S.libTab === 'pl' ? `<div class="mu-cards">${D.playlists.map(plRow).join('')}</div>`
         : off.length ? `<div class="mu-cards">${M.regList('offl', off.map((o) => o.t)) && off.sort((a, b) => b.at - a.at).map((o) => M.row(o.t, 'offl', { cls: 'card', sub: () => (o.t.artist || '') + ' • ' + fsize(o.size), noOff: 1 })).join('')}</div>`
-        : M.empty('m_offline', 'अजून ऑफलाइन गाणी नाहीत', 'गाण्याच्या ⋯ मेनूतून “ऑफलाइन ठेवा” निवडा — इंटरनेटशिवाय वाजतील')}
+        : M.empty('m_offline', 'अजून ऑफलाइन गाणी नाहीत', 'गाण्याच्या ⋯ मेनूतून “ऑफलाइन ठेवा” निवडा, इंटरनेटशिवाय वाजतील')}
       <div class="mu-card row offc">${I('m_offline', 44)}<span class="t"><b>आवडती २० गाणी ऑफलाइन</b><small>आपोआप • ${D.set.wifiOnly ? 'फक्त Wi-Fi वर' : 'मोबाईल डेटावरही'} डाउनलोड</small></span>${M.sw(D.set.autoOff, "MU.toggleSet('autoOff');MU.autoOffline()", 'आपोआप ऑफलाइन')}</div>
       <div class="mu-quick">${[['m_trophy', 'माझं संगीत वर्ष', 'wrapped'], ['m_wheel', 'ड्रायव्हिंग मोड', 'drive'], ['m_gauge', 'डेटा व गुणवत्ता', 'quality'], ['m_shield', 'हक्क व परवाने', 'rights']].map(([ill, t, v]) => `<button onclick="MU.go('${v}')">${I(ill, 40)}<span>${t}</span></button>`).join('')}</div>
       ${M.miniHtml()}
@@ -61,7 +61,7 @@
   V.wrapped = () => {
     const y = new Date().getFullYear(); const st = D.stats[y];
     const head = M.head('माझं संगीत वर्ष ' + MR(y), 'तुमचं वर्षभराचं संगीत, एका नजरेत', 'm_trophy');
-    if (!st || st.sec < 60) return `<div class="mu-pg gold">${head}${M.empty('m_trophy', 'अजून पुरेसं संगीत ऐकलं नाही', 'गाणी ऐकत राहा — इथे तुमची वर्षभराची आकडेवारी तयार होईल', `<button class="mu-btn" onclick="MU.home()">${I('b_note', 22)}गाणी ऐका</button>`)}</div>`;
+    if (!st || st.sec < 60) return `<div class="mu-pg gold">${head}${M.empty('m_trophy', 'अजून पुरेसं संगीत ऐकलं नाही', 'गाणी ऐकत राहा, इथे तुमची वर्षभराची आकडेवारी तयार होईल', `<button class="mu-btn" onclick="MU.home()">${I('b_note', 22)}गाणी ऐका</button>`)}</div>`;
     const mins = Math.round(st.sec / 60);
     const top = Object.entries(st.songs).sort((a, b) => b[1].sec - a[1].sec)[0];
     const gTop = Object.entries(st.genres).sort((a, b) => b[1] - a[1])[0];
@@ -92,7 +92,7 @@
   M.wrapSend = () => { const chats = (window.titviChatList && window.titviChatList()) || []; if (!chats.length) { toast('आधी एखादी चॅट सुरू करा'); return; } M.sheet('कोणाला पाठवायचं?', `<div class="mu-menu">${chats.slice(0, 30).map((c) => `<button class="mu-mi" onclick="window.addChatAttachmentTo('${jsq(c.id)}',{text:MU._wrapText});MU.closeSheet();MU.toast('पाठवलं ✓')"><span class="mu-av">${esc((c.name || '?').slice(0, 2))}</span><span>${esc(c.name)}</span></button>`).join('')}</div>`); };
 
   // ---------- ड्रायव्हिंग / शेती मोड ----------
-  M.driveMode = (k) => { D.set.drive = k; M.save(); M.setEq('car'); toast(k === 'car' ? 'गाडी मोड — आवाज गाडीसाठी' : 'शेती मोड — मोठा आवाज'); M.render(); };
+  M.driveMode = (k) => { D.set.drive = k; M.save(); M.setEq('car'); toast(k === 'car' ? 'गाडी मोड, आवाज गाडीसाठी' : 'शेती मोड, मोठा आवाज'); M.render(); };
   M.vol = (d) => { D.set.vol = Math.max(0.1, Math.min(1, (D.set.vol == null ? 1 : D.set.vol) + d)); M.save(); M.applyVol(); toast('आवाज ' + MR(Math.round(D.set.vol * 100)) + '%'); };
   V.drive = () => {
     const t = M.cur(); const Q = M.Q; const nx = t && Q.list[Q.idx + 1];
@@ -104,7 +104,7 @@
       <button class="mu-dvoice" onclick="MU.voice()"><span>${I('mic', 50)}</span><span><b>बोलून सांगा</b><small>“पुढचं गाणं” • “अभंग लाव” • “थांब”</small></span></button>
       <div class="mu-d3"><button onclick="MU.vol(-0.1)">${I('m_speaker', 44)}आवाज −</button><button onclick="MU.vol(0.1)">${I('m_speaker', 44)}आवाज +</button><button class="pk" onclick="MU.like(MU.cur())">${I(t && M.isLiked(t) ? 'b_heart' : 'b_heartoff', 44)}आवडलं</button></div>
       ${nx ? `<div class="mu-nowcard flat" onclick="MU.next(1)"><img src="${esc(cover(nx))}" alt=""><span><small>पुढे वाजणार</small><b>${esc(nx.title)}</b></span>${I('b_next', 30)}</div>` : ''}
-      <div class="mu-note gold">${I('m_shield', 34)}<span>गाडी चालवताना फोनकडे पाहू नका — आवाजाने सांगा</span></div>
+      <div class="mu-note gold">${I('m_shield', 34)}<span>गाडी चालवताना फोनकडे पाहू नका, आवाजाने सांगा</span></div>
     </div>`;
   };
 
@@ -113,7 +113,7 @@
   M.setQuality = (v) => { if (S.qNet === 'wifi') D.set.qualityWifi = v; else D.set.quality = v; M.save(); if (window.titviSetting) { try { window.titviSetting('musicQuality', v === 'low' ? 'low' : v === 'high' ? 'high' : 'normal'); } catch (e) {} } M.render(); };
   M.setLimit = async () => { const v = parseInt((await window.titviPrompt('ऑफलाइन गाण्यांसाठी जास्तीत जास्त जागा (MB मध्ये)', D.set.limitMB)) || '', 10); if (v >= 100) { D.set.limitMB = v; M.save(); M.render(); } };
   M.cacheSize = () => { let n = 0; try { n += (localStorage.getItem('titvi_mu_lyr') || '').length * 2; } catch (e) {} return n; };
-  M.clearCache = () => { try { localStorage.removeItem('titvi_mu_lyr'); sessionStorage.removeItem('titvi_au_host'); } catch (e) {} M.lyr = null; toast('कॅशे साफ केली ✓ — ऑफलाइन गाणी सुरक्षित'); M.render(); };
+  M.clearCache = () => { try { localStorage.removeItem('titvi_mu_lyr'); sessionStorage.removeItem('titvi_au_host'); } catch (e) {} M.lyr = null; toast('कॅशे साफ केली ✓ ऑफलाइन गाणी सुरक्षित'); M.render(); };
   V.quality = () => {
     const mk = new Date().toISOString().slice(0, 7); const dd = D.data.m === mk ? D.data : { sec: 0, saved: 0 };
     const usedMB = (dd.sec * M.kbps()) / 8 / 1024; const savedMB = (dd.saved * 128) / 8 / 1024;
@@ -124,7 +124,7 @@
       ${M.head('डेटा व गुणवत्ता', 'कमी डेटामध्ये चांगलं ऐका', 'm_gauge')}
       <div class="mu-card row datac">${I('m_gauge', 62)}<span class="t"><small>या महिन्यात संगीतासाठी डेटा (अंदाजे)</small><b class="big">${MR(usedMB < 10 ? usedMB.toFixed(1) : Math.round(usedMB))} MB</b><i class="mu-minibar"><i style="width:${Math.min(100, usedMB / 10)}%"></i></i><small>ऑफलाइन गाण्यांमुळे ${MR(Math.round(savedMB))} MB वाचले</small></span></div>
       <div class="mu-seg"><button class="${S.qNet === 'mob' ? 'on' : ''}" onclick="MU.S.qNet='mob';MU.render()">${I('m_phone', 26)}मोबाईल डेटा</button><button class="${S.qNet === 'wifi' ? 'on' : ''}" onclick="MU.S.qNet='wifi';MU.render()">${I('b_globe', 24)}Wi-Fi</button></div>
-      <div class="mu-opts">${opt('low', 'cloud', 'लो — डेटा बचत', 'एका गाण्याला सुमारे १ MB • लहान कव्हर')}${opt('normal', 'm_gauge', 'सामान्य', 'एका गाण्याला सुमारे ३ MB')}${opt('high', 'b_star', 'उच्च', 'एका गाण्याला सुमारे ८ MB')}</div>
+      <div class="mu-opts">${opt('low', 'cloud', 'लो, डेटा बचत', 'एका गाण्याला सुमारे १ MB • लहान कव्हर')}${opt('normal', 'm_gauge', 'सामान्य', 'एका गाण्याला सुमारे ३ MB')}${opt('high', 'b_star', 'उच्च', 'एका गाण्याला सुमारे ८ MB')}</div>
       <div class="mu-list">
         <div class="mu-srow2">${I('m_phone', 32)}<span class="t"><b>थांबल्यावर पुन्हा सुरू</b><small>कॉल किंवा दुसऱ्या ॲपनंतर परत आल्यावर गाणं सुरू</small></span>${M.sw(D.set.resume, "MU.toggleSet('resume')", 'पुन्हा सुरू')}</div>
         <div class="mu-srow2">${I('heat', 32)}<span class="t"><b>उष्णता / बॅटरी रक्षक</b><small>बॅटरी कमी असताना डेटा व काम कमी</small></span>${M.sw(D.set.heat, "MU.toggleSet('heat')", 'उष्णता रक्षक')}</div>
@@ -136,7 +136,7 @@
   };
 
   // ---------- हक्क व परवाने ----------
-  M.report = async () => { const t = M.cur(); const v = ((await window.titviPrompt('काय चुकीचं दिसलं? (गाण्याचं नाव व कारण लिहा)', t ? t.title + ' — ' : '')) || '').trim(); if (!v) return; D.reports.push({ text: v.slice(0, 300), at: Date.now(), song: t ? t.id : '' }); M.save(); toast('धन्यवाद — तक्रार नोंदवली ✓'); };
+  M.report = async () => { const t = M.cur(); const v = ((await window.titviPrompt('काय चुकीचं दिसलं? (गाण्याचं नाव व कारण लिहा)', t ? t.title + ', ' : '')) || '').trim(); if (!v) return; D.reports.push({ text: v.slice(0, 300), at: Date.now(), song: t ? t.id : '' }); M.save(); toast('धन्यवाद, तक्रार नोंदवली ✓'); };
   M.openUrl = (u) => { try { window.open(u, '_blank'); } catch (e) { location.href = u; } };
   V.rights = () => {
     const card = (ill, bg, t, s, badge) => `<div class="mu-card row">${`<span class="mu-plic big" style="background:linear-gradient(150deg,${bg})">${I(ill, 40)}</span>`}<span class="t"><b>${t}</b><small>${s}</small></span>${badge || ''}</div>`;
@@ -148,7 +148,7 @@
       ${card('mic', 'rgba(34,197,94,.35), rgba(13,148,136,.22)', 'तुमचं स्वतःचं संगीत', 'रेकॉर्डिंग व कव्हरचे हक्क तुमचेच')}
       ${card('m_lyrics', 'rgba(251,191,36,.35), rgba(234,88,12,.22)', 'लिरिक्स', 'टिटवी बोल आपोआप आणत नाही; फक्त तुम्ही स्वतः लिहिलेले दिसतात')}
       <div class="mu-card row warn">${I('b_bell', 40)}<span class="t"><b>चुकीचं गाणं दिसलं?</b><small>आम्हाला कळवा, लगेच तपासू</small></span><button class="mu-whiteb red" onclick="MU.report()">${I('b_edit', 22)}कळवा</button></div>
-      <div class="mu-card artist"><div class="mu-ch">${I('m_duet', 50)}<span class="t"><b>तुम्ही कलाकार आहात?</b><small>तुमचं गाणं Audius वर अपलोड करा — ते टिटवीमध्येही दिसेल</small></span></div>
+      <div class="mu-card artist"><div class="mu-ch">${I('m_duet', 50)}<span class="t"><b>तुम्ही कलाकार आहात?</b><small>तुमचं गाणं Audius वर अपलोड करा, ते टिटवीमध्येही दिसेल</small></span></div>
         <div class="mu-row2"><button class="mu-btn" onclick="MU.openUrl('https://audius.co/signup')">${I('b_plus', 24)}गाणं अपलोड</button><button class="mu-btn ghost" onclick="MU.openUrl('https://audius.co/legal/terms-of-use')">${I('m_shield', 24)}नियम वाचा</button></div></div>
       <div class="mu-safe">${I('b_check', 24)}सुरक्षित व कायदेशीर वापर ही आमची प्राथमिकता</div>
     </div>`;

@@ -20,7 +20,7 @@
     else if (p.type === 'poll' || p.type === 'quiz') {
       const votes = (p.votes || p.opts.map(() => 0)).map((x, i) => x + (my.vote === i ? 1 : 0)); const tot = votes.reduce((a, x) => a + x, 0) || 1; const done = my.vote != null;
       b = `<b class="vd-pt">${p.type === 'quiz' ? 'क्विझ: ' : 'पोल: '}${U(p.q)}</b><div class="vd-poll">${p.opts.map((o, i) => { const pc = Math.round((votes[i] / tot) * 100); const cls = done ? (p.type === 'quiz' ? (i === p.c ? 'ok' : my.vote === i ? 'bad' : '') : my.vote === i ? 'me' : '') : ''; return `<button class="${cls}" ${done ? 'disabled' : ''} onclick="VD.vote('${p.id}',${i})">${done ? `<i style="width:${pc}%"></i>` : ''}<span>${done && my.vote === i ? '✓ ' : ''}${U(o)}</span>${done && p.type === 'poll' ? `<em>${MR(pc)}%</em>` : ''}</button>`; }).join('')}</div>${p.type === 'poll' ? `<small class="vd-sub2">${MR(tot)} मतं${done ? ' • तुम्ही मत दिलं' : ''}</small>` : done ? `<small class="vd-sub2">${my.vote === p.c ? 'बरोबर! +१० गुण' : 'बरोबर उत्तर: ' + esc(p.opts[p.c])}</small>` : ''}`;
-    } else if (p.type === 'offer') b = `<div class="vd-offer">${I('l_tag', 48)}<span><b>${U(p.title)}</b><small><em>₹${MR(p.price)}</em> ${p.mrp ? `<s>₹${MR(p.mrp)}</s> <span class="vd-gr">${MR(Math.round((1 - p.price / p.mrp) * 100))}% सूट</span>` : ''}</small></span></div><div class="vd-qbtns">${p.phone ? `<button class="vd-btn" onclick="location.href='tel:${jsq(p.phone)}'">${I('m_phone', 20)}कॉल करा</button>` : ''}<button class="vd-ghost" onclick="VD.shareOut('${jsq(p.title + ' — ₹' + p.price + ' • ' + c.name + ' (टिटवी)')}')">${I('b_share', 20)}शेअर</button></div><small class="vd-note">सावधान: न पाहता आगाऊ पैसे पाठवू नका</small>`;
+    } else if (p.type === 'offer') b = `<div class="vd-offer">${I('l_tag', 48)}<span><b>${U(p.title)}</b><small><em>₹${MR(p.price)}</em> ${p.mrp ? `<s>₹${MR(p.mrp)}</s> <span class="vd-gr">${MR(Math.round((1 - p.price / p.mrp) * 100))}% सूट</span>` : ''}</small></span></div><div class="vd-qbtns">${p.phone ? `<button class="vd-btn" onclick="location.href='tel:${jsq(p.phone)}'">${I('m_phone', 20)}कॉल करा</button>` : ''}<button class="vd-ghost" onclick="VD.shareOut('${jsq(p.title + ', ₹' + p.price + ' • ' + c.name + ' (टिटवी)')}')">${I('b_share', 20)}शेअर</button></div><small class="vd-note">सावधान: न पाहता आगाऊ पैसे पाठवू नका</small>`;
     else if (p.type === 'note') { const v = VD.v(p.vid); b = `<button class="vd-notep" onclick="${v ? `VD.go('notes','${jsq(p.vid)}')` : ''}">${I('l_pdf', 44)}<span><b>${U(p.title)}</b><small>नोट्स • वाचा व ऐका</small></span>${I('b_chev', 18)}</button>`; }
     else if (p.type === 'alert') { const left = p.at ? Math.max(0, p.hours - (Date.now() - p.at) / 36e5) : p.hours; b = `<div class="vd-alert">${I('v_flash', 36)}<span><b>${U(p.text)}</b><small>फ्लॅश अलर्ट • ${left > 0 ? 'फक्त ' + MR(Math.ceil(left)) + ' तास बाकी' : 'संपला'}</small></span></div>`; }
     else b = `<p class="vd-p">${esc(p.text || '')}</p>`;
@@ -71,7 +71,7 @@
       const sort = S.chsort || 'new'; const l = vids.slice().sort((a, b) => sort === 'new' ? a.ago - b.ago : b.views - a.views);
       body = `<div class="vd-chips">${VD.chip('', 'नवीन', sort === 'new', "VD.S.chsort='new';VD.render()")}${VD.chip('', 'लोकप्रिय', sort === 'pop', "VD.S.chsort='pop';VD.render()")}</div>` + (l.length ? l.map((v) => VD.vrow(v)).join('') : VD.empty('v_play', 'अजून व्हिडिओ नाहीत'));
     } else if (tab === 'courses') body = courses.length ? `<div class="vd-grid1">${courses.map(VD.courseCard).join('')}</div>` : VD.empty('v_course', 'या चॅनलचे कोर्स नाहीत');
-    else if (tab === 'live') body = DATA.live && DATA.live.ch === id ? VD.liveCard() : c.mine ? `<div class="vd-pad"><button class="vd-cta" onclick="VD.go('golive')">${I('v_live', 28)}लाईव्ह जा</button></div>` : VD.empty('v_live', 'आत्ता लाईव्ह नाही', 'सदस्य व्हा आणि 🔔 दाबा — लाईव्ह सुरू झालं की कळेल');
+    else if (tab === 'live') body = DATA.live && DATA.live.ch === id ? VD.liveCard() : c.mine ? `<div class="vd-pad"><button class="vd-cta" onclick="VD.go('golive')">${I('v_live', 28)}लाईव्ह जा</button></div>` : VD.empty('v_live', 'आत्ता लाईव्ह नाही', 'सदस्य व्हा आणि 🔔 दाबा, लाईव्ह सुरू झालं की कळेल');
     else if (tab === 'posts') body = (c.mine ? `<div class="vd-pad"><button class="vd-btn wide" onclick="VD.postNew()">${I('b_plus', 20)}नवीन पोस्ट</button></div>` : '') + (posts.length ? posts.map(VD.postHtml).join('') : VD.empty('g_poll', 'अजून पोस्ट नाहीत'));
     else body = `<div class="vd-card"><p class="vd-p">${U(c.desc || '')}</p>${VD.srow('v_pin', 'ठिकाण', esc(c.place || '—'))}${VD.srow('v_subs', 'सदस्य', num(c.subs))}${VD.srow('v_play', 'व्हिडिओ', MR(vids.length))}${c.badge ? VD.srow('v_badge', 'ओळख', esc(c.badge)) : ''}${c.phone ? VD.srow('m_phone', 'संपर्क', esc(c.phone)) : ''}</div>${c.mine ? '' : `<div class="vd-pad"><button class="vd-ghost" onclick="VD.go('rights','ch:${jsq(id)}')">${I('lock', 22)}चॅनलची तक्रार करा</button></div>`}`;
     const right = c.mine ? VD.gbtn('b_edit', 'चॅनल बदला', "VD.go('mych')", 42) : VD.gbtn('b_share', 'शेअर', `VD.shareOut('${jsq('टिटवीवर "' + c.name + '" चॅनल पाहा')}')`, 42);
@@ -147,10 +147,10 @@
     const scr = D.screen.day === today() ? D.screen.sec : 0; const mins = Math.round(scr / 60); const pct = Math.min(100, Math.round((mins / (D.set.limitMin || 60)) * 100));
     const my = VD.myCh();
     return `<div class="vd-hhead"><img class="vd-av" src="./img/vd/a_you.webp" alt="" style="width:52px;height:52px;box-shadow:0 0 0 3px #fb923c"><div class="vd-ht"><h1>तुमचं</h1><small>${MR(nSubs)} चॅनलचे सदस्य • ${MR(runC)} कोर्स चालू</small></div>${VD.wbtn('b_gear', 'सेटिंग्ज', 'VD.controls()', 42)}</div>
-      <div class="vd-tiles">${tile('b_clock', 'इतिहास', `आज ${MR(todayN)} व्हिडिओ`, "VD.go('list','hist')")}${tile('bmk', 'नंतर पाहा', MR(D.later.length) + ' व्हिडिओ', "VD.go('list','later')")}${tile('b_download', 'डाउनलोड', MR(dlN) + ' • नेटशिवाय', "VD.go('list','dl')")}${tile('v_like', 'आवडलेले', MR(Object.keys(D.liked).length) + ' व्हिडिओ', "VD.go('list','liked')")}${tile('v_course', 'माझे कोर्स', MR(runC) + ' चालू', "VD.go('courses')")}${tile('l_note', 'माझ्या नोट्स', MR(D.notes.length) + ' नोट्स', "VD.go('list','notes')")}${tile('l_target', 'उजळणी', MR(D.miss.length) + ' चुकलेले प्रश्न', 'VD.review()')}${tile('m_trophy', 'गुण', MR(D.points) + ' • ' + MR(D.streak.n || 0) + ' दिवस', "VD.toast('क्विझ सोडवा, कोर्स पूर्ण करा — गुण वाढतील')")}</div>
+      <div class="vd-tiles">${tile('b_clock', 'इतिहास', `आज ${MR(todayN)} व्हिडिओ`, "VD.go('list','hist')")}${tile('bmk', 'नंतर पाहा', MR(D.later.length) + ' व्हिडिओ', "VD.go('list','later')")}${tile('b_download', 'डाउनलोड', MR(dlN) + ' • नेटशिवाय', "VD.go('list','dl')")}${tile('v_like', 'आवडलेले', MR(Object.keys(D.liked).length) + ' व्हिडिओ', "VD.go('list','liked')")}${tile('v_course', 'माझे कोर्स', MR(runC) + ' चालू', "VD.go('courses')")}${tile('l_note', 'माझ्या नोट्स', MR(D.notes.length) + ' नोट्स', "VD.go('list','notes')")}${tile('l_target', 'उजळणी', MR(D.miss.length) + ' चुकलेले प्रश्न', 'VD.review()')}${tile('m_trophy', 'गुण', MR(D.points) + ' • ' + MR(D.streak.n || 0) + ' दिवस', "VD.toast('क्विझ सोडवा, कोर्स पूर्ण करा, गुण वाढतील')")}</div>
       ${hist.length ? VD.sec('b_clock', 'अलीकडे पाहिलेले', VD.all_("VD.go('list','hist')")) + `<div class="vd-row">${hist.slice(0, 8).map((v) => VD.card(v, 150)).join('')}</div>` : ''}
       ${VD.sec('v_subs', 'तुमचं चॅनल')}
-      ${my ? `<div class="vd-chl">${VD.avatar(my, 52)}<span onclick="VD.go('channel','me')"><b>${U(my.name)}</b><small>${MR(VD.myVids().length)} व्हिडिओ • ${MR(D.mine.videos.filter((v) => v.draft).length)} ड्राफ्ट</small></span>${I('b_chev', 18)}</div><div class="vd-pad row"><button class="vd-btn" onclick="VD.go('upload')">${I('v_cam', 20)}टाका</button><button class="vd-btn" onclick="VD.go('studio')">${I('v_chart', 20)}स्टुडिओ</button><button class="vd-btn" onclick="VD.go('golive')">${I('v_live', 20)}लाईव्ह</button></div>` : `<div class="vd-card vd-stepc">${I('v_cam', 44)}<span><b>तुमचं चॅनल बनवा</b><small>शेती, शिक्षण, व्यवसाय — तुमचं ज्ञान व्हिडिओतून सांगा</small></span><button class="vd-btn sm" onclick="VD.go('mych')">बनवा</button></div>`}
+      ${my ? `<div class="vd-chl">${VD.avatar(my, 52)}<span onclick="VD.go('channel','me')"><b>${U(my.name)}</b><small>${MR(VD.myVids().length)} व्हिडिओ • ${MR(D.mine.videos.filter((v) => v.draft).length)} ड्राफ्ट</small></span>${I('b_chev', 18)}</div><div class="vd-pad row"><button class="vd-btn" onclick="VD.go('upload')">${I('v_cam', 20)}टाका</button><button class="vd-btn" onclick="VD.go('studio')">${I('v_chart', 20)}स्टुडिओ</button><button class="vd-btn" onclick="VD.go('golive')">${I('v_live', 20)}लाईव्ह</button></div>` : `<div class="vd-card vd-stepc">${I('v_cam', 44)}<span><b>तुमचं चॅनल बनवा</b><small>शेती, शिक्षण, व्यवसाय, तुमचं ज्ञान व्हिडिओतून सांगा</small></span><button class="vd-btn sm" onclick="VD.go('mych')">बनवा</button></div>`}
       ${VD.sec('m_gauge', 'डेटा वाचवा', '<span class="vd-cnt">कमी नेट? आम्ही सांभाळतो</span>')}
       <div class="vd-card">${VD.srowSw('b_download', 'Wi-Fi वर आपोआप डाउनलोड', '“नंतर पाहा” + कोर्सचे पुढचे धडे (३ पर्यंत)', D.set.wifiDl, "VD.D.set.wifiDl=!VD.D.set.wifiDl;VD.save();VD.render();VD.autoDl()")}${VD.srowSw('x_phones', 'मोबाईल डेटावर फक्त आवाज', 'चित्र नाही, फक्त ऐका', D.set.mobileAudio, "VD.D.set.mobileAudio=!VD.D.set.mobileAudio;VD.save();VD.render()")}</div>
       ${VD.sec('hour', 'आजचा स्क्रीन वेळ')}
@@ -162,8 +162,8 @@
   VD.oldChannels = () => { P.close(); document.body.classList.remove('vd-full'); window.renderChannelsModule(); document.body.classList.add('chn-full'); };
   VD.review = () => {
     const L = D.miss.map((m) => { const v = VD.v(m.vid); return v && v.quiz && v.quiz[m.qi] ? Object.assign({ vid: m.vid }, v.quiz[m.qi]) : null; }).filter(Boolean);
-    if (!L.length) { toast('चुकलेले प्रश्न नाहीत — छान!'); return; }
-    VD.quizAll(L[0].vid, L, 'उजळणी — चुकलेले प्रश्न');
+    if (!L.length) { toast('चुकलेले प्रश्न नाहीत, छान!'); return; }
+    VD.quizAll(L[0].vid, L, 'उजळणी, चुकलेले प्रश्न');
   };
 
   V.list = (k) => {
@@ -178,7 +178,7 @@
     }
     const vids = ids.map(VD.v).filter(Boolean).filter(VD.allowed);
     const clear = k === 'hist' && vids.length ? `<button class="vd-all" onclick="titviConfirm('इतिहास पुसायचा?').then((y)=>{if(y){VD.D.hist={};VD.save();VD.render()}})">पुसा</button>` : '';
-    return VD.head(T[0], MR(vids.length) + ' व्हिडिओ', T[1], clear) + (vids.length ? vids.map((v) => VD.vrow(v, k === 'hist' ? { meta: `${U(VD.ch(v.ch).short)} • ${D.hist[v.id].done ? 'पूर्ण पाहिला' : fmt(D.hist[v.id].pos) + ' पर्यंत'}` } : null)).join('') : VD.empty(T[1], 'इथे अजून काही नाही', k === 'dl' ? 'व्हिडिओवर “डाउनलोड” दाबा — नेटशिवाय पाहता येईल' : ''));
+    return VD.head(T[0], MR(vids.length) + ' व्हिडिओ', T[1], clear) + (vids.length ? vids.map((v) => VD.vrow(v, k === 'hist' ? { meta: `${U(VD.ch(v.ch).short)} • ${D.hist[v.id].done ? 'पूर्ण पाहिला' : fmt(D.hist[v.id].pos) + ' पर्यंत'}` } : null)).join('') : VD.empty(T[1], 'इथे अजून काही नाही', k === 'dl' ? 'व्हिडिओवर “डाउनलोड” दाबा, नेटशिवाय पाहता येईल' : ''));
   };
 
   // ---------- माझं चॅनल बनवा ----------
@@ -206,7 +206,7 @@
   // ---------- व्हिडिओ टाका (बोर्ड १४) + हक्क तपासणी (बोर्ड २७) ----------
   const UCATS = ['शिक्षण', 'शेती', 'व्यवसाय', 'भक्ती', 'खाद्य', 'इतिहास', 'तंत्रज्ञान', 'स्थानिक', 'मनोरंजन', 'मुलांचे'];
   V.upload = () => {
-    if (!D.mine.ch) return VD.head('व्हिडिओ टाका', '', 'v_cam') + VD.empty('v_subs', 'आधी तुमचं चॅनल बनवा', 'एकदाच — नाव आणि प्रकार', `<button class="vd-btn" onclick="VD.go('mych')">${I('b_plus', 20)}चॅनल बनवा</button>`);
+    if (!D.mine.ch) return VD.head('व्हिडिओ टाका', '', 'v_cam') + VD.empty('v_subs', 'आधी तुमचं चॅनल बनवा', 'एकदाच, नाव आणि प्रकार', `<button class="vd-btn" onclick="VD.go('mych')">${I('b_plus', 20)}चॅनल बनवा</button>`);
     const u = S.up;
     if (!u) return VD.head('व्हिडिओ टाका', esc(D.mine.ch.name), 'v_cam') + `<div class="vd-pad"><button class="vd-pick" onclick="document.getElementById('vdUpF').click()">${I('v_cam', 90)}<b>फोनमधून व्हिडिओ निवडा</b><small>किंवा कॅमेऱ्याने आत्ता शूट करा</small></button><input type="file" id="vdUpF" accept="video/*" hidden onchange="VD.upPick(this)"></div>
       <div class="vd-card"><div class="vd-cardh">${I('m_shield', 28)}<b>टाकण्याआधी</b></div><p class="vd-p">• स्वतः बनवलेला किंवा परवानगी असलेलाच व्हिडिओ टाका.<br>• दुसऱ्या कंपनीचं गाणं / चित्रपटाचा भाग परवानगीशिवाय नको.<br>• व्हिडिओ सध्या तुमच्या फोनमध्येच साठवला जातो; सर्व्हर जोडल्यावर सगळ्यांना दिसेल.</p></div>
@@ -220,11 +220,11 @@
       <div class="vd-card"><div class="vd-cardh">${I('m_trim', 26)}<b>कापा: ${fmt(tr[0])} ते ${fmt(tr[1])}</b><span class="vd-cnt">${fmt(tr[1] - tr[0])}</span></div>
         <label class="vd-rng">सुरुवात<input type="range" min="0" max="${Math.floor(d)}" value="${Math.floor(tr[0])}" onchange="VD.upTrim(0,this.value)"></label><label class="vd-rng">शेवट<input type="range" min="0" max="${Math.floor(d)}" value="${Math.floor(tr[1])}" onchange="VD.upTrim(1,this.value)"></label></div>
       ${VD.sec('l_photo', 'थंबनेल')}<div class="vd-row tight">${th || '<small class="vd-sub2">चित्रे बनत आहेत…</small>'}<button class="vd-thsel add" onclick="document.getElementById('vdThF').click()">${I('l_photo', 30)}<em>फोटो</em></button><input type="file" id="vdThF" accept="image/*" hidden onchange="VD.upThumb(this)"></div>
-      <div class="vd-form pad"><label>शीर्षक <button class="vd-link" onclick="VD.upSuggest()">${I('ai', 16)}सुचवा</button><input id="vdUT" value="${esc(u.title)}" oninput="VD.S.up.title=this.value" placeholder="उदा. कापसावरील बोंडअळी — सोपे उपाय"></label>
+      <div class="vd-form pad"><label>शीर्षक <button class="vd-link" onclick="VD.upSuggest()">${I('ai', 16)}सुचवा</button><input id="vdUT" value="${esc(u.title)}" oninput="VD.S.up.title=this.value" placeholder="उदा. कापसावरील बोंडअळी, सोपे उपाय"></label>
       <label>वर्णन<textarea oninput="VD.S.up.desc=this.value" placeholder="व्हिडिओत काय आहे?">${esc(u.desc)}</textarea></label></div>
       <div class="vd-chips wrap">${UCATS.map((k) => VD.chip('', k, u.cat === k, `VD.S.up.cat='${k}';VD.render()`)).join('')}</div>
       <div class="vd-seg">${[['public', 'सार्वजनिक'], ['link', 'फक्त लिंक'], ['private', 'खाजगी']].map(([k, l]) => `<button class="${u.vis === k ? 'on' : ''}" onclick="VD.S.up.vis='${k}';VD.render()">${l}</button>`).join('')}</div>
-      <div class="vd-card">${VD.srowSw('cal', 'वेळ ठरवून प्रकाशित करा', u.sched ? new Date(u.publishAt).toLocaleString('mr-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'आत्ताच', !!u.sched, 'VD.upSched()')}</div>
+      <div class="vd-card">${VD.srowSw('cal', 'वेळ ठरवून प्रकाशित करा', u.sched ? new Date(u.publishAt).toLocaleString(window.titviLoc(), { dateStyle: 'medium', timeStyle: 'short' }) : 'आत्ताच', !!u.sched, 'VD.upSched()')}</div>
       ${VD.sec('v_play', 'टिटवी जोडण्या')}<div class="vd-exts">
         ${ext('b_note', 'अध्याय', u.chapters.length ? MR(u.chapters.length) + ' जोडले' : 'वेळ + नाव', 'VD.upChapter()')}
         ${ext('v_cc', 'सबटायटल', u.cc.length ? 'मराठी ✓ (' + MR(u.cc.length) + ' ओळी)' : '.srt / .vtt फाईल', "document.getElementById('vdCcF').click()")}
@@ -237,7 +237,7 @@
   };
   VD.upPick = (inp) => {
     const f = inp.files && inp.files[0]; if (!f) return;
-    if (f.size > 600 * 1048576) { toast('व्हिडिओ ६०० MB पेक्षा मोठा आहे — लहान करून टाका'); return; }
+    if (f.size > 600 * 1048576) { toast('व्हिडिओ ६०० MB पेक्षा मोठा आहे, लहान करून टाका'); return; }
     const url = URL.createObjectURL(f);
     S.up = { file: f, url, dur: 0, trim: null, thumbs: [], thumbSel: 0, title: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 80), desc: '', cat: (D.mine.ch && D.mine.ch.cat) || 'शिक्षण', vis: 'public', sched: false, publishAt: 0, chapters: [], cc: [], quiz: [], notesText: '', product: null, kids: false, rating: 'U', step: 'edit', rights: {} };
     const tv = document.createElement('video'); tv.preload = 'auto'; tv.muted = true; tv.playsInline = true; tv.src = url;
@@ -254,7 +254,7 @@
   VD.upSuggest = async () => {
     const u = S.up;
     if (u.desc && window.titviAsk) { const t = String(await window.titviAsk('या वर्णनावरून व्हिडिओसाठी एक छोटं, आकर्षक मराठी शीर्षक दे (फक्त शीर्षक): ' + u.desc) || '').replace(/^["“]|["”]$/g, ''); if (t) { u.title = t.slice(0, 90); VD.render(); return; } }
-    if (u.desc) { u.title = u.desc.split(/[.?!।\n]/)[0].slice(0, 70); VD.render(); toast('वर्णनावरून सुचवलं'); } else toast('आधी वर्णन लिहा — त्यावरून शीर्षक सुचवू');
+    if (u.desc) { u.title = u.desc.split(/[.?!।\n]/)[0].slice(0, 70); VD.render(); toast('वर्णनावरून सुचवलं'); } else toast('आधी वर्णन लिहा, त्यावरून शीर्षक सुचवू');
   };
   VD.upSched = async () => {
     const u = S.up; if (u.sched) { u.sched = false; u.publishAt = 0; VD.render(); return; }
@@ -296,15 +296,15 @@
     const stp = ['मालकी', 'संगीत', 'वय', 'नियम'].map((l, i) => `<span class="${i + 1 < k ? 'done' : i + 1 === k ? 'cur' : ''}"><i>${i + 1 < k ? '✓' : MR(i + 1)}</i>${l}</span>`).join('');
     const opt = (key, val, label, sub) => `<button class="vd-ropt ${r[key] === val ? 'on' : ''}" onclick="VD.S.up.rights.${key}='${val}';VD.render()"><i></i><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
     let body = '';
-    if (k === 1) body = `<h3 class="vd-rq">हा व्हिडिओ कोणाचा आहे?</h3>${opt('own', 'me', 'मी स्वतः बनवला आहे')}${opt('own', 'perm', 'दुसऱ्याचा — पण लेखी परवानगी आहे')}${opt('own', 'other', 'दुसऱ्याचा आहे (टीव्ही, चित्रपट, दुसऱ्याचा व्हिडिओ)')}${r.own === 'other' ? `<div class="vd-warn">${I('lock', 30)}<span><b>हा व्हिडिओ टाकता येणार नाही</b><small>परवानगीशिवाय दुसऱ्याचा व्हिडिओ टाकणं कायद्याने चुकीचं आहे.</small></span></div>` : ''}`;
-    if (k === 2) body = `<h3 class="vd-rq">व्हिडिओमध्ये गाणं / संगीत आहे का?</h3>${opt('music', 'none', 'संगीत नाही / माझं स्वतःचं')}${opt('music', 'titvi', 'टिटवी म्युझिकमधलं मोफत गाणं')}${opt('music', 'perm', 'दुसऱ्या कंपनीचं गाणं — परवानगी आहे')}${opt('music', 'noperm', 'दुसऱ्या कंपनीचं गाणं — परवानगी नाही')}
+    if (k === 1) body = `<h3 class="vd-rq">हा व्हिडिओ कोणाचा आहे?</h3>${opt('own', 'me', 'मी स्वतः बनवला आहे')}${opt('own', 'perm', 'दुसऱ्याचा, पण लेखी परवानगी आहे')}${opt('own', 'other', 'दुसऱ्याचा आहे (टीव्ही, चित्रपट, दुसऱ्याचा व्हिडिओ)')}${r.own === 'other' ? `<div class="vd-warn">${I('lock', 30)}<span><b>हा व्हिडिओ टाकता येणार नाही</b><small>परवानगीशिवाय दुसऱ्याचा व्हिडिओ टाकणं कायद्याने चुकीचं आहे.</small></span></div>` : ''}`;
+    if (k === 2) body = `<h3 class="vd-rq">व्हिडिओमध्ये गाणं / संगीत आहे का?</h3>${opt('music', 'none', 'संगीत नाही / माझं स्वतःचं')}${opt('music', 'titvi', 'टिटवी म्युझिकमधलं मोफत गाणं')}${opt('music', 'perm', 'दुसऱ्या कंपनीचं गाणं, परवानगी आहे')}${opt('music', 'noperm', 'दुसऱ्या कंपनीचं गाणं, परवानगी नाही')}
       ${r.music === 'noperm' ? `<div class="vd-warn">${I('l_music', 34)}<span><b>गाण्याची परवानगी नाही</b><small>काय करायचं ते निवडा:</small></span></div>${opt('fix', 'mute', 'व्हिडिओचा आवाज बंद करून टाका', 'चित्र राहील, गाणं ऐकू येणार नाही')}${opt('fix', 'change', 'गाणं बदला', 'स्वतःचं किंवा मोफत गाणं लावून पुन्हा टाका')}` : ''}`;
     if (k === 3) body = `<h3 class="vd-rq">कोणत्या वयासाठी योग्य?</h3>${[['U', 'सर्वांसाठी (U)'], ['U/A 7+', '७ वर्षांपुढे (U/A 7+)'], ['U/A 13+', '१३ वर्षांपुढे'], ['U/A 16+', '१६ वर्षांपुढे'], ['A', 'फक्त प्रौढ (A)']].map(([v2, l]) => opt('age', v2, l)).join('')}`;
-    if (k === 4) body = `<h3 class="vd-rq">टिटवीचे नियम</h3><div class="vd-card"><p class="vd-p">• हिंसा, द्वेष, शिवीगाळ नाही<br>• फसवणूक, खोटी माहिती, खोटे उपचार नाहीत<br>• दुसऱ्याची खाजगी माहिती / फोटो परवानगीशिवाय नाही<br>• मुलांसाठीच्या व्हिडिओत जाहिरात-फसवणूक नाही</p></div>${opt('rules', 'ok', 'मी हे नियम पाळले आहेत')}<small class="vd-note">आपोआप गाणं ओळखणं (Content ID) सर्व्हर जोडल्यावर येईल — आत्ता तपासणी तुमच्या उत्तरांवरून होते. चुकीचं उत्तर दिल्यास व्हिडिओ काढला जाऊ शकतो.</small>`;
+    if (k === 4) body = `<h3 class="vd-rq">टिटवीचे नियम</h3><div class="vd-card"><p class="vd-p">• हिंसा, द्वेष, शिवीगाळ नाही<br>• फसवणूक, खोटी माहिती, खोटे उपचार नाहीत<br>• दुसऱ्याची खाजगी माहिती / फोटो परवानगीशिवाय नाही<br>• मुलांसाठीच्या व्हिडिओत जाहिरात-फसवणूक नाही</p></div>${opt('rules', 'ok', 'मी हे नियम पाळले आहेत')}<small class="vd-note">आपोआप गाणं ओळखणं (Content ID) सर्व्हर जोडल्यावर येईल, आत्ता तपासणी तुमच्या उत्तरांवरून होते. चुकीचं उत्तर दिल्यास व्हिडिओ काढला जाऊ शकतो.</small>`;
     const can = k === 1 ? r.own && r.own !== 'other' : k === 2 ? r.music && (r.music !== 'noperm' || r.fix === 'mute') : k === 3 ? !!r.age : r.rules === 'ok';
     const changeSong = k === 2 && r.music === 'noperm' && r.fix === 'change';
     return VD.head('हक्क तपासणी', 'प्रकाशित करण्याआधी ४ पायऱ्या', 'm_shield', '', `VD.S.up.rstep>1?(VD.S.up.rstep--,VD.render()):(VD.S.up.step='edit',VD.render())`) + `<div class="vd-stepper">${stp}</div><div class="vd-pad">${body}</div>
-      <div class="vd-pad">${changeSong ? `<button class="vd-cta" onclick="VD.S.up.step='edit';VD.render()">${I('b_back', 24)}परत जा — गाणं बदला</button>` : k < 4 ? `<button class="vd-cta" ${can ? '' : 'disabled'} onclick="VD.S.up.rstep++;VD.render()">पुढे${I('b_chev', 20)}</button>` : `<button class="vd-cta" ${can ? '' : 'disabled'} onclick="VD.upSave(false)">${I('b_check', 26)}प्रकाशित करा</button>`}</div>`;
+      <div class="vd-pad">${changeSong ? `<button class="vd-cta" onclick="VD.S.up.step='edit';VD.render()">${I('b_back', 24)}परत जा, गाणं बदला</button>` : k < 4 ? `<button class="vd-cta" ${can ? '' : 'disabled'} onclick="VD.S.up.rstep++;VD.render()">पुढे${I('b_chev', 20)}</button>` : `<button class="vd-cta" ${can ? '' : 'disabled'} onclick="VD.upSave(false)">${I('b_check', 26)}प्रकाशित करा</button>`}</div>`;
   };
   VD.upSave = async (draft) => {
     const u = S.up; if (!u || !media()) return;
@@ -321,7 +321,7 @@
       D.mine.videos = D.mine.videos.filter((x) => x.id !== id); D.mine.videos.unshift(rec); save();
       S.up = null; toast(draft ? 'ड्राफ्ट जतन ✓' : u.sched ? 'ठरलेल्या वेळी प्रकाशित होईल ✓' : 'व्हिडिओ प्रकाशित झाला ✓');
       if (draft) VD.render(); else { S.stack = []; S.view = 'home'; VD.go('channel', 'me'); }
-    } catch (e) { toast('जतन झालं नाही — फोनमध्ये जागा आहे का ते पाहा'); }
+    } catch (e) { toast('जतन झालं नाही, फोनमध्ये जागा आहे का ते पाहा'); }
   };
   VD.upDraft = async (id) => {
     const v = D.mine.videos.find((x) => x.id === id); if (!v || !media()) return; const b = await media().get(v.mediaId); if (!b) { toast('फाईल सापडली नाही'); return; }
@@ -344,15 +344,15 @@
     const DN = ['रवि', 'सोम', 'मंगळ', 'बुध', 'गुरू', 'शुक्र', 'शनि'];
     const stuckV = mine.map((v) => [v, (D.stuck[v.id] || [])]).filter((x) => x[1].length).sort((a, b) => b[1].length - a[1].length)[0];
     let stuckH = '';
-    if (stuckV) { const [v, ts] = stuckV; const B = 20; const bins = new Array(B).fill(0); ts.forEach((t) => bins[Math.min(B - 1, Math.floor(t / (v.dur || 60) * B))]++); const m2 = Math.max(...bins); const pk = bins.indexOf(m2); stuckH = `<div class="vd-card"><div class="vd-cardh">${I('v_q', 26)}<b>“हे समजलं नाही” — कुठे?</b></div><small class="vd-sub2">${U(v.title)}</small><div class="vd-heat red">${bins.map((b, i) => `<i style="height:${6 + (b / m2) * 40}px" class="${i === pk ? 'pk' : ''}"></i>`).join('')}</div><div class="vd-heatl"><span>०:००</span><b>${fmt((pk + 0.5) / B * v.dur)} — ${MR(m2)} वेळा</b><span>${fmt(v.dur)}</span></div><small class="vd-note">सुचवण: या भागावर छोटा, सोपा व्हिडिओ बनवा</small></div>`; }
+    if (stuckV) { const [v, ts] = stuckV; const B = 20; const bins = new Array(B).fill(0); ts.forEach((t) => bins[Math.min(B - 1, Math.floor(t / (v.dur || 60) * B))]++); const m2 = Math.max(...bins); const pk = bins.indexOf(m2); stuckH = `<div class="vd-card"><div class="vd-cardh">${I('v_q', 26)}<b>“हे समजलं नाही”, कुठे?</b></div><small class="vd-sub2">${U(v.title)}</small><div class="vd-heat red">${bins.map((b, i) => `<i style="height:${6 + (b / m2) * 40}px" class="${i === pk ? 'pk' : ''}"></i>`).join('')}</div><div class="vd-heatl"><span>०:००</span><b>${fmt((pk + 0.5) / B * v.dur)}, ${MR(m2)} वेळा</b><span>${fmt(v.dur)}</span></div><small class="vd-note">सुचवण: या भागावर छोटा, सोपा व्हिडिओ बनवा</small></div>`; }
     const top = mine.slice().sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
     return VD.head('स्टुडिओ', esc(D.mine.ch.name), 'v_chart', VD.gbtn('b_plus', 'व्हिडिओ टाका', "VD.go('upload')", 42)) + `
       <div class="vd-seg">${[[7, '७ दिवस'], [28, '२८ दिवस'], [365, 'वर्ष']].map(([k, l]) => `<button class="${per === k ? 'on' : ''}" onclick="VD.S.per=${k};VD.render()">${l}</button>`).join('')}</div>
       <div class="vd-kpis"><div>${I('v_play', 28)}<small>व्ह्यूज</small><b>${num(views)}</b></div><div>${I('b_clock', 28)}<small>पाहण्याचा वेळ</small><b>${MR((secs / 3600).toFixed(1))} तास</b></div><div>${I('v_subs', 28)}<small>सदस्य</small><b>${num(D.mine.ch.subs || 0)}</b></div><div>${I('l_target', 28)}<small>क्विझ उत्तरं</small><b>${MR(qa)}</b></div></div>
-      <div class="vd-card"><div class="vd-cardh">${I('v_chart', 26)}<b>व्ह्यूज — या आठवड्यात</b><span class="vd-cnt">${MR(vals.reduce((a, b) => a + b, 0))}</span></div><div class="vd-bars">${vals.map((x, i) => `<span><i style="height:${8 + (x / mx) * 90}px"></i><small>${DN[last7[i].getDay()]}</small></span>`).join('')}</div></div>
+      <div class="vd-card"><div class="vd-cardh">${I('v_chart', 26)}<b>व्ह्यूज, या आठवड्यात</b><span class="vd-cnt">${MR(vals.reduce((a, b) => a + b, 0))}</span></div><div class="vd-bars">${vals.map((x, i) => `<span><i style="height:${8 + (x / mx) * 90}px"></i><small>${DN[last7[i].getDay()]}</small></span>`).join('')}</div></div>
       ${stuckH}
       ${VD.sec('flame', 'सर्वात जास्त चाललेले')}${top.length ? top.map((v) => `<div class="vd-vrow">${VD.thumb(v, 120, 68)}<div class="vd-vt"><b>${U(v.title)}</b><small>${MR(v.views || 0)} व्ह्यूज${v.publishAt && v.publishAt > Date.now() ? ' • ठरलेल्या वेळी येईल' : ''} • ${v.vis === 'private' ? 'खाजगी' : v.vis === 'link' ? 'फक्त लिंक' : 'सार्वजनिक'}</small></div><button class="vd-more" aria-label="काढा" onclick="VD.myDel('${v.id}')">${I('b_trash', 18)}</button></div>`).join('') : VD.empty('v_cam', 'अजून व्हिडिओ नाहीत', '', `<button class="vd-btn" onclick="VD.go('upload')">${I('v_cam', 20)}पहिला व्हिडिओ</button>`)}
-      ${VD.sec('chat', 'कमेंट्स सांभाळा')}<div class="vd-card">${VD.srow('m_shield', `${MR(D.hidden || 0)} कमेंट्स थांबवल्या`, 'ब्लॉक शब्द: ' + MR(D.blocked.length) + ' — ' + esc(D.blocked.join(', ')))}<button class="vd-btn wide" onclick="VD.blockEdit()">${I('b_edit', 18)}ब्लॉक शब्द बदला</button></div>
+      ${VD.sec('chat', 'कमेंट्स सांभाळा')}<div class="vd-card">${VD.srow('m_shield', `${MR(D.hidden || 0)} कमेंट्स थांबवल्या`, 'ब्लॉक शब्द: ' + MR(D.blocked.length) + ', ' + esc(D.blocked.join(', ')))}<button class="vd-btn wide" onclick="VD.blockEdit()">${I('b_edit', 18)}ब्लॉक शब्द बदला</button></div>
       <small class="vd-note pad">आकडे सध्या फक्त या फोनवरचे आहेत. सर्व्हर जोडल्यावर सगळ्या प्रेक्षकांचे आकडे दिसतील.</small>`;
   };
   VD.blockEdit = async () => { const s = (await window.titviPrompt('ब्लॉक करायचे शब्द (स्वल्पविरामाने):', D.blocked.join(', '))); if (s == null) return; D.blocked = s.split(',').map((x) => x.trim()).filter(Boolean); save(); VD.render(); };
@@ -364,8 +364,8 @@
   };
   V.live = () => {
     const L = DATA.live; const c = L ? VD.ch(L.ch) : null;
-    return VD.head('लाईव्ह', 'प्रश्नोत्तरं • पोल • चॅट', 'v_live') + (L ? VD.sec('cal', 'आज ठरलेलं') + VD.liveCard() + `<div class="vd-card"><p class="vd-p">${U(c.name)} यांचं लाईव्ह ठरलेल्या वेळी इथे दिसेल. लाईव्ह पाहणं व चॅट <b>सर्व्हर जोडल्यावर</b> सुरू होईल — तोपर्यंत आठवण ठेवा आणि त्यांचे व्हिडिओ पाहा.</p><button class="vd-btn wide" onclick="VD.go('channel','${jsq(L.ch)}')">${I('v_subs', 20)}चॅनल पाहा</button></div>` : '') +
-      VD.sec('v_cam', 'तुम्ही लाईव्ह जा') + `<div class="vd-card vd-stepc">${I('v_live', 48)}<span><b>कॅमेऱ्यासमोर लाईव्ह</b><small>पोल, पिन प्रश्न, चॅट — संपल्यावर रेकॉर्डिंग तुमच्या चॅनलवर जतन होईल</small></span></div><div class="vd-pad"><button class="vd-cta" onclick="VD.go('golive')">${I('v_live', 28)}लाईव्ह सुरू करा</button></div>`;
+    return VD.head('लाईव्ह', 'प्रश्नोत्तरं • पोल • चॅट', 'v_live') + (L ? VD.sec('cal', 'आज ठरलेलं') + VD.liveCard() + `<div class="vd-card"><p class="vd-p">${U(c.name)} यांचं लाईव्ह ठरलेल्या वेळी इथे दिसेल. लाईव्ह पाहणं व चॅट <b>सर्व्हर जोडल्यावर</b> सुरू होईल, तोपर्यंत आठवण ठेवा आणि त्यांचे व्हिडिओ पाहा.</p><button class="vd-btn wide" onclick="VD.go('channel','${jsq(L.ch)}')">${I('v_subs', 20)}चॅनल पाहा</button></div>` : '') +
+      VD.sec('v_cam', 'तुम्ही लाईव्ह जा') + `<div class="vd-card vd-stepc">${I('v_live', 48)}<span><b>कॅमेऱ्यासमोर लाईव्ह</b><small>पोल, पिन प्रश्न, चॅट, संपल्यावर रेकॉर्डिंग तुमच्या चॅनलवर जतन होईल</small></span></div><div class="vd-pad"><button class="vd-cta" onclick="VD.go('golive')">${I('v_live', 28)}लाईव्ह सुरू करा</button></div>`;
   };
   const LV = { stream: null, rec: null, chunks: [], start: 0, chat: [], poll: null, pin: '', tick: 0 };
   V.golive = () => {
@@ -373,8 +373,8 @@
     const on = !!LV.rec; const el = on ? (Date.now() - LV.start) / 1000 : 0;
     const p = LV.poll; const tot = p ? p.votes.reduce((a, b) => a + b, 0) || 1 : 1;
     return `<div class="vd-livebox"><video id="vdCam" playsinline muted autoplay></video>${on ? `<span class="vd-lbadge">LIVE</span><span class="vd-lview">${I('b_clock', 16)}<b id="vdLT">${fmt(el)}</b></span>` : ''}<button class="vd-lflip" onclick="VD.liveFlip()" aria-label="कॅमेरा बदला">${I('b_repeat', 22)}</button></div>
-      <div class="vd-wt"><h2 id="vdLTitle">${esc(LV.title || D.mine.ch.name + ' — लाईव्ह')}</h2><small>${U(D.mine.ch.name)} • ${on ? 'चालू आहे • रेकॉर्ड होत आहे' : 'सुरू व्हायचंय'}</small></div>
-      ${on ? '' : `<div class="vd-form pad"><label>लाईव्हचं नाव<input value="${esc(LV.title || '')}" oninput="VD.LV.title=this.value" placeholder="उदा. सराव परीक्षा — प्रश्नोत्तरं"></label></div><div class="vd-pad"><button class="vd-cta red" onclick="VD.liveStart()">${I('v_live', 28)}लाईव्ह सुरू करा</button></div><small class="vd-note pad">इतर लोकांना लाईव्ह दिसण्यासाठी सर्व्हर लागेल. आत्ता हे रेकॉर्ड होऊन तुमच्या चॅनलवर व्हिडिओ म्हणून जतन होईल.</small>`}
+      <div class="vd-wt"><h2 id="vdLTitle">${esc(LV.title || D.mine.ch.name + ', लाईव्ह')}</h2><small>${U(D.mine.ch.name)} • ${on ? 'चालू आहे • रेकॉर्ड होत आहे' : 'सुरू व्हायचंय'}</small></div>
+      ${on ? '' : `<div class="vd-form pad"><label>लाईव्हचं नाव<input value="${esc(LV.title || '')}" oninput="VD.LV.title=this.value" placeholder="उदा. सराव परीक्षा, प्रश्नोत्तरं"></label></div><div class="vd-pad"><button class="vd-cta red" onclick="VD.liveStart()">${I('v_live', 28)}लाईव्ह सुरू करा</button></div><small class="vd-note pad">इतर लोकांना लाईव्ह दिसण्यासाठी सर्व्हर लागेल. आत्ता हे रेकॉर्ड होऊन तुमच्या चॅनलवर व्हिडिओ म्हणून जतन होईल.</small>`}
       ${p ? `<div class="vd-card"><div class="vd-cardh">${I('g_poll', 26)}<b>लाईव्ह पोल: ${U(p.q)}</b><span class="vd-cnt">${MR(tot)} मतं</span></div><div class="vd-poll">${p.opts.map((o, i) => `<button onclick="VD.lvVote(${i})"><i style="width:${Math.round(p.votes[i] / tot * 100)}%"></i><span>${U(o)}</span><em>${MR(Math.round(p.votes[i] / tot * 100))}%</em></button>`).join('')}</div></div>` : ''}
       ${LV.pin ? `<div class="vd-pinq">${I('v_pin', 20)}<span><b>पिन प्रश्न:</b> ${esc(LV.pin)}</span></div>` : ''}
       ${on ? `<div class="vd-pad row"><button class="vd-btn" onclick="VD.lvPoll()">${I('g_poll', 18)}पोल</button><button class="vd-btn" onclick="VD.lvPin()">${I('v_pin', 18)}पिन</button><button class="vd-btn red" onclick="VD.liveEnd(true)">${I('b_close', 18)}संपवा</button></div>` : ''}
@@ -385,7 +385,7 @@
   VD.after.golive = async () => {
     if (!D.mine.ch) return;
     if (!LV.stream) {
-      try { LV.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: LV.face || 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true }); } catch (e) { toast('कॅमेरा / मायक्रोफोन सुरू झाला नाही — परवानगी द्या'); return; }
+      try { LV.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: LV.face || 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true }); } catch (e) { toast('कॅमेरा / मायक्रोफोन सुरू झाला नाही, परवानगी द्या'); return; }
     }
     const v = document.getElementById('vdCam'); if (v) { v.srcObject = LV.stream; v.play().catch(() => {}); }
     clearInterval(LV.tick); LV.tick = setInterval(() => { if (S.view !== 'golive') { clearInterval(LV.tick); VD.liveEnd(false); return; } const t = document.getElementById('vdLT'); if (t && LV.rec) t.textContent = fmt((Date.now() - LV.start) / 1000); }, 1000);
@@ -393,7 +393,7 @@
   VD.liveFlip = async () => { if (LV.rec) { toast('लाईव्ह चालू असताना कॅमेरा बदलता येत नाही'); return; } LV.face = LV.face === 'environment' ? 'user' : 'environment'; if (LV.stream) LV.stream.getTracks().forEach((t) => t.stop()); LV.stream = null; VD.render(); };
   VD.liveStart = () => {
     if (!LV.stream || !window.MediaRecorder) { toast('या फोनवर लाईव्ह रेकॉर्डिंग चालत नाही'); return; }
-    LV.chunks = []; const r = new MediaRecorder(LV.stream); LV.rec = r; LV.start = Date.now(); LV.chat = [{ who: 'टिटवी', text: 'लाईव्ह सुरू झालं — रेकॉर्ड होत आहे' }];
+    LV.chunks = []; const r = new MediaRecorder(LV.stream); LV.rec = r; LV.start = Date.now(); LV.chat = [{ who: 'टिटवी', text: 'लाईव्ह सुरू झालं, रेकॉर्ड होत आहे' }];
     r.ondataavailable = (e) => { if (e.data && e.data.size) LV.chunks.push(e.data); }; r.start(1000); VD.render();
   };
   VD.liveEnd = async (ask) => {
@@ -404,9 +404,9 @@
     const secs = (Date.now() - LV.start) / 1000;
     r.onstop = async () => {
       stopAll(); const b = new Blob(LV.chunks, { type: r.mimeType || 'video/webm' }); LV.chunks = [];
-      if (b.size < 5000 || !media()) { toast('रेकॉर्डिंग खूप लहान — जतन केलं नाही'); return; }
+      if (b.size < 5000 || !media()) { toast('रेकॉर्डिंग खूप लहान, जतन केलं नाही'); return; }
       const mid = await media().put(b);
-      D.mine.videos.unshift({ id: 'my' + Date.now(), mediaId: mid, thumbId: '', title: (LV.title || D.mine.ch.name + ' — लाईव्ह') + ' (रेकॉर्डिंग)', desc: 'लाईव्हचं रेकॉर्डिंग', cat: D.mine.ch.cat, dur: Math.round(secs), at: Date.now(), publishAt: 0, chapters: [], cc: [], quiz: [], views: 0, vis: 'public', rating: 'U', live: 1, rights: { own: 'me', rules: 'ok' } });
+      D.mine.videos.unshift({ id: 'my' + Date.now(), mediaId: mid, thumbId: '', title: (LV.title || D.mine.ch.name + ', लाईव्ह') + ' (रेकॉर्डिंग)', desc: 'लाईव्हचं रेकॉर्डिंग', cat: D.mine.ch.cat, dur: Math.round(secs), at: Date.now(), publishAt: 0, chapters: [], cc: [], quiz: [], views: 0, vis: 'public', rating: 'U', live: 1, rights: { own: 'me', rules: 'ok' } });
       save(); LV.poll = null; LV.pin = ''; LV.chat = []; toast('लाईव्हचं रेकॉर्डिंग चॅनलवर जतन ✓');
       if (S.view === 'golive') VD.go('channel', 'me');
     };
@@ -435,7 +435,7 @@
   // ---------- मुलांचा मोड (बोर्ड १८) ----------
   VD.kidsEnter = () => {
     if (!D.kids.pin) {
-      VD.sheet('मुलांचा मोड सुरू करा', `<div class="vd-form"><p class="vd-p">पालकांचा ४ अंकी PIN ठेवा — मुलांच्या मोडमधून बाहेर पडायला लागेल.</p><label>PIN<input id="vdKp1" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label><label>पुन्हा PIN<input id="vdKp2" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label><label>रोजची वेळ</label><div class="vd-speeds">${[30, 45, 60, 90].map((m) => `<button class="${D.kids.limit === m ? 'on' : ''}" onclick="VD.D.kids.limit=${m};this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${MR(m)} मि.</button>`).join('')}</div><button class="vd-cta" onclick="VD.kidsSetup()">${I('v_kids', 28)}सुरू करा</button></div>`);
+      VD.sheet('मुलांचा मोड सुरू करा', `<div class="vd-form"><p class="vd-p">पालकांचा ४ अंकी PIN ठेवा, मुलांच्या मोडमधून बाहेर पडायला लागेल.</p><label>PIN<input id="vdKp1" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label><label>पुन्हा PIN<input id="vdKp2" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label><label>रोजची वेळ</label><div class="vd-speeds">${[30, 45, 60, 90].map((m) => `<button class="${D.kids.limit === m ? 'on' : ''}" onclick="VD.D.kids.limit=${m};this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${MR(m)} मि.</button>`).join('')}</div><button class="vd-cta" onclick="VD.kidsSetup()">${I('v_kids', 28)}सुरू करा</button></div>`);
       return;
     }
     D.kids.on = true; save(); P.close(); S.stack = []; S.view = 'kids'; VD.render(true);
@@ -465,7 +465,7 @@
       ${VD.sec('v_like', 'आवडते व्हिडिओ')}${vids.length ? `<div class="vd-kgrid">${vids.map((v) => `<button class="vd-kv" onclick="VD.open('${jsq(v.id)}')">${VD.img(v, '')}<span class="vd-dur">${fmt(v.dur)}</span><b>${U(v.title)}</b></button>`).join('')}</div>` : VD.empty('v_kids', 'इथे अजून व्हिडिओ नाहीत', 'पालक सेटिंग्जमधून चॅनल मंजूर करा')}
       <div class="vd-card vd-kpar">${I('lock', 36)}<span><b>पालक PIN ने बंद</b><small>बाहेर पडायला PIN लागेल • मंजूर चॅनल: ${MR(nOk)} • नवीन चॅनलला पालकांची परवानगी</small></span><button class="vd-btn sm" onclick="VD.kidsSettings()">${I('b_gear', 18)}पालक</button></div>`;
   };
-  V.kidsLock = () => `<div class="vd-klock">${I('m_trophy', 120)}<h1>छान! आजचा वेळ संपला</h1><p>आता खेळायला जा, चित्र काढा, पुस्तक वाचा. उद्या पुन्हा भेटू!</p><button class="vd-btn" onclick="VD.kidsExit()">${I('lock', 22)}पालक — PIN</button></div>`;
+  V.kidsLock = () => `<div class="vd-klock">${I('m_trophy', 120)}<h1>छान! आजचा वेळ संपला</h1><p>आता खेळायला जा, चित्र काढा, पुस्तक वाचा. उद्या पुन्हा भेटू!</p><button class="vd-btn" onclick="VD.kidsExit()">${I('lock', 22)}पालक, PIN</button></div>`;
 
   // ---------- रेडिओ मोड (बोर्ड १९) ----------
   let RT = 0;

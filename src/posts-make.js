@@ -83,23 +83,23 @@ ${C.media.length < max ? `<label class="ps-madd">${I('nw/b_plus', 34)}<small>फ
     const types = C.edit || C.quote ? '' : `<div class="ps-types">${TYPES.map(([t, ic, l]) => `<button class="${C.type === t ? 'on' : ''}" onclick="PS.setType('${t}')"><span>${I(ic, 32)}</span>${l}</button>`).join('')}</div>`;
     let ed = '';
     const T = C.type;
-    if (T === 'text' || T === 'photo') ed = textBox(C.quote ? 'तुमचं मत लिहा…' : T === 'photo' ? 'फोटोबद्दल लिहा…' : 'काय मनात आहे? #विषय, @नाव वापरा') + (T === 'photo' || C.media.length ? mediaStrip(4) + (C.media.length ? `<input class="ps-in" placeholder="फोटोचं वर्णन (ऐकण्यासाठी, ऐच्छिक)" value="${esc(C.alt)}" oninput="PS.cset('alt',this.value)"><label class="ps-check"><input type="checkbox" ${C.sens ? 'checked' : ''} onchange="PS.cset('sens',this.checked)">संवेदनशील फोटो — इतरांना धूसर दिसेल</label>` : '') : '');
+    if (T === 'text' || T === 'photo') ed = textBox(C.quote ? 'तुमचं मत लिहा…' : T === 'photo' ? 'फोटोबद्दल लिहा…' : 'काय मनात आहे? #विषय, @नाव वापरा') + (T === 'photo' || C.media.length ? mediaStrip(4) + (C.media.length ? `<input class="ps-in" placeholder="फोटोचं वर्णन (ऐकण्यासाठी, ऐच्छिक)" value="${esc(C.alt)}" oninput="PS.cset('alt',this.value)"><label class="ps-check"><input type="checkbox" ${C.sens ? 'checked' : ''} onchange="PS.cset('sens',this.checked)">संवेदनशील फोटो, इतरांना धूसर दिसेल</label>` : '') : '');
     if (T === 'card') ed = `<div class="ps-tpls">${Object.keys(DATA.cards).map((t) => `<button class="${C.card.tpl === t ? 'on' : ''}" style="background:${DATA.cards[t]}" aria-label="${t}" onclick="PS.cset('card.tpl','${t}');PS.render()"></button>`).join('')}</div>
 <div class="ps-cardp${C.card.tpl === 'paper' ? ' dk' : ''}" style="background:${PS.cardBg(C.card.tpl)}"><i></i><i></i><b id="psCB">${esc(C.card.big || 'तुमचा मोठा मजकूर')}</b><span id="psCS">${esc(C.card.small || 'छोटी ओळ')}</span></div>
 <input class="ps-in" maxlength="60" placeholder="मोठा मजकूर (उदा. शुभ सकाळ! 🌼)" value="${esc(C.card.big)}" oninput="PS.cset('card.big',this.value);document.getElementById('psCB').textContent=this.value||'तुमचा मोठा मजकूर'">
 <input class="ps-in" maxlength="80" placeholder="छोटी ओळ (ऐच्छिक)" value="${esc(C.card.small)}" oninput="PS.cset('card.small',this.value);document.getElementById('psCS').textContent=this.value">
-<div class="ps-tplq">${['शुभ सकाळ! 🌼', 'शुभ रात्री 🌙', 'वाढदिवसाच्या हार्दिक शुभेच्छा! 🎂', 'शुभ दीपावली 🪔', 'मकर संक्रांतीच्या शुभेच्छा — तिळगूळ घ्या, गोड गोड बोला 🪁'].map((q) => `<button class="ps-chip xs" onclick="PS.cset('card.big','${jsq(q)}');PS.render()">${esc(q.length > 22 ? q.slice(0, 22) + '…' : q)}</button>`).join('')}</div>`;
+<div class="ps-tplq">${['शुभ सकाळ! 🌼', 'शुभ रात्री 🌙', 'वाढदिवसाच्या हार्दिक शुभेच्छा! 🎂', 'शुभ दीपावली 🪔', 'मकर संक्रांतीच्या शुभेच्छा, तिळगूळ घ्या, गोड गोड बोला 🪁'].map((q) => `<button class="ps-chip xs" onclick="PS.cset('card.big','${jsq(q)}');PS.render()">${esc(q.length > 22 ? q.slice(0, 22) + '…' : q)}</button>`).join('')}</div>`;
     if (T === 'poll') ed = textBox('प्रश्न विचारा… (उदा. यंदा जत्रेत कोणता कार्यक्रम हवा?)') + `<div class="ps-pollf">${C.poll.opts.map((o, i) => `<div class="ps-optin"><input class="ps-in" maxlength="40" placeholder="पर्याय ${MR(i + 1)}" value="${esc(o)}" oninput="PS.C.poll.opts[${i}]=this.value">${C.poll.opts.length > 2 ? `<button class="ps-rb sm" aria-label="काढा" onclick="PS.C.poll.opts.splice(${i},1);PS.render()">${I('nw/b_close', 16)}</button>` : ''}</div>`).join('')}
 ${C.poll.opts.length < 4 ? `<button class="ps-chip" onclick="PS.C.poll.opts.push('');PS.render()">${I('nw/b_plus', 18)}पर्याय जोडा</button>` : ''}<div class="ps-chips nopad">${[[24, '१ दिवस'], [72, '३ दिवस'], [168, '७ दिवस']].map(([h, l]) => PS.chip('nw/b_clock', l, C.poll.hours === h, `PS.C.poll.hours=${h};PS.render()`)).join('')}</div></div>`;
     if (T === 'thread') ed = `<div class="ps-thc">${C.parts.map((x, i) => `<div class="ps-thp">${PS.av('me', 34)}<div><small>भाग ${MR(i + 1)}</small><textarea class="ps-ta sm" maxlength="${MAXT}" placeholder="${i ? 'पुढचा भाग…' : 'साखळीची सुरुवात… (उदा. माझे ३ अनुभव 👇)'}" oninput="PS.C.parts[${i}]=this.value">${esc(x)}</textarea></div>${C.parts.length > 2 ? `<button class="ps-rb sm" aria-label="भाग काढा" onclick="PS.C.parts.splice(${i},1);PS.render()">${I('nw/b_close', 16)}</button>` : ''}</div>`).join('')}</div>
 ${C.parts.length < 10 ? `<button class="ps-chip dash" onclick="PS.C.parts.push('');PS.render()">${I('nw/b_plus', 20)}साखळीत भाग जोडा</button>` : ''}<span class="ps-badge">${I('p_thread', 14)}${MR(C.parts.length)} भाग</span>` + `<p class="ps-p">पहिल्या भागासोबत फोटो:</p>${mediaStrip(4)}`;
     if (T === 'voice') ed = C.voice ? `<div class="ps-vrec">${I('nw/mic', 40)}<span><b>आवाज रेकॉर्ड झाला • ${MR(C.voice.dur)} सेकंद</b><small>ऐका किंवा पुन्हा रेकॉर्ड करा</small></span><button class="ps-rb sm" onclick="PS.previewVoice()">${I('nw/b_play', 24)}</button></div>
-<textarea id="psVt" class="ps-ta sm" placeholder="आवाजाचा मजकूर (ॲपने लिहिलेला — दुरुस्त करू शकता)" oninput="PS.C.voice.text=this.value">${esc(C.voice.text || '')}</textarea>
+<textarea id="psVt" class="ps-ta sm" placeholder="आवाजाचा मजकूर (ॲपने लिहिलेला, दुरुस्त करू शकता)" oninput="PS.C.voice.text=this.value">${esc(C.voice.text || '')}</textarea>
 <input class="ps-in" placeholder="छोटं शीर्षक (ऐच्छिक)" value="${esc(C.text)}" oninput="PS.C.text=this.value"><button class="ps-btn ghost wide" onclick="PS.go('voice')">${I('nw/mic', 24)}पुन्हा रेकॉर्ड करा</button>`
-      : `<button class="ps-bigmic" onclick="PS.go('voice')">${I('nw/mic', 86)}<b>बोलून पोस्ट करा</b><small>टाइप न करता — आजी-आजोबांसाठी सोपं. ॲप मजकूरही लिहील.</small></button>`;
+      : `<button class="ps-bigmic" onclick="PS.go('voice')">${I('nw/mic', 86)}<b>बोलून पोस्ट करा</b><small>टाइप न करता, आजी-आजोबांसाठी सोपं. ॲप मजकूरही लिहील.</small></button>`;
     if (T === 'ba') ed = textBox('या बदलाबद्दल लिहा… (उदा. पाणलोटानंतर शेत)') + `<div class="ps-baf">${['a', 'b'].map((s) => `<label class="ps-baslot">${C.ba[s] ? `<img src="${PS.src(C.ba[s])}"${PS.midAttr(C.ba[s])} alt="">` : I('nw/l_photo', 40)}<small>${s === 'a' ? 'आधीचा फोटो' : 'नंतरचा फोटो'}</small><input type="file" accept="image/*" hidden onchange="PS.addBa(this,'${s}')"></label>`).join('')}</div>
 <div class="ps-two"><input class="ps-in" maxlength="20" value="${esc(C.ba.la)}" oninput="PS.C.ba.la=this.value" placeholder="आधी • मे"><input class="ps-in" maxlength="20" value="${esc(C.ba.lb)}" oninput="PS.C.ba.lb=this.value" placeholder="आता • डिसेंबर"></div>`;
-    if (T === 'help') ed = `<div class="ps-chips nopad">${Object.keys(DATA.helpKinds).map((kk) => PS.chip(DATA.helpKinds[kk][2], DATA.helpKinds[kk][0], C.help.kind === kk, `PS.C.help.kind='${kk}';PS.render()`)).join('')}</div>` + textBox('काय मदत हवी? कधीपर्यंत? कुठे? (उदा. B+ रक्त, आज संध्याकाळपर्यंत, चोपडा रुग्णालय)') + `<div class="ps-tip">${I('nw/m_shield', 24)}<span>फोन नंबर टाकू नका — मदत करणारे लोक तुम्हाला चॅटवर संपर्क करतील. मदत मिळाली की पोस्टवर "मदत मिळाली" दाबा.</span></div>`;
+    if (T === 'help') ed = `<div class="ps-chips nopad">${Object.keys(DATA.helpKinds).map((kk) => PS.chip(DATA.helpKinds[kk][2], DATA.helpKinds[kk][0], C.help.kind === kk, `PS.C.help.kind='${kk}';PS.render()`)).join('')}</div>` + textBox('काय मदत हवी? कधीपर्यंत? कुठे? (उदा. B+ रक्त, आज संध्याकाळपर्यंत, चोपडा रुग्णालय)') + `<div class="ps-tip">${I('nw/m_shield', 24)}<span>फोन नंबर टाकू नका, मदत करणारे लोक तुम्हाला चॅटवर संपर्क करतील. मदत मिळाली की पोस्टवर "मदत मिळाली" दाबा.</span></div>`;
     const quote = C.quote ? PS.quoteBox(PS.get(C.quote)) : '';
     const rowsOpt = `<div class="ps-opts">
 ${PS.row('vd/v_pin', 'जागा', esc(C.place || 'निवडलेली नाही'), '', 'PS.pickPlace()')}
@@ -107,7 +107,7 @@ ${PS.row(C.vis === 'all' ? 'nw/b_globe' : 'mu/group', 'कोण पाहू �
 ${PS.row('nw/chat', 'कोण उत्तर देऊ शकतं', { all: 'सगळे', people: 'मी जोडलेले', none: 'कोणी नाही' }[C.reply], '', "PS.C.reply={all:'people',people:'none',none:'all'}[PS.C.reply];PS.render()")}
 ${C.edit ? '' : `<label class="ps-row">${I('nw/cal', 32)}<span><b>नंतर टाका</b><small>${C.at ? 'ठरलेली वेळ: ' + esc(C.at.replace('T', ' ')) : 'आत्ताच'}</small></span><input type="datetime-local" class="ps-dt" value="${esc(C.at)}" onchange="PS.C.at=this.value;PS.render()"></label>`}</div>`;
     const ai = T === 'voice' ? '' : `<div class="ps-ai">${I('mu/ai', 26)}<b>टिटवी AI</b><button class="ps-chip xs" onclick="PS.aiDo('fix')">${I('nw/b_edit', 15)}सुधारा</button><button class="ps-chip xs" onclick="PS.aiDo('line')">${I('nw/n_quote', 15)}ओळ सुचवा</button><button class="ps-chip xs" onclick="PS.aiDo('tags')">${I('p_hash', 15)}#सुचवा</button><button class="ps-chip xs" onclick="PS.aiDo('tr')">${I('nw/b_globe', 15)}भाषांतर</button></div>`;
-    const off = navigator.onLine === false ? `<div class="ps-tip">${I('nw/m_offline', 24)}<span>नेट नाही — पोस्ट फोनमध्ये जतन होईल आणि नेट आल्यावर जाईल.</span></div>` : '';
+    const off = navigator.onLine === false ? `<div class="ps-tip">${I('nw/m_offline', 24)}<span>नेट नाही, पोस्ट फोनमध्ये जतन होईल आणि नेट आल्यावर जाईल.</span></div>` : '';
     return `<div class="ps-top">${PS.rb('nw/b_close', 'बंद करा', 'PS.composeBack()', 22)}<div class="ps-ttl"><b>${ttl}</b></div>${C.edit ? '' : `<button class="ps-chip" onclick="PS.saveDraft()">${I('nw/l_note', 20)}मसुदा</button>`}<button class="ps-chip on" onclick="PS.publish()">${I('nw/g_send', 20)}${C.at ? 'ठरवा' : C.edit ? 'जतन करा' : 'पोस्ट करा'}</button></div>
 ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>${U(PS.me().name)}</b><span class="ps-h">@${U(PS.me().h)}</span></div>${ed}${quote}${ai}${rowsOpt}${off}</div>`;
   };
@@ -192,9 +192,9 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
   let R = null;
   V.voice = () => {
     const on = R && R.on; const sec = R ? R.sec : 0;
-    return `${PS.head('बोलून पोस्ट करा', 'टाइप न करता — आजी-आजोबांसाठी सोपं', '', 'PS.voiceCancel()')}
+    return `${PS.head('बोलून पोस्ट करा', 'टाइप न करता, आजी-आजोबांसाठी सोपं', '', 'PS.voiceCancel()')}
 <div class="ps-rec"><button class="ps-recbtn${on ? ' on' : ''}" onclick="PS.recToggle()" aria-label="${on ? 'थांबवा' : 'रेकॉर्ड सुरू करा'}">${I(on ? 'nw/b_pause' : 'nw/mic', on ? 70 : 96)}</button>
-<b class="ps-rect">${MR(Math.floor(sec / 60))} : ${MR(String(sec % 60).padStart(2, '0'))}</b><small>${on ? 'ऐकतोय… बोलत राहा (जास्तीत जास्त २ मिनिटं)' : R && R.blob ? 'रेकॉर्ड झालं — खाली मजकूर तपासा' : 'मोठं बटण दाबा आणि बोला'}</small>
+<b class="ps-rect">${MR(Math.floor(sec / 60))} : ${MR(String(sec % 60).padStart(2, '0'))}</b><small>${on ? 'ऐकतोय… बोलत राहा (जास्तीत जास्त २ मिनिटं)' : R && R.blob ? 'रेकॉर्ड झालं, खाली मजकूर तपासा' : 'मोठं बटण दाबा आणि बोला'}</small>
 <div class="ps-lvl" id="psLvl">${Array.from({ length: 24 }, () => '<i></i>').join('')}</div></div>
 <div class="ps-panel pad"><div class="ps-cme">${I('mu/ai', 26)}<b>ॲपने लिहिलेला मजकूर</b></div><textarea id="psVtx" class="ps-ta sm" placeholder="बोलल्यावर इथे मजकूर येईल. सोय नसेल तर स्वतः लिहा." oninput="PS.recTxt(this.value)">${esc(R ? R.text : '')}</textarea>
 <div class="ps-two"><label class="ps-btn ghost">${I('nw/l_note', 24)}आवाजाची फाइल<input type="file" accept="audio/*" hidden onchange="PS.recFile(this)"></label><button class="ps-btn grad" onclick="PS.recUse()">${I('nw/b_check', 24)}हा आवाज वापरा</button></div></div>`;
@@ -202,7 +202,7 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
   PS.recTxt = (v) => { if (R) R.text = v; else R = { on: false, sec: 0, text: v }; };
   PS.recToggle = async () => {
     if (R && R.on) { stopRec(); return; }
-    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('या फोनमध्ये रेकॉर्डिंग चालत नाही — आवाजाची फाइल निवडा'); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('या फोनमध्ये रेकॉर्डिंग चालत नाही, आवाजाची फाइल निवडा'); return; }
     let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('माइकची परवानगी द्या, किंवा आवाजाची फाइल निवडा'); return; }
     R = { on: true, sec: 0, text: R ? R.text || '' : '', chunks: [], st, blob: null };
     const rec = new MediaRecorder(st); R.rec = rec; rec.ondataavailable = (e) => { if (e.data.size) R.chunks.push(e.data); };
@@ -230,7 +230,7 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
   const LINES = [[/शेत|पीक|शेती/, 'मेहनतीचं फळ नेहमी गोड असतं 🌾'], [/पाऊस/, 'पावसाच्या सरी, आनंदाच्या लहरी 🌧️'], [/जत्रा|सण|दिवाळी/, 'सण आपला, आनंद सगळ्यांचा 🎉'], [/शाळा|अभ्यास|परीक्षा/, 'शिकत राहा, पुढे जात राहा 📚'], [/किल्ला|किल्ल्या|डोंगर/, 'इतिहासाच्या कुशीत एक सुंदर दिवस ⛰️'], [/आई|बाबा|आजी|आजोबा/, 'आपली माणसं, आपलं बळ ❤️']];
   PS.aiDo = async (kind) => {
     const el = document.getElementById('psTx'); const txt = (el ? el.value : C.text).trim();
-    if (kind === 'tags') { const t = sugTags(txt); if (!t.length) { toast('अजून विषय सापडला नाही — थोडं जास्त लिहा'); return; } t.forEach((x) => PS.addTag(x)); return; }
+    if (kind === 'tags') { const t = sugTags(txt); if (!t.length) { toast('अजून विषय सापडला नाही, थोडं जास्त लिहा'); return; } t.forEach((x) => PS.addTag(x)); return; }
     if (!txt && kind !== 'line') { toast('आधी काहीतरी लिहा'); return; }
     const prompts = { fix: 'खालचा मराठी मजकूर व्याकरण व शुद्धलेखन सुधारून, अर्थ न बदलता परत द्या. फक्त सुधारलेला मजकूर द्या:\n', line: 'या पोस्टसाठी एक छोटी, आकर्षक मराठी ओळ सुचवा. फक्त ओळ द्या:\n', tr: 'हा मजकूर इंग्रजीत भाषांतर करा (इंग्रजी असेल तर मराठीत). फक्त भाषांतर द्या:\n' };
     toast('टिटवी AI विचार करतोय…');
@@ -267,7 +267,7 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
     if (T === 'card') { if (!C.card.big.trim()) return 'कार्डवर मोठा मजकूर लिहा'; p.type = 'card'; p.card = { tpl: C.card.tpl, big: C.card.big.trim(), small: C.card.small.trim(), by: '— ' + PS.me().name }; }
     if (T === 'poll') { const o = C.poll.opts.map((x) => x.trim()).filter(Boolean); if (!text) return 'प्रश्न लिहा'; if (o.length < 2) return 'किमान २ पर्याय लिहा'; p.type = 'poll'; p.poll = { opts: o, votes: o.map(() => 0), hours: C.poll.hours }; }
     if (T === 'voice') { if (!C.voice) return 'आधी आवाज रेकॉर्ड करा'; p.type = 'voice'; p.voice = C.voice; }
-    if (T === 'ba') { if (!C.ba.a || !C.ba.b) return 'आधीचा आणि नंतरचा — दोन्ही फोटो निवडा'; p.type = 'ba'; p.ba = Object.assign({}, C.ba); }
+    if (T === 'ba') { if (!C.ba.a || !C.ba.b) return 'आधीचा आणि नंतरचा, दोन्ही फोटो निवडा'; p.type = 'ba'; p.ba = Object.assign({}, C.ba); }
     if (T === 'help') { if (!text) return 'काय मदत हवी ते लिहा'; p.type = 'help'; p.help = { kind: C.help.kind, helpers: 0, done: false }; p.loc = 1; }
     if (text.length > MAXT) return 'मजकूर ' + MR(MAXT) + ' अक्षरांपेक्षा जास्त आहे';
     return [p];
@@ -283,7 +283,7 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
     if (C.draftId) D.drafts = D.drafts.filter((d) => d.id !== C.draftId);
     if (C.at) {
       const at = new Date(C.at).getTime(); if (!(at > Date.now() + 60000)) { toast('पुढची वेळ निवडा'); return; }
-      D.sched.push({ id: uid('s'), at, posts: r }); PS.save(); C = PS.C = blank(); toast('ठरलं — त्या वेळी ॲप उघडल्यावर पोस्ट जाईल'); PS.home(); return;
+      D.sched.push({ id: uid('s'), at, posts: r }); PS.save(); C = PS.C = blank(); toast('ठरलं, त्या वेळी ॲप उघडल्यावर पोस्ट जाईल'); PS.home(); return;
     }
     const snap = JSON.parse(JSON.stringify(C)); C = PS.C = blank();
     PS.pending = { posts: r, snap, left: 5 };
@@ -301,7 +301,7 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
     if (PS.S.view === 'feed' && document.querySelector('#mainView .ps-wrap')) PS.render();
     toast(posts.length > 1 ? 'साखळी पोस्ट झाली (' + MR(posts.length) + ' भाग)' : 'पोस्ट झाली ✓');
   }
-  PS.undoPost = () => { if (!PS.pending) return; clearInterval(PS._pt); const s = PS.pending.snap; PS.pending = null; C = PS.C = Object.assign(blank(), s); toast('थांबवली — बदल करा'); PS.go('compose'); };
+  PS.undoPost = () => { if (!PS.pending) return; clearInterval(PS._pt); const s = PS.pending.snap; PS.pending = null; C = PS.C = Object.assign(blank(), s); toast('थांबवली, बदल करा'); PS.go('compose'); };
   PS.publishDue = () => {
     const now = Date.now(); const due = D.sched.filter((s) => s.at <= now); if (!due.length) return;
     due.forEach((s) => { const ps = s.posts.map((p, i) => Object.assign({}, p, { t: s.at + i })); D.posts = ps.concat(D.posts); D.mineN.unshift({ k: 'sched', t: now, txt: (ps[0].text || (ps[0].card || {}).big || 'पोस्ट').slice(0, 60) }); });
@@ -309,6 +309,6 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
   };
 
   // मदत
-  PS.help = (id) => { if (D.helped[id]) delete D.helped[id]; else { D.helped[id] = 1; toast('तुमचं नाव मदत करणाऱ्यांत जोडलं — धन्यवाद 🙏'); } PS.save(); PS.render(); };
+  PS.help = (id) => { if (D.helped[id]) delete D.helped[id]; else { D.helped[id] = 1; toast('तुमचं नाव मदत करणाऱ्यांत जोडलं, धन्यवाद 🙏'); } PS.save(); PS.render(); };
   PS.helpDone = (id) => { const p = D.posts.find((x) => x.id === id); if (!p) return; p.help.done = true; PS.save(); PS.dirty(); toast('छान! पोस्टवर "मदत मिळाली" दिसेल'); PS.render(); };
 })();

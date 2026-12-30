@@ -157,7 +157,7 @@
     else if (k === 'hl') {
       if (R.it.external) { toast('ही फाइल आधी लायब्ररीत जतन करा'); return; }
       D.notes.push(Object.assign(base, { type: 'highlight', color: 'y' })); TL.logAdd({ notes: 1 }); save(); draw();
-      TL.sheet('हायलाइट केलं ✓', `<p class="lb-quote">“${esc(t)}”</p><textarea id="lbHN" class="lb-in" rows="3" placeholder="नोट जोडा (ऐच्छिक) — उदा. परीक्षेत विचारलं"></textarea>`, () => { const v = document.getElementById('lbHN').value.trim(); if (v) { base.note = v; save(); } }, 'जतन करा');
+      TL.sheet('हायलाइट केलं ✓', `<p class="lb-quote">“${esc(t)}”</p><textarea id="lbHN" class="lb-in" rows="3" placeholder="नोट जोडा (ऐच्छिक), उदा. परीक्षेत विचारलं"></textarea>`, () => { const v = document.getElementById('lbHN').value.trim(); if (v) { base.note = v; save(); } }, 'जतन करा');
     } else if (k === 'voice') {
       if (R.it.external) { toast('ही फाइल आधी लायब्ररीत जतन करा'); return; }
       TL.recordVoice((v) => { D.notes.push(Object.assign(base, { type: 'voice', mediaId: v.mediaId, dur: v.dur })); TL.logAdd({ notes: 1 }); save(); toast('व्हॉईस नोट या पानाशी जोडली ✓'); });
@@ -169,7 +169,7 @@
     const a = a0 || (ws[0] || ''); const q = q0 || (a ? t.replace(a, '_____') : t);
     TL.sheet('फ्लॅशकार्ड बनवा', `<label class="lb-lab">प्रश्न (पुढची बाजू)</label><textarea id="lbCQ" class="lb-in" rows="3">${esc(q)}</textarea><label class="lb-lab">उत्तर (मागची बाजू)</label><textarea id="lbCA" class="lb-in" rows="2">${esc(a)}</textarea>`, () => {
       const qq = document.getElementById('lbCQ').value.trim(), aa = document.getElementById('lbCA').value.trim(); if (!qq || !aa) { alert('प्रश्न व उत्तर दोन्ही लिहा'); return false; }
-      D.cards.push({ id: uid('c'), itemId: R && !R.it.external ? R.it.id : '', page: R ? R.page : 0, q: qq, a: aa, due: Date.now(), ivl: 0, reps: 0, ok: 0, bad: 0, tag: R ? TL.catName(R.it.cat) : '' }); save(); toast('फ्लॅशकार्ड जोडलं ✓ — आजच्या रिविजनमध्ये');
+      D.cards.push({ id: uid('c'), itemId: R && !R.it.external ? R.it.id : '', page: R ? R.page : 0, q: qq, a: aa, due: Date.now(), ivl: 0, reps: 0, ok: 0, bad: 0, tag: R ? TL.catName(R.it.cat) : '' }); save(); toast('फ्लॅशकार्ड जोडलं ✓ आजच्या रिविजनमध्ये');
     }, 'कार्ड जोडा');
   }
 
@@ -193,7 +193,7 @@
             }
           } catch (e) {}
         }
-        const box = document.getElementById('lbDef'); if (box) box.innerHTML = def ? `<p class="lb-def">${esc(def)}</p><span class="lb-tagc">इंटरनेटवरून (विक्शनरी/विकिपीडिया)</span>` : `<p class="lb-def muted">${navigator.onLine ? 'या शब्दाचा अर्थ सापडला नाही.' : 'हा शब्द ऑफलाइन शब्दकोशात नाही — इंटरनेट चालू करून पुन्हा पाहा.'}</p>`;
+        const box = document.getElementById('lbDef'); if (box) box.innerHTML = def ? `<p class="lb-def">${esc(def)}</p><span class="lb-tagc">इंटरनेटवरून (विक्शनरी/विकिपीडिया)</span>` : `<p class="lb-def muted">${navigator.onLine ? 'या शब्दाचा अर्थ सापडला नाही.' : 'हा शब्द ऑफलाइन शब्दकोशात नाही, इंटरनेट चालू करून पुन्हा पाहा.'}</p>`;
       }
       return;
     }
@@ -206,7 +206,7 @@
       return;
     }
     const page = R ? await pageText(R.page) : text; const qs = makeQuiz((text.length > 200 ? text : page) || text, 10);
-    if (!qs.length) { TL.sheet('सराव प्रश्न', tabs + '<div class="lb-load">या मजकुरातून प्रश्न बनवता आले नाहीत — थोडा मोठा परिच्छेद निवडा.</div>'); return; }
+    if (!qs.length) { TL.sheet('सराव प्रश्न', tabs + '<div class="lb-load">या मजकुरातून प्रश्न बनवता आले नाहीत, थोडा मोठा परिच्छेद निवडा.</div>'); return; }
     TL.closeSheet(true); quiz(qs, R ? R.it : null, R ? R.page : 0);
   }
   function say(t) { if (!window.speechSynthesis) { toast('या फोनमध्ये आवाज नाही'); return; } const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : 'mr-IN'; speechSynthesis.cancel(); speechSynthesis.speak(u); }
@@ -293,9 +293,9 @@
     rStep: (d) => TL.rGo((R ? R.page : 1) + d),
     rView: () => { if (!R) return; if (R.txt) { toast('हे फक्त मजकूर पुस्तक आहे'); return; } R.view = R.view === 'page' ? 'text' : 'page'; D.set.view = R.view; save(); shell(); draw(); if (R.view === 'text') toast('मजकूर निवडा → अर्थ, हायलाइट, फ्लॅशकार्ड'); },
     rMode: (m) => { D.set.mode = m; save(); const el = document.getElementById('libReader'); if (el) { el.className = 'lb-reader m-' + m + (D.set.lowRam ? ' low' : ''); el.querySelectorAll('.lb-rm').forEach((b) => b.classList.toggle('on', b.classList.contains('k-' + m))); } },
-    rLow: () => { D.set.lowRam = !D.set.lowRam; save(); shell(); draw(); toast(D.set.lowRam ? 'लो-रॅम मोड चालू — कमी मेमरी' : 'लो-रॅम मोड बंद'); },
+    rLow: () => { D.set.lowRam = !D.set.lowRam; save(); shell(); draw(); toast(D.set.lowRam ? 'लो-रॅम मोड चालू, कमी मेमरी' : 'लो-रॅम मोड बंद'); },
     rSize: (d) => { if (!R) return; if (R.view === 'page') { R.zoom = Math.max(1, Math.min(2.5, +(R.zoom + d * 0.25).toFixed(2))); } else D.set.fontPx = Math.max(13, Math.min(30, D.set.fontPx + d * 1)); save(); shell(); draw(); },
-    rTts: () => { if (!R) return; if (!window.speechSynthesis) { toast('या फोनमध्ये वाचून दाखवण्याची सोय नाही'); return; } if (R.tts) { stopTts(); shell(); draw(); return; } R.tts = true; if (R.view === 'page' && !R.txt) { R.view = 'text'; } shell(); draw().then(readPage); if (!pickVoice()) toast('मराठी आवाज फोनमध्ये नाही — सेटिंग्ज → Text-to-speech मध्ये मराठी आवाज डाउनलोड करा'); },
+    rTts: () => { if (!R) return; if (!window.speechSynthesis) { toast('या फोनमध्ये वाचून दाखवण्याची सोय नाही'); return; } if (R.tts) { stopTts(); shell(); draw(); return; } R.tts = true; if (R.view === 'page' && !R.txt) { R.view = 'text'; } shell(); draw().then(readPage); if (!pickVoice()) toast('मराठी आवाज फोनमध्ये नाही, सेटिंग्ज → Text-to-speech मध्ये मराठी आवाज डाउनलोड करा'); },
     rRate: () => { const r = [0.8, 1, 1.25, 1.5]; D.set.ttsRate = r[(r.indexOf(D.set.ttsRate) + 1) % r.length]; save(); shell(); draw(); if (R && R.tts) { speechSynthesis.cancel(); setTimeout(readPage, 150); } },
     rBm: () => { if (!R) return; const i = D.notes.findIndex((x) => x.itemId === R.it.id && x.type === 'bookmark' && x.page === R.page); if (i >= 0) D.notes.splice(i, 1); else D.notes.push({ id: uid('n'), itemId: R.it.id, page: R.page, type: 'bookmark', time: Date.now() }); save(); draw(); toast(i >= 0 ? 'बुकमार्क काढला' : 'पान बुकमार्क केलं 🔖'); },
     rIndex: index, rMore: more

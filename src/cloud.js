@@ -245,7 +245,7 @@
     if (GID.test(rid)) return rooms.has(rid) ? [...mates(rid).map(nameOf), 'तुम्ही'].join(', ') : 'तुम्ही आता या ग्रुपमध्ये नाही';
     if (Date.now() - typSeen < 6000) return 'टाइप करतोय…'; const p = people.get(other(rid)) || {};
     if (+p.on && Date.now() - p.on < 3e5) return 'ऑनलाइन'; const l = +p.ls || 0; if (!l) return '';
-    const d = new Date(l), same = d.toDateString() === new Date().toDateString(); return 'शेवटचं: ' + (same ? '' : d.toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' }) + ', ') + clock(l);
+    const d = new Date(l), same = d.toDateString() === new Date().toDateString(); return 'शेवटचं: ' + (same ? '' : d.toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'short' }) + ', ') + clock(l);
   }
   const showP = () => { const e = document.getElementById('thSt'); if (e && active) e.textContent = presence(active); };
   setInterval(showP, 5000); setInterval(() => !document.hidden && here(1), 24e4);
@@ -334,8 +334,8 @@
     const old = document.getElementById('cloudBox'), still = old && old.classList.contains('cd-pg'); close();
     const d = document.createElement('div'); d.className = 'cd-pg s' + step + (still ? ' still' : ''); d.id = 'cloudBox'; d.setAttribute('role', 'dialog');
     const fl = [['rl/rl_comment', 7, 20, 42], ['rl/rl_heart', 80, 30, 36], ['cl/cl_phone', 16, 62, 34], ['cl/cl_video', 76, 64, 38]].map(([i, x, y, w], n) => `<img class="fl" src="./img/${i}.webp" alt="" style="left:${x}%;top:${y}%;width:${w}px;animation-delay:${-n * 0.9}s">`).join('');
-    const en = window.getAppLang && window.getAppLang() === 'en';
-    d.innerHTML = `<div class="cd-hero">${fl}${step === 1 ? `<div class="cd-lang" data-notr><button data-l="mr" class="${en ? '' : 'on'}">मराठी</button><button data-l="en" class="${en ? 'on' : ''}">English</button></div>` : ''}${gated() ? '' : '<button class="cd-px" aria-label="बंद करा">✕</button>'}
+    const ln = window.getAppLang ? window.getAppLang() : 'mr', pick = [...new Set([ln, 'mr', 'en', ln === 'mr' || ln === 'en' ? 'hi' : ''])].filter(Boolean).slice(0, 3);
+    d.innerHTML = `<div class="cd-hero">${fl}${step === 1 ? `<div class="cd-lang" data-notr>${pick.map((k) => `<button data-l="${k}" class="${k === ln ? 'on' : ''}">${esc(((window.TITVI_LANGS || []).find((x) => x[0] === k) || [k, k])[1].replace(/\s*\([^)]*\)$/, ''))}</button>`).join('')}<button data-l="" aria-label="Languages"><img src="./img/mu/b_globe.webp" alt="" /></button></div>` : ''}${gated() ? '' : '<button class="cd-px" aria-label="बंद करा">✕</button>'}
         ${pic}<h1 data-notr>Titvi <span>टिटवी</span></h1><p>गप्पा, स्टेटस, कॉल: सगळं एका ठिकाणी</p></div>
       <div class="cd-body"><div class="cd-steps" aria-hidden="true">${[1, 2, 3].map((n) => `<i class="${n <= step ? 'on' : ''}"></i>`).join('')}</div><h2>${title}</h2><small class="cd-sub">${sub}</small>${html}</div>`;
     const x = d.querySelector('.cd-px'); if (x) x.onclick = close;
@@ -358,7 +358,7 @@
       ${isNew ? '<small class="cd-n">🔐 तुमचे मेसेज फक्त तुम्ही आणि तुमचा मित्र वाचू शकता. तुमचं नाव आणि फोटो इतर टिटवी वापरणाऱ्यांना दिसू शकतो.</small>' : ''}`);
     const E = q('#cdE'), P = q('#cdP'), err = q('#cdErr');
     document.querySelectorAll('#cloudBox .cd-tabs button').forEach((b) => { b.onclick = () => { if (!b.classList.contains('on')) login(b.dataset.n === '1', E.value.trim()); }; });
-    document.querySelectorAll('#cloudBox .cd-lang button').forEach((b) => { b.onclick = () => { if (!b.classList.contains('on')) { window.setAppLang(b.dataset.l); login(isNew, E.value.trim()); } }; });
+    document.querySelectorAll('#cloudBox .cd-lang button').forEach((b) => { b.onclick = () => { const again = () => login(isNew, E.value.trim()); if (!b.dataset.l) window.titviLangPick(again); else if (!b.classList.contains('on')) { window.setAppLang(b.dataset.l); again(); } }; });
     q('#cdS').onclick = () => { const s = P.type === 'password'; P.type = s ? 'text' : 'password'; q('#cdS').textContent = s ? 'लपवा' : 'दाखवा'; };
     q('#cdF').onsubmit = (ev) => { ev.preventDefault(); busy(q('#cdGo'), err, async () => {
       const em = E.value.trim(), pw = P.value; if (!em) throw { code: 'auth/missing-email' }; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) throw { code: 'auth/invalid-email' }; if (isNew && pw.length < 8) throw { code: 'auth/weak-password' }; if (!pw) throw { code: 'auth/wrong-password' };
@@ -472,7 +472,7 @@
     banner() {
       if (moved) return `<button class="cd-ban warn" onclick="TitviCloud.here()"><img src="./img/cl/cl_phone.webp" alt="" /><span><b>टिटवी दुसऱ्या फोनवर चालू आहे</b><small>या फोनवर वापरायचं असेल तर इथे दाबा</small></span></button>`;
       if (st.wait) return `<button class="cd-ban" onclick="TitviCloud.resume()"><img src="./img/cl/cl_note.webp" alt="" /><span><b>ईमेल तपासणं बाकी आहे</b><small>ईमेलवरची लिंक दाबा, मग इथे दाबा</small></span></button>`;
-      if (!st.uid) return `<button class="cd-ban" onclick="TitviCloud.login(true)"><img src="./img/rl/rl_comment.webp" alt="" /><span><b>खऱ्या मित्रांशी बोला</b><small>खातं बनवा किंवा लॉगिन करा — मोफत</small></span><i>›</i></button>`;
+      if (!st.uid) return `<button class="cd-ban" onclick="TitviCloud.login(true)"><img src="./img/rl/rl_comment.webp" alt="" /><span><b>खऱ्या मित्रांशी बोला</b><small>खातं बनवा किंवा लॉगिन करा, मोफत</small></span><i>›</i></button>`;
       if (bk()) return `<button class="cd-ban" onclick="TitviMore.restore()"><img src="./img/nw/n_archive.webp" alt="" /><span><b>तुमचा जुना बॅकअप सापडला</b><small>जुने मेसेज परत आणायला इथे दाबा</small></span><i>›</i></button>`;
       if (!api().all().some((c) => c.cloud)) return `<button class="cd-ban" onclick="TitviCloud.friend()"><img src="./img/rl/rl_comment.webp" alt="" /><span><b>पहिला मित्र जोडा</b><small>ईमेल किंवा @यूजरनेम ने शोधा</small></span><i>›</i></button>`;
       return '';

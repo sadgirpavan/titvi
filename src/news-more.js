@@ -21,7 +21,7 @@
     const ad = (a) => `<div class="nw-ad${a.dbl ? ' dbl' : ''}${a.big ? ' big' : ''}">${a.big ? I(a.ic || 'n_rings', 40) : ''}<p><b>${U(a.lead)}</b> ${U(a.text)} <i>${esc(a.place)}.</i></p>${a.mine ? `<small class="nw-st">${I('b_clock', 14)}तपासणीनंतर छापली जाईल • ${when(a.at)}</small>` : ''}${tel(a.phone)}</div>`;
     const body = Object.keys(groups).map((c) => `<div class="nw-band">${I((CATS.find((x) => x[1] === c) || ['n_job'])[0], 22)}<b>${esc(c)}</b></div><div class="nw-g2">${groups[c].map(ad).join('')}</div>`).join('') || NW.empty('n_job', 'या प्रकारात जाहिरात नाही', 'तुमची पहिली जाहिरात द्या');
     const safe = `<div class="nw-note">${I('m_shield', 26)}<span><b>सावध राहा:</b> वस्तू पाहिल्याशिवाय पैसे आधी पाठवू नका. संशयास्पद जाहिरात टिटवीला कळवा.</span></div>`;
-    return NW.head('छोट्या जाहिराती', 'टिटवी • पान ४', '', '') + mhead('छोट्या जाहिराती', `आजच्या ${MR(all.length)} जाहिराती • गावातल्या गावात`) + `<div class="nw-cats">${cats}</div>` + body + safe + NW.bar(NW.cta('जाहिरात द्या — पहिल्या ३ ओळी मोफत', 'b_plus', 'NW.newAd()'));
+    return NW.head('छोट्या जाहिराती', 'टिटवी • पान ४', '', '') + mhead('छोट्या जाहिराती', `आजच्या ${MR(all.length)} जाहिराती • गावातल्या गावात`) + `<div class="nw-cats">${cats}</div>` + body + safe + NW.bar(NW.cta('जाहिरात द्या, पहिल्या ३ ओळी मोफत', 'b_plus', 'NW.newAd()'));
   };
   NW.newAd = () => NW.sheet('जाहिरात द्या', `<label class="nw-fl">प्रकार<select id="nwAc" class="nw-in">${CATS.map(([, c]) => `<option>${c}</option>`).join('')}</select></label><label class="nw-fl">थोडक्यात शीर्षक<input id="nwAl" class="nw-in" maxlength="40" placeholder="उदा. ट्रॅक्टर विकणे —"></label><label class="nw-fl">माहिती (३ ओळी)<textarea id="nwAt" class="nw-in" rows="3" maxlength="160" placeholder="काय, किती, कसं…"></textarea></label><label class="nw-fl">गाव<input id="nwAp" class="nw-in" maxlength="30" placeholder="उदा. अडावद"></label><label class="nw-fl">फोन (ऐच्छिक)<input id="nwAf" class="nw-in" type="tel" maxlength="14"></label><div class="nw-hint">संपादक तपासून पुढच्या अंकात छापतील. फसवणुकीच्या जाहिराती छापल्या जात नाहीत.</div><button class="nw-cta" onclick="NW.saveAd()">${I('g_send', 22)}जाहिरात पाठवा</button>`);
   NW.saveAd = () => {
@@ -92,8 +92,8 @@
     const dv = (DATA.dinvishesh || {})[k];
     const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
     const sv = DATA.suvichar[doy % DATA.suvichar.length], w = DATA.words[doy % DATA.words.length];
-    const c1 = `<div class="nw-card">${NW.sec('cal', `दिनविशेष — ${MR(d.getDate())} ${MONTHS[d.getMonth()]}`)}${dv ? dv.map(([y, t]) => `<div class="nw-dv"><b>${y}</b><span>${esc(t)}</span></div>`).join('') : '<div class="nw-hint">आजची विशेष नोंद टिटवीच्या पुढच्या आवृत्तीत.</div>'}</div>`;
-    const q = `<div class="nw-quote">${I('n_quote', 44)}<small>आजचा सुविचार</small><b>“${esc(sv)}”</b><span>${NW.chip('b_share', 'शेअर', false, `NW.share('“${jsq(sv)}” — टिटवी')`)}</span></div>`;
+    const c1 = `<div class="nw-card">${NW.sec('cal', `दिनविशेष, ${MR(d.getDate())} ${MONTHS[d.getMonth()]}`)}${dv ? dv.map(([y, t]) => `<div class="nw-dv"><b>${y}</b><span>${esc(t)}</span></div>`).join('') : '<div class="nw-hint">आजची विशेष नोंद टिटवीच्या पुढच्या आवृत्तीत.</div>'}</div>`;
+    const q = `<div class="nw-quote">${I('n_quote', 44)}<small>आजचा सुविचार</small><b>“${esc(sv)}”</b><span>${NW.chip('b_share', 'शेअर', false, `NW.share('“${jsq(sv)}”, टिटवी')`)}</span></div>`;
     const mk = `<div class="nw-card">${NW.sec('g_rupee', 'बाजारभाव', NW.tag('नमुना दर'))}<small class="nw-hint">${esc(IS.place)} बाजार समिती • प्रति क्विंटल</small>${DATA.mandi.map((r) => `<div class="nw-mk">${I(r[4], 28)}<b>${r[0]}</b><span>${NW.rs(r[3])}</span><small>${NW.rs(r[1])}–${MR(r[2].toLocaleString('en-IN'))}</small></div>`).join('')}<div class="nw-hint">खरे दर रोज बाजार समितीच्या सूचनेवरून भरले जातील.</div></div>`;
     const wx = `<button class="nw-card nw-wx" onclick="NW.openUrl('https://mausam.imd.gov.in')">${I('v_sun', 48)}<span><b>आजचं हवामान</b><small>भारतीय हवामान विभागाचा (IMD) अधिकृत अंदाज उघडा</small></span>${I('b_link', 22)}</button>`;
     const wd = `<div class="nw-card"><div class="nw-trow">${I('n_dict', 46)}<span><small class="g">आजचा शब्द</small><b class="nw-big">${esc(w[0])}</b><small>${esc(w[1])}</small></span><button class="nw-rb" aria-label="ऐका" onclick="NW.say('${jsq(w[0])}. ${jsq(w[1])}')">${I('n_audio', 26)}</button></div></div>`;
@@ -117,7 +117,7 @@
     } else if (NW.S.pz === 'sud') {
       const q = DATA.sudoku.q, a = DATA.sudoku.a; const u = D.puz.sud.length ? D.puz.sud : q.slice();
       const done = u.every((v, i) => v === a[i]);
-      body = `<div class="nw-card"><div class="nw-trow"><b>सोपा सुडोकू (४×४)</b><small>रिकाम्या घरावर बोट ठेवा — १ ते ४</small></div><div class="nw-sud">${u.map((v, i) => `<button class="${q[i] ? 'fx' : ''}${(i % 4) === 1 ? ' br' : ''}${Math.floor(i / 4) === 1 ? ' bb' : ''}" ${q[i] ? 'disabled' : `onclick="NW.sudTap(${i})"`}>${v ? MR(v) : ''}</button>`).join('')}</div>${done ? `<div class="nw-win">${I('m_trophy', 40)}<b>शाब्बास! सुडोकू सुटला.</b></div>` : '<div class="nw-hint">प्रत्येक ओळीत, स्तंभात आणि २×२ चौकोनात १, २, ३, ४ एकदाच.</div>'}<button class="nw-ghost" onclick="NW.D.puz.sud=[];NW.save();NW.render()">पुन्हा सुरू करा</button></div>`;
+      body = `<div class="nw-card"><div class="nw-trow"><b>सोपा सुडोकू (४×४)</b><small>रिकाम्या घरावर बोट ठेवा, १ ते ४</small></div><div class="nw-sud">${u.map((v, i) => `<button class="${q[i] ? 'fx' : ''}${(i % 4) === 1 ? ' br' : ''}${Math.floor(i / 4) === 1 ? ' bb' : ''}" ${q[i] ? 'disabled' : `onclick="NW.sudTap(${i})"`}>${v ? MR(v) : ''}</button>`).join('')}</div>${done ? `<div class="nw-win">${I('m_trophy', 40)}<b>शाब्बास! सुडोकू सुटला.</b></div>` : '<div class="nw-hint">प्रत्येक ओळीत, स्तंभात आणि २×२ चौकोनात १, २, ३, ४ एकदाच.</div>'}<button class="nw-ghost" onclick="NW.D.puz.sud=[];NW.save();NW.render()">पुन्हा सुरू करा</button></div>`;
     } else {
       body = `<div class="nw-card">${DATA.riddles.map(([q, a], i) => `<div class="nw-rid"><b>${MR(i + 1)}. ${U(q)}</b><details><summary>उत्तर पहा</summary><span>${esc(a)}</span></details></div>`).join('')}</div>`;
     }
@@ -127,7 +127,7 @@
   const pzWin = () => { const t = today(); if (D.puz.streak.last !== t) { const y = ymd(new Date(Date.now() - 864e5)); D.puz.streak.n = D.puz.streak.last === y ? D.puz.streak.n + 1 : 1; D.puz.streak.last = t; } };
   NW.checkCross = (i) => {
     const v = val('nwCx' + i).replace(/\s/g, ''); const ans = DATA.cross[i][1];
-    if (!v) return; if (v === ans) { D.puz.cross[i] = 1; pzWin(); NW.save(); toast('बरोबर!'); NW.render(); } else toast('थोडं चुकलं — पुन्हा प्रयत्न करा');
+    if (!v) return; if (v === ans) { D.puz.cross[i] = 1; pzWin(); NW.save(); toast('बरोबर!'); NW.render(); } else toast('थोडं चुकलं, पुन्हा प्रयत्न करा');
   };
   NW.hint = (i) => toast('पहिलं अक्षर: ' + seg(DATA.cross[i][1])[0]);
   NW.sudTap = (i) => { if (!D.puz.sud.length) D.puz.sud = DATA.sudoku.q.slice(); D.puz.sud[i] = (D.puz.sud[i] % 4) + 1; if (D.puz.sud.every((v, k) => v === DATA.sudoku.a[k])) pzWin(); NW.save(); NW.render(); };
@@ -176,7 +176,7 @@
       <div class="nw-note">${I('m_shield', 26)}<span>मुलांचे फोटो नाहीत, फक्त चित्रं आणि पहिलं नाव. पालकांच्या परवानगीनेच छापतात.</span></div>
       <input type="file" id="nwKidIn" accept="image/*" hidden onchange="NW.kidDraw(this)">` + NW.bar(NW.cta('तुमचं चित्र पाठवा', 'l_photo', "document.getElementById('nwKidIn').click()"));
   };
-  NW.kidDraw = async (inp) => { const f = inp.files && inp.files[0]; inp.value = ''; if (!f || !window.TitviMedia) return; try { const id = await window.TitviMedia.put(f); D.myPhotos.unshift({ id: 'k' + Date.now(), mediaId: id, cap: 'मुलाचं चित्र (बालगाथा)', at: Date.now() }); NW.save(); toast('चित्र संपादकाकडे पाठवलं — पालकांच्या परवानगीने छापलं जाईल'); } catch (e) { toast('चित्र जतन करता आलं नाही'); } };
+  NW.kidDraw = async (inp) => { const f = inp.files && inp.files[0]; inp.value = ''; if (!f || !window.TitviMedia) return; try { const id = await window.TitviMedia.put(f); D.myPhotos.unshift({ id: 'k' + Date.now(), mediaId: id, cap: 'मुलाचं चित्र (बालगाथा)', at: Date.now() }); NW.save(); toast('चित्र संपादकाकडे पाठवलं, पालकांच्या परवानगीने छापलं जाईल'); } catch (e) { toast('चित्र जतन करता आलं नाही'); } };
 
   // ---------- सरकारी बातमीपत्र ----------
   NW.S.gs = '';
@@ -195,7 +195,7 @@
     let paused = 0;
     if (L.pause && L.pause[0] && L.pause[1]) { for (let d = 1; d <= dim; d++) { const k = ym + '-' + NW.pad(d); if (k >= L.pause[0] && k <= L.pause[1]) paused++; } }
     const got = dim - paused; const total = L.subs.reduce((s, x) => s + (+x.price || 0) * (x.daily ? got / dim : 1), 0);
-    const vend = `<div class="nw-card"><div class="nw-trow">${I('n_cycle', 60)}<span><small class="r">माझा पेपरवाला</small><b class="nw-big">${esc(v.name || 'पेपरवाला जोडा')}</b><small>${esc(v.phone ? v.phone + ' • ' : '')}${esc(v.time)}</small></span><button class="nw-sbtn" onclick="NW.editVendor()">${v.name ? 'बदला' : 'जोडा'}</button></div>${v.phone ? `<div class="nw-btns">${tel(v.phone)}<button class="nw-sbtn" onclick="NW.toast('आजचा पेपर आला — नोंद केली')">${I('b_check', 18)}आज आला</button></div>` : ''}</div>`;
+    const vend = `<div class="nw-card"><div class="nw-trow">${I('n_cycle', 60)}<span><small class="r">माझा पेपरवाला</small><b class="nw-big">${esc(v.name || 'पेपरवाला जोडा')}</b><small>${esc(v.phone ? v.phone + ' • ' : '')}${esc(v.time)}</small></span><button class="nw-sbtn" onclick="NW.editVendor()">${v.name ? 'बदला' : 'जोडा'}</button></div>${v.phone ? `<div class="nw-btns">${tel(v.phone)}<button class="nw-sbtn" onclick="NW.toast('आजचा पेपर आला, नोंद केली')">${I('b_check', 18)}आज आला</button></div>` : ''}</div>`;
     const subs = `<div class="nw-card">${NW.sec('n_paper', 'घरी येणारे पेपर', `<button class="nw-sbtn" onclick="NW.addSub()">+ जोडा</button>`)}${L.subs.length ? L.subs.map((s, i) => `<div class="nw-row">${NW.ptile(NW.paper(s.id) || { s: (s.name || '?').slice(0, 1) }, 40)}<span><b>${esc((NW.paper(s.id) || {}).name || s.name)}</b><small>${s.daily ? 'रोज' : 'महिन्यातून एकदा'}</small></span><b>${NW.rs(s.price)}</b><button class="nw-x" aria-label="काढा" onclick="NW.D.dlv.subs.splice(${i},1);NW.save();NW.render()">${I('b_close', 16)}</button></div>`).join('') : '<div class="nw-hint">घरी येणारे पेपर आणि त्यांचं महिन्याचं बिल जोडा.</div>'}</div>`;
     const pause = `<div class="nw-card">${NW.sec('cal', 'गावाला जाताय? पेपर थांबवा')}<div class="nw-f2"><label class="nw-fl">पासून<input type="date" class="nw-in" value="${esc((L.pause || [])[0] || '')}" onchange="NW.setPause(0,this.value)"></label><label class="nw-fl">पर्यंत<input type="date" class="nw-in" value="${esc((L.pause || [])[1] || '')}" onchange="NW.setPause(1,this.value)"></label></div>${paused ? `<div class="nw-red">या महिन्यात ${MR(paused)} दिवस थांबवले</div>` : ''}${L.pause ? `<button class="nw-sbtn lite" onclick="NW.D.dlv.pause=null;NW.save();NW.render()">थांबवणं रद्द करा</button>` : ''}</div>`;
     const paid = L.paid[ym];
@@ -214,7 +214,7 @@
     const list = D.clips.filter((c) => !NW.S.ct || c.tag === NW.S.ct);
     const clip = (c, i) => `<div class="nw-clip" style="transform:rotate(${[-1.2, 1, -0.6, 1.4][i % 4]}deg)"><i class="tape"></i>${c.photo ? `<img src="${PH(c.photo)}" alt="">` : ''}<b>${U(c.title)}</b><small>${esc(c.src)} • ${when(c.at)}</small><span class="nw-clr">${NW.tag(esc(c.tag))}<button aria-label="काढा" onclick="NW.delClip('${jsq(c.id)}')">${I('b_trash', 16)}</button></span></div>`;
     const half = Math.ceil(list.length / 2);
-    const grid = list.length ? `<div class="nw-clips"><div>${list.slice(0, half).map(clip).join('')}</div><div style="padding-top:16px">${list.slice(half).map((c, i) => clip(c, i + 1)).join('')}</div></div>` : NW.empty('m_trim', 'अजून कात्रण नाही', 'बातमी पानावर “कात्रण” दाबा — बातमी इथे जपून राहील');
+    const grid = list.length ? `<div class="nw-clips"><div>${list.slice(0, half).map(clip).join('')}</div><div style="padding-top:16px">${list.slice(half).map((c, i) => clip(c, i + 1)).join('')}</div></div>` : NW.empty('m_trim', 'अजून कात्रण नाही', 'बातमी पानावर “कात्रण” दाबा, बातमी इथे जपून राहील');
     const notes = `<div class="nw-card">${NW.sec('l_note', 'चालू घडामोडी वही', `<button class="nw-sbtn" onclick="NW.shareNotes()">${I('b_share', 18)}शेअर</button>`)}${D.notes.map((n, i) => `<div class="nw-nt"><b>${MR(i + 1)}.</b><span>${U(n)}</span><button aria-label="काढा" onclick="NW.D.notes.splice(${i},1);NW.save();NW.render()">${I('b_close', 14)}</button></div>`).join('')}<div class="nw-clin"><input id="nwNote" class="nw-in" maxlength="120" placeholder="नवा मुद्दा लिहा…" aria-label="नवा मुद्दा"><button class="nw-sbtn" onclick="NW.addNote()">जोडा</button></div><div class="nw-hint">स्पर्धा परीक्षेसाठी मुद्दे लिहून ठेवा.</div></div>`;
     return NW.head('कात्रणं', 'आवडलेल्या बातम्या कापून ठेवा', 'm_trim') + (tags.length > 1 ? `<div class="nw-chips">${NW.chip(null, 'सर्व ' + MR(D.clips.length), !NW.S.ct, "NW.S.ct='';NW.render()")}${tags.map((t) => NW.chip(null, esc(t), NW.S.ct === t, `NW.S.ct='${jsq(t)}';NW.render()`)).join('')}</div>` : '') + grid + notes + NW.nav('clips');
   };
@@ -230,6 +230,6 @@
     const inp = `<div class="nw-card"><b>फॉरवर्ड आलेला मेसेज खरा आहे का?</b><textarea id="nwFc" class="nw-in" rows="3" maxlength="600" placeholder="मेसेज इथे पेस्ट करा…"></textarea><div class="nw-btns"><button class="nw-sbtn" onclick="NW.pasteFc()">${I('l_dup', 18)}पेस्ट</button><span style="flex:1"></span><button class="nw-cta sm" onclick="NW.sendFc()">तपासा</button></div></div>`;
     return NW.head('खरं की खोटं?', 'अफवा थांबवा • संपादक तपासतात', 'n_check') + inp + (mine ? `<div class="nw-lbl">मी विचारलेले</div>${mine}` : '') + `<div class="nw-lbl">नुकतेच तपासलेले (नमुना)</div>` + DATA.fact.map(res).join('') + NW.nav('home');
   };
-  NW.pasteFc = async () => { try { const t = await navigator.clipboard.readText(); document.getElementById('nwFc').value = t; } catch (e) { toast('पेस्ट करता आलं नाही — लांब दाबून पेस्ट करा'); } };
+  NW.pasteFc = async () => { try { const t = await navigator.clipboard.readText(); document.getElementById('nwFc').value = t; } catch (e) { toast('पेस्ट करता आलं नाही, लांब दाबून पेस्ट करा'); } };
   NW.sendFc = () => { const t = val('nwFc'); if (!t) { toast('आधी मेसेज टाका'); return; } D.fc.unshift({ msg: t.slice(0, 300), at: Date.now() }); NW.save(); toast('संपादकाकडे तपासणीसाठी पाठवला'); NW.render(); };
 })();

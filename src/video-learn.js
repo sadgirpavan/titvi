@@ -27,7 +27,7 @@
       return `<button class="vd-qo ${cls}" ${done ? 'disabled' : ''} onclick="VD.qPick(${i})"><span class="l">${LET[i]}</span><span>${esc(o)}</span>${done && i === q.c ? I('b_check', 22) : ''}</button>`;
     }).join('');
     const right = done && picked === q.c;
-    const res = done ? `<div class="vd-qres ${right ? 'ok' : 'bad'}"><b>${picked === -1 ? 'वेळ संपली' : right ? 'बरोबर!' : 'चुकलं'}</b><p>${esc(q.exp || '')}</p>${q.ref != null && !QZ.list ? `<button class="vd-link" onclick="VD.qGo(${q.ref})">${I('b_clock', 16)}हे ${fmt(q.ref)} वर समजावलं आहे — तिथे जा</button>` : ''}</div>
+    const res = done ? `<div class="vd-qres ${right ? 'ok' : 'bad'}"><b>${picked === -1 ? 'वेळ संपली' : right ? 'बरोबर!' : 'चुकलं'}</b><p>${esc(q.exp || '')}</p>${q.ref != null && !QZ.list ? `<button class="vd-link" onclick="VD.qGo(${q.ref})">${I('b_clock', 16)}हे ${fmt(q.ref)} वर समजावलं आहे, तिथे जा</button>` : ''}</div>
       <div class="vd-qbtns"><button class="vd-ghost" onclick="VD.say(${JSON.stringify(esc((right ? 'बरोबर! ' : 'बरोबर उत्तर: ' + q.opts[q.c] + '. ') + (q.exp || '')))})">${I('m_speaker', 24)}स्पष्टीकरण ऐका</button><button class="vd-cta" onclick="VD.qNext()">${I('v_play', 26)}${QZ.list ? (QZ.i + 1 < QZ.list.length ? 'पुढचा प्रश्न' : 'निकाल पाहा') : 'पुढे पाहा'}</button></div>
       <div class="vd-qstats"><span>${I('m_trophy', 26)}<b>${MR(D.points)}</b><small>तुमचे गुण</small></span><span>${I('flame', 26)}<b>${MR(D.streak.n || 1)} दिवस</b><small>सलग शिकलात</small></span></div>
       <small class="vd-note">चुकलेले प्रश्न आपोआप “माझ्या नोट्स → उजळणी” मध्ये जातात</small>` : '';
@@ -89,7 +89,7 @@
   VD.summary = (id) => {
     const v = VD.v(id); if (!v) return;
     const txt = (v.summary || []).map((s) => s[1]).join('. ');
-    VD.sheet('AI सारांश — ३० सेकंदात', `<button class="vd-btn wide" onclick="VD.say(${JSON.stringify(esc(txt))})">${I('m_speaker', 22)}ऐका</button><div class="vd-sum">${(v.summary || []).map((s) => `<button class="vd-sumrow" onclick="VD.closeSheet();VD.P.cur&&VD.P.cur.id==='${jsq(id)}'?VD.P.seek(${s[0]}):VD.open('${jsq(id)}',${s[0]})"><em>${fmt(s[0])}</em><span>${esc(s[1])}</span></button>`).join('')}</div>`, 'व्हिडिओच्या मुद्द्यांवरून आपोआप बनवलेला');
+    VD.sheet('AI सारांश, ३० सेकंदात', `<button class="vd-btn wide" onclick="VD.say(${JSON.stringify(esc(txt))})">${I('m_speaker', 22)}ऐका</button><div class="vd-sum">${(v.summary || []).map((s) => `<button class="vd-sumrow" onclick="VD.closeSheet();VD.P.cur&&VD.P.cur.id==='${jsq(id)}'?VD.P.seek(${s[0]}):VD.open('${jsq(id)}',${s[0]})"><em>${fmt(s[0])}</em><span>${esc(s[1])}</span></button>`).join('')}</div>`, 'व्हिडिओच्या मुद्द्यांवरून आपोआप बनवलेला');
   };
 
   // ---------- व्हिडिओला विचारा (बोर्ड ५) ----------
@@ -121,7 +121,7 @@
     const v = VD.v(id); if (!v) return VD.empty('ai', 'व्हिडिओ सापडला नाही');
     const c = VD.ch(v.ch); const log = (ASK[id] = ASK[id] || []);
     const txt = (v.summary || []).map((s) => s[1]).join('. ');
-    const sum = v.summary && v.summary.length ? `<div class="vd-card"><div class="vd-cardh">${I('m_lyrics', 28)}<b>AI सारांश — ३० सेकंदात</b><button class="vd-btn sm" onclick="VD.say(${JSON.stringify(esc(txt))})">${I('m_speaker', 18)}ऐका</button></div>${v.summary.map((s) => `<button class="vd-sumrow" onclick="VD.open('${jsq(id)}',${s[0]})"><em>${fmt(s[0])}</em><span>${esc(s[1])}</span></button>`).join('')}</div>` : '';
+    const sum = v.summary && v.summary.length ? `<div class="vd-card"><div class="vd-cardh">${I('m_lyrics', 28)}<b>AI सारांश, ३० सेकंदात</b><button class="vd-btn sm" onclick="VD.say(${JSON.stringify(esc(txt))})">${I('m_speaker', 18)}ऐका</button></div>${v.summary.map((s) => `<button class="vd-sumrow" onclick="VD.open('${jsq(id)}',${s[0]})"><em>${fmt(s[0])}</em><span>${esc(s[1])}</span></button>`).join('')}</div>` : '';
     const chat = log.map((m) => m.q ? `<div class="vd-qb">${U(m.q)}</div>` : `<div class="vd-ab">${I('ai', 26)}<div><p>${esc(m.a).replace(/\n/g, '<br>')}</p>${m.at != null ? `<button class="vd-link" onclick="VD.open('${jsq(id)}',${m.at})">${I('v_play', 16)}${fmt(m.at)} वर ऐका</button>` : ''}${m.src ? `<small>${m.src}</small>` : ''}</div></div>`).join('');
     return VD.head('व्हिडिओला विचारा', `${U(v.title)} • ${U(c.short)}`, 'ai') + `
       <div class="vd-askv">${VD.thumb(v, 120, 68, { nob: 1 })}<span><b>${U(v.title)}</b><small>${I('m_shield', 14)}उत्तरं फक्त याच व्हिडिओतून</small></span></div>
@@ -146,8 +146,8 @@
   // ---------- नोट्स व फ्लॅशकार्ड्स (बोर्ड ९) ----------
   VD.deck = (v) => {
     const out = [];
-    (v.quiz || []).forEach((q) => out.push({ q: q.q, a: q.opts[q.c] + ' — ' + (q.exp || '') }));
-    (v.summary || []).forEach((s) => { const k = s[1].indexOf(':'); if (k > 1) out.push({ q: s[1].slice(0, k) + ' — काय आहे?', a: s[1].slice(k + 1).trim() }); });
+    (v.quiz || []).forEach((q) => out.push({ q: q.q, a: q.opts[q.c] + ', ' + (q.exp || '') }));
+    (v.summary || []).forEach((s) => { const k = s[1].indexOf(':'); if (k > 1) out.push({ q: s[1].slice(0, k) + ', काय आहे?', a: s[1].slice(k + 1).trim() }); });
     D.notes.filter((n) => n.vid === v.id && n.text.includes('=')).forEach((n) => { const [a, b] = n.text.split('='); out.push({ q: a.trim() + ' = ?', a: b.trim() }); });
     return out;
   };
@@ -161,17 +161,17 @@
     let body = '';
     if (tab === 'notes') {
       body = (v.notesText ? `<div class="vd-card"><div class="vd-cardh">${I('l_pdf', 30)}<b>चॅनलच्या नोट्स</b><button class="vd-btn sm" onclick="VD.say(${JSON.stringify(esc(v.notesText))})">${I('m_speaker', 18)}ऐका</button></div><p class="vd-pre">${U(v.notesText)}</p><button class="vd-link" onclick="VD.copy(${JSON.stringify(esc(v.notesText))})">${I('b_link', 16)}कॉपी करा</button></div>` : '') +
-        (mine.length ? mine.map((n) => `<div class="vd-note-r"><button class="vd-tm" onclick="VD.open('${jsq(id)}',${n.t})">${fmt(n.t)}</button><p>${U(n.text)}</p><button class="vd-more" aria-label="काढा" onclick="VD.noteDel('${n.id}')">${I('b_trash', 18)}</button></div>`).join('') : VD.empty('l_note', 'अजून नोट्स नाहीत', 'व्हिडिओ पाहताना महत्त्वाचं इथे लिहा — वेळेसह जतन होईल')) +
+        (mine.length ? mine.map((n) => `<div class="vd-note-r"><button class="vd-tm" onclick="VD.open('${jsq(id)}',${n.t})">${fmt(n.t)}</button><p>${U(n.text)}</p><button class="vd-more" aria-label="काढा" onclick="VD.noteDel('${n.id}')">${I('b_trash', 18)}</button></div>`).join('') : VD.empty('l_note', 'अजून नोट्स नाहीत', 'व्हिडिओ पाहताना महत्त्वाचं इथे लिहा, वेळेसह जतन होईल')) +
         `<div class="vd-inbar"><span class="vd-tm on">${fmt(t)}</span><input id="vdNoteIn" placeholder="${fmt(t)} वर नवीन नोट लिहा…" onkeydown="if(event.key==='Enter')VD.noteAdd('${jsq(id)}',${t})"><button class="vd-send" aria-label="जतन करा" onclick="VD.noteAdd('${jsq(id)}',${t})">${I('b_check', 24)}</button></div><small class="vd-note pad">टीप: “अनुप्रास = एकच अक्षर पुन्हा” असं “=” वापरून लिहिलं तर त्याचं फ्लॅशकार्डही बनेल</small>`;
     } else {
-      if (!deck.length) body = VD.empty('l_dup', 'फ्लॅशकार्ड्स बनवता आली नाहीत', 'या व्हिडिओत क्विझ / सारांश नाही. “=” वापरून नोट लिहा — त्याचं कार्ड बनेल.');
+      if (!deck.length) body = VD.empty('l_dup', 'फ्लॅशकार्ड्स बनवता आली नाहीत', 'या व्हिडिओत क्विझ / सारांश नाही. “=” वापरून नोट लिहा, त्याचं कार्ड बनेल.');
       else {
         const due = deck.map((_, i) => i).filter((i) => !st.known[i] && (!st.due[i] || st.due[i] <= today()));
         const knownN = Object.keys(st.known).length;
         if (!due.length) body = `<div class="vd-card vd-center">${I('m_trophy', 70)}<b>सगळी कार्ड्स झाली!</b><small>${MR(knownN)} आठवले • अवघड कार्ड्स उद्या पुन्हा येतील</small><button class="vd-btn" onclick="VD.cardsReset('${jsq(id)}')">${I('b_repeat', 20)}पुन्हा सुरू करा</button></div>`;
         else {
           const i = due[0]; const cd = deck[i];
-          body = `<div class="vd-cardsh"><b>उजळणी — फ्लॅशकार्ड्स</b><span class="vd-gr">${MR(knownN)} आठवले</span></div><small class="vd-sub2">कार्ड ${MR(deck.length - due.length + 1)} / ${MR(deck.length)} • आपोआप बनवलं</small>
+          body = `<div class="vd-cardsh"><b>उजळणी, फ्लॅशकार्ड्स</b><span class="vd-gr">${MR(knownN)} आठवले</span></div><small class="vd-sub2">कार्ड ${MR(deck.length - due.length + 1)} / ${MR(deck.length)} • आपोआप बनवलं</small>
             <button class="vd-flip" id="vdFlip" onclick="this.classList.toggle('back')"><span class="f">${U(cd.q)}<small>उत्तर पाहण्यासाठी कार्ड उलटा ↻</small></span><span class="b">${esc(cd.a)}</span></button>
             <div class="vd-qbtns"><button class="vd-ghost" onclick="VD.cardMark('${jsq(id)}',${i},0)">${I('b_close', 22)}माहीत नव्हतं</button><button class="vd-cta green" onclick="VD.cardMark('${jsq(id)}',${i},1)">${I('b_check', 24)}माहीत होतं</button></div>`;
         }
@@ -220,8 +220,8 @@
   };
   VD.finalDone = (cid, sc, n) => {
     const pct = Math.round((sc / n) * 100);
-    if (pct >= 70) { D.course[cid] = { final: pct, cert: today() }; save(); toast(`अभिनंदन! ${MR(pct)}% — प्रमाणपत्र मिळालं`); VD.go('cert', cid); }
-    else { D.course[cid] = { final: pct }; save(); VD.render(); toast(`${MR(pct)}% मिळाले — ७०% हवेत. उजळणी करून पुन्हा द्या`); }
+    if (pct >= 70) { D.course[cid] = { final: pct, cert: today() }; save(); toast(`अभिनंदन! ${MR(pct)}%, प्रमाणपत्र मिळालं`); VD.go('cert', cid); }
+    else { D.course[cid] = { final: pct }; save(); VD.render(); toast(`${MR(pct)}% मिळाले, ७०% हवेत. उजळणी करून पुन्हा द्या`); }
   };
   V.cert = (cid) => {
     const c = DATA.courses.find((x) => x.id === cid); const r = D.course[cid];
@@ -287,13 +287,13 @@
     alankar: [{ id: 'c1', who: 'साई अकॅडमी', av: 'a_nikhil', t: 74, text: 'सराव प्रश्नांच्या नोट्स “नोट्स” मध्ये दिल्या आहेत. रोज एक धडा पूर्ण करा!', likes: 120, pin: 1, h: 2 },
       { id: 'c2', who: 'प्रियंका', av: 'a_priyanka', t: 60, text: 'उत्प्रेक्षा इतकी सोपी कधीच वाटली नव्हती', likes: 48, h: 2 },
       { id: 'c3', who: 'शंकर बाबा', av: 'a_baba', t: 44, text: 'उपमा आणि रूपक यात फरक काय? आमच्या नातवाला विचारायचं आहे', likes: 24, h: 3 },
-      { id: 'c4', who: 'सागर', av: 'a_sagar', t: 24, text: 'अनुप्रासाचं अजून एक उदाहरण द्या ना सर', likes: 19, h: 5, rep: [{ who: 'साई अकॅडमी', av: 'a_nikhil', text: '“गडद गर्द गगनात गडगडले” — इथे ‘ग’ पुन्हा पुन्हा येतो.' }] }],
+      { id: 'c4', who: 'सागर', av: 'a_sagar', t: 24, text: 'अनुप्रासाचं अजून एक उदाहरण द्या ना सर', likes: 19, h: 5, rep: [{ who: 'साई अकॅडमी', av: 'a_nikhil', text: '“गडद गर्द गगनात गडगडले”, इथे ‘ग’ पुन्हा पुन्हा येतो.' }] }],
     bondali: [{ id: 'c1', who: 'अमोल', av: 'a_amol', t: 20, text: 'सापळे कुठे मिळतील?', likes: 33, h: 1, rep: [{ who: 'कृषी सल्ला', av: 'a_amol', text: 'जवळच्या कृषी सेवा केंद्रात किंवा कृषी सहायकांकडे विचारा.' }] },
       { id: 'c2', who: 'दादा', av: 'a_dada', t: 40, text: 'डोमकळ्या तोडण्याचा उपाय आमच्या शेतात चालला', likes: 61, h: 2 }],
     puranpoli: [{ id: 'c1', who: 'स्नेहा', av: 'a_sneha', t: 40, text: 'उलथणं उभं राहण्याची टिप भारी!', likes: 210, h: 30 },
       { id: 'c2', who: 'प्रिया', av: 'a_priya', t: 30, text: 'गुळाऐवजी साखर चालेल का?', likes: 40, h: 40, rep: [{ who: 'आईची चव', av: 'a_aai', text: 'चालेल, पण गुळाची चव वेगळीच!' }] }],
-    raigad: [{ id: 'c1', who: 'रोहित', av: 'a_rohit', t: 30, text: '६ जून — शिवराज्याभिषेक दिन! जय शिवराय', likes: 540, h: 100 }],
-    data: [{ id: 'c1', who: 'सागर', av: 'a_sagar', t: 10, text: 'डेटा सेव्हरची ट्रिक कामाची — धन्यवाद', likes: 88, h: 300 }],
+    raigad: [{ id: 'c1', who: 'रोहित', av: 'a_rohit', t: 30, text: '६ जून, शिवराज्याभिषेक दिन! जय शिवराय', likes: 540, h: 100 }],
+    data: [{ id: 'c1', who: 'सागर', av: 'a_sagar', t: 10, text: 'डेटा सेव्हरची ट्रिक कामाची, धन्यवाद', likes: 88, h: 300 }],
     gavchi: [{ id: 'c1', who: 'प्रियंका', av: 'a_priyanka', t: 110, text: 'आजीचं वाक्य ऐकून डोळे भरून आले', likes: 302, h: 20 }],
     kille1: [{ id: 'c1', who: 'रोहित', av: 'a_rohit', t: 40, text: 'पुढचा भाग लवकर टाका!', likes: 75, h: 30 }]
   };
@@ -308,7 +308,7 @@
     const all = VD.commentsOf(id); const d = v.dur || 60; const B = 24; const bins = new Array(B).fill(0);
     all.forEach((c) => { if (c.t != null) bins[Math.min(B - 1, Math.floor((c.t / d) * B))]++; });
     const mx = Math.max(1, ...bins); const pk = bins.indexOf(mx);
-    const heat = all.some((c) => c.t != null) ? `<div class="vd-card"><small class="vd-sub2">व्हिडिओमध्ये कुठे जास्त कमेंट्स</small><div class="vd-heat">${bins.map((b, i) => `<i style="height:${8 + (b / mx) * 40}px" class="${i === pk ? 'pk' : ''}" onclick="VD.open('${jsq(id)}',${Math.round((i + 0.5) / B * d)})"></i>`).join('')}</div><div class="vd-heatl"><span>०:००</span><b>${fmt((pk + 0.5) / B * d)} — ${MR(mx)} कमेंट्स</b><span>${fmt(d)}</span></div></div>` : '';
+    const heat = all.some((c) => c.t != null) ? `<div class="vd-card"><small class="vd-sub2">व्हिडिओमध्ये कुठे जास्त कमेंट्स</small><div class="vd-heat">${bins.map((b, i) => `<i style="height:${8 + (b / mx) * 40}px" class="${i === pk ? 'pk' : ''}" onclick="VD.open('${jsq(id)}',${Math.round((i + 0.5) / B * d)})"></i>`).join('')}</div><div class="vd-heatl"><span>०:००</span><b>${fmt((pk + 0.5) / B * d)}, ${MR(mx)} कमेंट्स</b><span>${fmt(d)}</span></div></div>` : '';
     const ago = (c) => c.h != null ? VD.ago(c.h) : VD.ago((Date.now() - c.at) / 36e5);
     const row = (c) => `<div class="vd-cm ${c.pin ? 'pin' : ''}">${c.pin ? `<small class="vd-pinl">${I('v_pin', 14)}निर्मात्याने पिन केलं</small>` : ''}<div class="vd-cmh"><img class="vd-av" src="${esc(ip(c.av || 'a_you'))}" alt="" style="width:34px;height:34px"><b>${U(c.who)}</b><small>• ${ago(c)}</small>${c.t != null ? `<button class="vd-tm" onclick="VD.open('${jsq(id)}',${c.t})">${fmt(c.t)}</button>` : ''}</div>
       ${c.voice ? `<button class="vd-voicecm" onclick="VD.playVoice('${esc(c.voice)}',this)">${I('b_playw', 30)}<span class="w"></span><small>आवाजातली कमेंट</small></button>` : ''}${c.text ? `<p>${U(c.text)}</p>` : ''}
@@ -357,7 +357,7 @@
     const t = P.cur && P.cur.id === id ? Math.floor(P.el().currentTime) : 0;
     return VD.head('एकत्र पाहा', esc(v.title), 'group') + `
       <div class="vd-askv">${VD.thumb(v, 120, 68, { nob: 1 })}<span><b>${U(v.title)}</b><small>${fmt(t)} पासून एकत्र</small></span></div>
-      <div class="vd-card"><div class="vd-cardh">${I('m_groupl', 30)}<b>कसं चालतं?</b></div><p class="vd-p">मित्राला किंवा अभ्यास गटाला आमंत्रण पाठवा. त्यांनी कार्ड टॅप केलं की व्हिडिओ <b>तुमच्या वेळेनुसार त्याच ठिकाणापासून</b> सुरू होईल — म्हणजे सगळे एकाच भागावर. चॅटमध्ये बोलत पाहा.</p><small class="vd-note">कोणीही थांबवलं की सगळ्यांचं थांबणं (लाईव्ह जोडणी) सर्व्हर जोडल्यावर येईल.</small></div>
+      <div class="vd-card"><div class="vd-cardh">${I('m_groupl', 30)}<b>कसं चालतं?</b></div><p class="vd-p">मित्राला किंवा अभ्यास गटाला आमंत्रण पाठवा. त्यांनी कार्ड टॅप केलं की व्हिडिओ <b>तुमच्या वेळेनुसार त्याच ठिकाणापासून</b> सुरू होईल, म्हणजे सगळे एकाच भागावर. चॅटमध्ये बोलत पाहा.</p><small class="vd-note">कोणीही थांबवलं की सगळ्यांचं थांबणं (लाईव्ह जोडणी) सर्व्हर जोडल्यावर येईल.</small></div>
       ${VD.sec('chat', 'कोणाला बोलवायचं?')}
       ${chats.length ? `<div class="vd-menu pad">${chats.slice(0, 20).map((c) => `<button class="vd-mi" onclick="VD.sendTo('${jsq(c.id)}','${jsq(id)}',${t},'together')"><span class="vd-mav">${esc((c.name || '?').slice(0, 2))}</span><span><b>${U(c.name)}</b><small>आमंत्रण पाठवा</small></span>${I('g_send', 24)}</button>`).join('')}</div>` : VD.empty('chat', 'अजून चॅट नाहीत', 'आधी चॅटमध्ये मित्र जोडा')}
       ${v.quiz && v.quiz.length ? `<div class="vd-card vd-stepc">${I('l_target', 40)}<span><b>सगळ्यांसाठी क्विझ</b><small>व्हिडिओतली क्विझ सगळ्यांना त्याच वेळी येईल</small></span></div>` : ''}`;

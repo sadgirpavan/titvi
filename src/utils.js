@@ -30,3 +30,6 @@ function nameInitials(name, len = 2) {
   while (end < str.length && (/\p{M}/u.test(str[end]) || str[end - 1] === '\u094D')) end++;
   return str.slice(0, end);
 }
+
+// मजकुराच्या सुरुवातीची इमोजी काढून साधा मजकूर (सूचना, छोट्या खिडक्या)
+window.titviPlain = (s) => (typeof s === 'string' ? s.replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)+/u, '') || s : s);

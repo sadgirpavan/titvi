@@ -201,7 +201,7 @@
     if (!t || t.kind === 'loc' || M.isOff(t)) return true;
     if (t.kind === 'yt') { if (!quiet) toast('YouTube ची गाणी ऑफलाइन ठेवता येत नाहीत'); return false; }
     if (D.set.wifiOnly && netType() === 'cellular') { if (!quiet) toast('फक्त Wi-Fi वर डाउनलोड चालू आहे'); return false; }
-    if (M.offSize() / 1048576 > D.set.limitMB) { if (!quiet) toast('ऑफलाइन जागा भरली — मर्यादा वाढवा'); return false; }
+    if (M.offSize() / 1048576 > D.set.limitMB) { if (!quiet) toast('ऑफलाइन जागा भरली, मर्यादा वाढवा'); return false; }
     try {
       if (!quiet) toast('ऑफलाइन ठेवत आहे…');
       const r = await fetch(await M.streamUrl(t.aid)); if (!r.ok) throw 0;
@@ -343,7 +343,7 @@
     el.volume = D.set.xf && !yt ? 0 : baseVol();
     if (at && !yt) { const s = () => { try { el.currentTime = at; } catch (e) {} el.removeEventListener('loadedmetadata', s); }; el.addEventListener('loadedmetadata', s); }
     userPaused = false;
-    el.play().then(() => { if (D.set.xf && !yt) fadeTo(baseVol(), 1400); }).catch(() => { el.volume = baseVol(); toast('हे गाणं वाजवता आलं नाही — दुसरं निवडा'); render(); });
+    el.play().then(() => { if (D.set.xf && !yt) fadeTo(baseVol(), 1400); }).catch(() => { el.volume = baseVol(); toast('हे गाणं वाजवता आलं नाही, दुसरं निवडा'); render(); });
     if (!t.pl) addRecent(t); save(); session(); render(); renderMini();
     if (M.onTrack) M.onTrack(t);
   }
@@ -381,7 +381,7 @@
   };
   M.seekTo = (sec) => { try { el.currentTime = Math.max(0, Math.min(sec, (el.duration || cur.dur || 0) - 0.5)); } catch (e) {} };
   M.seekPct = (ev, box) => { const r = box.getBoundingClientRect(); const k = Math.max(0, Math.min(1, ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width)); M.seekTo(k * (el.duration || (cur && cur.dur) || 0)); };
-  M.playNext = (t) => { if (D.set.qlock) { toast('रांग लॉक आहे — आधी लॉक काढा'); return; } if (!cur) { play(t, [t]); return; } Q.list = Q.list.filter((x, i) => x.id !== t.id || i === Q.idx); Q.idx = Q.list.findIndex((x) => x.id === cur.id); Q.list.splice(Q.idx + 1, 0, slim(t)); M.closeSheet(); toast('पुढे वाजेल ✓'); render(); };
+  M.playNext = (t) => { if (D.set.qlock) { toast('रांग लॉक आहे, आधी लॉक काढा'); return; } if (!cur) { play(t, [t]); return; } Q.list = Q.list.filter((x, i) => x.id !== t.id || i === Q.idx); Q.idx = Q.list.findIndex((x) => x.id === cur.id); Q.list.splice(Q.idx + 1, 0, slim(t)); M.closeSheet(); toast('पुढे वाजेल ✓'); render(); };
   M.addQueue = (t) => { if (D.set.qlock) { toast('रांग लॉक आहे'); return; } if (!cur) { play(t, [t]); return; } if (!Q.list.some((x) => x.id === t.id)) Q.list.push(slim(t)); M.closeSheet(); toast('रांगेत जोडलं ✓'); render(); };
   let ticking = false;
   [A, L, Y].filter(Boolean).forEach((a) => {
@@ -508,7 +508,7 @@
       ${item('m_playlist', 'प्लेलिस्टमध्ये जोडा', `MU.plPick('${jsq(id)}')`)}
       ${item(M.isLiked(t) ? 'b_heart' : 'b_heartoff', M.isLiked(t) ? 'आवडलेल्यांतून काढा' : 'आवडलं', `MU.like(MU.t('${jsq(id)}'));MU.closeSheet()`)}
       ${t.kind === 'loc' || t.kind === 'yt' ? '' : M.isOff(t) ? item('b_trash', 'ऑफलाइन काढा', `MU.undownload(MU.t('${jsq(id)}'));MU.closeSheet()`) : item('b_download', 'ऑफलाइन ठेवा', `MU.closeSheet();MU.download(MU.t('${jsq(id)}'))`)}
-      ${t.kind === 'yt' ? item('b_globe', 'YouTube वर उघडा', `MU.closeSheet();MU.openUrl('https://www.youtube.com/watch?v=${esc(t.yt || '')}')`) : item('m_trim', 'क्लिप — स्टेटस / रिंगटोन', `MU.closeSheet();MU.openTrim('${jsq(id)}')`)}
+      ${t.kind === 'yt' ? item('b_globe', 'YouTube वर उघडा', `MU.closeSheet();MU.openUrl('https://www.youtube.com/watch?v=${esc(t.yt || '')}')`) : item('m_trim', 'क्लिप, स्टेटस / रिंगटोन', `MU.closeSheet();MU.openTrim('${jsq(id)}')`)}
       ${item('chat', 'चॅटमध्ये पाठवा', `MU.shareTo('${jsq(id)}',0)`)}
       ${item('m_lyrics', 'लिरिक्स पाहा', `MU.closeSheet();MU.play(MU.t('${jsq(id)}'));MU.go('lyrics')`)}
       ${pl ? item('b_close', 'या प्लेलिस्टमधून काढा', `MU.removeFromPl('${pl.id}','${jsq(id)}');MU.closeSheet()`) : ''}
@@ -794,12 +794,12 @@
   // बोलून शोध / आदेश
   M.voice = (onText) => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast('या फोनवर बोलून शोध उपलब्ध नाही — लिहून शोधा'); if (S.smode === 'voice') { S.smode = 'name'; render(); } return; }
+    if (!SR) { toast('या फोनवर बोलून शोध उपलब्ध नाही, लिहून शोधा'); if (S.smode === 'voice') { S.smode = 'name'; render(); } return; }
     const r = new SR(); r.lang = 'mr-IN'; r.interimResults = false; r.maxAlternatives = 1;
     const o = document.createElement('div'); o.id = 'muVoice'; o.className = 'mu-voice'; o.innerHTML = `<div>${I('mic', 90)}<b>ऐकत आहे…</b><small>गाण्याचं नाव किंवा “पुढचं गाणं” सांगा</small><button class="mu-btn" onclick="this.closest('.mu-voice').remove()">${I('b_close', 22)}थांबा</button></div>`;
     document.body.appendChild(o);
     r.onresult = (e) => { const txt = ((e.results[0] || [])[0] || {}).transcript || ''; o.remove(); if (onText) onText(txt); else M.voiceCmd(txt); };
-    r.onerror = () => { o.remove(); toast('आवाज ऐकू आला नाही — पुन्हा प्रयत्न करा'); };
+    r.onerror = () => { o.remove(); toast('आवाज ऐकू आला नाही, पुन्हा प्रयत्न करा'); };
     r.onend = () => { setTimeout(() => o.remove(), 300); };
     try { r.start(); } catch (e) { o.remove(); toast('मायक्रोफोन सुरू झाला नाही'); }
   };

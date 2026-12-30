@@ -90,12 +90,12 @@
   const DEV = /[\u0900-\u097F]/;
   const RUN = /[\u0900-\u0963\u0971-\u097F]+(?:[\s\u200c\u200d]+[\u0900-\u0963\u0971-\u097F]+)*/g;
   const DEVA_SCRIPT = new Set(['mr', 'hi', 'ne', 'sa', 'kok', 'mai', 'doi', 'brx']);
-  const GCODE = { zh: 'zh-CN', kok: 'gom', mni: 'mni-Mtei' };
+  const GCODE = { he: 'iw', fil: 'tl', zh: 'zh-CN', kok: 'gom', mni: 'mni-Mtei' };
   const SKIP = '[data-notr], script, style, textarea, noscript, .notr, #liveDateTime, #netSpeed, .hub-card .sub, .bottom-nav .lbl, [data-i18n]';
   const CORE = /^([^\u0900-\u0963\u0971-\u097F]*)([\s\S]*?[\u0900-\u0963\u0971-\u097F])([^\u0900-\u0963\u0971-\u097F]*)$/;
   const EXTRA = { 'सगळे': 'All', 'पूर्वी': 'ago', 'ह': 'K', 'लाख व्ह्यूज': 'lakh views', 'व्ह्यूज': 'views' };
   const ATTRS = ['placeholder', 'title', 'aria-label'];
-  const LATIN = new Set(['en', 'es', 'fr', 'de', 'pt', 'it', 'id', 'tr', 'vi', 'sw']);
+  const LATIN = new Set(['en', 'es', 'fr', 'de', 'pt', 'it', 'id', 'tr', 'vi', 'sw', 'nl', 'pl', 'ms', 'fil', 'ro', 'cs', 'hu', 'sv', 'da', 'fi', 'no', 'sk', 'hr', 'sl', 'lt', 'lv', 'et', 'sq', 'az', 'uz', 'ha', 'yo', 'ig', 'zu', 'xh', 'so', 'af', 'mg', 'jv', 'ca']);
   const INIT = {};
   'अA आA इI ईI उU ऊU ऋR एE ऐA ओO औA कK खK गG घG ङN चC छC जJ झJ ञN टT ठT डD ढD णN तT थT दD धD नN पP फP बB भB मM यY रR लL ळL वV शS षS सS हH'.split(' ').forEach((p) => { INIT[p[0]] = p[1]; });
   const ONE = /^[\u0904-\u0939\u0958-\u0961\u0972-\u097F][\u0900-\u0903\u093A-\u094F\u0955-\u0957]*$/;
@@ -103,7 +103,7 @@
   const norm = (s) => s.replace(/\s+/g, ' ').trim();
   const digits = (s) => s.replace(/[०-९]/g, (d) => String('०१२३४५६७८९'.indexOf(d)));
 
-  let L = 'mr', dict = Object.create(null), mem = Object.create(null), memFor = '', words = 0;
+  let EN = null, L = 'mr', dict = Object.create(null), mem = Object.create(null), memFor = '', words = 0;
   const SRC = new WeakMap(), OUT = new WeakMap(), ASRC = new WeakMap();
 
   function setPack(l) {
@@ -114,7 +114,10 @@
     if (i >= 0) for (const k in D) dict[norm(k)] = D[k][i];
     if (l === 'en') for (const k in EXTRA) if (dict[k] == null) dict[k] = EXTRA[k];
     for (const k in dict) words = Math.max(words, k.split(' ').length);
+    if (l !== 'en' && l !== 'hi' && !EN) { EN = Object.create(null); for (const k in window.TITVI_EN || {}) EN[norm(k)] = window.TITVI_EN[k]; for (const k in D) EN[norm(k)] = D[k][1]; for (const k in EXTRA) if (EN[k] == null) EN[k] = EXTRA[k]; }
   }
+  // बाकीच्या भाषांसाठी: भाषांतर येईपर्यंत इंग्रजी मजकूर दाखवा (आणि भाषांतरही त्यावरूनच, ते जास्त बरोबर येतं)
+  const viaEn = (k) => { if (!EN || L === 'en' || L === 'hi' || L === 'mr') return null; if (EN[k] != null) return EN[k]; const m = k.match(CORE); return m && m[1] + m[3] && EN[m[2]] != null ? m[1] + EN[m[2]] + m[3] : pattern(k); };
 
   // शब्दांचे तुकडे: सगळ्यात मोठा ओळखीचा भाग आधी (ऑफलाइन असताना वापरतो)
   function greedy(run) {
@@ -133,9 +136,9 @@
   }
 
   // मध्ये नाव किंवा आकडा असलेली वाक्यं: "{} यांना ब्लॉक करायचं?" → "Block {}?"
-  const RX = /[.*+?^${}()|[\]\\]/g, pmemo = new Map(); let pats = null;
+  const DICT = () => dict, RX = /[.*+?^${}()|[\]\\]/g, pmemo = new Map(); let pats = null;
   function pattern(key) {
-    if (L !== 'en') return null;
+    if (L === 'mr' || L === 'hi') return null; const dict = EN && L !== 'en' ? EN : DICT();
     if (pmemo.has(key)) return pmemo.get(key);
     if (!pats) pats = (window.TITVI_EN_P || []).map(([k, v]) => [new RegExp('^' + norm(k).split('{}').map((x) => x.replace(RX, '\\$&')).join('([\\s\\S]*?)') + '$'), v, k.replace(/\{\}/g, '').length, norm(k).replace(/\{\}/g, ' ').trim().split(' ').sort((a, b) => b.length - a.length)[0]]).sort((a, b) => b[2] - a[2]);
     let out = null;
@@ -154,10 +157,10 @@
       const m = key.match(CORE);
       if (m && m[1] + m[3]) { const v = dict[m[2]] ?? mem[m[2]]; if (v != null) out = m[1] + v + m[3]; }
     }
-    if (out == null) out = pattern(key);
+    if (out == null && L === 'en') out = pattern(key);
     if (out == null) {
-      queue(key);
-      let changed = false;
+      queue(key); const en = viaEn(key);
+      let changed = false; if (en != null) { out = en; changed = true; } else
       out = key.replace(RUN, (run) => {
         const v = dict[run] ?? mem[run] ?? greedy(run);
         if (v != null) { changed = true; return v; }
@@ -218,12 +221,12 @@
     for (const s of list) { if (cur.length && (size + s.length > 2400 || cur.length >= 50)) { out.push(cur); cur = []; size = 0; } cur.push(s); size += s.length; }
     if (cur.length) out.push(cur); return out;
   }
-  async function gtx(list, tl) {
+  async function gtx(list, tl, sl = 'mr') {
     const go = (u, o) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000); return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
     const H = { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' };
     const base = 'https://translate.googleapis.com/translate_a/';
     try {
-      const r = await go(`${base}t?client=gtx&sl=mr&tl=${tl}&dt=t`, { method: 'POST', headers: H, body: list.map((s) => 'q=' + encodeURIComponent(s)).join('&') });
+      const r = await go(`${base}t?client=gtx&sl=${sl}&tl=${tl}&dt=t`, { method: 'POST', headers: H, body: list.map((s) => 'q=' + encodeURIComponent(s)).join('&') });
       if (r.status === 400) { const e = new Error('lang'); e.lang = 1; throw e; }
       if (!r.ok) throw new Error('http ' + r.status);
       const j = await r.json();
@@ -232,7 +235,7 @@
       throw new Error('shape');
     } catch (e) {
       if (e.lang) throw e;
-      const r = await go(`${base}single?client=gtx&sl=mr&tl=${tl}&dt=t`, { method: 'POST', headers: H, body: 'q=' + encodeURIComponent(list.join('\n')) });
+      const r = await go(`${base}single?client=gtx&sl=${sl}&tl=${tl}&dt=t`, { method: 'POST', headers: H, body: 'q=' + encodeURIComponent(list.join('\n')) });
       if (r.status === 400) { const e2 = new Error('lang'); e2.lang = 1; throw e2; }
       if (!r.ok) throw new Error('http ' + r.status);
       const j = await r.json();
@@ -247,13 +250,14 @@
     if (navigator.onLine === false) { pill('off'); return; }
     const forL = L, list = [...q]; q.clear(); list.forEach((k) => pend.add(k));
     const showT = Date.now() - failAt > 60000 ? setTimeout(() => pill('on'), 900) : 0;
-    for (const batch of chunks(list)) {
+    const jobs = []; { const e = [], m = []; list.forEach((k) => (viaEn(k) != null && !/\{\}/.test(k) ? e : m).push(k)); chunks(e).forEach((b) => jobs.push([b, 1])); chunks(m).forEach((b) => jobs.push([b, 0])); }
+    for (const [batch, en] of jobs) {
       if (L !== forL) break;
       try {
-        const res = await gtx(batch, alt || GCODE[forL] || forL);
+        const res = await gtx(en ? batch.map(viaEn) : batch, alt || GCODE[forL] || forL, en ? 'en' : 'mr');
         if (L !== forL) break;
         res.forEach((t, i) => { if (t && typeof t === 'string') mem[batch[i]] = t.trim(); });
-        fails = 0; saveMem(); walk(document.body);
+        fails = 0; saveMem(); walk(document.body); if (window.applyAppLang) window.applyAppLang();
       } catch (e) {
         if (e.lang && !alt && forL !== 'hi') { alt = 'hi'; batch.forEach((k) => q.add(k)); }
         else fails++;
@@ -276,7 +280,7 @@
     if (state === 'off') { if (offShown === L) return; offShown = L; }
     if (!pillEl) { pillEl = document.createElement('div'); pillEl.className = 'tr-pill'; pillEl.setAttribute('data-notr', ''); document.body.appendChild(pillEl); }
     const name = ((window.TITVI_LANGS || []).find((x) => x[0] === L) || [0, L])[1];
-    pillEl.textContent = L === 'hi' ? (state === 'on' ? '🌐 हिन्दी में अनुवाद हो रहा है…' : '📶 इंटरनेट नहीं — इंटरनेट आने पर अनुवाद पूरा होगा') : (state === 'on' ? `🌐 Translating to ${name}…` : `📶 No internet — ${name} translation will finish when you're online`);
+    pillEl.textContent = L === 'hi' ? (state === 'on' ? '🌐 हिन्दी में अनुवाद हो रहा है…' : '📶 इंटरनेट नहीं, इंटरनेट आने पर अनुवाद पूरा होगा') : (state === 'on' ? `🌐 Translating to ${name}…` : `📶 No internet, ${name} translation will finish when you're online`);
     pillEl.classList.add('show');
     pillT = setTimeout(() => pillEl.classList.remove('show'), state === 'off' ? 4000 : 5000);
   }
@@ -297,6 +301,7 @@
     if (memFor !== l) { mem = Object.create(null); memFor = l; if (l !== 'mr') { const m = await loadMem(l); if (L === l) { mem = Object.assign(Object.create(null), m); } } }
     document.documentElement.setAttribute('data-applang', l);
     walk(document.body);
+    if (window.applyAppLang) window.applyAppLang();
   }
 
   window.titviTranslateScreen = () => {

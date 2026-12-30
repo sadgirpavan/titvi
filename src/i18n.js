@@ -19,6 +19,9 @@
     ['ko', '한국어', 'world'], ['id', 'Bahasa Indonesia', 'world'], ['tr', 'Türkçe', 'world'],
     ['th', 'ไทย', 'world'], ['vi', 'Tiếng Việt', 'world'], ['sw', 'Kiswahili', 'world']
   ];
+  // यांचे शब्द पहिल्यांदा इंटरनेटवरून येतात (तोपर्यंत इंग्रजी)
+  const MORE = 'nl:Nederlands|pl:Polski|uk:Українська|fa:فارسی|ms:Bahasa Melayu|fil:Filipino|el:Ελληνικά|he:עברית|ro:Română|cs:Čeština|hu:Magyar|sv:Svenska|da:Dansk|fi:Suomi|no:Norsk|sk:Slovenčina|bg:Български|hr:Hrvatski|sr:Српски|sl:Slovenščina|lt:Lietuvių|lv:Latviešu|et:Eesti|sq:Shqip|ka:ქართული|hy:Հայերեն|az:Azərbaycan|kk:Қазақша|uz:Oʻzbekcha|mn:Монгол|si:සිංහල|my:မြန်မာ|km:ខ្មែរ|lo:ລາວ|ps:پښتو|am:አማርኛ|ha:Hausa|yo:Yorùbá|ig:Igbo|zu:isiZulu|xh:isiXhosa|so:Soomaali|af:Afrikaans|mg:Malagasy|jv:Basa Jawa|ca:Català'.split('|').map((x) => x.split(':'));
+  MORE.forEach(([c, n]) => LANGS.push([c, n, 'world'])); const XL = new Set(MORE.map((x) => x[0]));
 
   // क्रम: news, channel, reel, post, gems, chats, groups, status, calls, ai, search, msg, send, settings, applang
   const T = {
@@ -65,12 +68,20 @@
   const LIB = {"mr": "पुस्तकं", "hi": "पुस्तकें", "en": "Books", "as": "কিতাপ", "bn": "বই", "brx": "बिजाब", "doi": "कताबां", "gu": "પુસ્તકો", "kn": "ಪುಸ್ತಕ", "ks": "کِتابہٕ", "kok": "पुस्तकां", "mai": "पोथी", "ml": "പുസ്തകം", "mni": "লাইরিক", "ne": "पुस्तक", "or": "ବହି", "pa": "ਕਿਤਾਬਾਂ", "sa": "पुस्तकानि", "sat": "ᱯᱚᱛᱷᱤ", "sd": "ڪتاب", "ta": "புத்தகங்கள்", "te": "పుస్తకాలు", "ur": "کتابیں", "es": "Libros", "fr": "Livres", "de": "Bücher", "pt": "Livros", "it": "Libri", "ru": "Книги", "ar": "الكتب", "zh": "图书", "ja": "本", "ko": "도서", "id": "Buku", "tr": "Kitaplar", "th": "หนังสือ", "vi": "Sách", "sw": "Vitabu"};
   const GAM = {"mr": "गेम्स", "hi": "गेम्स", "en": "Games", "as": "খেল", "bn": "গেম", "brx": "गेम", "doi": "खेढां", "gu": "ગેમ્સ", "kn": "ಆಟಗಳು", "ks": "گیمز", "kok": "खेळ", "mai": "खेल", "ml": "ഗെയിമുകൾ", "mni": "শান্নবা", "ne": "खेल", "or": "ଖେଳ", "pa": "ਗੇਮਾਂ", "sa": "क्रीडाः", "sat": "ᱮᱱᱮᱡ", "sd": "رانديون", "ta": "விளையாட்டு", "te": "ఆటలు", "ur": "گیمز", "es": "Juegos", "fr": "Jeux", "de": "Spiele", "pt": "Jogos", "it": "Giochi", "ru": "Игры", "ar": "الألعاب", "zh": "游戏", "ja": "ゲーム", "ko": "게임", "id": "Game", "tr": "Oyunlar", "th": "เกม", "vi": "Trò chơi", "sw": "Michezo"};
   const K = ['news', 'channel', 'reel', 'post', 'gems', 'chats', 'groups', 'status', 'calls', 'ai', 'search', 'msg', 'send', 'settings', 'applang'];
-  const RTL = new Set(['ar', 'ur', 'ks', 'sd']);
+  const RTL = new Set(['ar', 'ur', 'ks', 'sd', 'fa', 'he', 'ps']), known = (c) => !!T[c] || XL.has(c);
 
+  // भाषा निवडलेली नसेल तर: आधीपासून वापरणाऱ्यांना मराठीच, नवीन माणसाला त्याच्या फोनची भाषा.
+  // भारतात फोन इंग्रजीत असला तरी टिटवी मराठीत उघडते (पहिल्याच पानावर भाषा बदलता येते). यादीत नसलेली भाषा असेल तर इंग्रजी.
+  const phone = () => {
+    for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])) { let c = String(l).toLowerCase().split('-')[0]; c = { nb: 'no', nn: 'no', iw: 'he', tl: 'fil', in: 'id' }[c] || c; if (c === 'en') break; if (known(c)) return c; }
+    let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} return /^Asia\/(Kolkata|Calcutta)$/.test(z) ? 'mr' : 'en';
+  };
+  try { if (!localStorage.getItem(KEY)) { const old = Object.keys(localStorage).some((k) => /^titvi_(cloud|chats|settings|profile|groups)/.test(k)); localStorage.setItem(KEY, old ? 'mr' : phone()); } } catch (e) {}
   const getLang = () => { try { return localStorage.getItem(KEY) || 'mr'; } catch (e) { return 'mr'; } };
   const t = (key) => {
+    const i = K.indexOf(key); if (XL.has(getLang())) return window.titviTr ? window.titviTr(T.mr[i]) : T.en[i];
     const row = T[getLang()] || T.mr;
-    return row[K.indexOf(key)] ?? T.mr[K.indexOf(key)];
+    return row[i] ?? T.mr[i];
   };
 
   function apply() {
@@ -81,12 +92,12 @@
       if (el) el.textContent = t(k);
     });
     const ms = document.querySelector('.hub-card[data-tab="music"] .sub');
-    if (ms) ms.textContent = MUSIC[lang] || 'Music';
+    if (ms) ms.textContent = MUSIC[lang] || window.titviTr('गाणी');
     const ls = document.querySelector('.hub-card[data-tab="library"] .sub');
-    if (ls) ls.textContent = LIB[lang] || 'Books';
+    if (ls) ls.textContent = LIB[lang] || window.titviTr('पुस्तकं');
     document.querySelectorAll('.hub-card .sub').forEach((s) => { s.style.display = lang === 'en' ? 'none' : ''; }); // इंग्रजीत नाव दोनदा दिसू नये
     const gl = document.querySelector('.bottom-nav .hex-wrap[data-tab="gems"] .lbl');
-    if (gl) gl.textContent = GAM[lang] || 'Games';
+    if (gl) gl.textContent = GAM[lang] || window.titviTr('गेम्स');
     ['chats', 'groups', 'status', 'calls'].forEach((k) => {
       const el = document.querySelector(`.bottom-nav .hex-wrap[data-tab="${k}"] .lbl`);
       if (el) el.textContent = t(k);
@@ -107,11 +118,14 @@
     if (lh && lh.textContent !== '🌐 ' + t('applang')) lh.textContent = '🌐 ' + t('applang');
   }
 
+  // तारखा आणि वेळ निवडलेल्या भाषेत
+  const LOC = { mr: 'mr-IN', hi: 'hi-IN', en: 'en-IN', zh: 'zh-CN', pt: 'pt-BR' };
+  window.titviLoc = () => LOC[getLang()] || getLang();
   window.TITVI_LANGS = LANGS;
   window.titviT = t;
   window.getAppLang = getLang;
   window.setAppLang = (code) => {
-    if (!T[code]) return;
+    if (!known(code)) return;
     try { localStorage.setItem(KEY, code); } catch (e) {}
     apply();
     if (window.titviTranslateScreen) window.titviTranslateScreen();

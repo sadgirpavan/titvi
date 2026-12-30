@@ -88,7 +88,7 @@
       const id = 'stall:' + hash(sts.map((n) => n.id).sort().join(','));
       const nm = sts.map((n) => n.title);
       const g = { id, src: 'status', tab: 'status', avs: sts.slice(0, 3).map((n) => ({ img: n.img, letter: n.letter })), letter: nm[0].charAt(0),
-        title: nm.length > 2 ? `${nm[0]}, ${nm[1]} व ${MR(nm.length - 2)} जण` : `${nm[0]} व ${nm[1]}`, body: `${MR(nm.length)} जणांनी नवीन स्टेटस टाकले — पाहा`, t: sts[0].t };
+        title: nm.length > 2 ? `${nm[0]}, ${nm[1]} व ${MR(nm.length - 2)} जण` : `${nm[0]} व ${nm[1]}`, body: `${MR(nm.length)} जणांनी नवीन स्टेटस टाकले, पाहा`, t: sts[0].t };
       if (!D.gone[id]) { g.unread = !D.read[id]; out.splice(0, out.length, ...out.filter((n) => n.src !== 'status'), g); }
       else out.splice(0, out.length, ...out.filter((n) => n.src !== 'status'));
     }
@@ -117,7 +117,7 @@
         b.style.display = n && showCount ? '' : 'none';
       }
       const btn = document.querySelector('.notif-wrap .icon-btn');
-      if (btn) btn.setAttribute('aria-label', n ? `सूचना — ${n} नवीन` : 'सूचना');
+      if (btn) btn.setAttribute('aria-label', n ? `सूचना, ${n} नवीन` : 'सूचना');
       return n;
     } catch (e) { return 0; }
   }
@@ -157,13 +157,13 @@
     const fresh = list.filter((n) => n.unread), old = list.filter((n) => !n.unread);
     const S = sett();
     const offSrc = Object.keys(SRC).filter((k) => !srcOn(S, k));
-    const empty = `<div class="nt-empty">${ic('nt/n_done', 110)}<b>${f === 'all' ? 'सगळं वाचून झालं!' : (SRC[f] ? SRC[f][1] : '') + ' — नवीन काही नाही'}</b><small>नवीन मेसेज, कॉल, पोस्ट किंवा व्हिडिओ आले की इथे दिसतील.</small></div>`;
+    const empty = `<div class="nt-empty">${ic('nt/n_done', 110)}<b>${f === 'all' ? 'सगळं वाचून झालं!' : (SRC[f] ? SRC[f][1] : '') + ', नवीन काही नाही'}</b><small>नवीन मेसेज, कॉल, पोस्ट किंवा व्हिडिओ आले की इथे दिसतील.</small></div>`;
     el.querySelector('.nt-body').innerHTML = `
       <div class="nt-chips">${chip('all', 'mu/b_bell', 'सगळ्या')}${Object.keys(SRC).filter((k) => srcOn(S, k)).map((k) => chip(k, SRC[k][0], SRC[k][1])).join('')}</div>
       ${!list.length ? empty : ''}
       ${fresh.length ? `<div class="nt-sec"><b>नवीन</b><em>${MR(fresh.length)}</em><button type="button" onclick="NT.readAll()">${ic('mu/b_check', 18)}सगळ्या वाचल्या</button></div>${fresh.map(itemHtml).join('')}` : ''}
       ${old.length ? `<div class="nt-sec"><b>आधीच्या</b><button type="button" onclick="NT.clearRead()">${ic('mu/b_trash', 18)}काढून टाका</button></div>${old.map(itemHtml).join('')}` : ''}
-      ${offSrc.length ? `<button type="button" class="nt-off" onclick="NT.settings()">${ic('nt/n_tune', 26)}<span><b>${MR(offSrc.length)} प्रकारच्या सूचना बंद आहेत</b><small>${offSrc.map((k) => SRC[k][1]).join(', ')} — सेटिंगमध्ये चालू करा</small></span></button>` : ''}`;
+      ${offSrc.length ? `<button type="button" class="nt-off" onclick="NT.settings()">${ic('nt/n_tune', 26)}<span><b>${MR(offSrc.length)} प्रकारच्या सूचना बंद आहेत</b><small>${offSrc.map((k) => SRC[k][1]).join(', ')}, सेटिंगमध्ये चालू करा</small></span></button>` : ''}`;
     el.querySelector('.nt-sub').textContent = un ? `${MR(un)} नवीन` : 'सगळं वाचलं';
     badge();
   }

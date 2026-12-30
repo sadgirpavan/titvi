@@ -98,20 +98,20 @@ ${pins.map((p, i) => `<button class="ps-pin nb" style="left:${pos[i][0] / 3.3}%;
 <div class="ps-panel pad">${live.map((r) => `<div class="ps-livecard" onclick="PS.go('room','${r.id}')"><div class="ps-lch">${I('p_chavadi', 52)}<span><em class="ps-live">थेट</em><small>#${esc(r.tag)} • ${MR(r.mins)} मिनिटं</small><b>${U(r.title)}</b></span></div>
 <div class="ps-lcf"><span>${r.spk.slice(0, 5).map((x, i) => PS.av(x, 32, 'margin-left:' + (i ? -9 : 0) + 'px;border:2px solid #fff')).join('')}<small>${MR(r.lis)} जण ऐकत आहेत</small></span><button class="ps-chip sm">${I('nw/b_play', 16)}ऐका</button></div></div>`).join('')}
 ${PS.sec('nw/cal', 'पुढच्या चावड्या')}${up.map((r) => `<div class="ps-uprow">${PS.av(r.host, 44)}<span><b>${U(r.title)}</b><small>${esc(r.when || '')} • यजमान: ${U(PS.user(r.host).name)}${r.mine ? ' (तुम्ही)' : ''}</small></span><button class="ps-chip sm${D.chavRem[r.id] ? ' on' : ''}" onclick="PS.chavRemind('${r.id}')">${I('nw/b_bell', 16)}${D.chavRem[r.id] ? 'आठवण लावली' : 'आठवण करा'}</button></div>`).join('') || PS.empty('nw/cal', 'पुढची चावडी ठरलेली नाही')}
-<div class="ps-tip">${I('mu/ai', 24)}<span>चावडीत बोललेलं "थेट मजकूर" म्हणून दिसतं — ऐकू न येणाऱ्यांनाही समजतं. थेट आवाजासाठी टिटवीचा सर्व्हर जोडावा लागेल; आत्ता नमुना चावडी दिसते.</span></div></div>`;
+<div class="ps-tip">${I('mu/ai', 24)}<span>चावडीत बोललेलं "थेट मजकूर" म्हणून दिसतं, ऐकू न येणाऱ्यांनाही समजतं. थेट आवाजासाठी टिटवीचा सर्व्हर जोडावा लागेल; आत्ता नमुना चावडी दिसते.</span></div></div>`;
   };
   PS.chavRemind = (id) => { if (D.chavRem[id]) delete D.chavRem[id]; else { D.chavRem[id] = 1; toast('चावडी सुरू होताना आठवण दिसेल'); } PS.save(); PS.render(); };
   PS.newRoom = () => {
-    PS.sheet('चावडी ठरवा', `<input id="psRt" class="ps-in" maxlength="60" placeholder="विषय (उदा. पीक विमा — प्रश्नोत्तरं)"><div class="ps-chips nopad">${['शेती', 'गाव', 'अभ्यास', 'सण', 'खेळ', 'भक्ती'].map((t, i) => `<button class="ps-chip${i ? '' : ' on'}" onclick="this.parentNode.querySelectorAll('.ps-chip').forEach(b=>b.classList.remove('on'));this.classList.add('on')">#${t}</button>`).join('')}</div>
+    PS.sheet('चावडी ठरवा', `<input id="psRt" class="ps-in" maxlength="60" placeholder="विषय (उदा. पीक विमा, प्रश्नोत्तरं)"><div class="ps-chips nopad">${['शेती', 'गाव', 'अभ्यास', 'सण', 'खेळ', 'भक्ती'].map((t, i) => `<button class="ps-chip${i ? '' : ' on'}" onclick="this.parentNode.querySelectorAll('.ps-chip').forEach(b=>b.classList.remove('on'));this.classList.add('on')">#${t}</button>`).join('')}</div>
 <label class="ps-row">${I('nw/cal', 30)}<span><b>कधी?</b></span><input id="psRw" type="datetime-local" class="ps-dt"></label><button class="ps-btn grad wide" onclick="PS.saveRoom()">${I('p_chavadi', 26)}चावडी ठरवा</button>`);
   };
   PS.saveRoom = () => {
     const t = (document.getElementById('psRt').value || '').trim(); const w = document.getElementById('psRw').value;
     const tag = ((document.querySelector('#psSheet .ps-chips .ps-chip.on') || {}).textContent || '#गाव').replace('#', '');
     if (!t) { toast('विषय लिहा'); return; } if (!w) { toast('वेळ निवडा'); return; }
-    const d = new Date(w); const when = d.toLocaleString('mr-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const d = new Date(w); const when = d.toLocaleString(window.titviLoc(), { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const id = uid('room'); D.myRooms.push({ id, live: 0, title: t, tag, host: 'me', spk: ['me'], when, at: d.getTime(), lis: 0, mine: 1 }); D.chavRem[id] = 1;
-    PS.save(); PS.closeSheet(); toast('चावडी ठरली — लोकांना कळवण्यासाठी शेअर करा'); PS.render();
+    PS.save(); PS.closeSheet(); toast('चावडी ठरली, लोकांना कळवण्यासाठी शेअर करा'); PS.render();
   };
   let roomT = null, capI = 0, spkI = 0;
   V.room = (id) => {
@@ -124,7 +124,7 @@ ${PS.sec('nw/cal', 'पुढच्या चावड्या')}${up.map((r) =
 <div class="ps-spk">${r.spk.map((x, i) => `<div class="${i === spkI % r.spk.length ? 'talk' : ''}" data-i="${i}"><span>${PS.av(x, 64)}<i>${I('nw/mic', 16, i > 2 ? 'opacity:.35;filter:grayscale(1)' : '')}</i></span><b>${U(PS.user(x).name.split(' ')[0])}</b><small>${x === r.host ? 'यजमान' : PS.user(x).role || 'बोलणारे'}</small></div>`).join('')}</div>
 <div class="ps-caps">${I('mu/ai', 22)}<span><small>थेट मजकूर • ऐकू न येणाऱ्यांसाठी</small><p id="psCap"><b>${U(PS.user(cap[0]).name.split(' ')[0])}:</b> ${esc(cap[1])}</p></span></div>
 ${PS.sec('mu/group', 'ऐकणारे • ' + MR(r.lis + 1))}<div class="ps-lis">${PS.av('me', 40)}${['vd/a_aai', 'vd/a_amol', 'vd/a_rohit', 'av-kiran', 'av-amit'].map((a) => `<img class="ps-av" src="${PS.PH(a)}" alt="" style="width:40px;height:40px">`).join('')}<span>+${MR(Math.max(0, r.lis - 5))}</span></div>
-${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हात वर केलाय — यजमानांनी परवानगी दिली की बोलता येईल.</span></div>` : ''}</div>
+${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हात वर केलाय, यजमानांनी परवानगी दिली की बोलता येईल.</span></div>` : ''}</div>
 <div class="ps-dock room"><button class="ps-btn ${hand ? 'grad' : 'ghost'}" onclick="PS.hand('${id}')">${I('p_hand', 28)}${hand ? 'हात खाली' : 'हात वर करा'}</button><button class="ps-rb" aria-label="आवडलं" onclick="PS.heartFly()">${I('nw/b_heart', 28)}</button><button class="ps-btn red" onclick="PS.back()">${I('nw/b_close', 20)}निघा</button></div>`;
   };
   PS.after.room = (id) => {
@@ -158,10 +158,10 @@ ${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हा�
     const isIc = (u) => { const a = u === 'me' ? '' : PS.user(u).av || ''; return a && !a.startsWith('av-') && !/\/a_|\/a2_/.test(a) ? 1 : 0; };
     const p = n.post ? PS.get(n.post) : null;
     if (n.k === 'mention' && p) return Object.assign(base, { id: 'ps:men:' + n.post, img: av(p.u), icon: isIc(p.u), title: nm(p.u), body: 'ने तुमचा पोस्टमध्ये उल्लेख केला: ' + String(p.text || '').slice(0, 70), go: `PS.go('post','${n.post}')`, badge: 'ps/p_at' });
-    if (n.k === 'chav') { const r = DATA.rooms.find((x) => x.id === n.room) || {}; return Object.assign(base, { id: 'ps:chav:' + n.room, img: av(r.host), icon: isIc(r.host), title: nm(r.host), body: 'चावडीवर थेट आहेत — ' + (r.title || ''), go: `PS.go('room','${n.room}')`, badge: 'ps/p_chavadi' }); }
+    if (n.k === 'chav') { const r = DATA.rooms.find((x) => x.id === n.room) || {}; return Object.assign(base, { id: 'ps:chav:' + n.room, img: av(r.host), icon: isIc(r.host), title: nm(r.host), body: 'चावडीवर थेट आहेत, ' + (r.title || ''), go: `PS.go('room','${n.room}')`, badge: 'ps/p_chavadi' }); }
     if (n.k === 'follow') return Object.assign(base, { id: 'ps:fol:' + n.us.join(','), img: av(n.us[0]), icon: isIc(n.us[0]), title: nm(n.us[0]), body: n.us.length > 1 ? `व ${MR(n.us.length - 1)} जणांनी तुम्हाला फॉलो केलं` : 'ने तुम्हाला फॉलो केलं', go: `PS.go('profile','${n.us[0]}')`, badge: 'ps/p_follow' });
     if (n.k === 'help' && p) return Object.assign(base, { id: 'ps:help:' + n.post, img: av(p.u), icon: isIc(p.u), title: PS.mine(p) ? 'मदत मिळते आहे' : nm(p.u), body: PS.mine(p) ? 'तुमच्या "मदत हवी" पोस्टवर लोक प्रतिसाद देत आहेत' : 'यांना मदत हवी आहे: ' + String(p.text || '').slice(0, 60), go: `PS.go('post','${n.post}')`, badge: 'ps/r_namaste' });
-    if (n.k === 'note') return Object.assign(base, { id: 'ps:note:' + n.post, img: './img/ps/p_note.webp', icon: 1, title: 'गावकऱ्यांची टीप', body: 'एका पोस्टवर गावकऱ्यांनी खुलासा जोडला — तपासा', go: `PS.go('post','${n.post}')` });
+    if (n.k === 'note') return Object.assign(base, { id: 'ps:note:' + n.post, img: './img/ps/p_note.webp', icon: 1, title: 'गावकऱ्यांची टीप', body: 'एका पोस्टवर गावकऱ्यांनी खुलासा जोडला, तपासा', go: `PS.go('post','${n.post}')` });
     if (n.k === 'mynote') return Object.assign(base, { id: 'ps:my:' + n.post + ':' + n.t, img: './img/ps/p_note.webp', icon: 1, title: 'तुमची टीप', body: 'तुमची टीप तपासणीत आहे', go: `PS.go('post','${n.post}')` });
     if (n.k === 'sched') return Object.assign(base, { id: 'ps:sch:' + n.t, img: './img/av-me.png', title: 'तुमची पोस्ट', body: 'ठरवलेली पोस्ट प्रसिद्ध झाली: ' + String(n.txt || '').slice(0, 60), go: "PS.go('profile','me')" });
     return null;
@@ -173,9 +173,9 @@ ${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हा�
     const row = (ic, avs, txt, sub, on, t, btn) => `<div class="ps-nrow${t > (PS._nr || 0) ? ' new' : ''}" onclick="${on}">${I(ic, 34)}<div class="ps-tc">${avs.length ? `<div class="ps-nav2"><span class="avs">${avs.map((a, i) => PS.av(a, 30, 'margin-left:' + (i ? -8 : 0) + 'px;border:2px solid var(--card)')).join('')}</span>${btn || ''}</div>` : ''}<p>${txt}</p>${sub ? `<small>${sub}</small>` : ''}<em>${ago(t)}</em></div></div>`;
     const html = list.map((n) => {
       if (n.k === 'mention') { const p = PS.get(n.post); return p ? `<div class="ps-ctx pad">${I('p_at', 16)}तुमचा उल्लेख</div>` + PS.card(p) : ''; }
-      if (n.k === 'chav') { const r = DATA.rooms.find((x) => x.id === n.room) || {}; return row('p_chavadi', [r.host], `<b>${U(PS.user(r.host).name)}</b> चावडीवर थेट आहेत — ${esc(r.title || '')}`, '', `PS.go('room','${n.room}')`, n.t, `<button class="ps-chip on xs">${I('nw/b_play', 14)}ऐका</button>`); }
-      if (n.k === 'note') return row('p_note', [], 'एका खोट्या पोस्टवर गावकऱ्यांनी टीप जोडली — तुम्हीही उपयोगी आहे का ते सांगा', 'बँका ७ दिवस बंद?', `PS.go('post','${n.post}')`, n.t);
-      if (n.k === 'mynote') return row('p_note', ['me'], 'तुमची टीप तपासणीत आहे — वेगवेगळ्या लोकांनी उपयोगी म्हटलं की सगळ्यांना दिसेल', '', "PS.go('notes')", n.t);
+      if (n.k === 'chav') { const r = DATA.rooms.find((x) => x.id === n.room) || {}; return row('p_chavadi', [r.host], `<b>${U(PS.user(r.host).name)}</b> चावडीवर थेट आहेत, ${esc(r.title || '')}`, '', `PS.go('room','${n.room}')`, n.t, `<button class="ps-chip on xs">${I('nw/b_play', 14)}ऐका</button>`); }
+      if (n.k === 'note') return row('p_note', [], 'एका खोट्या पोस्टवर गावकऱ्यांनी टीप जोडली, तुम्हीही उपयोगी आहे का ते सांगा', 'बँका ७ दिवस बंद?', `PS.go('post','${n.post}')`, n.t);
+      if (n.k === 'mynote') return row('p_note', ['me'], 'तुमची टीप तपासणीत आहे, वेगवेगळ्या लोकांनी उपयोगी म्हटलं की सगळ्यांना दिसेल', '', "PS.go('notes')", n.t);
       if (n.k === 'follow') return row('p_follow', n.us, `<b>${U(PS.user(n.us[0]).name)}</b> व ${MR(n.us.length - 1)} जणांनी तुम्हाला जोडलं`, '', `PS.go('profile','${n.us[0]}')`, n.t);
       if (n.k === 'help') { const p = PS.get(n.post); if (!p) return ''; return row('r_namaste', [p.u], PS.mine(p) ? 'तुमच्या "मदत हवी" पोस्टवर लोक प्रतिसाद देतायत' : `<b>${U(PS.user(p.u).name)}</b> यांना मदत हवी आहे`, esc((p.text || '').slice(0, 70)), `PS.go('post','${n.post}')`, n.t); }
       if (n.k === 'sched') return row('nw/cal', ['me'], 'तुमची ठरवलेली पोस्ट प्रसिद्ध झाली', esc(n.txt || ''), "PS.go('profile','me')", n.t);
@@ -200,7 +200,7 @@ ${hand ? `<div class="ps-tip">${I('p_hand', 26)}<span>तुम्ही हा�
       const reps = me ? Object.keys(D.rp).map((x) => PS.get(x)).filter(Boolean).map((p) => Object.assign({}, p, { _rp: 1, _t: D.rp[p.id] })) : [];
       const list = mine.filter((p) => !pin || p.id !== pin.id).map((p) => ({ p, t: p.t })).concat(reps.map((p) => ({ p, t: p._t, rp: 1 }))).sort((a, b) => b.t - a.t);
       body = (pin ? PS.card(pin, { pin: 1 }) : '') + list.map((x) => PS.card(x.p, x.rp ? { ctx: `${I('p_repost', 16)}तुम्ही पुन्हा पोस्ट केली` } : {})).join('');
-      if (!body) body = PS.empty('nw/n_quote', me ? 'तुमची पहिली पोस्ट लिहा' : 'अजून पोस्ट नाहीत', me ? 'विचार, फोटो, मत किंवा आवाज — काहीही' : '', me ? PS.btn('पोस्ट लिहा', 'nw/b_edit', 'PS.compose()') : '');
+      if (!body) body = PS.empty('nw/n_quote', me ? 'तुमची पहिली पोस्ट लिहा' : 'अजून पोस्ट नाहीत', me ? 'विचार, फोटो, मत किंवा आवाज, काहीही' : '', me ? PS.btn('पोस्ट लिहा', 'nw/b_edit', 'PS.compose()') : '');
     }
     if (pt === 'media') {
       const ms = []; mine.forEach((p) => (p.media || []).forEach((m, i) => ms.push([p.id, m, i])));
@@ -263,7 +263,7 @@ ${mem}${PS.tabs(tabs, pt, 'PS.setPt')}<div class="ps-panel flat">${body}</div></
         `<div class="ps-panel flat">${ids.length ? ids.map((x) => PS.get(x)).filter(Boolean).map((p) => PS.card(p)).join('') : PS.empty('nw/bmk', 'इथे अजून काही सेव्ह नाही', 'पोस्टखालचं सेव्ह बटण दाबा')}</div>`;
     }
     if (sub === 'drafts') {
-      body = (D.sched.length ? PS.sec('nw/cal', 'ठरवलेल्या पोस्ट') + D.sched.map((s) => `<div class="ps-drow">${I('nw/cal', 32)}<span><b>${esc((s.posts[0].text || (s.posts[0].card || {}).big || 'पोस्ट').slice(0, 50))}</b><small>${new Date(s.at).toLocaleString('mr-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} ला जाईल</small></span><button class="ps-chip xs" onclick="PS.cancelSched('${s.id}')">रद्द</button></div>`).join('') : '') +
+      body = (D.sched.length ? PS.sec('nw/cal', 'ठरवलेल्या पोस्ट') + D.sched.map((s) => `<div class="ps-drow">${I('nw/cal', 32)}<span><b>${esc((s.posts[0].text || (s.posts[0].card || {}).big || 'पोस्ट').slice(0, 50))}</b><small>${new Date(s.at).toLocaleString(window.titviLoc(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} ला जाईल</small></span><button class="ps-chip xs" onclick="PS.cancelSched('${s.id}')">रद्द</button></div>`).join('') : '') +
         PS.sec('nw/l_note', 'मसुदे') + (D.drafts.length ? D.drafts.map((d) => `<div class="ps-drow" onclick="PS.compose({draft:'${d.id}'})">${I(({ card: 'p_card', poll: 'vd/g_poll', thread: 'p_thread', voice: 'nw/mic', ba: 'p_ba', help: 'r_namaste', photo: 'nw/l_photo' })[d.c.type] || 'nw/n_quote', 32)}<span><b>${esc((d.c.text || d.c.parts && d.c.parts[0] || (d.c.card || {}).big || 'मसुदा').slice(0, 50) || 'मसुदा')}</b><small>${ago(d.t)} पूर्वी जतन</small></span><button class="ps-chip xs" onclick="event.stopPropagation();PS.delDraft('${d.id}')">${I('nw/b_trash', 14)}</button></div>`).join('') : PS.empty('nw/l_note', 'मसुदे नाहीत', 'पोस्ट लिहिताना "मसुदा" दाबलं की इथे जपली जाते'));
     }
     if (sub === 'follows') body = D.follows.length ? D.follows.map((u) => PS.userRow(u)).join('') : PS.empty('mu/group', 'अजून कोणाला जोडलं नाही');
@@ -279,7 +279,7 @@ ${mem}${PS.tabs(tabs, pt, 'PS.setPt')}<div class="ps-panel flat">${body}</div></
   PS.newList = (u) => PS.editList(null, u);
   PS.editList = (id, preU) => {
     const l = id ? D.lists.find((x) => x.id === id) : { n: '', m: preU ? [preU] : [], priv: 0 };
-    PS.sheet(id ? 'यादी बदला' : 'नवी यादी', `<input id="psLn" class="ps-in" maxlength="30" placeholder="यादीचं नाव" value="${esc(l.n)}"><label class="ps-check"><input id="psLp" type="checkbox" ${l.priv ? 'checked' : ''}>खाजगी — फक्त मला दिसेल</label>
+    PS.sheet(id ? 'यादी बदला' : 'नवी यादी', `<input id="psLn" class="ps-in" maxlength="30" placeholder="यादीचं नाव" value="${esc(l.n)}"><label class="ps-check"><input id="psLp" type="checkbox" ${l.priv ? 'checked' : ''}>खाजगी, फक्त मला दिसेल</label>
 <div class="ps-picks">${Object.keys(DATA.users).filter((u) => !D.blocked.includes(u)).map((u) => `<label>${PS.av(u, 34)}<span><b>${U(DATA.users[u].name)}</b><small>@${U(DATA.users[u].h)}</small></span><input type="checkbox" value="${u}" ${l.m.includes(u) ? 'checked' : ''}></label>`).join('')}</div>
 <div class="ps-two">${id ? `<button class="ps-btn ghost" onclick="PS.delList('${id}')">${I('nw/b_trash', 22)}हटवा</button>` : ''}<button class="ps-btn grad" onclick="PS.saveList('${id || ''}')">${I('nw/b_check', 22)}जतन करा</button></div>`);
   };
@@ -342,6 +342,6 @@ ${D.myNotes.length ? PS.sec('nw/l_note', 'माझ्या टिपा') + D.
   PS.sendNote = (pid) => {
     const t = (document.getElementById('psNt').value || '').trim(); const s = (document.getElementById('psNs').value || '').trim();
     if (t.length < 15) { toast('थोडं सविस्तर लिहा (किमान १५ अक्षरं)'); return; } if (!s) { toast('पुरावा / स्रोत लिहा'); return; }
-    D.myNotes.unshift({ id: uid('n'), post: pid, text: t, src: s, t: Date.now() }); PS.save(); toast('टीप पाठवली — तपासणीनंतर दिसेल'); PS.S.arg = null; PS.render();
+    D.myNotes.unshift({ id: uid('n'), post: pid, text: t, src: s, t: Date.now() }); PS.save(); toast('टीप पाठवली, तपासणीनंतर दिसेल'); PS.S.arg = null; PS.render();
   };
 })();

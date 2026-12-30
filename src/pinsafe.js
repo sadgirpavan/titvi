@@ -61,7 +61,7 @@
     const seen = +(localStorage.getItem(SEEN) || 0), log = J(FAIL, []).filter((f) => f.t > seen);
     localStorage.setItem(SEEN, String(Date.now()));
     if (!log.length) return;
-    const when = log.slice(0, 5).map((f) => '• ' + new Date(f.t).toLocaleString('mr-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + (f.w ? ' — ' + f.w : '')).join('\n');
+    const when = log.slice(0, 5).map((f) => '• ' + new Date(f.t).toLocaleString(window.titviLoc(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + (f.w ? ', ' + f.w : '')).join('\n');
     setTimeout(() => alert(`⚠️ सावधान: तुमच्या आधी कोणीतरी ${MR(log.length)} वेळा चुकीचा PIN टाकला.\n\n${when}\n\nतुमचा PIN कोणाला माहीत असेल तर तो बदला (सेटिंग्ज → सुरक्षा).`), 350);
   }
   // मोजणीसह तपासणी (ॲप लॉक वगैरे): { ok, wait, left }
@@ -83,7 +83,7 @@
     const left = waitLeft('pin');
     sheet(`<div class="pn-box"><img src="./img/rl/rl_lock.webp" alt="" /><b>${title}</b><small>${sub}</small>
       <input id="psPin" type="password" inputmode="numeric" maxlength="${n}" autocomplete="off" placeholder="${'• '.repeat(n).trim()}" ${left ? 'disabled' : ''} />
-      <div class="pn-err" id="psErr">${left ? `खूप चुकीचे प्रयत्न — ${mins(left)} मिनिटांनी पुन्हा प्रयत्न करा` : ''}</div>
+      <div class="pn-err" id="psErr">${left ? `खूप चुकीचे प्रयत्न, ${mins(left)} मिनिटांनी पुन्हा प्रयत्न करा` : ''}</div>
       <button class="pn-ok" id="psOk" ${left ? 'disabled' : ''}>पुढे</button>
       ${lenSwitch ? `<button class="pn-link" id="psLen">${n === 4 ? '६ अंकी PIN ठेवा (जास्त सुरक्षित)' : '४ अंकी PIN ठेवा'}</button>` : ''}
       ${forgot ? '<button class="pn-link" id="psForgot">PIN विसरलात?</button>' : ''}
@@ -109,18 +109,18 @@
         const r = await check(v, opts.where || title);
         if (r.ok) { close(); ok(); setTimeout(offerQuestion, 600); return; }
         inp.value = ''; inp.classList.add('bad');
-        if (r.wait) { inp.disabled = true; err.textContent = `खूप चुकीचे प्रयत्न — ${mins(r.wait)} मिनिटांनी पुन्हा प्रयत्न करा`; }
-        else err.textContent = `PIN चुकीचा — अजून ${MR(r.left)} प्रयत्न`;
+        if (r.wait) { inp.disabled = true; err.textContent = `खूप चुकीचे प्रयत्न, ${mins(r.wait)} मिनिटांनी पुन्हा प्रयत्न करा`; }
+        else err.textContent = `PIN चुकीचा, अजून ${MR(r.left)} प्रयत्न`;
         try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
       } });
   }
   function ensure(ok) { if (has()) return ask('खात्री करण्यासाठी PIN', ok); setNew(() => question(ok, true), 'तुमचा स्वतःचा PIN ठेवा'); }
   // नवीन PIN (दोनदा)
   function setNew(done, title, n = 4) {
-    pinBox({ title: title || 'नवीन PIN ठेवा', sub: n === 6 ? '६ अंकी PIN — जास्त सुरक्षित, लक्षात ठेवा' : '४ अंकी PIN — लक्षात ठेवा', n, lenSwitch: (m) => setNew(done, title, m), onPin: (a, { inp, err }) => {
-      if (easy(a)) { inp.value = ''; err.textContent = 'हा PIN सोपा आहे, कोणीही ओळखेल — दुसरा निवडा'; return; }
+    pinBox({ title: title || 'नवीन PIN ठेवा', sub: n === 6 ? '६ अंकी PIN, जास्त सुरक्षित, लक्षात ठेवा' : '४ अंकी PIN, लक्षात ठेवा', n, lenSwitch: (m) => setNew(done, title, m), onPin: (a, { inp, err }) => {
+      if (easy(a)) { inp.value = ''; err.textContent = 'हा PIN सोपा आहे, कोणीही ओळखेल, दुसरा निवडा'; return; }
       pinBox({ title: 'PIN पुन्हा टाका', sub: 'खात्रीसाठी तोच PIN परत टाका', n, onPin: async (b, { inp: i2, err: e2 }) => {
-        if (a !== b) { i2.value = ''; e2.textContent = 'दोन्ही PIN वेगळे आहेत — पुन्हा टाका'; return; }
+        if (a !== b) { i2.value = ''; e2.textContent = 'दोन्ही PIN वेगळे आहेत, पुन्हा टाका'; return; }
         await savePin(a); okTry('pin'); put(RST, null); localStorage.setItem(SEEN, String(Date.now())); close(); done && done();
       } });
     } });
@@ -128,7 +128,7 @@
   // सुरक्षा प्रश्न ठेवा
   function question(done, first) {
     const cur = J(REC, null);
-    sheet(`<div class="pn-box left"><div class="pn-qh"><img src="./img/cl/cl_note.webp" alt="" /><div><b>सुरक्षा प्रश्न</b><small>PIN विसरल्यास याच्या उत्तराने नवीन PIN ठेवता येईल — चॅट डिलीट होणार नाहीत</small></div></div>
+    sheet(`<div class="pn-box left"><div class="pn-qh"><img src="./img/cl/cl_note.webp" alt="" /><div><b>सुरक्षा प्रश्न</b><small>PIN विसरल्यास याच्या उत्तराने नवीन PIN ठेवता येईल, चॅट डिलीट होणार नाहीत</small></div></div>
       <label class="pn-lb">प्रश्न निवडा</label>
       <select id="psQ">${QS.map((q) => `<option ${cur && cur.q === q ? 'selected' : ''}>${q}</option>`).join('')}<option value="__own">✏️ स्वतःचा प्रश्न लिहा</option></select>
       <input id="psQown" class="pn-in" maxlength="80" placeholder="तुमचा प्रश्न" style="display:none" />
@@ -157,10 +157,10 @@
     const r = J(REC, null);
     if (!r || !r.h) return noQuestion(after);
     const left = waitLeft('ans');
-    sheet(`<div class="pn-box left"><div class="pn-qh"><img src="./img/cl/cl_note.webp" alt="" /><div><b>PIN विसरलात?</b><small>सुरक्षा प्रश्नाचं उत्तर द्या — तुमचे चॅट जसेच्या तसे राहतील</small></div></div>
+    sheet(`<div class="pn-box left"><div class="pn-qh"><img src="./img/cl/cl_note.webp" alt="" /><div><b>PIN विसरलात?</b><small>सुरक्षा प्रश्नाचं उत्तर द्या, तुमचे चॅट जसेच्या तसे राहतील</small></div></div>
       <div class="pn-q">${esc(r.q)}</div>
       <input id="psA" class="pn-in" maxlength="60" autocomplete="off" placeholder="उत्तर लिहा" ${left ? 'disabled' : ''} />
-      <div class="pn-err" id="psErr">${left ? `खूप चुकीची उत्तरं — ${mins(left)} मिनिटांनी पुन्हा प्रयत्न करा` : ''}</div>
+      <div class="pn-err" id="psErr">${left ? `खूप चुकीची उत्तरं, ${mins(left)} मिनिटांनी पुन्हा प्रयत्न करा` : ''}</div>
       <button class="pn-ok" id="psGo" ${left ? 'disabled' : ''}>पुढे</button>
       <button class="pn-link" id="psWait">उत्तरही आठवत नाही?</button>
       <button class="pn-link mute" id="psCancel">रद्द करा</button></div>`, (el) => {
@@ -169,9 +169,9 @@
       el.querySelector('#psGo').onclick = async () => {
         const inp = el.querySelector('#psA'), err = el.querySelector('#psErr');
         const h = r.it ? await pbkdf(norm(inp.value), r.salt, r.it) : await sha(norm(inp.value), r.salt);
-        if (h === r.h) { okTry('ans'); okTry('pin'); setNew(() => { toast('✅ नवीन PIN ठेवला — चॅट सुरक्षित आहेत'); after && after(); }, 'नवीन PIN ठेवा'); return; }
+        if (h === r.h) { okTry('ans'); okTry('pin'); setNew(() => { toast('✅ नवीन PIN ठेवला, चॅट सुरक्षित आहेत'); after && after(); }, 'नवीन PIN ठेवा'); return; }
         const st = fail('ans', 'सुरक्षा प्रश्न'); inp.value = '';
-        err.textContent = st.until > Date.now() ? `खूप चुकीची उत्तरं — ${mins(st.until - Date.now())} मिनिटांनी पुन्हा प्रयत्न करा` : `उत्तर चुकीचं — अजून ${MR(5 - st.n)} प्रयत्न`;
+        err.textContent = st.until > Date.now() ? `खूप चुकीची उत्तरं, ${mins(st.until - Date.now())} मिनिटांनी पुन्हा प्रयत्न करा` : `उत्तर चुकीचं, अजून ${MR(5 - st.n)} प्रयत्न`;
         if (st.until > Date.now()) { inp.disabled = true; el.querySelector('#psGo').disabled = true; }
       };
       setTimeout(() => !left && el.querySelector('#psA').focus(), 60);
@@ -190,7 +190,7 @@
         (el) => { el.querySelector('#psOkk').onclick = close; el.querySelector('#psCancelR').onclick = () => { put(RST, null); close(); toast('विनंती रद्द केली'); }; });
     }
     sheet(`<div class="pn-box"><img src="./img/cl/cl_alarm.webp" alt="" /><b>${hadQ ? 'उत्तर आठवत नाही?' : 'सुरक्षा प्रश्न ठेवलेला नाही'}</b>
-      <small>काळजी नको — चॅट डिलीट होणार नाहीत. PIN रीसेटची विनंती करा: सुरक्षेसाठी <b>२४ तासांनी</b> नवीन PIN ठेवता येईल (कोणी तुमचा फोन घेतला तरी लगेच चॅट उघडू नये म्हणून).</small>
+      <small>काळजी नको, चॅट डिलीट होणार नाहीत. PIN रीसेटची विनंती करा: सुरक्षेसाठी <b>२४ तासांनी</b> नवीन PIN ठेवता येईल (कोणी तुमचा फोन घेतला तरी लगेच चॅट उघडू नये म्हणून).</small>
       <button class="pn-ok" id="psReq">रीसेटची विनंती करा</button><button class="pn-link mute" id="psCancel">रद्द करा</button></div>`,
       (el) => { el.querySelector('#psCancel').onclick = close; el.querySelector('#psReq').onclick = () => { put(RST, { at: Date.now() + WAIT_RESET }); close(); alert('⏳ विनंती नोंदवली.\n\n२४ तासांनी पुन्हा "PIN विसरलात?" दाबा आणि नवीन PIN ठेवा. तुमचे चॅट सुरक्षित राहतील.'); }; });
   }

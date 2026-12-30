@@ -9,7 +9,7 @@
   const VIS = {
     pub: ['globe', 'सर्वांसाठी', 'टिटवीवर कोणालाही दिसेल'],
     fr: ['friends', 'फक्त मित्र', 'तुमच्या मित्रांनाच दिसेल'],
-    me: ['lock', 'फक्त मी', 'खाजगी — फक्त तुम्हालाच दिसेल']
+    me: ['lock', 'फक्त मी', 'खाजगी, फक्त तुम्हालाच दिसेल']
   };
   const FX = {
     none: ['सामान्य', ''], bright: ['उजळ', 'brightness(1.15) saturate(1.2)'], vivid: ['रंगीत', 'saturate(1.7) contrast(1.08)'],
@@ -17,21 +17,21 @@
     old: ['जुनं', 'sepia(.6) contrast(1.05)'], bw: ['काळं-पांढरं', 'grayscale(1) contrast(1.1)']
   };
   const SAMPLE = [
-    ['s1', 'रोहित पाटील', 'rohit_kille', 'rohit', 'किल्ल्याच्या वाटेवर जुना नकाशा सापडला! 🏰 पुढचा भाग लवकरच #किल्ले #सह्याद्री', 'मूळ आवाज — रोहित पाटील', 12400, 320,
+    ['s1', 'रोहित पाटील', 'rohit_kille', 'rohit', 'किल्ल्याच्या वाटेवर जुना नकाशा सापडला! 🏰 पुढचा भाग लवकरच #किल्ले #सह्याद्री', 'मूळ आवाज, रोहित पाटील', 12400, 320,
       [['सागर', 'पुढचा भाग कधी? 🔥'], ['स्नेहा', 'रायगडची आठवण आली']]],
-    ['s2', 'प्रियांका जोशी', 'priyanka_bal', 'priyanka', 'इंद्रधनुष्याचे सात रंग 🌈 मुलांना असं शिकवा #बालविश्व #विज्ञान', 'तानापिहिनिपाजा — प्रियांका', 8700, 210,
+    ['s2', 'प्रियांका जोशी', 'priyanka_bal', 'priyanka', 'इंद्रधनुष्याचे सात रंग 🌈 मुलांना असं शिकवा #बालविश्व #विज्ञान', 'तानापिहिनिपाजा, प्रियांका', 8700, 210,
       [['आई', 'माझ्या मुलीला खूप आवडलं 😍']]],
-    ['s3', 'आईची रसोई', 'aai_kitchen', 'aai', 'पुरणपोळी — आईची खास पद्धत 😋 गूळ आणि डाळ योग्य प्रमाणात #सणवार #मराठमोळं', 'सणाचे सूर — आईची रसोई', 25100, 980,
+    ['s3', 'आईची रसोई', 'aai_kitchen', 'aai', 'पुरणपोळी, आईची खास पद्धत 😋 गूळ आणि डाळ योग्य प्रमाणात #सणवार #मराठमोळं', 'सणाचे सूर, आईची रसोई', 25100, 980,
       [['रोहित', 'आज घरी हेच करायला सांगतो'], ['निखिल', 'तोंडाला पाणी सुटलं 🤤'], ['प्रियांका', 'तूप किती घालायचं?']]],
-    ['s4', 'स्नेहा देशमुख', 'sneha_paithani', 'sneha', 'अस्सल पैठणी कशी ओळखायची? ✨ काठ आणि पदर नीट पाहा #पैठणी #वारसा', 'मूळ आवाज — स्नेहा देशमुख', 15800, 640,
+    ['s4', 'स्नेहा देशमुख', 'sneha_paithani', 'sneha', 'अस्सल पैठणी कशी ओळखायची? ✨ काठ आणि पदर नीट पाहा #पैठणी #वारसा', 'मूळ आवाज, स्नेहा देशमुख', 15800, 640,
       [['आई', 'खूप उपयोगी माहिती 👌']]],
-    ['s5', 'बाबांची शेती', 'baba_sheti', 'baba', 'पावसानंतर फवारणी कधी करावी? 🌱 योग्य वेळ पाळा #शेती #शेतकरी', 'मूळ आवाज — बाबांची शेती', 9900, 450,
+    ['s5', 'बाबांची शेती', 'baba_sheti', 'baba', 'पावसानंतर फवारणी कधी करावी? 🌱 योग्य वेळ पाळा #शेती #शेतकरी', 'मूळ आवाज, बाबांची शेती', 9900, 450,
       [['अमोल', 'आमच्या गावात हेच विचारत होते'], ['सागर', 'धन्यवाद बाबा 🙏']]],
-    ['s6', 'निखिल कुलकर्णी', 'nikhil_vidnyan', 'nikhil', 'होडी पाण्यावर का तरंगते? ⛵ सोपं विज्ञान ३० सेकंदात #विज्ञान #शिकूया', 'मूळ आवाज — निखिल', 6300, 150,
+    ['s6', 'निखिल कुलकर्णी', 'nikhil_vidnyan', 'nikhil', 'होडी पाण्यावर का तरंगते? ⛵ सोपं विज्ञान ३० सेकंदात #विज्ञान #शिकूया', 'मूळ आवाज, निखिल', 6300, 150,
       [['प्रियांका', 'छान समजावलं!']]],
-    ['s7', 'सागर पवार', 'sagar_goshti', 'sagar', 'चांदोबाची गोष्ट 🌙 झोपताना मुलांना ऐकवा #गोष्टी #बालविश्व', 'चांदोबा चांदोबा — सागर पवार', 11200, 390,
+    ['s7', 'सागर पवार', 'sagar_goshti', 'sagar', 'चांदोबाची गोष्ट 🌙 झोपताना मुलांना ऐकवा #गोष्टी #बालविश्व', 'चांदोबा चांदोबा, सागर पवार', 11200, 390,
       [['आई', 'रोज रात्री ऐकवते 💛']]],
-    ['s8', 'अमोल शिंदे', 'amol_krushi', 'amol', 'ठिबक सिंचन — पाणी वाचवा, पीक वाढवा 💧 #शेती #पाणी', 'मूळ आवाज — अमोल शिंदे', 7400, 260,
+    ['s8', 'अमोल शिंदे', 'amol_krushi', 'amol', 'ठिबक सिंचन, पाणी वाचवा, पीक वाढवा 💧 #शेती #पाणी', 'मूळ आवाज, अमोल शिंदे', 7400, 260,
       [['बाबा', 'आम्ही यंदा बसवलं, फरक दिसला']]]
   ].map(([id, name, handle, av, cap, music, likes, shares, cm], i) => ({
     id, name, handle, av: `./img/st/av_${av}.jpg`, cap, music, likes, shares, cm,
@@ -52,7 +52,7 @@
     handle: localStorage.getItem('titvi_handle_v1') || 'me',
     av: localStorage.getItem('titvi_avatar_media_v1') || ''
   });
-  const mineItems = () => { const m = me(); return st.mine.map((r) => ({ ...r, mine: true, name: m.name, handle: m.handle, avMid: m.av, likes: 0, shares: 0, cm: [], music: 'मूळ आवाज — ' + m.name })); };
+  const mineItems = () => { const m = me(); return st.mine.map((r) => ({ ...r, mine: true, name: m.name, handle: m.handle, avMid: m.av, likes: 0, shares: 0, cm: [], music: 'मूळ आवाज, ' + m.name })); };
   const all = () => [...mineItems(), ...SAMPLE];
   const byId = (id) => all().find((r) => r.id === id);
   const fmt = (n) => n >= 1e5 ? (n / 1e5).toFixed(1).replace(/\.0$/, '') + ' लाख' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
@@ -72,6 +72,7 @@
   }
 
   function toast(t) {
+    t = window.titviPlain ? window.titviPlain(t) : t;
     const w = document.getElementById('rlWrap'); if (!w) return;
     let el = w.querySelector('.rl-toast');
     if (!el) { el = document.createElement('div'); el.className = 'rl-toast'; w.appendChild(el); }
@@ -296,7 +297,7 @@
       `<button class="rl-row pick${cur === k ? ' on' : ''}" onclick="RL.setVis('${id}','${k}')"><img src="${IC(ic)}" alt="" /><span><b>${t}</b><small>${s}</small></span><i class="rl-chk">${cur === k ? '✓' : ''}</i></button>`).join('')
       + '<p class="rl-note">सर्व्हर जोडल्यावर हीच निवड पाळून रील मित्रांपर्यंत जाईल.</p>';
   }
-  const shareText = (r) => `🎬 टिटवी रील — ${r.name} (@${r.handle})\n${r.cap || ''}`;
+  const shareText = (r) => `🎬 टिटवी रील, ${r.name} (@${r.handle})\n${r.cap || ''}`;
 
   // ---------- नवीन रील ----------
   function newHtml() {
@@ -375,9 +376,9 @@
       if (st.likes[id] && !fromTap) delete st.likes[id]; else st.likes[id] = 1; save(); refreshItem(id);
       const b = document.querySelector(`#rlFeed .rl-item[data-id="${id}"] .rl-act`); if (b && st.likes[id]) { b.classList.add('pop'); }
     },
-    save: (id) => { if (st.saves[id]) { delete st.saves[id]; toast('सेव्हमधून काढलं'); } else { st.saves[id] = 1; toast('🔖 जपलं — "माझे" मध्ये पाहा'); } save(); refreshItem(id); },
+    save: (id) => { if (st.saves[id]) { delete st.saves[id]; toast('सेव्हमधून काढलं'); } else { st.saves[id] = 1; toast('🔖 जपलं, "माझे" मध्ये पाहा'); } save(); refreshItem(id); },
     follow: (h) => {
-      if (st.follows[h]) { delete st.follows[h]; toast('अनफॉलो केलं'); } else { st.follows[h] = 1; toast('✅ फॉलो केलं — "मित्र" मध्ये त्यांचे रील्स दिसतील'); }
+      if (st.follows[h]) { delete st.follows[h]; toast('अनफॉलो केलं'); } else { st.follows[h] = 1; toast('✅ फॉलो केलं, "मित्र" मध्ये त्यांचे रील्स दिसतील'); }
       save(); document.querySelectorAll('#rlFeed .rl-item').forEach((s) => { const r = byId(s.dataset.id); if (r && r.handle === h) refreshItem(r.id); });
       if (sheet && sheet.includes('rl-ucard')) RL.user(all().find((r) => r.handle === h).id);
     },
@@ -397,7 +398,7 @@
     likeComment: (id, cid) => { if (st.cl[cid]) delete st.cl[cid]; else st.cl[cid] = 1; save(); openSheet(commentsHtml(id)); },
     share: (id) => {
       const r = byId(id); if (!r) return;
-      if (r.mine && r.vis === 'me') { openSheet(`<h3 class="rl-sh-t">शेअर</h3><div class="rl-sempty"><img src="${IC('lock')}" alt="" /><b>हे रील खाजगी (फक्त मी) आहे</b><span>शेअर करायचं असेल तर आधी "कोण पाहू शकेल" बदला.</span></div>${row('globe', 'कोण पाहू शकेल — बदला', '', `RL.privacy('${id}')`)}`); return; }
+      if (r.mine && r.vis === 'me') { openSheet(`<h3 class="rl-sh-t">शेअर</h3><div class="rl-sempty"><img src="${IC('lock')}" alt="" /><b>हे रील खाजगी (फक्त मी) आहे</b><span>शेअर करायचं असेल तर आधी "कोण पाहू शकेल" बदला.</span></div>${row('globe', 'कोण पाहू शकेल, बदला', '', `RL.privacy('${id}')`)}`); return; }
       openSheet(`<h3 class="rl-sh-t">शेअर करा</h3><div class="rl-shgrid">
         <button onclick="RL.toChat('${id}')"><img src="${IC('comment')}" alt="" />चॅटमध्ये</button>
         <button onclick="RL.sysShare('${id}')"><img src="${IC('share')}" alt="" />इतर ॲप्स</button>
@@ -415,7 +416,7 @@
     setVis: (id, v) => {
       if (id === '__draft') { draft.vis = v; closeSheet(); render(); return; }
       const r = st.mine.find((x) => x.id === id); if (!r) return; r.vis = v; save(); closeSheet();
-      toast(`${VIS[v][1]} — आता ${v === 'me' ? 'फक्त तुम्हालाच' : v === 'fr' ? 'मित्रांना' : 'सगळ्यांना'} दिसेल`);
+      toast(`${VIS[v][1]}, आता ${v === 'me' ? 'फक्त तुम्हालाच' : v === 'fr' ? 'मित्रांना' : 'सगळ्यांना'} दिसेल`);
       if (document.querySelector(`#rlFeed .rl-item[data-id="${id}"]`)) refreshItem(id); else render();
     },
     more: (id) => {
@@ -478,10 +479,10 @@
         save();
         URL.revokeObjectURL(draft.url); draft = null;
         tab = 'mine'; seg = 'mine'; list = { kind: 'mine', start: 0, from: 'mine' };
-        render(); toast(st.mine[0].vis === 'me' ? '🔒 खाजगी रील टाकलं — फक्त तुम्हाला दिसेल' : '🎉 रील टाकलं!');
+        render(); toast(st.mine[0].vis === 'me' ? '🔒 खाजगी रील टाकलं, फक्त तुम्हाला दिसेल' : '🎉 रील टाकलं!');
       } catch (e) {
         if (btn) { btn.disabled = false; btn.textContent = 'रील टाका 🚀'; }
-        alert('रील जपता आलं नाही. फोनमध्ये जागा कमी असेल — थोडी जागा मोकळी करून पुन्हा प्रयत्न करा.');
+        alert('रील जपता आलं नाही. फोनमध्ये जागा कमी असेल, थोडी जागा मोकळी करून पुन्हा प्रयत्न करा.');
       }
     },
     _state: () => ({ tab, seg, list, sheet: !!sheet, draft: !!draft, curId, st: JSON.parse(JSON.stringify(st)) })

@@ -16,19 +16,19 @@ function buildOfflineReply(promptText) {
   if (has('कसा आहेस', 'कशी आहेस', 'how are you')) return 'मी मस्त आहे! 😊 तुम्ही कसे आहात? काही मदत हवी असेल तर विचारा.';
   if (has('तुझं नाव', 'तुझे नाव', 'कोण आहेस', 'your name', 'who are you')) return 'मी टिटवी AI, टिटवी ॲपमधला तुमचा मदतनीस.';
   if (has('धन्यवाद', 'thank', 'थँक')) return 'आपलं स्वागत आहे! 🙏';
-  if (has('वेळ', 'time', 'किती वाजले')) return `आत्ता ${new Date().toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit' })} वाजले आहेत.`;
-  if (has('तारीख', 'date', 'आज कोणता', 'वार')) return `आज ${new Date().toLocaleDateString('mr-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`;
-  if (has('लुडो', 'बुद्धिबळ', 'गेम', 'game', 'gem')) return 'टिटवीचे नवे गेम्स लवकरच येत आहेत 🎮 — तयार झाले की खाली Games बटणात दिसतील.';
+  if (has('वेळ', 'time', 'किती वाजले')) return `आत्ता ${new Date().toLocaleTimeString(window.titviLoc(), { hour: '2-digit', minute: '2-digit' })} वाजले आहेत.`;
+  if (has('तारीख', 'date', 'आज कोणता', 'वार')) return `आज ${new Date().toLocaleDateString(window.titviLoc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`;
+  if (has('लुडो', 'बुद्धिबळ', 'गेम', 'game', 'gem')) return 'टिटवीचे नवे गेम्स लवकरच येत आहेत 🎮, तयार झाले की खाली Games बटणात दिसतील.';
   if (has('pin', 'लॉक', 'lock')) return 'वरचा प्रोफाइल फोटो → सेटिंग्स → 🛡️ सुरक्षा → "PIN बदला". तिथेच ॲप लॉक व फिंगरप्रिंटही चालू करता येतं.';
   if (has('गाणी', 'गाणं', 'music', 'song')) return 'वरचा 🎵 Music षटकोन दाबा: मूड व प्रकार निवडा, गाणी शोधा (बोलूनही), फोनमधली गाणी जोडा, लिरिक्स व क्लिप बनवा.';
   if (has('पुस्तक', 'book', 'library', 'pdf')) return 'वरचा 📚 Library षटकोन दाबा: फोनमधली PDF जोडा, अभ्यासाच्या गटांत ठेवा किंवा मोफत पुस्तकं शोधा.';
-  if (has('भाषा', 'language')) return 'प्रोफाइल फोटो → सेटिंग्स → 🌐 भाषा: ३७ भाषांपैकी कोणतीही निवडा.';
+  if (has('भाषा', 'language')) return 'प्रोफाइल फोटो → सेटिंग्स → 🌐 भाषा: ८४ भाषांपैकी कोणतीही निवडा.';
   if (has('डार्क', 'dark', 'थीम', 'theme')) return 'सेटिंग्स → 🎨 दिसणं → थीम → 🌌 डार्क.';
   if (has('फोटो', 'photo', 'लोकेशन', 'location', 'फाइल', 'file')) return 'चॅट उघडा → "मेसेज लिहा" शेजारचं 📎 बटण → फोटो, कॅमेरा, फाइल, लोकेशन, ऑडिओ, संपर्क.';
   if (has('शेड्यूल', 'schedule', 'टाइम')) return 'चॅट उघडा → ⋮ → "शेड्यूल" → मेसेज व वेळ टाका.';
-  if (has('व्याकरण', 'grammar')) return 'मराठी व्याकरण: नाम, सर्वनाम, विशेषण, क्रियापद, क्रियाविशेषण, शब्दयोगी अव्यय, उभयान्वयी अव्यय, केवलप्रयोगी अव्यय — असे ८ शब्दांच्या जाती आहेत. कोणत्याबद्दल सविस्तर हवं?';
+  if (has('व्याकरण', 'grammar')) return 'मराठी व्याकरण: नाम, सर्वनाम, विशेषण, क्रियापद, क्रियाविशेषण, शब्दयोगी अव्यय, उभयान्वयी अव्यय, केवलप्रयोगी अव्यय, असे ८ शब्दांच्या जाती आहेत. कोणत्याबद्दल सविस्तर हवं?';
   if (has('अभ्यास', 'study', 'परीक्षा', 'exam')) return 'अभ्यासाची सोपी पद्धत: रोज ठरलेली वेळ, २५ मिनिटं अभ्यास + ५ मिनिटं विश्रांती, आणि रोज १ सराव संच. 📚 Library मध्ये तुमच्या नोट्स ठेवा.';
-  return `"${promptText}" — हा प्रश्न ऑफलाइन मोडमध्ये मला नीट समजला नाही. 🙏 नेट आणि लॉगिन असेल तर कोणत्याही प्रश्नाचं उत्तर मिळेल. आत्ता मी वेळ, तारीख, गणित आणि टिटवी ॲपबद्दल मदत करू शकतो.`;
+  return `"${promptText}", हा प्रश्न ऑफलाइन मोडमध्ये मला नीट समजला नाही. 🙏 नेट आणि लॉगिन असेल तर कोणत्याही प्रश्नाचं उत्तर मिळेल. आत्ता मी वेळ, तारीख, गणित आणि टिटवी ॲपबद्दल मदत करू शकतो.`;
 }
 
 // टिटवी AI: Gemini, Claude आणि GPT-6 Luna (OpenAI) एकाच पानात. OpenAI च्या नियमानुसार "ChatGPT" हे नाव वापरायचं नाही.
@@ -165,7 +165,7 @@ function buildOfflineReply(promptText) {
     shut = (v) => ok(v === true);
   });
   const nomic = () => { D.nomic = 1; save(); if (here()) window.renderAiModule(); toast('इथून बोलता येत नाही. कीबोर्डवरचा माइक वापरा.'); };
-  const when = (t) => new Date(t).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' });
+  const when = (t) => new Date(t).toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'short' });
   window.TitviAI = {
     close, back: () => { if (!document.getElementById('aiSheet')) return false; close(); return true; }, agree: () => { D.ok = Date.now(); save(); close(true); },
     pick: (k) => { if (!has(k)) { toast(`${AI[k].n}: लवकरच येईल`); return; } D.ai = k; save(); top(); }, fresh: () => { if (busy) busy.stop.abort(); D.cur = ''; save(); window.renderAiModule(); const i = el('#aiPromptInput'); if (i) { i.value = ''; window.titviBarFit(i); } },

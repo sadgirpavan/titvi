@@ -25,7 +25,7 @@
       let list = [];
       if (ec === 'film' || ec === 'short') list = entV.filter((v) => v.ent === 'film');
       else if (ec === 'series') list = entV.filter((v) => v.ent === 'series');
-      return head + chips + (list.length ? list.map((v) => VD.vrow(v, { meta: `${esc(v.rating || 'U')} • ${fmt(v.dur)} • ${num(v.views)} व्ह्यूज` })).join('') : VD.empty(ECATS.find((x) => x[0] === ec)[1], 'अजून व्हिडिओ नाहीत', 'निर्माते लवकरच टाकतील — तुम्ही तुमचं नाटक, कॉमेडी किंवा गेमिंग व्हिडिओ टाकू शकता!', `<button class="vd-btn" onclick="VD.go('upload')">${I('v_cam', 20)}व्हिडिओ टाका</button>`));
+      return head + chips + (list.length ? list.map((v) => VD.vrow(v, { meta: `${esc(v.rating || 'U')} • ${fmt(v.dur)} • ${num(v.views)} व्ह्यूज` })).join('') : VD.empty(ECATS.find((x) => x[0] === ec)[1], 'अजून व्हिडिओ नाहीत', 'निर्माते लवकरच टाकतील, तुम्ही तुमचं नाटक, कॉमेडी किंवा गेमिंग व्हिडिओ टाकू शकता!', `<button class="vd-btn" onclick="VD.go('upload')">${I('v_cam', 20)}व्हिडिओ टाका</button>`));
     }
     const cont = entV.filter((v) => D.hist[v.id] && !D.hist[v.id].done && D.hist[v.id].pos > 3);
     const top = VD.list((v) => v.ent !== 'trailer').sort((a, b) => b.views - a.views).slice(0, 5);
@@ -57,7 +57,7 @@
       <div class="vd-avsel"><div><small>आवाज</small><span class="vd-chip on">${I('v_dub', 20)}मराठी</span><button class="vd-chip ${D.set.voice ? 'on' : ''}" onclick="VD.D.set.voice=!VD.D.set.voice;VD.save();VD.render()">${I('m_speaker', 20)}संवाद वाचून दाखवा</button></div><div><small>सबटायटल</small><button class="vd-chip ${D.set.cc ? 'on' : ''}" onclick="VD.D.set.cc=true;VD.save();VD.render()">मराठी</button><button class="vd-chip ${!D.set.cc ? 'on' : ''}" onclick="VD.D.set.cc=false;VD.save();VD.render()">बंद</button></div></div>
       <p class="vd-desc open pad">${U(f.desc)}</p>
       ${VD.sec('group', 'पात्रं')}<div class="vd-row tight">${f.cast.map(([a, n]) => `<div class="vd-cast"><img class="vd-av" src="${esc(ip(a))}" alt="" style="width:62px;height:62px"><b>${U(n)}</b></div>`).join('')}</div>
-      <div class="vd-card vd-stepc">${I('m_shield', 40)}<span><b>हक्क तपासलेला चित्रपट</b><small>टिटवी फिल्म्सचा स्वतःचा लघुपट — कथा, चित्रे व संगीत टिटवीचे. सगळे हक्क आमच्याकडे.</small></span></div>
+      <div class="vd-card vd-stepc">${I('m_shield', 40)}<span><b>हक्क तपासलेला चित्रपट</b><small>टिटवी फिल्म्सचा स्वतःचा लघुपट, कथा, चित्रे व संगीत टिटवीचे. सगळे हक्क आमच्याकडे.</small></span></div>
       ${sim.length ? VD.sec('l_clap', 'यासारखे') + `<div class="vd-row">${sim.map((x) => VD.card(x, 168)).join('')}</div>` : ''}`;
   };
 
@@ -67,7 +67,7 @@
     const sn = S.season || 1; const se = s.seasons.find((x) => x.n === sn) || s.seasons[0];
     const first = VD.v(s.seasons[0].eps[0]); const nextEp = s.seasons[0].eps.find((e) => !(D.hist[e] && D.hist[e].done));
     const rk = 'season_' + sid + '_2';
-    const eps = se.soon ? `<div class="vd-card vd-center">${I('cal', 64)}<b>सीझन ${MR(se.n)} — लवकरच</b><small>नवीन भाग आले की सांगू</small><button class="vd-btn ${D.reminders[rk] ? 'on' : ''}" onclick="VD.remind('${rk}')">${I(D.reminders[rk] ? 'b_check' : 'b_bell', 20)}${D.reminders[rk] ? 'आठवण ठेवली' : 'आठवण ठेवा'}</button></div>` :
+    const eps = se.soon ? `<div class="vd-card vd-center">${I('cal', 64)}<b>सीझन ${MR(se.n)}, लवकरच</b><small>नवीन भाग आले की सांगू</small><button class="vd-btn ${D.reminders[rk] ? 'on' : ''}" onclick="VD.remind('${rk}')">${I(D.reminders[rk] ? 'b_check' : 'b_bell', 20)}${D.reminders[rk] ? 'आठवण ठेवली' : 'आठवण ठेवा'}</button></div>` :
       se.eps.map((id, i) => { const v = VD.v(id); if (!v) return ''; const p = VD.prog(v); return `<div class="vd-ep"><button class="vd-th" style="width:150px;height:84px" onclick="VD.open('${jsq(id)}')">${VD.img(v, 'vd-cover')}<span class="vd-epn">${MR(i + 1)}</span><span class="vd-dur">${fmt(v.dur)}</span>${p ? `<span class="vd-prog"><i style="width:${p}%"></i></span>` : ''}</button><div onclick="VD.open('${jsq(id)}')"><b>भाग ${MR(i + 1)}: ${esc(v.title.split(':').pop().trim())}</b><small>${U(v.desc || '')}</small></div></div>`; }).join('');
     return `<div class="vd-mhero"><img src="${esc(first ? first.thumb : '')}" alt=""><span class="vd-hshade"></span><div class="vd-chbar">${VD.wbtn('b_back', 'मागे', 'VD.back()||VD.go(\'ent\')', 42)}<span class="vd-cfill"></span></div></div>
       <div class="vd-wt"><span class="vd-htag in">टिटवी ओरिजिनल</span><h2 class="big">${U(s.title)}</h2><div class="vd-mmeta">${ageB(s.rating)}<span>${MR(s.year)}</span><span>${MR(s.seasons.filter((x) => !x.soon).length)} सीझन</span><span>${esc(s.genre)}</span></div><p class="vd-desc open">${U(s.desc)}</p></div>
@@ -87,8 +87,8 @@
     <small class="vd-note pad">मुलांच्या प्रोफाइलला फक्त त्या वयापर्यंतचे व्हिडिओ दिसतात. मोठ्यांच्या प्रोफाइलला PIN ठेवा.</small>`;
   VD.pickProf = async (id) => {
     const p = D.profiles.find((x) => x.id === id); if (!p) return;
-    if (p.pin && D.prof !== id) { const x = (await window.titviPrompt(`“${p.name}” — PIN:`)); if (x !== p.pin) { if (x != null) toast('PIN चुकीचा'); return; } }
-    D.prof = id; save(); if (P.cur && !VD.allowed(P.cur)) P.close(); toast(`${p.name} — प्रोफाइल बदलली`); VD.back() || VD.go('ent');
+    if (p.pin && D.prof !== id) { const x = (await window.titviPrompt(`“${p.name}”, PIN:`)); if (x !== p.pin) { if (x != null) toast('PIN चुकीचा'); return; } }
+    D.prof = id; save(); if (P.cur && !VD.allowed(P.cur)) P.close(); toast(`${p.name}, प्रोफाइल बदलली`); VD.back() || VD.go('ent');
   };
   VD.profAdd = () => {
     S.np = { name: '', av: 'a_aarav', age: 'U/A 7+', pin: '' };
@@ -119,10 +119,10 @@
     const v = arg && !String(arg).startsWith('ch:') ? VD.v(arg) : null; const ch = arg && String(arg).startsWith('ch:') ? VD.ch(arg.slice(3)) : null;
     const step = (n, ill, t, s) => `<div class="vd-rstep"><span class="n">${MR(n)}</span>${I(ill, 34)}<span><b>${t}</b><small>${s}</small></span></div>`;
     const R = S.rp || (S.rp = { type: '', text: '', contact: '' });
-    const types = [['copy', 'कॉपीराईट — माझा व्हिडिओ / गाणं परवानगीशिवाय'], ['fake', 'खोटी / दिशाभूल करणारी माहिती'], ['abuse', 'अपमानास्पद / द्वेष'], ['fraud', 'फसवणूक / पैसे मागणे'], ['kids', 'मुलांसाठी अयोग्य']];
+    const types = [['copy', 'कॉपीराईट, माझा व्हिडिओ / गाणं परवानगीशिवाय'], ['fake', 'खोटी / दिशाभूल करणारी माहिती'], ['abuse', 'अपमानास्पद / द्वेष'], ['fraud', 'फसवणूक / पैसे मागणे'], ['kids', 'मुलांसाठी अयोग्य']];
     return VD.head('हक्क तपासणी व तक्रार', 'टिटवीवर कॉपी नको, खोटं नको', 'm_shield') + `
       ${VD.sec('m_shield', 'व्हिडिओ टाकताना हक्क कसे तपासले जातात')}
-      <div class="vd-card">${step(1, 'v_cam', 'मालकी', 'व्हिडिओ स्वतःचा किंवा लेखी परवानगी असलेला')}${step(2, 'l_music', 'संगीत', 'दुसऱ्याचं गाणं असेल तर परवानगी — नाहीतर आवाज बंद किंवा गाणं बदला')}${step(3, 'v_kids', 'वय-रेटिंग', 'U ते A — प्रोफाइलनुसार दिसतो')}${step(4, 'b_check', 'नियम', 'हिंसा, फसवणूक, खोटी माहिती नाही')}<small class="vd-note">आपोआप गाणं / व्हिडिओ ओळखणं (Content ID) सर्व्हर जोडल्यावर येईल.</small></div>
+      <div class="vd-card">${step(1, 'v_cam', 'मालकी', 'व्हिडिओ स्वतःचा किंवा लेखी परवानगी असलेला')}${step(2, 'l_music', 'संगीत', 'दुसऱ्याचं गाणं असेल तर परवानगी, नाहीतर आवाज बंद किंवा गाणं बदला')}${step(3, 'v_kids', 'वय-रेटिंग', 'U ते A, प्रोफाइलनुसार दिसतो')}${step(4, 'b_check', 'नियम', 'हिंसा, फसवणूक, खोटी माहिती नाही')}<small class="vd-note">आपोआप गाणं / व्हिडिओ ओळखणं (Content ID) सर्व्हर जोडल्यावर येईल.</small></div>
       ${VD.sec('lock', 'तक्रार करा')}
       ${v || ch ? `<div class="vd-askv">${v ? VD.thumb(v, 110, 62, { nob: 1 }) : VD.avatar(ch, 52)}<span><b>${esc(v ? v.title : ch.name)}</b><small>${esc(v ? VD.ch(v.ch).name : 'चॅनल')}</small></span></div>` : ''}
       <div class="vd-pad">${types.map(([k, l]) => `<button class="vd-ropt ${R.type === k ? 'on' : ''}" onclick="VD.S.rp.type='${k}';VD.render()"><i></i><span><b>${l}</b></span></button>`).join('')}</div>

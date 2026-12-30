@@ -35,7 +35,7 @@
   M.spd = spd;
   const repLabel = { off: 'एकदाच', all: 'सगळी पुन्हा', one: 'हेच पुन्हा' };
   M.cycleRepeat = () => { D.set.repeat = { off: 'all', all: 'one', one: 'off' }[D.set.repeat]; M.save(); toast(repLabel[D.set.repeat]); M.render(); };
-  M.toggleShuffle = () => { D.set.shuffle = !D.set.shuffle; M.save(); toast(D.set.shuffle ? 'मिसळून वाजवा — चालू' : 'मिसळून वाजवा — बंद'); M.render(); };
+  M.toggleShuffle = () => { D.set.shuffle = !D.set.shuffle; M.save(); toast(D.set.shuffle ? 'मिसळून वाजवा, चालू' : 'मिसळून वाजवा, बंद'); M.render(); };
   V.player = () => {
     const t = cur(); if (!t) return noSong();
     const el = M.el(); const d = el.duration || t.dur || 0; const k = d ? el.currentTime / d : 0;
@@ -85,7 +85,7 @@
     MEAN[t.id] = { busy: 1 }; M.render();
     try {
       const text = L.lines.slice(0, 24).map((x) => x.x).join('\n');
-      const out = await window.titviAsk(`खालील गाण्याच्या ओळींचा सोपा अर्थ ४-५ वाक्यांत, साध्या मराठीत सांगा. शेवटी कठीण शब्दांचे अर्थ "शब्द — अर्थ" असे ३ ओळींत द्या.\nगाणं: ${t.title}\n${text}`);
+      const out = await window.titviAsk(`खालील गाण्याच्या ओळींचा सोपा अर्थ ४-५ वाक्यांत, साध्या मराठीत सांगा. शेवटी कठीण शब्दांचे अर्थ "शब्द, अर्थ" असे ३ ओळींत द्या.\nगाणं: ${t.title}\n${text}`);
       MEAN[t.id] = out ? { text: out } : { err: 1 };
     } catch (e) { MEAN[t.id] = { err: 1 }; }
     M.render();
@@ -201,7 +201,7 @@
     else { M.sleep = { mode: 'min', endAt: Date.now() + sel * 60000, total: sel * 60 }; toast(MR(sel) + ' मिनिटांनी थांबेल'); }
     clearInterval(slT); slT = setInterval(sleepTick, 1000); M.render();
   };
-  M.sleepEnd = () => { clearInterval(slT); slT = null; const was = M.sleep; M.sleep = null; M.sleepVol = null; if (M.playing()) M.toggle(); M.applyVol && M.applyVol(); if (was) toast('शुभ रात्री — गाणं थांबवलं'); M.render(); };
+  M.sleepEnd = () => { clearInterval(slT); slT = null; const was = M.sleep; M.sleep = null; M.sleepVol = null; if (M.playing()) M.toggle(); M.applyVol && M.applyVol(); if (was) toast('शुभ रात्री, गाणं थांबवलं'); M.render(); };
   M.sleepCancel = () => { clearInterval(slT); slT = null; M.sleep = null; M.sleepVol = null; M.applyVol && M.applyVol(); toast('टायमर बंद'); M.render(); };
   function sleepTick() {
     const s = M.sleep; if (!s) { clearInterval(slT); return; }
@@ -281,7 +281,7 @@
         const f = new File([wav], fileName(T.t, 'wav'), { type: 'audio/wav' });
         if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'रिंगटोन' }); return; } catch (e) {} }
         const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-        toast('रिंगटोन फाइल तयार ✓ — सेटिंग्जमध्ये रिंगटोन म्हणून निवडा');
+        toast('रिंगटोन फाइल तयार ✓ सेटिंग्जमध्ये रिंगटोन म्हणून निवडा');
       }
       if (what === 'save') { await M.addFiles({ files: [new File([wav], fileName(T.t, 'wav'), { type: 'audio/wav' })], set value(v) {} }); toast('क्लिप “फोनमधील गाणी” मध्ये जतन ✓'); }
     } catch (e) { toast(e.message === 'nb' ? 'या गाण्याची क्लिप बनवायला आधी ते ऑफलाइन ठेवा' : 'क्लिप बनवता आली नाही'); }
@@ -321,7 +321,7 @@
     const t = cur(); if (!t) { toast('आधी गाणं निवडा'); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) { toast('या फोनवर रेकॉर्डिंग चालत नाही'); return; }
     try { recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-    catch (e) { toast('मायक्रोफोनची परवानगी मिळाली नाही — टिटवीचं नवीन APK लागेल'); return; }
+    catch (e) { toast('मायक्रोफोनची परवानगी मिळाली नाही, टिटवीचं नवीन APK लागेल'); return; }
     const chunks = []; rec = new MediaRecorder(recStream);
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     rec.onstop = async () => {
@@ -354,7 +354,7 @@
   };
   M.recMenu = (id) => {
     const r = D.recordings.find((x) => x.id === id); if (!r) return;
-    M.sheet(r.song.title + ' — ' + (r.mode === 'duet' ? 'ड्युएट' : 'कव्हर'), `<div class="mu-menu"><button class="mu-mi" onclick="MU.closeSheet();MU.recPlay('${id}')">${I('b_play', 32)}<span>ऐका</span></button><button class="mu-mi" onclick="MU.recShare('${id}')">${I('chat', 32)}<span>चॅटमध्ये पाठवा</span></button><button class="mu-mi red" onclick="MU.recDel('${id}')">${I('b_trash', 32)}<span>काढा</span></button></div>`);
+    M.sheet(r.song.title + ', ' + (r.mode === 'duet' ? 'ड्युएट' : 'कव्हर'), `<div class="mu-menu"><button class="mu-mi" onclick="MU.closeSheet();MU.recPlay('${id}')">${I('b_play', 32)}<span>ऐका</span></button><button class="mu-mi" onclick="MU.recShare('${id}')">${I('chat', 32)}<span>चॅटमध्ये पाठवा</span></button><button class="mu-mi red" onclick="MU.recDel('${id}')">${I('b_trash', 32)}<span>काढा</span></button></div>`);
   };
   M.recDel = async (id) => { const r = D.recordings.find((x) => x.id === id); if (!r || !(await window.titviConfirm('हे रेकॉर्डिंग काढायचं?'))) return; try { await window.TitviMedia.del(r.mid); } catch (e) {} D.recordings = D.recordings.filter((x) => x.id !== id); M.save(); M.closeSheet(); M.render(); };
   M.recShare = (id) => {
@@ -362,7 +362,7 @@
     if (!r || !chats.length) { toast('आधी एखादी चॅट सुरू करा'); return; }
     M.sheet('कोणाला पाठवायचं?', `<div class="mu-menu">${chats.slice(0, 30).map((c) => `<button class="mu-mi" onclick="MU.recSend('${jsq(c.id)}','${id}')"><span class="mu-av">${esc((c.name || '?').slice(0, 2))}</span><span>${esc(c.name)}</span></button>`).join('')}</div>`);
   };
-  M.recSend = (chatId, id) => { const r = D.recordings.find((x) => x.id === id); if (!r) return; window.addChatAttachmentTo(chatId, { type: 'file', mediaId: r.mid, name: r.song.title + ' — माझा आवाज.webm', size: 0, mime: 'audio/webm', text: 'माझा आवाज 🎤 ' + r.song.title }); M.closeSheet(); toast('पाठवलं ✓'); };
+  M.recSend = (chatId, id) => { const r = D.recordings.find((x) => x.id === id); if (!r) return; window.addChatAttachmentTo(chatId, { type: 'file', mediaId: r.mid, name: r.song.title + ', माझा आवाज.webm', size: 0, mime: 'audio/webm', text: 'माझा आवाज 🎤 ' + r.song.title }); M.closeSheet(); toast('पाठवलं ✓'); };
   V.duet = () => {
     const t = cur(); const d = S.duet;
     return `<div class="mu-pg">
@@ -372,9 +372,9 @@
       ${t ? `<div class="mu-nowcard flat"><img src="${esc(cover(t))}" alt=""><span><b>${esc(t.title)}</b><small>${esc(t.artist || '')}${t.dur ? ' • ' + fmt(t.dur) : ''}</small></span><button class="mu-pillb" onclick="MU.go('search')">${I('b_edit', 20)}बदला</button></div>` : `<button class="mu-card row" onclick="MU.go('search')">${I('b_search', 36)}<span class="t"><b>आधी गाणं निवडा</b><small>ज्या गाण्यासोबत गायचं आहे</small></span>${I('b_chev', 18)}</button>`}
       <div class="mu-card"><div class="mu-sl">${I('m_speaker', 28)}<span>गायकाचा आवाज</span><input class="mu-range" type="range" min="0" max="1" step="0.05" value="${d.voc}" oninput="MU.duetSet('voc',this.value)" aria-label="गायकाचा आवाज"><b id="muDv_voc">${MR(Math.round(d.voc * 100))}%</b></div>
         <div class="mu-sl">${I('mic', 28)}<span>तुमचा आवाज</span><input class="mu-range green" type="range" min="0" max="1" step="0.05" value="${d.me}" oninput="MU.duetSet('me',this.value)" aria-label="तुमचा आवाज"><b id="muDv_me">${MR(Math.round(d.me * 100))}%</b></div></div>
-      <div class="mu-note cyan">${I('x_phones', 34)}<span>हेडफोन लावा — रेकॉर्डिंग स्वच्छ येतं</span></div>
+      <div class="mu-note cyan">${I('x_phones', 34)}<span>हेडफोन लावा, रेकॉर्डिंग स्वच्छ येतं</span></div>
       ${M.sec('b_star', 'माझी रेकॉर्डिंग्ज', '<small class="mu-sx">फक्त तुमच्या फोनमध्ये</small>')}
-      ${D.recordings.length ? `<div class="mu-cards">${D.recordings.slice(0, 20).map((r) => `<div class="mu-row card"><button class="mu-ib" onclick="MU.recPlay('${r.id}')" aria-label="ऐका">${I('b_play', 40)}</button><div class="mu-rt"><b>${esc(r.song.title)} — ${r.mode === 'duet' ? 'ड्युएट' : 'कव्हर'}</b><small>${new Date(r.at).toLocaleDateString('mr-IN', { day: 'numeric', month: 'short' })} • ${fmt(r.dur)}</small></div>${I('b_wave', 28)}<button class="mu-ib sm" onclick="MU.recMenu('${r.id}')" aria-label="पर्याय">${I('b_more', 24)}</button></div>`).join('')}</div>` : '<div class="mu-hint">अजून रेकॉर्डिंग नाही — खालचं बटण दाबा</div>'}
+      ${D.recordings.length ? `<div class="mu-cards">${D.recordings.slice(0, 20).map((r) => `<div class="mu-row card"><button class="mu-ib" onclick="MU.recPlay('${r.id}')" aria-label="ऐका">${I('b_play', 40)}</button><div class="mu-rt"><b>${esc(r.song.title)}, ${r.mode === 'duet' ? 'ड्युएट' : 'कव्हर'}</b><small>${new Date(r.at).toLocaleDateString(window.titviLoc(), { day: 'numeric', month: 'short' })} • ${fmt(r.dur)}</small></div>${I('b_wave', 28)}<button class="mu-ib sm" onclick="MU.recMenu('${r.id}')" aria-label="पर्याय">${I('b_more', 24)}</button></div>`).join('')}</div>` : '<div class="mu-hint">अजून रेकॉर्डिंग नाही, खालचं बटण दाबा</div>'}
       <div class="mu-fixbot rec"><button onclick="MU.go('library')">${I('b_star', 28)}माझं संगीत</button><button class="red" onclick="MU.recStart()"><span class="mic">${I('mic', 32)}</span>रेकॉर्ड सुरू करा</button></div>
     </div>`;
   };
@@ -392,7 +392,7 @@
   M.vote = (i) => { const r = room(); const s = r.sugg[i]; if (!s) return; s.votes += s.mine ? -1 : 1; s.mine = !s.mine; r.sugg.sort((a, b) => b.votes - a.votes); M.save(); M.render(); };
   M.roomMsg = (ev) => { ev.preventDefault(); const inp = document.getElementById('muRoomIn'); const v = ((inp && inp.value) || '').trim(); if (!v) return; const r = room(); r.msgs.push({ by: 'तुम्ही', text: v.slice(0, 200) }); r.msgs = r.msgs.slice(-20); if (r.chat && window.addChatAttachmentTo) window.addChatAttachmentTo(r.chat, { text: v }); M.save(); M.render(); };
   M.roomLink = async () => {
-    const t = cur(); const txt = t ? `टिटवीवर एकत्र ऐकूया 🎧 "${t.title}" — टिटवी म्युझिक उघडा` : 'टिटवीवर एकत्र गाणी ऐकूया 🎧';
+    const t = cur(); const txt = t ? `टिटवीवर एकत्र ऐकूया 🎧 "${t.title}", टिटवी म्युझिक उघडा` : 'टिटवीवर एकत्र गाणी ऐकूया 🎧';
     try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) {}
     try { await navigator.clipboard.writeText(txt); toast('निमंत्रण कॉपी केलं ✓'); } catch (e) { toast(txt); }
   };
@@ -404,11 +404,11 @@
       <div class="mu-room"><div class="h">${I('group', 40)}<span><b>${esc(r.name)}</b><small>${r.chat ? 'निमंत्रण या चॅटमध्ये जाईल' : 'ग्रुप निवडा'}</small></span><button class="mu-pillb" onclick="MU.roomPick()">${I('b_edit', 20)}बदला</button></div>
         ${t ? `<div class="mu-roomnow"><img src="${esc(cover(t))}" alt=""><span><b>${esc(t.title)}</b><small>${I('b_check', 15)}निमंत्रणातील वेळेपासून सगळ्यांकडे वाजेल</small><i class="mu-minibar"><i data-mu-prog></i></i></span><button class="mu-ib" data-mu-pp="w" data-s="46" onclick="MU.toggle()" aria-label="थांबवा/वाजवा">${I(M.el().paused ? 'b_playw' : 'b_pausew', 46)}</button></div>` : `<button class="mu-roomnow" onclick="MU.go('search')">${I('b_search', 40)}<span><b>गाणं निवडा</b><small>मग मित्रांना बोलवा</small></span></button>`}</div>
       <div class="mu-reacts">${[['heart', 'b_heart'], ['flame', 'flame'], ['star', 'b_star'], ['diya', 'm_diya']].map(([k, ill]) => `<button onclick="MU.react('${k}',this)" aria-label="${k} प्रतिक्रिया">${I(ill, 30)}<b>${MR(R2[k] || 0)}</b></button>`).join('')}</div>
-      ${M.sec('m_queue', 'ग्रुप रांग — मत द्या', `<button class="mu-all" onclick="MU.suggAdd()">${I('b_plus', 16)}हे गाणं सुचवा</button>`)}
-      ${r.sugg.length ? `<div class="mu-cards">${r.sugg.slice(0, 5).map((s, i) => `<div class="mu-row card" onclick="MU.play(MU.reg(MU.D.room.sugg[${i}].t)&&MU.D.room.sugg[${i}].t)"><img class="mu-cv sm" src="${esc(cover(s.t))}" alt=""><div class="mu-rt"><b>${esc(s.t.title)}</b><small>${esc(s.by)}ने सुचवलं</small></div><button class="mu-vote ${s.mine ? 'on' : ''}" onclick="event.stopPropagation();MU.vote(${i})" aria-label="मत द्या">${I('b_star', 22)}${MR(s.votes)}</button></div>`).join('')}</div>` : '<div class="mu-hint">गाणं वाजवताना “हे गाणं सुचवा” दाबा — सगळे मिळून मत देतील</div>'}
+      ${M.sec('m_queue', 'ग्रुप रांग, मत द्या', `<button class="mu-all" onclick="MU.suggAdd()">${I('b_plus', 16)}हे गाणं सुचवा</button>`)}
+      ${r.sugg.length ? `<div class="mu-cards">${r.sugg.slice(0, 5).map((s, i) => `<div class="mu-row card" onclick="MU.play(MU.reg(MU.D.room.sugg[${i}].t)&&MU.D.room.sugg[${i}].t)"><img class="mu-cv sm" src="${esc(cover(s.t))}" alt=""><div class="mu-rt"><b>${esc(s.t.title)}</b><small>${esc(s.by)}ने सुचवलं</small></div><button class="mu-vote ${s.mine ? 'on' : ''}" onclick="event.stopPropagation();MU.vote(${i})" aria-label="मत द्या">${I('b_star', 22)}${MR(s.votes)}</button></div>`).join('')}</div>` : '<div class="mu-hint">गाणं वाजवताना “हे गाणं सुचवा” दाबा, सगळे मिळून मत देतील</div>'}
       <div class="mu-roomchat">${r.msgs.slice(-3).map((m) => `<div><span class="mu-av sm">${esc(m.by.slice(0, 2))}</span><span><b>${esc(m.by)}:</b> ${esc(m.text)}</span></div>`).join('')}
         <form class="mu-roomin" onsubmit="MU.roomMsg(event)"><input id="muRoomIn" class="mu-in0" placeholder="ग्रुपला मेसेज लिहा…" autocomplete="off"><button class="mu-ib" type="button" onclick="MU.voice((x)=>{const i=document.getElementById('muRoomIn');if(i)i.value=x;})" aria-label="बोलून लिहा">${I('mic', 26)}</button><button class="mu-send" type="submit" aria-label="पाठवा">${I('b_share', 24)}</button></form></div>
-      <div class="mu-hint sm">मित्रांच्या फोनवर लाईव्ह जोडणी टिटवी सर्व्हर जोडल्यावर सुरू होईल. आत्ता निमंत्रण कार्ड चॅटमध्ये जातं — त्यावरून मित्र त्याच वेळेपासून ऐकतात.</div>
+      <div class="mu-hint sm">मित्रांच्या फोनवर लाईव्ह जोडणी टिटवी सर्व्हर जोडल्यावर सुरू होईल. आत्ता निमंत्रण कार्ड चॅटमध्ये जातं, त्यावरून मित्र त्याच वेळेपासून ऐकतात.</div>
       <div class="mu-fixbot two"><button onclick="MU.roomLink()">${I('b_link', 28)}लिंक</button><button class="hl teal" onclick="MU.roomInvite()">${I('chat', 32)}ग्रुपमध्ये बोलवा</button></div>
     </div>`;
   };
