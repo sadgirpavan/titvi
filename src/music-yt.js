@@ -53,7 +53,7 @@
   async function getJ(url) { const P = native(); if (P) { const r = await P.get({ url, headers: {}, params: {}, connectTimeout: 9000, readTimeout: 9000 }); if (r.status !== 200) throw new Error('HTTP ' + r.status); return typeof r.data === 'string' ? JSON.parse(r.data) : r.data; } const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
   // YouTube Data API: प्रोजेक्टमध्ये चालू असेल तरच (नसेल तर शांतपणे YouTube ची oEmbed सेवा)
   const API = 'https://www.googleapis.com/youtube/v3/';
-  const apiOn = () => { const k = window.TitviCloud && TitviCloud.gkey, o = LS('titvi_yt_api', {}); return k && !(o.off && Date.now() - o.off < DAY / 4) ? k : ''; };
+  const apiOn = () => { const k = window.TitviCloud && TitviCloud.gkey, o = LS('titvi_yt_api', {}); return k && !(o.off && Date.now() - o.off < 6e5) ? k : ''; };
   async function api(path, q) { const k = apiOn(); if (!k) throw new Error('off'); const r = await fetch(API + path + '?' + new URLSearchParams(Object.assign({}, q, { key: k }))); if (!r.ok) { if (r.status === 400 || r.status === 403) put('titvi_yt_api', { off: Date.now() }); throw new Error('HTTP ' + r.status); } if (!LS('titvi_yt_api', {}).ok) put('titvi_yt_api', { ok: 1 }); return r.json(); }
   const iso = (t) => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(t || '') || []; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };
   const busy = new Set(); let oeBad = 0;
@@ -269,17 +269,20 @@
     const list = got.concat(mem);
     return `${c ? '' : `<button class="yt-s" onclick="MU.ytGo('${jsq(q)}')">${I('b_search', 34)}<span><b>"${esc(q)}" YouTube वर शोधा</b><small>${LS('titvi_yt_api', {}).ok ? 'गाणी इथेच वाजतील' : 'सगळी गाणी YouTube मध्ये उघडतात'}</small></span>${I('b_chev', 16)}</button>`}${list.length ? `<div class="mu-list">${M.regList('ytq', list) && list.map((t) => M.row(t, 'ytq')).join('')}</div>` : ''}${hit.length ? `<div class="yt-l">${hit.sort((a, b) => b[2] - a[2]).slice(0, 5).map(([k, i]) => row(k, Y[k], Y[k][2][i], i)).join('')}</div>` : ''}`; };
   // टिटवीतच शोध (Data API चालू असेल तर), नाहीतर YouTube उघडा
-  M.ytGo = async (q) => {
-    if (!apiOn()) { M.ytFind(q); return; }
-    const k = q.trim().toLowerCase(); M.toast('शोधत आहे…');
+  let going = '';
+  // auto = कीबोर्डवरचं शोध बटण: नाही जमलं तर YouTube आपोआप उघडत नाही, वरचं बटण दिसतं
+  M.ytGo = async (q, auto) => {
+    const k = q.trim().toLowerCase(); if (!k || going === k || (auto && FIND[k])) return;
+    if (!apiOn()) { if (!auto) M.ytFind(q); return; }
+    going = k; if (!auto) M.toast('शोधत आहे…');
     try {
-      const j = await api('search', { part: 'snippet', type: 'video', videoCategoryId: 10, videoEmbeddable: 'true', maxResults: 25, regionCode: 'IN', q, fields: 'items(id/videoId,snippet(title,channelTitle))' });
+      const j = await api('search', { part: 'snippet', type: 'video', videoCategoryId: 10, videoEmbeddable: 'true', maxResults: 25, ...(new Date().getTimezoneOffset() === -330 ? { regionCode: 'IN' } : {}), q, fields: 'items(id/videoId,snippet(title,channelTitle))' });
       const tx = document.createElement('textarea'), un = (x) => { tx.innerHTML = x; return tx.value; }, ids = [];
       (j.items || []).forEach((x) => { const id = x.id && x.id.videoId; if (id) { ids.push(id); learn(id, un(x.snippet.title), un(x.snippet.channelTitle)); } });
       if (!ids.length) { M.toast('गाणी सापडली नाहीत'); return; }
       const ks = Object.keys(FIND); if (ks.length > 30) ks.sort((a, b) => FIND[a].at - FIND[b].at).slice(0, 10).forEach((x) => delete FIND[x]);
       FIND[k] = { ids, at: Date.now() }; put('titvi_yt_find', FIND); if (M.sPaint) M.sPaint();
-    } catch (e) { M.ytFind(q); }
+    } catch (e) { if (!auto) M.ytFind(q); } finally { going = ''; }
   };
   Object.keys(FIND).forEach((k) => { if (Date.now() - FIND[k].at > 7 * DAY) delete FIND[k]; });
 })();

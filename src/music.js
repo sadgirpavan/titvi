@@ -725,7 +725,7 @@
   M.sMode = (m) => { S.smode = m; if (m === 'voice') { M.voice(); return; } render(); setTimeout(() => { const i = document.getElementById('muQ'); if (i) i.focus(); }, 30); if (S.sq) M.sRun(); };
   M.sSrc = (s) => { S.ssrc = s; M.sRun(true); };
   M.sClear = () => { S.sq = ''; S.sres = null; render(); setTimeout(() => { const i = document.getElementById('muQ'); if (i) i.focus(); }, 30); };
-  M.sRecent = (q) => { S.sq = q; render(); M.sRun(); };
+  M.sRecent = (q) => { S.sq = q; render(); M.sRun(); if (M.ytGo) M.ytGo(q, 1); };
   M.sDelRecent = (q) => { D.searches = D.searches.filter((x) => x !== q); save(); render(); };
   M.sRun = async (rerender) => {
     const q = S.sq.trim(); const seq = ++sSeq;
@@ -781,7 +781,7 @@
     const modeB = (k, ill, t) => `<button class="mu-chip img ${S.smode === k ? 'on' : ''}" aria-pressed="${S.smode === k}" onclick="MU.sMode('${k}')">${I(ill, 24)}${t}</button>`;
     return `<div class="mu-pg">
       <div class="mu-top"><button class="mu-back" onclick="MU.back()||MU.home()" aria-label="मागे">${I('b_back', 22)}</button>
-        <label class="mu-sfield">${I('b_search', 24)}<span class="sr">गाणं शोधा</span><input id="muQ" class="mu-in0" value="${esc(S.sq)}" placeholder="${S.smode === 'line' ? 'गाण्याची एखादी ओळ लिहा…' : 'गाणं, गायक, अल्बम…'}" oninput="MU.sInput(this.value)" onkeydown="if(event.key==='Enter'){this.blur();MU.sRun()}" autocomplete="off">${S.sq ? `<button class="mu-ib xs" onclick="MU.sClear()" aria-label="शोध पुसा">${I('b_close', 24)}</button>` : ''}</label>
+        <label class="mu-sfield">${I('b_search', 24)}<span class="sr">गाणं शोधा</span><input id="muQ" class="mu-in0" value="${esc(S.sq)}" placeholder="${S.smode === 'line' ? 'गाण्याची एखादी ओळ लिहा…' : 'गाणं, गायक, अल्बम…'}" oninput="MU.sInput(this.value)" onkeydown="if(event.key==='Enter'){this.blur();MU.sRun();MU.ytGo&&MU.ytGo(this.value,1)}" autocomplete="off">${S.sq ? `<button class="mu-ib xs" onclick="MU.sClear()" aria-label="शोध पुसा">${I('b_close', 24)}</button>` : ''}</label>
         <button class="mu-wb" onclick="MU.voice()" aria-label="बोलून शोधा">${I('mic', 32)}</button></div>
       <div class="mu-chips">${modeB('name', 'b_note', 'नाव / गायक')}${modeB('voice', 'mic', 'बोलून')}</div>
       <div class="mu-chips">${srcB('all', 'b_star', 'सर्व')}${srcB('online', 'b_globe', 'ऑनलाइन')}${srcB('phone', 'm_phone', 'फोनमधील')}${srcB('offline', 'b_download', 'ऑफलाइन')}</div>
