@@ -9,12 +9,12 @@
   const NAME = { la: 'Latina', yi: 'ייִדיש', be: 'Беларуская', mk: 'Македонски', is: 'Íslenska', eu: 'Euskara', gl: 'Galego', cy: 'Cymraeg', jv: 'Basa Jawa', my: 'မြန်မာ', hy: 'Հայերեն', az: 'Azərbaycanca', et: 'Eesti', lt: 'Lietuvių', sk: 'Slovenčina', sl: 'Slovenščina', ca: 'Català', no: 'Norsk', da: 'Dansk', hr: 'Hrvatski', sr: 'Српски', bg: 'Български', sa: 'संस्कृतम्', or: 'ଓଡ଼ିଆ', as: 'অসমীয়া', eo: 'Esperanto' }, ALL = ['mr', 'hi', 'en', 'sa', ...W.slice(3), ...G.slice(1)];
   const nameOf = (c) => NAME[c] || String(((window.TITVI_LANGS || []).find((x) => x[0] === c) || [0, c.toUpperCase()])[1]).replace(/\s*\([^)]*\)$/, '');
   const F = S.free = { lang: '', q: '', list: [], show: 40, next: null, total: 0, loading: false, err: '', run: 0, job: null };
-  const isW = (c) => W.includes(c), rt = () => { if (S.view === 'books' && S.bookCat === 'free') TL.render(); };
+  const isW = (c) => W.includes(c), appL = () => (window.getAppLang ? window.getAppLang() : 'mr'), inIndia = () => new Date().getTimezoneOffset() === -330 || 'mr hi sa gu bn kn te ta ml pa or as ne ur kok mai brx doi ks mni sat sd'.split(' ').includes(appL()), rt = () => { if (S.view === 'books' && S.bookCat === 'free') TL.render(); };
 
   // ---------- इंटरनेट: फोनमध्ये थेट, नाहीतर ब्राउझरची पद्धत ----------
   const native = () => { const P = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp; return P && P.get ? P : null; };
-  async function web(url, asText) { const c = new AbortController(), t = setTimeout(() => c.abort(), 40000); try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return asText ? await r.text() : await r.json(); } finally { clearTimeout(t); } }
-  async function phone(url, asText) { const r = await native().get({ url, headers: {}, params: {}, responseType: asText ? 'text' : 'json', connectTimeout: 15000, readTimeout: 40000 }); if (r.status !== 200) throw new Error('HTTP ' + r.status); return asText ? String(r.data) : typeof r.data === 'string' ? JSON.parse(r.data) : r.data; }
+  async function web(url, asText) { const c = new AbortController(), t = setTimeout(() => c.abort(), asText ? 40000 : 15000); try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return asText ? await r.text() : await r.json(); } finally { clearTimeout(t); } }
+  async function phone(url, asText) { const r = await native().get({ url, headers: {}, params: {}, responseType: asText ? 'text' : 'json', connectTimeout: 12000, readTimeout: asText ? 40000 : 15000 }); if (r.status !== 200) throw new Error('HTTP ' + r.status); return asText ? String(r.data) : typeof r.data === 'string' ? JSON.parse(r.data) : r.data; }
   async function get(url, asText) { const l = native() ? (asText ? [phone, web] : [web, phone]) : [web]; let e; for (const f of l) { try { return await f(url, asText); } catch (x) { e = x; } } throw e; }
   const api = (c, q) => get(`https://${c}.wikisource.org/w/api.php?` + new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...q }));
   const dig = (s) => String(s).replace(/[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF\u0A66-\u0A6F\u0AE6-\u0AEF\u0B66-\u0B6F\u0BE6-\u0BEF\u0C66-\u0C6F\u0CE6-\u0CEF\u0D66-\u0D6F]/g, (d) => { const n = d.charCodeAt(0); return n < 0x06F0 ? n - 0x0660 : n < 0x0900 ? n - 0x06F0 : (n - 0x0966) % 128; });
@@ -22,35 +22,44 @@
 
   // ---------- यादी ----------
   // विकिस्रोत: "पुस्तक/प्रकरण" अशी पानं येतात, ती एका पुस्तकात जोडतो
-  function group(titles, m) { titles.forEach((t) => { const k = t.split('/')[0].trim(); if (!k) return; const b = m.get(k) || { w: F.lang, title: k, author: '', n: 0 }; if (t !== k) b.n++; m.set(k, b); }); return [...m.values()]; }
+  function group(titles, m, c) { const o = []; titles.forEach((t) => { const k = t.split('/')[0].trim(); if (!k) return; let b = m.get(c + ':' + k); if (!b) { b = { w: c, title: k, author: '', n: 0 }; m.set(c + ':' + k, b); o.push(b); } if (t !== k) b.n++; }); return o; }
   async function wPart(run) {
-    const c = F.lang; if (F.q) { const j = await api(c, { action: 'query', list: 'search', srsearch: F.q, srnamespace: '0', srlimit: '50', srprop: '', sroffset: F.next || 0 }); if (run !== F.run) return; F.list = group(((j.query && j.query.search) || []).map((x) => x.title), F.map); F.next = (j.continue && j.continue.sroffset) || null; return; }
     // मराठी, हिंदी अशा भाषांची पूर्ण यादी एकदम; खूप मोठी असेल तर उरलेली "आणखी" वर
-    for (let i = 0; i < 14; i++) {
+    const c = F.lang; for (let i = 0; i < (isW(c) ? 14 : 2); i++) {
       const j = await api(c, { action: 'query', list: 'allpages', apnamespace: '0', apfilterredir: 'nonredirects', apminsize: '400', aplimit: '500', ...(F.next ? { apcontinue: F.next } : {}) }); if (run !== F.run) return;
-      F.list = group(((j.query && j.query.allpages) || []).map((x) => x.title), F.map).sort((a, b) => (b.n > 2) - (a.n > 2)); F.next = (j.continue && j.continue.apcontinue) || null; if (!F.next) break; if (!i) { F.loading = false; F.more = true; rt(); }
+      group(((j.query && j.query.allpages) || []).map((x) => x.title), F.map, c); F.list = [...F.map.values()].sort((a, b) => (b.n > 2) - (a.n > 2)); F.next = (j.continue && j.continue.apcontinue) || null; if (!F.next) break; if (!i) { F.loading = false; F.more = true; rt(); }
     }
   }
+  const gRow = (b) => { const f = b.formats || {}, k = Object.keys(f).find((x) => /^text\/plain/.test(x) && !/\.zip$/.test(f[x])), pic = String(f['image/jpeg'] || ''); return { g: b.id, title: String(b.title || ''), author: (b.authors || []).map((a) => String(a.name || '').split(', ').reverse().join(' ')).join(', '), pic: /^https:\/\//.test(pic) ? pic : '', url: k && b.copyright !== true ? f[k] : '' }; };
+  const gut = (c, q) => get('https://gutendex.com/books/?' + new URLSearchParams({ languages: c, ...(q ? { search: q } : {}) }));
   async function gPart(run) {
-    const j = await get(F.next || 'https://gutendex.com/books/?' + new URLSearchParams({ languages: F.lang, copyright: 'false', mime_type: 'text/plain', ...(F.q ? { search: F.q } : {}) })); if (run !== F.run) return;
-    F.total = j.count || 0; F.next = /^https:\/\/gutendex\.com\//.test(j.next || '') ? j.next : null;
-    F.list = F.list.concat((j.results || []).map((b) => { const f = b.formats || {}, k = Object.keys(f).find((x) => /^text\/plain/.test(x) && !/\.zip$/.test(f[x])); const pic = String(f['image/jpeg'] || ''); return { g: b.id, title: String(b.title || ''), author: (b.authors || []).map((a) => String(a.name || '').split(', ').reverse().join(' ')).join(', '), pic: /^https:\/\//.test(pic) ? pic : '', url: k ? f[k] : '' }; }).filter((b) => b.url));
+    let j; try { j = await (F.next ? get(F.next) : gut(F.lang)); } catch (e) { if (F.list.length || F.lang === 'tl' || run !== F.run) throw e; F.alt = 1; return wPart(run); } if (run !== F.run) return; // Gutenberg ची यादी आली नाही तर त्याच भाषेचं विकिस्रोत
+    F.total = j.count || 0; F.next = /^https:\/\/gutendex\.com\//.test(j.next || '') ? j.next : null; F.list = F.list.concat((j.results || []).map(gRow).filter((b) => b.url));
+  }
+  // शोध: निवडलेली भाषा + माणसाच्या जवळच्या भाषा, सगळीकडे एकदम. इंग्रजी अक्षरांत लिहिलेलं मराठी नाव (Shyamchi aai) आधी देवनागरीत बदलतो.
+  async function seek(run) {
+    const q = F.q, l = appL(), ls = [...new Set([F.lang, ...(ALL.includes(l) ? [l] : []), ...(inIndia() ? ['mr', 'hi'] : []), 'en'])], latin = !/[^\u0000-\u024f]/.test(q), dv = ls.filter((c) => c === 'mr' || c === 'hi' || c === 'sa');
+    const norm = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ''), add = (l2, v) => { if (run !== F.run) return; const n = norm(v), sc = (b) => (norm(b.title) === n ? 3 : norm(b.title).includes(n) ? 2 : 0) + (b.w === F.lang || (b.g && b.gl === F.lang) ? 0.5 : 0); l2.forEach((b) => { b.sc = Math.max(b.sc || 0, sc(b)); if (!F.list.includes(b)) F.list.push(b); }); F.list.sort((x, y) => y.sc - x.sc); if (F.list.length) { F.loading = false; F.more = true; rt(); } };
+    let ok = 0; const W1 = async (c, v) => { const j = await api(c, { action: 'query', list: 'search', srsearch: v, srnamespace: '0', srlimit: '40', srprop: '' }); ok++; if (run === F.run) { const t = ((j.query && j.query.search) || []).map((x) => x.title); group(t, F.map, c); add([...new Set(t.map((x) => F.map.get(c + ':' + x.split('/')[0].trim())).filter(Boolean))], v); } };
+    const jobs = ls.filter((c) => c !== 'tl' && !(latin && dv.includes(c))).map((c) => W1(c, q)); if (!isW(F.lang)) jobs.push(gut(F.lang, q).then((j) => { ok++; add((j.results || []).map(gRow).filter((b) => b.url).map((b) => ({ ...b, gl: F.lang })), q); }));
+    if (latin && dv.length) jobs.push((async () => { let v = ''; try { v = String((window.titviAsk && (await Promise.race([window.titviAsk(`"${q.slice(0, 80)}" is probably an Indian book title or author typed in Roman letters, maybe misspelled. Write only its correct name in ${dv[0] === 'hi' ? 'Hindi' : 'Marathi'} Devanagari, nothing else. If it is an English name, write the same text back.`), new Promise((r) => setTimeout(() => r(''), 9000))]))) || '').replace(/["'*“”.\n]/g, ' ').trim().slice(0, 80); } catch (e) {} if (/[\u0900-\u097f]/.test(v) && run === F.run) F.as = v; await Promise.allSettled(dv.map((c) => W1(c, F.as || q))); })());
+    await Promise.allSettled(jobs); if (run === F.run && !ok) throw new Error('net');
   }
   async function load(more) {
     if (more && (F.more || F.loading)) return; const run = more ? F.run : ++F.run; F.err = '';
-    if (!more) { F.list = []; F.map = new Map(); F.next = null; F.total = 0; F.show = 40; F.loading = true; F.more = false; } else F.more = true; rt();
-    try { await (isW(F.lang) ? wPart : gPart)(run); if (run === F.run && !F.list.length) F.err = F.q ? 'सापडलं नाही. दुसरं नाव किंवा लेखक लिहून बघा.' : 'इथे अजून पुस्तकं नाहीत.'; }
+    if (!more) { F.list = []; F.map = new Map(); F.next = null; F.total = 0; F.show = 40; F.loading = true; F.more = false; F.alt = 0; F.as = ''; } else F.more = true; rt();
+    try { await (F.q ? seek : isW(F.lang) || F.alt ? wPart : gPart)(run); if (run === F.run && !F.list.length) F.err = F.q ? 'सापडलं नाही. दुसरं नाव किंवा लेखक लिहून बघा.' : 'इथे अजून पुस्तकं नाहीत.'; }
     catch (e) { if (run === F.run) F.err = navigator.onLine === false ? 'इंटरनेट बंद आहे. आधी जतन केलेली पुस्तकं "सगळी" मध्ये आहेत.' : 'यादी आणता आली नाही.'; }
     if (run === F.run) { F.loading = F.more = false; rt(); }
   }
   const keyOf = (b) => (b.g ? 'g' + b.g : b.w + ':' + b.title), have = (b) => D.items.find((x) => x.free === keyOf(b));
   function start() { if (!F.lang) { const l = window.getAppLang ? window.getAppLang() : 'mr'; F.lang = D.set.freeLang && ALL.includes(D.set.freeLang) ? D.set.freeLang : ALL.includes(l) ? l : 'en'; } if (!F.list.length && !F.loading) load(); }
   function html() {
-    const c = F.lang, l = window.getAppLang ? window.getAppLang() : 'mr', IN = 'mr hi sa gu bn kn te ta ml pa or as ne ur kok mai brx doi ks mni sat sd'.split(' ').includes(l), top = [...new Set([c, ALL.includes(l) ? l : 'en', 'en', ...(IN ? ['mr', 'hi', 'sa'] : ['es', 'fr', 'ar', 'zh'])])].slice(0, 5), left = F.list.length - F.show, n = F.total || F.list.length;
+    const c = F.lang, l = appL(), IN = inIndia(), top = [...new Set([c, ALL.includes(l) ? l : 'en', ...(IN ? ['mr', 'hi', 'en', 'sa'] : ['en', 'es', 'fr', 'ar', 'zh'])])].slice(0, 5), left = F.list.length - F.show, n = F.total || F.list.length;
     return `<div class="lb-chips">${top.map((x) => TL.chip(x === c, U(nameOf(x)), `TL.freeLang('${x}')`)).join('')}${TL.chip(false, 'इतर भाषा', 'TL.freeLangs()')}</div>
       <form class="lb-sfield wide" onsubmit="event.preventDefault();TL.freeSearch(document.getElementById('lbFQ').value)"><span class="lb-sico">${ic('search', 18)}</span><span class="sr">मोफत पुस्तक शोधा</span><input id="lbFQ" value="${esc(F.q)}" placeholder="पुस्तक किंवा लेखक…"><button class="lb-pill on" type="submit">शोधा</button></form>
-      <div class="lb-hint">${isW(c) ? 'विकिस्रोत वरची मोफत पुस्तकं आणि लेख.' : 'Project Gutenberg वरची मोफत पुस्तकं.'} एकदा उघडलं की पुस्तक फोनमध्ये राहतं.</div>
-      ${F.loading ? '<div class="lb-load">पुस्तकं आणत आहे…</div>' : F.list.length ? `<div class="lb-sec">${I('ebook', 22)}<b>${F.q ? 'सापडलेली पुस्तकं' : 'मोफत पुस्तकं'}</b><small>${MR(n)}${F.next && !F.total ? '+' : ''}</small></div><div class="lb-list">${F.list.slice(0, F.show).map((b, i) => `<button class="lb-li" onclick="TL.freeOpen(${i})">${b.pic ? `<img class="lb-cover" src="${esc(b.pic)}" alt="" style="width:40px;height:58px" loading="lazy">` : TL.cover(b, 40, 58)}<div><b>${U(b.title)}</b><small>${b.author ? U(b.author) : b.n ? MR(b.n) + ' प्रकरणं' : 'एक भाग'}</small></div>${have(b) ? `<span class="lb-off">${ic('check', 12)} जतन</span>` : ic('down', 18)}</button>`).join('')}</div>` : ''}
+      <div class="lb-hint">${isW(c) || F.alt ? 'विकिस्रोत वरची मोफत पुस्तकं आणि लेख.' : 'Project Gutenberg वरची मोफत पुस्तकं.'} एकदा उघडलं की पुस्तक फोनमध्ये राहतं.</div>
+      ${F.loading ? '<div class="lb-load">पुस्तकं आणत आहे…</div>' : F.list.length ? `<div class="lb-sec">${I('ebook', 22)}<b>${F.as ? U(F.as) : F.q ? 'सापडलेली पुस्तकं' : 'मोफत पुस्तकं'}</b><small>${MR(n)}${F.next && !F.total ? '+' : ''}</small></div><div class="lb-list">${F.list.slice(0, F.show).map((b, i) => `<button class="lb-li" onclick="TL.freeOpen(${i})">${b.pic ? `<img class="lb-cover" src="${esc(b.pic)}" alt="" style="width:40px;height:58px" loading="lazy">` : TL.cover(b, 40, 58)}<div><b>${U(b.title)}</b><small>${(b.w && b.w !== c ? U(nameOf(b.w)) + ' • ' : '') + (b.author ? U(b.author) : b.n ? MR(b.n) + ' प्रकरणं' : 'एक भाग')}</small></div>${have(b) ? `<span class="lb-off">${ic('check', 12)} जतन</span>` : ic('down', 18)}</button>`).join('')}</div>` : ''}
       ${F.err ? `<div class="lb-load">${F.err}<br><button class="lb-pill on" style="margin-top:10px" onclick="TL.freeAgain()">पुन्हा आणा</button></div>` : F.loading ? '' : F.more ? '<div class="lb-load">आणखी पुस्तकं आणत आहे…</div>' : left > 0 || F.next ? '<div class="lb-load"><button class="lb-pill on" onclick="TL.freeMore()">आणखी पुस्तकं दाखवा</button></div>' : ''}`;
   }
 

@@ -284,5 +284,49 @@
       FIND[k] = { ids, at: Date.now() }; put('titvi_yt_find', FIND); if (M.sPaint) M.sPaint();
     } catch (e) { if (!auto) M.ytFind(q); } finally { going = ''; }
   };
+  // ---------- न संपणारी गाणी ----------
+  // शोध दिवसाला मोजकेच मिळतात, पण याद्या आणि चॅनेल उघडणं जवळजवळ मोफत. म्हणून: देशातली टॉप गाणी, आणि प्रत्येक भाषेच्या कंपन्यांची सगळी गाणी पानापानाने.
+  const E = {}, EC = LS('titvi_yt_end', {}), region = () => { const m = /-([A-Z]{2})\b/.exec(navigator.language || ''); return new Date().getTimezoneOffset() === -330 ? 'IN' : m ? m[1] : 'US'; };
+  const okV = (v) => { const d = iso(v.contentDetails && v.contentDetails.duration); if (!(v.snippet && v.snippet.categoryId === '10' && d >= 60 && (!v.status || v.status.embeddable !== false))) return 0; learn(v.id, v.snippet.title, v.snippet.channelTitle, d); return 1; };
+  const VF = 'items(id,snippet(title,channelTitle,channelId,categoryId),contentDetails/duration,status/embeddable)', info = (ids) => api('videos', { part: 'snippet,contentDetails,status', id: ids.join(','), maxResults: 50, fields: VF }).then((j) => j.items || []), up = (c) => 'UU' + c.slice(2);
+  async function srcs(k) { // कोणत्या याद्यांमधून गाणी आणायची
+    if (k === 'world') return [{ chart: 1 }];
+    const v = k.startsWith('v:') ? [k.slice(2)] : Y[k][2].map((x) => x[0]).filter((x) => !isPl(x)), pl = k.startsWith('v:') ? [] : Y[k][2].map((x) => x[0]).filter(isPl);
+    const ch = v.length ? [...new Set((await info(v.slice(0, 50))).map((x) => x.snippet.channelId).filter((c) => /^UC/.test(c)))] : []; return pl.concat(ch.map(up)).map((x) => ({ pl: x }));
+  }
+  async function pull(e) { // एका यादीचं पुढचं पान
+    const s = e.src.filter((x) => !x.end)[e.turn++ % Math.max(1, e.src.filter((x) => !x.end).length)]; if (!s) return 0; let v;
+    try {
+      if (s.chart) { const j = await api('videos', { part: 'snippet,contentDetails,status', chart: 'mostPopular', videoCategoryId: 10, regionCode: region(), maxResults: 50, ...(s.tok ? { pageToken: s.tok } : {}), fields: 'nextPageToken,' + VF }); v = j.items || []; s.tok = j.nextPageToken; }
+      else { const j = await api('playlistItems', { part: 'contentDetails', playlistId: s.pl, maxResults: 50, ...(s.tok ? { pageToken: s.tok } : {}), fields: 'nextPageToken,items/contentDetails/videoId' }), ids = (j.items || []).map((x) => x.contentDetails.videoId).filter((x) => !e.has.has(x)); s.tok = j.nextPageToken; v = ids.length ? await info(ids) : []; }
+      if (!s.tok) s.end = 1;
+    } catch (x) { if (/404|400/.test(x.message) && !s.chart) { s.end = 1; return 0; } throw x; }
+    let n = 0; v.forEach((x) => { if (!e.has.has(x.id) && okV(x)) { e.has.add(x.id); e.ids.push(x.id); n++; } }); return n;
+  }
+  const more = (k) => { const e = E[k] || (E[k] = { ids: [], has: new Set(), src: null, turn: 0, err: 0, end: 0 }); return e.busy || (e.end ? Promise.resolve(0) : (e.busy = (async () => {
+    let n = 0; e.err = 0;
+    try {
+      const c = EC[k]; if (!e.src && c && Date.now() - c.at < DAY / 2 && c.src && c.ids.every((x) => META[x])) { Object.assign(e, { src: c.src.map((x) => ({ ...x })), ids: c.ids.slice(), has: new Set(c.ids), turn: c.turn }); return e.ids.length; }
+      const first = !e.src; if (first) e.src = await srcs(k); for (let i = 0; i < 6 && n < 15 && e.src.some((x) => !x.end); i++) n += await pull(e);
+      if (!e.src.some((x) => !x.end)) e.end = 1; if (first && n && !k.startsWith('v:')) { EC[k] = { at: Date.now(), ids: e.ids.slice(0, 120), src: e.src.map((x) => ({ ...x })), turn: e.turn }; put('titvi_yt_end', EC); }
+    } catch (x) { e.err = 1; } return n; })().finally(() => { e.busy = null; }))); };
+  M.ytMoreSongs = more; const EL = (k) => ((E[k] || {}).ids || []).map((x) => trk(x)), NM = (k) => (k === 'world' ? 'तुमच्या देशातली टॉप गाणी' : Y[k][0]);
+  const endList = (k, from) => { const l = EL(k); M.regList('end:' + k, l); return l.slice(from || 0).map((t) => M.row(t, 'end:' + k)).join(''); };
+  const foot = (k) => { const e = E[k] || {}; return e.err ? `<button class="mu-btn" onclick="MU.ytEndMore('${k}')">${I('b_repeat', 20)}पुन्हा प्रयत्न</button>` : e.end ? '' : M.loading(); };
+  let ob = null;
+  M.V.endless = (a) => { const k = a && (a.k === 'world' || Y[a.k]) ? a.k : 'world', ks = ['world'].concat(langs(), LG.map((x) => x[0])).filter((x, i, z) => z.indexOf(x) === i);
+    return `<div class="mu-pg">${M.head('न संपणारी गाणी', NM(k), 'm_playlist', `<button class="mu-gb" onclick="MU.ytEndPlay('${k}')" aria-label="सगळी वाजवा">${I('b_play', 40)}</button>`)}<div class="mu-chips">${ks.map((x) => `<button class="mu-chip${x === k ? ' on' : ''}" onclick="MU.ytEnd('${x}')">${x === 'world' ? 'टॉप' : LG.find((z) => z[0] === x)[2]}</button>`).join('')}</div><div class="mu-list" id="ytEnd">${endList(k)}</div><div id="ytEndF" class="yt-b">${foot(k)}</div>${M.miniHtml()}</div>`; };
+  M.ytEnd = (k) => { if (S.view === 'endless') { S.arg = { k }; M.render(true); const v = document.getElementById('mainView'); if (v) v.scrollTop = 0; } else M.go('endless', { k }); };
+  M.ytEndMore = async (k) => { const f = document.getElementById('ytEndF'); if (f) f.innerHTML = M.loading(); const from = ((E[k] || {}).ids || []).length; await more(k); const b = document.getElementById('ytEnd'), g = document.getElementById('ytEndF'); if (S.view !== 'endless' || (S.arg && S.arg.k || 'world') !== k || !b || !g) return; if (b.children.length <= from) b.insertAdjacentHTML('beforeend', endList(k, b.children.length)); g.innerHTML = foot(k); watch(k); };
+  const watch = (k) => { if (ob) ob.disconnect(); const g = document.getElementById('ytEndF'), e = E[k] || {}; if (!g || e.end || e.err) return; ob = new IntersectionObserver((r) => { if (r.some((x) => x.isIntersecting)) { ob.disconnect(); M.ytEndMore(k); } }, { rootMargin: '700px' }); ob.observe(g); };
+  M.after.endless = (a) => watch((a && a.k) || 'world');
+  M.ytEndPlay = async (k) => { if (!EL(k).length) await more(k); const l = EL(k); if (!l.length) { M.toast('गाणी आणता आली नाहीत'); return; } M.regList('end:' + k, l); M.play(l[0], l); };
+  // रांग संपत आली की पुढची गाणी आपोआप: त्याच यादीतली, नाहीतर त्याच गायक/कंपनीची
+  const ot = M.onTrack; let adding = 0;
+  M.onTrack = async (t) => {
+    if (ot) ot(t); const Q = M.Q; if (!t.yt || adding || D.set.qlock || D.set.repeat === 'one' || (Q.list.length > 1 && D.playlists.some((p) => Q.list.every((x) => p.tracks.some((y) => y.id === x.id)))) || Q.list.length - Q.idx > 3 || (M.sleep && M.sleep.mode === 'list') || !apiOn() || (Yp && Yp.pl)) return; adding = 1;
+    try { const k = Object.keys(E).find((x) => !E[x].end && E[x].has.has(t.yt)) || 'v:' + t.yt, had = new Set(Q.list.map((x) => x.yt)); for (let i = 0; i < 3; i++) { const l = EL(k).filter((x) => !had.has(x.yt)); if (l.length) { if (M.cur() && M.cur().yt === t.yt || Q.list.some((x) => x.yt === t.yt)) { Q.list.push(...l.slice(0, 50).map(M.slim)); const c = M.cur(); if (Q.list.length > 400) { Q.list.splice(0, Q.list.length - 300); Q.idx = Q.list.findIndex((x) => c && x.id === c.id); } if (S.view === 'player') M.render(); } break; } if (!(await more(k))) break; } } catch (e) {} finally { adding = 0; }
+  };
+  const yh = M.ytHome; M.ytHome = () => `<button class="yt-s" onclick="MU.ytEnd('world')">${I('m_playlist', 34)}<span><b>न संपणारी गाणी</b><small>खाली सरकवत राहा, नवीन गाणी येत राहतील</small></span>${I('b_chev', 16)}</button>` + yh();
   Object.keys(FIND).forEach((k) => { if (Date.now() - FIND[k].at > 7 * DAY) delete FIND[k]; });
 })();
