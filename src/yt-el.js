@@ -8,7 +8,7 @@
       super();
       Object.assign(this, { vid: '', pl: '', ids: [], paused: true, ended: false, live: false, dead: false, err: 0, meta: null, f: null, box: null, _t: 0, _at: 0, _d: 0, _r: 1, _vol: 1, _st: -9, _fresh: false });
       window.addEventListener('message', (e) => this._msg(e));
-      setInterval(() => { if (!this.paused && this._at) this._ev('timeupdate'); }, 500);
+      setInterval(() => { if (!this.paused && this._at) this._ev('timeupdate'); }, 1000);
     }
     _ev(n) { this.dispatchEvent(new Event(n)); }
     get currentTime() { const t = this._t + (this._at ? ((Date.now() - this._at) / 1000) * this._r : 0); return this._d ? Math.min(this._d, t) : t; }

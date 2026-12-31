@@ -44,7 +44,7 @@
   const s2v = (g, v, x, y) => { const W = g.clientWidth, H = g.clientHeight, [k, a, b] = vk(W, H, v); x -= a; y -= b; return [(x / 100 * W - W / 2) / (v.videoWidth * k) + 0.5, (y / 100 * H - H / 2) / (v.videoHeight * k) + 0.5]; };
   X.cur = () => (S.view === 'editor' ? ED() : S.view === 'viewer' && S.vw ? X.vst : null);
   setInterval(() => {
-    if (document.hidden) return; document.querySelectorAll('.sx-clk').forEach((e) => { const h = clock(e.dataset.k); if (e._h !== h) { e._h = h; e.innerHTML = h; } });
+    if (document.hidden || !document.querySelector('.sx-clk, .sx-ly')) return; document.querySelectorAll('.sx-clk').forEach((e) => { const h = clock(e.dataset.k); if (e._h !== h) { e._h = h; e.innerHTML = h; } });
     document.querySelectorAll('.sx-ly').forEach((e) => { if (S.view === 'viewer' && S.vw && S.vw.paused) { t0.set(e, (t0.get(e) || Date.now()) + 250); return; } if (!t0.has(e)) t0.set(e, Date.now()); const p = e.children, k = Math.floor((Date.now() - t0.get(e)) / 1000 / (+e.dataset.d || 3)) % (p.length || 1); if (e._k !== k) { e._k = k; [...p].forEach((q, i) => q.classList.toggle('on', i === k)); } });
     if (document.getElementById('stVid')) applyTrack();
   }, 250);

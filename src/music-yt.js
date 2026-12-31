@@ -308,7 +308,7 @@
     try {
       const c = EC[k]; if (!e.src && c && Date.now() - c.at < DAY / 2 && c.src && c.ids.every((x) => META[x])) { Object.assign(e, { src: c.src.map((x) => ({ ...x })), ids: c.ids.slice(), has: new Set(c.ids), turn: c.turn }); return e.ids.length; }
       const first = !e.src; if (first) e.src = await srcs(k); for (let i = 0; i < 6 && n < 15 && e.src.some((x) => !x.end); i++) n += await pull(e);
-      if (!e.src.some((x) => !x.end)) e.end = 1; if (first && n && !k.startsWith('v:')) { EC[k] = { at: Date.now(), ids: e.ids.slice(0, 120), src: e.src.map((x) => ({ ...x })), turn: e.turn }; put('titvi_yt_end', EC); }
+      e.dry = n ? 0 : (e.dry || 0) + 1; if (e.dry > 2 || !e.src.some((x) => !x.end)) e.end = 1; if (first && n && !k.startsWith('v:')) { EC[k] = { at: Date.now(), ids: e.ids.slice(0, 120), src: e.src.map((x) => ({ ...x })), turn: e.turn }; put('titvi_yt_end', EC); }
     } catch (x) { e.err = 1; } return n; })().finally(() => { e.busy = null; }))); };
   M.ytMoreSongs = more; const EL = (k) => ((E[k] || {}).ids || []).map((x) => trk(x)), NM = (k) => (k === 'world' ? 'तुमच्या देशातली टॉप गाणी' : Y[k][0]);
   const endList = (k, from) => { const l = EL(k); M.regList('end:' + k, l); return l.slice(from || 0).map((t) => M.row(t, 'end:' + k)).join(''); };
