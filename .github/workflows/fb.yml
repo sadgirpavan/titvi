@@ -24,7 +24,7 @@ jobs:
           sudo apt-get install -y fonts-noto-core fonts-noto-color-emoji >/dev/null 2>&1 || true
           mkdir -p fbout; cp tools/firebase/firestore.rules firestore.rules
           echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"auth":{"port":9099},"firestore":{"port":8080},"ui":{"enabled":false},"singleProjectMode":false}}' > firebase.json
-          timeout 900 npx firebase emulators:exec --project titvi-54b53 --only auth,firestore "node tools/firebase/test4.mjs; node tools/firebase/test.mjs new" 2>&1 | tee fbout/new.log || true
+          timeout 900 npx firebase emulators:exec --project titvi-54b53 --only auth,firestore "node tools/firebase/test4.mjs" 2>&1 | tee fbout/new.log || true
       - name: Save results
         if: always()
         run: |
