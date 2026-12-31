@@ -339,7 +339,7 @@
     startEditor({ kind: 'text', bg, dark: false, font: 'bold', layers: [{ t: 'text', text: title || m.name || 'आवडतं गाणं', x: 50, y: 40, size: 30, color: '#ffffff', font: 'bold' }], strokes: [], music: m });
   };
   // एडिटर v3: फोटो पूर्ण स्क्रीनवर; खाली एका वेळी एकच साधन उघडतं
-  const DK = (fn, ic, l, c) => `<button class="st-dk" onclick="${fn}" aria-label="${l}"><span style="--a:${c[0]};--b:${c[1]}">${ic.length > 4 ? `<img src="./img/${ic}${ic.startsWith('ed/') ? '.svg' : '.webp'}" alt="">` : `<i>${ic}</i>`}</span></button>`;
+  const DK = (fn, ic, l, c) => `<button class="st-dk" onclick="${fn}" aria-label="${l}"><span style="--a:${c[0]};--b:${c[1]}">${ic.length > 4 ? `<img src="./img/${ic}${ic.startsWith('ed/') ? '.svg' : '.webp'}" alt="">` : `<i>${ic}</i>`}</span><small>${l}</small></button>`;
   const seg = (list, on, fn) => `<div class="st-seg">${list.map(([k, l]) => `<button class="${on === k ? 'on' : ''}" onclick="${fn}('${k}')">${l}</button>`).join('')}</div>`;
   const rng = (l, min, max, v, fn, step) => `<label class="st-rng"><small>${l}</small><input type="range" min="${min}" max="${max}" step="${step || 1}" value="${v}" oninput="${fn}" aria-label="${l}"></label>`;
   const swatches = (cur, fn) => `<div class="st-colors">${[...COLORS, ...getJ('titvi_st_colors_v1', [])].filter((c, i, a) => a.indexOf(c) === i).map((c) => `<button class="${cur === c ? 'on' : ''}" style="background:${c}" onclick="${fn}('${c}')" aria-label="रंग"></button>`).join('')}<label class="st-cpick" title="स्वतःचा रंग">+<input type="color" value="${/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#ffffff'}" onchange="stSaveColor(this.value)" aria-label="स्वतःचा रंग"></label></div>`;
@@ -373,12 +373,12 @@
     const E = S.ed, st = E.st; const L = E.sel != null ? st.layers[E.sel] : null;
     if (!L) E.full = 0; const pan = L && !E.full && E.mode !== 'draw' ? '' : panelHtml(E, st, L); const media = st.kind === 'photo' || st.kind === 'video';
     const tools = `<div class="st-etools"><button class="st-eb" onclick="stEdClose()" aria-label="बंद">${I('x', 20)}</button><span style="flex:1"></span>
-      ${X('bar', '', st, I)}
-      <button class="st-eb" onclick="stSaveDraft()" aria-label="ड्राफ्ट सेव्ह">${I('down', 19)}</button></div>`;
+      ${X('bar', '', st, I)}</div>`;
     const queue = E.queue.length > 1 ? `<div class="st-qstrip">${E.queue.map((q, k) => `<button class="${k === E.qi ? 'on' : ''}" onclick="stQueueGo(${k})"><img src="${q.localUrl}" alt=""></button>`).join('')}</div>` : '';
-    const dock = `<div class="st-dock">${DK('stAddText()', 'ed/text', 'मजकूर', ['#f5f3ff', '#ddd6fe'])}${DK('stStickers()', 'ed/sticker', 'स्टिकर', ['#fff1f2', '#fda4af'])}${media ? DK("stPanel('fx')", 'ed/fx', 'इफेक्ट', ['#eef2ff', '#a5b4fc']) : DK("stPanel('bg')", 'ed/bg', 'पार्श्वभूमी', ['#ecfeff', '#a5f3fc'])}${st.kind === 'photo' ? DK("stPanel('adj')", 'ed/adj', 'समायोजन', ['#fff7ed', '#fed7aa']) : ''}${st.kind === 'video' ? DK("stPanel('trim')", 'ed/trim', 'ट्रिम', ['#f0f9ff', '#bae6fd']) : ''}${st.kind === 'rate' ? DK('stTplRate(1)', 'ed/rate', 'दर बदला', ['#f0fdf4', '#bbf7d0']) : ''}${DK('stDraw()', 'ed/brush', 'ब्रश', ['#fffbeb', '#fde68a'])}${DK("stPanel('frame')", 'ed/frame', 'फ्रेम', ['#f0f9ff', '#93c5fd'])}${DK('stMusic()', 'ed/music', 'संगीत', ['#fdf2f8', '#fbcfe8'])}${DK('StX.mention()', 'ed/tag', 'मेंशन', ['#f7fee7', '#d9f99d'])}${DK('stAI()', 'ed/ai', 'AI', ['#fffbeb', '#fcd34d'])}</div>`;
+    // रोज लागणारी मोजकीच बटणं, नावासकट. बाकी सगळं "आणखी" मध्ये.
+    const dock = `<div class="st-dock nm">${DK('stAddText()', 'ed/text', 'मजकूर', ['#f5f3ff', '#ddd6fe'])}${DK('stStickers()', 'ed/sticker', 'स्टिकर', ['#fff1f2', '#fda4af'])}${st.kind === 'video' ? DK("stPanel('trim')", 'ed/trim', 'कापा', ['#f0f9ff', '#bae6fd']) : ''}${st.kind === 'rate' ? DK('stTplRate(1)', 'ed/rate', 'दर बदला', ['#f0fdf4', '#bbf7d0']) : ''}${DK('stMusic()', 'ed/music', 'गाणं', ['#fdf2f8', '#fbcfe8'])}<button class="st-dk mo" onclick="stMore()" aria-label="आणखी"><span><i></i><i></i><i></i></span><small>आणखी</small></button></div>`;
     return `<div class="st-editor v3"><div class="st-canvaswrap">${stageHtml(st, true)}<svg class="st-drawlive" id="stDrawSvg" viewBox="0 0 100 100" preserveAspectRatio="none" style="pointer-events:${E.mode === 'draw' ? 'auto' : 'none'}"></svg></div>${tools}${queue}${pan ? '' : dock}
-      <div class="st-ebottom ${pan ? 'pan' : ''}">${pan || `${L && !E.full ? X('mini', '', L, E) : '<button class="st-upb" onclick="StX.menu()" aria-label="१०० साधनं"><i></i></button>'}<div class="st-row end"><button class="st-aud" onclick="stShareGo()">${I('lock', 15)} ${AUD[SET.aud][0]} ▾</button><button class="st-post" onclick="stShareGo()"><img src="${myPic()}" alt="">${E.queue.length > 1 ? 'सर्व ' + MR(E.queue.length) + ' पुढे' : 'स्टेटस पोस्ट करा'} ${I('arrow', 17)}</button></div>`}</div></div>`;
+      <div class="st-ebottom ${pan ? 'pan' : ''}">${pan || `${L && !E.full ? X('mini', '', L, E) : ''}${!L && !(st.layers || []).length && E.mode !== 'draw' ? `<p class="st-how"><b>${media ? 'लिहायला फोटोवर दाबा' : 'लिहायला कुठेही दाबा'}</b><span>रंग बदलायला बोट डावी-उजवीकडे सरकवा</span></p>` : ''}<div class="st-row end"><button class="st-who" onclick="stShareGo()" aria-label="कोणाला दिसेल?">${I(audNow()[2], 17)}<span>${audNow()[0]}</span><i></i></button><button class="st-post" onclick="stQuick()">${E.queue.length > 1 ? 'सर्व ' + MR(E.queue.length) + ' पोस्ट करा' : 'पोस्ट करा'} ${I('send', 17)}</button></div>`}</div></div>`;
   }
   function videoTools(st) {
     const d = st.dur || 30; const s = st.trim[0], e = st.trim[1];
@@ -393,17 +393,37 @@
   const ED = () => S.ed && S.ed.st;
   window.stEdClose = async () => {
     const st = ED(); const dirty = st && ((st.layers || []).some((l) => !l.placeholder) || (st.strokes || []).length || st.kind !== 'text');
-    if (dirty && !(await window.titviConfirm('हा स्टेटस सोडायचा? (ड्राफ्ट सेव्ह करायचा असेल तर ⬇ दाबा)'))) return;
+    if (dirty && !(await window.titviConfirm('हा स्टेटस सोडायचा? (नंतर करायचा असेल तर नको दाबा, मग आणखी → जपून ठेवा)'))) return;
     stopMedia(); S.ed = null; pickedQueue = []; setTimeout(() => X('clean', 0, items), 50); S.view = 'home'; S.stack = []; render();
   };
-  window.stAddText = () => { const st = ED(); st.layers.push({ t: 'text', text: 'नवीन मजकूर', x: 50, y: 50, size: 28, color: st.dark ? '#24124a' : '#ffffff', font: 'bold', shadow: st.kind === 'photo' ? 1 : 0 }); S.ed.sel = st.layers.length - 1; S.ed.mode = 'move'; S.ed.full = 0; S.ed.panel = ''; render(); stEditText(S.ed.sel); };
+  const audNow = () => AUD[audKeys().includes(SET.aud) ? SET.aud : 'all'];
+  // एका दाबात पोस्ट. कोणाला दिसेल ते शेजारच्या बटणावर दिसतं आणि तिथे बदलता येतं.
+  window.stQuick = () => { if (S.view !== 'editor') return; window.stTextDone(); window.stShareGo(); if (S.view === 'share') window.stPost(); };
+  window.stAddText = () => { const st = ED(); st.layers.push({ t: 'text', text: 'नवीन मजकूर', placeholder: true, x: 50, y: 56, size: 28, color: st.dark ? '#24124a' : '#ffffff', font: 'bold', shadow: st.kind === 'photo' ? 1 : 0 }); S.ed.sel = st.layers.length - 1; S.ed.mode = 'move'; S.ed.full = 0; S.ed.panel = ''; render(); stEditText(S.ed.sel); };
+  // मजकूर थेट फोटोवर लिहायचा: मधे अक्षरं, खाली रंग आणि फॉन्ट. फोटोवर कुठेही दाबलं की झालं.
+  let tx = null; const TF = [['bold', 'ठळक'], ['pretty', 'सुंदर'], ['hand', 'हाताक्षरी'], ['baloo', 'गुबगुबीत'], ['yatra', 'यात्रा'], ['modak', 'मोदक'], ['neon', 'निऑन'], ['calli', 'सुलेखन']];
   window.stEditText = (i) => {
-    const L = ED().layers[i]; if (!L) return;
-    sheet('मजकूर लिहा', `<textarea id="stTxtIn" class="st-in" rows="4" maxlength="300" placeholder="तुमचा विचार…">${L.placeholder ? '' : esc(L.text)}</textarea><div class="st-row"><button class="st-pill" onclick="stQuoteFill()">${I('spark', 14)} सुविचार सुचवा</button><button class="st-pill" onclick="stDictate('stTxtIn')">${I('mic', 14)} बोलून लिहा</button></div>`, (d) => {
-      const v = d.querySelector('#stTxtIn').value.trim(); if (!v) { stDelLayerI(i); return; } L.text = v; delete L.placeholder; S.ed.sel = i; render();
-    }, 'झालं');
-    setTimeout(() => document.getElementById('stTxtIn')?.focus(), 80);
+    const st = ED(), L = st && st.layers[i]; if (!L) return; if (tx) window.stTextDone(); const E = S.ed; E.mode = 'move'; E.panel = ''; E.full = 0; E.sel = null;
+    const t0 = Date.now(), d = document.createElement('div'); d.className = 'sx-txt'; const dots = [...new Set(['#ffffff', '#111827', '#fde047', '#ef4444', '#ec4899', '#8b5cf6', '#0ea5e9', '#22c55e', '#f97316', ...COLORS])].slice(0, 16);
+    d.innerHTML = `<div class="tt"><button type="button" data-a="del" aria-label="काढा">${I('trash', 18)}</button><span></span><button type="button" class="ok" data-a="ok">${I('check', 16)} झालं</button></div><textarea id="stTxtIn" rows="1" maxlength="300" placeholder="इथे लिहा…" aria-label="मजकूर"></textarea><div class="tb"><div class="tc">${dots.map((c) => `<button type="button" data-c="${c}" style="background:${c}" aria-label="रंग"></button>`).join('')}</div><div class="tf">${TF.map(([k, l]) => `<button type="button" data-f="${k}" style="font-family:${FONTS[k].replace(/"/g, "'")}">${l}</button>`).join('')}<button type="button" data-a="more">आणखी…</button></div></div>`;
+    document.body.appendChild(d); const t = d.querySelector('textarea'), el = document.querySelector(`#stStage .st-l[data-i="${i}"]`); if (el) el.style.visibility = 'hidden'; const wrap = document.querySelector('.st-editor'); if (wrap) wrap.classList.add('sx-ty');
+    t.value = L.placeholder ? '' : L.text; tx = { L, st, d, t };
+    const look = () => { const n = t.value.length; t.style.color = t.style.webkitTextFillColor = L.color || '#fff'; t.style.fontFamily = FONTS[L.font] || ''; t.style.fontSize = (n > 120 ? 20 : n > 50 ? 25 : 32) + 'px'; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, innerHeight * 0.45) + 'px'; d.classList.toggle('lt', /^#(1|0|2)/.test(L.color || '')); d.querySelectorAll('[data-c]').forEach((b) => b.classList.toggle('on', b.dataset.c === L.color)); d.querySelectorAll('[data-f]').forEach((b) => b.classList.toggle('on', b.dataset.f === L.font)); };
+    t.oninput = look; d.querySelector('.tb').onpointerdown = (e) => { tx.sx = e.clientX; }; d.addEventListener('mousedown', (e) => { if (e.target !== t) e.preventDefault(); });
+    d.onclick = (e) => { const b = e.target.closest('button'); if (Date.now() - t0 < 400) return; if (!b) { if (e.target === d) window.stTextDone(); return; } if (b.dataset.c) { L.color = b.dataset.c; if (['gold', 'rain', 'fire', 'ice'].includes(L.fx)) L.fx = ''; delete L.grad; look(); } else if (b.dataset.f) { L.font = b.dataset.f; look(); } else if (b.dataset.a === 'del') { t.value = ''; window.stTextDone(); } else if (b.dataset.a === 'more') { const k = st.layers.indexOf(L); window.stTextDone(); if (st.layers.includes(L)) { S.ed.sel = k; X('full', 0, 'anim'); } } else window.stTextDone(); };
+    const vv = window.visualViewport; tx.fit = () => { d.style.top = (vv ? vv.offsetTop : 0) + 'px'; d.style.height = (vv ? vv.height : innerHeight) + 'px'; }; if (vv) { vv.addEventListener('resize', tx.fit); vv.addEventListener('scroll', tx.fit); } tx.fit(); look(); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
   };
+  window.stTextDone = () => {
+    const m = tx; if (!m) return false; tx = null; const vv = window.visualViewport; if (vv) { vv.removeEventListener('resize', m.fit); vv.removeEventListener('scroll', m.fit); } const v = m.t.value.trim(); m.d.remove();
+    if (v) { m.L.text = v; delete m.L.placeholder; } else { const k = m.st.layers.indexOf(m.L); if (k >= 0) m.st.layers.splice(k, 1); } if (S.ed) S.ed.sel = null; if (S.view === 'editor' && S.ed) { render(); if (v && !localStorage.getItem('titvi_st_h1')) { localStorage.setItem('titvi_st_h1', '1'); toast('एका बोटाने सरकवा, दोन बोटांनी मोठं करा. दाबलं की बदलता येईल.'); } } return true;
+  };
+  // रोज न लागणारी साधनं, नावासकट
+  window.stMore = () => {
+    const st = ED(), md = st.kind === 'photo' || st.kind === 'video', T = [md ? ["stPanel('fx')", 'ed/fx', 'रंगछटा'] : ["stPanel('bg')", 'ed/bg', 'मागचा रंग'], st.kind === 'photo' && ["stPanel('adj')", 'ed/adj', 'उजेड'], st.kind === 'photo' && ["stCrop()", 'ed/trim', 'क्रॉप'], ['stDraw()', 'ed/brush', 'ब्रश'], ["stPanel('frame')", 'ed/frame', 'फ्रेम'], ['StX.mention()', 'ed/tag', 'मित्राचं नाव'], ['stAI()', 'ed/ai', 'AI'], ['stSaveDraft()', 'ed/bg', 'जपून ठेवा'], (st.layers || []).length > 1 && ['StX.layers()', 'ed/sticker', 'थर'], ['StX.menu()', 'ed/fx', 'सगळी साधनं']].filter(Boolean);
+    sheet('आणखी', `<div class="st-more">${T.map(([f, ic, l]) => `<button type="button" onclick="stMoreGo(this)" data-f="${f}"><img src="./img/${ic}.svg" alt=""><b>${l}</b></button>`).join('')}</div>`);
+  };
+  window.stCrop = () => window.StB.T.geo('crop');
+  window.stMoreGo = (b) => { const f = b.dataset.f; closeSheet(); const m = /^([\w.]+)\((?:'(\w+)')?\)$/.exec(f); if (!m) return; const o = m[1].split('.'); setTimeout(() => (o[1] ? window[o[0]][o[1]] : window[o[0]])(...(m[2] ? [m[2]] : [])), 60); };
   window.stQuoteFill = () => { const t = document.getElementById('stTxtIn'); if (t) t.value = QUOTES[Math.floor(Math.random() * QUOTES.length)]; };
   window.stDictate = (id) => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -486,10 +506,10 @@
     };
     stage.onpointerup = (e) => {
       if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); X('guide', 0, null, stage); if (dead) { if (!ptrs.size) dead = false; return; }
-      if (pinch) { const i = pinch.i; pinch = null; if (box) box.classList.remove('sx-mv'); if (E.sel !== i) E.full = 0; E.sel = i; E.panel = ''; if (ptrs.size) { ptrs.clear(); } render(); return; }
+      if (pinch) { const i = pinch.i; pinch = null; if (box) box.classList.remove('sx-mv'); if (E.sel !== i) E.full = 0; E.sel = st.layers[i] && st.layers[i].t === 'text' ? null : i; E.panel = ''; if (ptrs.size) { ptrs.clear(); } render(); return; }
       if (!drag) { X('bgUp', 0, e, ptrs, stage); return; } const d = drag; drag = null; X('bin', 0, null, box); if (box) box.classList.remove('sx-mv');
       if (d.bin) { stDelLayerI(d.i); toast('काढलं ✓ परत हवं तर ↶ दाबा'); return; }
-      if (!d.moved && E.sel === d.i && st.layers[d.i].t === 'text') { stEditText(d.i); return; } if (!d.moved && E.sel === d.i && st.layers[d.i].t === 'tag') { X('mention', 0, d.i); return; } if (E.sel !== d.i) E.full = 0; E.sel = d.i; E.panel = ''; render(); X('hint', 0);
+      if (st.layers[d.i].t === 'text' && !st.layers[d.i].lock) { if (!d.moved) stEditText(d.i); else { E.sel = null; E.panel = ''; render(); } return; } if (!d.moved && E.sel === d.i && st.layers[d.i].t === 'tag') { X('mention', 0, d.i); return; } if (E.sel !== d.i) E.full = 0; E.sel = d.i; E.panel = ''; render(); X('hint', 0);
     };
     stage.onpointercancel = stage.onpointerup;
     const svg = document.getElementById('stDrawSvg'); if (!svg) return;
@@ -716,7 +736,7 @@
     const list = E.queue.length > 1 ? E.queue : [E.st];
     const schedAt = sh.sched ? new Date(sh.schedAt || Date.now() + 36e5).getTime() : 0;
     if (sh.sched && schedAt <= Date.now()) { alert('पुढची वेळ निवडा'); return; }
-    S.upload = { pct: 0, title: (list[0].layers || []).find((l) => l.t === 'text')?.text || sh.caption || 'तुमचा स्टेटस', n: list.length, thumb: list[0].localUrl || list[0].img || '', bg: list[0].bg, cancel: false };
+    S.upload = { at: Date.now(), pct: 0, title: (list[0].layers || []).find((l) => l.t === 'text')?.text || sh.caption || 'तुमचा स्टेटस', n: list.length, thumb: list[0].localUrl || list[0].img || '', bg: list[0].bg, cancel: false };
     S.view = 'upload'; render();
     // प्रगती (फोनमध्ये जतन होत आहे)
     for (let p = 0; p <= 100; p += 10) { if (S.upload.cancel) { S.view = 'share'; render(); return; } S.upload.pct = p; const el = document.getElementById('stUpPct'); if (el) { el.textContent = MR(p) + '%'; document.getElementById('stUpRing').setAttribute('stroke-dasharray', `${(p / 100 * 591).toFixed(0)} 591`); document.getElementById('stUpBar').style.width = p + '%'; } await new Promise((r) => setTimeout(r, 32)); }
@@ -741,9 +761,11 @@
       <div class="st-ring"><svg width="210" height="210" viewBox="0 0 220 220" role="img" aria-label="अपलोड प्रगती"><defs><linearGradient id="stug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b3dff"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><circle cx="110" cy="110" r="94" fill="none" stroke="#e9e5f5" stroke-width="18"/><circle id="stUpRing" cx="110" cy="110" r="94" fill="none" stroke="url(#stug)" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 591" transform="rotate(-90 110 110)"/></svg><div><b id="stUpPct">${MR(u.pct)}%</b><small>अपलोड…</small></div></div>
       <div class="st-upcard">${u.thumb ? `<img src="${esc(u.thumb)}" alt="">` : `<span style="background:${u.bg}"></span>`}<div><b>${esc(u.title.slice(0, 40))}</b><small>${u.n > 1 ? MR(u.n) + ' स्टेटस • ' : ''}${(AUD[S.share.aud] || AUD.all)[0]}</small></div><div class="bar"><i id="stUpBar"></i></div></div>
       <div class="st-upicons"><div><span class="g">${I('lock', 20)}</span>सुरक्षित</div><div><span class="b">${I('down', 20)}</span>${SET.dataLimit ? 'डेटा बचत चालू' : 'चांगली गुणवत्ता'}</div><div><span class="p">${I('eye', 20)}</span>२४ तास</div></div>
-      <div class="st-bottom"><button class="st-cancel" onclick="S_upload().cancel=true">रद्द करा</button></div></div>`;
+      <div class="st-bottom"><button class="st-cancel" onclick="stUpStop()">रद्द करा</button></div></div>`;
   }
   window.S_upload = () => S.upload;
+  // पोस्टवर चुकून दोनदा दाबलं तर दुसरा दाब 'रद्द करा' वर पडू नये
+  window.stUpStop = () => { if (S.upload && Date.now() - S.upload.at > 500) S.upload.cancel = true; };
 
   // ---------- ८. व्ह्यूअर ----------
   let vTimer = null, vMedia = null, vMusic = null;
@@ -788,7 +810,7 @@
       </div>
       <div class="st-vstage">${stageHtml(st, false)}</div>
       ${st.caption ? `<div class="st-vcaption">${U(st.caption)}</div>` : ''}
-      ${V.posted ? `<div class="st-posted">${I('check', 18)}<div><b>तुमचा स्टेटस पोस्ट झाला!</b><small>${AUD[st.aud || 'fam'][0]}ना दिसेल • २४ तासांनी ${SET.archive ? 'आठवणीत जाईल' : 'जाईल'}</small></div></div>` : ''}
+      ${V.posted ? `<div class="st-posted">${I('check', 18)}<div><b>तुमचा स्टेटस पोस्ट झाला!</b><small>${AUD[st.aud || 'fam'][0]} यांना दिसेल • २४ तासांनी ${SET.archive ? 'आठवणीत जाईल' : 'जाईल'}</small></div></div>` : ''}
       <div class="st-vbottom">
         ${mine ? `<div class="st-row"><button class="st-insbtn" onclick="stInsights()">${I('eye', 19)} <b>${MR(st.views || 0)}</b> व्ह्यूज • इनसाइट्स ${I('chev', 16)}</button><button class="st-ib w box" onclick="stReshare()" aria-label="चॅटमध्ये शेअर">${I('share', 19)}</button><button class="st-ib w box" onclick="stDownload()" aria-label="डाउनलोड">${I('down', 19)}</button></div>`
           : `<div class="st-quick">${['❤️', '😍', '😂', '😮', '🙏', '🔥'].map((e) => `<button class="${st.myReact === e ? 'on' : ''}" onclick="stReact('${e}')">${e}</button>`).join('')}</div>
@@ -1059,7 +1081,7 @@
     return false;
   };
   // शेड्यूल्ड स्टेटस वेळेवर, व मुदत संपलेले काढा
-window.StIn = { adjF, PEOPLE, avatar, S, ED, U, I, MR, esc, toast, sheet, closeSheet, render, rng, seg, swatches, filePick, shrink, stageHtml, startEditor, bindStage, captionsFor, stErr, getJ, setJ, keepSc, FILTERS, FRAMES, FONTS, TBG, COLORS, DRAFT_KEY, MEM_KEY, needFonts };
+window.StIn = { adjF, PEOPLE, avatar, S, ED, U, I, MR, esc, toast, sheet, closeSheet, render, rng, seg, swatches, filePick, shrink, stageHtml, startEditor, bindStage, captionsFor, stErr, getJ, setJ, keepSc, FILTERS, FNAME, FRAMES, FONTS, TBG, COLORS, DRAFT_KEY, MEM_KEY, needFonts };
   setInterval(() => { const before = live().length; expire(); if (document.querySelector('#mainView .st-wrap[data-view="home"]') && live().length !== before) render(); }, 30000);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-tab]')) { stopMedia(); stopRec(); document.body.classList.remove('st-full', 'st-home'); const o = document.getElementById('stOverlay'); if (o) o.remove(); S.sheet = null; } }, true);
 })();

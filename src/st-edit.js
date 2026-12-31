@@ -61,10 +61,9 @@
   X.orig = (st) => { if (!ORIG.has(st)) ORIG.set(st, { mediaId: st.mediaId, img: st.img }); }; const snap = () => { const st = ED(); if (!st) return; if (!ORIG.has(st)) ORIG.set(st, { mediaId: st.mediaId, img: st.img }); const h = h0(st), j = JSON.stringify(st); if (h.a[h.i] === j) return; h.a = h.a.slice(0, h.i + 1); h.a.push(j); if (h.a.length > 40) h.a.shift(); h.i = h.a.length - 1; };
   const go = async (d) => { const st = ED(); if (!st) return; snap(); const h = h0(st); if (h.i + d < 0 || h.i + d >= h.a.length) { toast(d < 0 ? 'आणखी मागे जाता येत नाही' : 'पुढे काही नाही'); return; } h.i += d; const o = JSON.parse(h.a[h.i]); Object.keys(st).forEach((k) => delete st[k]); Object.assign(st, o); S.ed.sel = null; N.render(); };
   X.undo = () => go(-1); X.redo = () => go(1);
-  X.bar = (st, I) => { const h = h0(st), j = JSON.stringify(st), b = h.i > 0 || (h.a[h.i] && h.a[h.i] !== j), f = h.i < h.a.length - 1 && h.a[h.i] === j; return (st.kind === 'photo' ? '<button class="st-eb" id="stCmp" aria-label="मूळ फोटो पाहा"><i class="sx-e">👁️</i></button>' : '') + ((st.layers || []).length ? '<button class="st-eb" onclick="StX.layers()" aria-label="थरांची यादी"><i class="sx-e">🗂️</i></button>' : '') + `<button class="st-eb" onclick="stUndo()" aria-label="पूर्ववत" ${b ? '' : 'disabled'}>${I('undo', 19)}</button><button class="st-eb" onclick="StX.redo()" aria-label="पुन्हा करा" ${f ? '' : 'disabled'}><span style="display:grid;transform:scaleX(-1)">${I('undo', 19)}</span></button>`; };
+  X.bar = (st, I) => { const h = h0(st), j = JSON.stringify(st), b = h.i > 0 || (h.a[h.i] && h.a[h.i] !== j), f = h.i < h.a.length - 1 && h.a[h.i] === j; return (b || f ? `<button class="st-eb" onclick="stUndo()" aria-label="पूर्ववत" ${b ? '' : 'disabled'}>${I('undo', 19)}</button>` : '') + (f ? `<button class="st-eb" onclick="StX.redo()" aria-label="पुन्हा करा"><span style="display:grid;transform:scaleX(-1)">${I('undo', 19)}</span></button>` : ''); };
   X.after = () => {
     const st = ED(); if (!st) return; const a = h0(st).a.length; snap(); if (h0(st).a.length !== a) { const e = document.querySelector('.st-etools [aria-label="पूर्ववत"]'), r = document.querySelector('.st-etools [aria-label="पुन्हा करा"]'); if (e && h0(st).i > 0) e.disabled = false; if (r) r.disabled = true; }
-    const eb = document.querySelector('.st-ebottom:not(.pan)'); if (eb) swipe(eb, -1, () => X.menu());
     const g = document.getElementById('stStage'); if (g) g.style.setProperty('--sw', g.clientWidth + 'px'); if (st.kind === 'photo') { const k = st.mediaId || st.img; if (TH.get(k)) useTh(k); else mkTh(st, k); }
     document.body.classList.toggle('sx-cool', B.cool()); X.focus(st);
     const c = document.getElementById('stCmp'); if (c) { let im = null, old = '', of = ''; const on = async (e) => { e.preventDefault(); im = document.querySelector('#stStage .st-bgimg:not(.bk)'); if (!im) return; const o = ORIG.get(st) || {}; const cur = im; old = im.src; of = im.style.filter; const u = o.mediaId ? await MED.url(o.mediaId) : o.img; if (im !== cur) return; if (u) im.src = u; im.style.filter = 'none'; document.querySelector('.st-editor')?.classList.add('sx-cmp'); }, off = () => { if (im) { im.src = old; im.style.filter = of; im = null; } document.querySelector('.st-editor')?.classList.remove('sx-cmp'); }; c.onpointerdown = on; c.onpointerup = c.onpointerleave = c.onpointercancel = off; }
@@ -83,7 +82,7 @@
     const vv = window.visualViewport; mt.fit = () => { d.style.bottom = Math.max(0, innerHeight - (vv ? vv.height + vv.offsetTop : innerHeight)) + 'px'; }; if (vv) { vv.addEventListener('resize', mt.fit); vv.addEventListener('scroll', mt.fit); mt.fit(); }
   };
   X.menEnd = (ok) => { const m = mt; if (!m) return; mt = null; m.d.remove(); const vv = window.visualViewport; if (vv) { vv.removeEventListener('resize', m.fit); vv.removeEventListener('scroll', m.fit); } m.L.text = m.L.text.trim(); if (!ok) m.L.text = m.fresh ? '' : m.old; if (m.L.text.length < 2) { const k = m.st.layers.indexOf(m.L); if (k >= 0) m.st.layers.splice(k, 1); if (S.ed) S.ed.sel = null; } if (S.view === 'editor' && S.ed) N.render(); };
-  X.back = () => { if (mt) { X.menEnd(0); return true; } if (rec) { recEnd(0); return true; } return B.close(); };
+  X.back = () => { if (window.stTextDone && window.stTextDone()) return true; if (mt) { X.menEnd(0); return true; } if (rec) { recEnd(0); return true; } return B.close(); };
   X.clean = (items) => { if (!B.made.size) return; const all = JSON.stringify(items) + JSON.stringify(N.getJ(N.DRAFT_KEY, [])) + JSON.stringify(N.getJ(N.MEM_KEY, [])); B.made.forEach((id) => { if (!all.includes(id)) MED.del(id); }); B.made.clear(); };
   X.guide = (L, stage) => { let g = stage.querySelector('.sx-gd'); if (!L) { g && g.remove(); return; } if (localStorage.getItem('titvi_st_nosnap') === '1') return; const v = Math.abs(L.x - 50) < 1.8, h = Math.abs(L.y - 50) < 1.4; if (v) L.x = 50; if (h) L.y = 50; if (!g) { g = document.createElement('div'); g.className = 'sx-gd'; g.innerHTML = '<i></i><b></b>'; stage.appendChild(g); } g.children[0].style.display = v ? '' : 'none'; g.children[1].style.display = h ? '' : 'none'; };
 
@@ -95,13 +94,13 @@
   X.bgDown = (e, ptrs, g) => {
     if (mt) { ptrs.clear(); X.menEnd(1); return; }
     e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (x) {} const st = ED(), r = g.getBoundingClientRect(), p = [...ptrs.values()];
-    if (p.length === 1) { bg = { x: e.clientX, y: e.clientY, r, low: e.clientY > r.top + r.height * 0.62, m: '', px: st.px || 0, py: st.py || 0 }; return; }
+    if (p.length === 1) { bg = { x: e.clientX, y: e.clientY, r, low: false, m: '', px: st.px || 0, py: st.py || 0 }; return; }
     if (p.length === 2 && med(st)) { base(st, g); const c = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2]; bg = { m: 'z', r, d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1, c, z: st.z || 1, px: st.px || 0, py: st.py || 0 }; }
   };
   X.bgMove = (e, ptrs) => {
     if (!bg || !ptrs.has(e.pointerId)) return; const st = ED(), r = bg.r, p = [...ptrs.values()];
     if (bg.m === 'z') { if (p.length < 2) return; const c = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], z = Math.max(0.3, Math.min(8, bg.z * Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) / bg.d)), k = z / bg.z; const ox = (bg.c[0] - r.left - r.width / 2) / r.width * 100, oy = (bg.c[1] - r.top - r.height / 2) / r.height * 100, nx = (c[0] - r.left - r.width / 2) / r.width * 100, ny = (c[1] - r.top - r.height / 2) / r.height * 100; st.z = z; st.px = nx - (ox - bg.px) * k; st.py = ny - (oy - bg.py) * k; bound(st); lay(st); return; }
-    const dx = e.clientX - bg.x, dy = e.clientY - bg.y; if (!bg.m && Math.hypot(dx, dy) > 9) bg.m = bg.low && dy < 0 && -dy > Math.abs(dx) * 1.2 ? 'up' : med(st) && st.z ? 'pan' : dy < 0 && -dy > Math.abs(dx) * 1.2 ? 'up' : 'no';
+    const dx = e.clientX - bg.x, dy = e.clientY - bg.y; if (!bg.m && Math.hypot(dx, dy) > 9) bg.m = med(st) && st.z ? 'pan' : Math.abs(dx) > Math.abs(dy) ? 'sw' : 'no';
     if (bg.m === 'pan') { st.px = bg.px + dx / r.width * 100; st.py = bg.py + dy / r.height * 100; bound(st); lay(st); } if (bg.m === 'up' && dy < -55) { bg = { m: 'no' }; ptrs.clear(); X.menu(); }
   };
   // आडवा फोटो पूर्ण स्क्रीनवर भरताना चेहरा / मुख्य भाग मध्ये ठेवा
@@ -127,8 +126,17 @@
   };
   const bound = (st) => { const m = 50 * Math.max(0.6, st.z || 1); st.px = Math.max(-m, Math.min(m, st.px)); st.py = Math.max(-m, Math.min(m, st.py)); };
   X.bgUp = (e, ptrs) => {
-    if (!bg) return; const st = ED(), E = S.ed, m = bg.m; if (m === 'z') { if (ptrs.size) return; bg = null; N.render(); return; } bg = null; if (m === 'pan') { N.render(); return; } if (m || !st) return;
-    const t = Date.now(); if (t - lastTap < 320 && med(st) && st.z) { lastTap = 0; ['z', 'px', 'py', 'fit', 'ox'].forEach((k) => delete st[k]); N.render(); toast('फोटो मूळ जागी ✓'); return; } lastTap = t; if (E.sel != null) { E.sel = null; N.render(); }
+    if (!bg) return; const st = ED(), E = S.ed, m = bg.m; if (m === 'z') { if (ptrs.size) return; bg = null; N.render(); return; } const dx = e.clientX - bg.x; bg = null; if (m === 'pan') { N.render(); return; } if (m === 'sw' && st) { if (e.type === 'pointerup' && Math.abs(dx) > 45) X.swipe(dx < 0 ? 1 : -1); return; } if (m || !st || e.type !== 'pointerup') return;
+    const t = Date.now(); if (t - lastTap < 320 && med(st) && st.z) { lastTap = 0; ['z', 'px', 'py', 'fit', 'ox'].forEach((k) => delete st[k]); N.render(); toast('फोटो मूळ जागी ✓'); return; } lastTap = t; if (E.sel != null || E.panel) { E.sel = null; E.panel = ''; N.render(); return; }
+    // मोकळ्या जागी दाबलं की लगेच लिहा (मोठ्या केलेल्या फोटोवर दुसऱ्या दाबाची क्षणभर वाट)
+    if (med(st) && st.z) setTimeout(() => { if (lastTap === t && S.view === 'editor' && S.ed === E && ED() === st && E.sel == null && !E.panel && !document.querySelector('.sx-txt,#stSheet,#stBench')) window.stAddText(); }, 330); else window.stAddText();
+  };
+  // बोट बाजूला सरकवलं की पुढची रंगछटा, मजकुराच्या स्टेटसला पुढचा मागचा रंग
+  X.swipe = (d) => {
+    const st = ED(), E = S.ed; let nm;
+    if (med(st)) { const k = Object.keys(N.FILTERS), i = (Math.max(0, k.indexOf(st.filter || 'none')) + d + k.length) % k.length; st.filter = k[i]; nm = N.FNAME[k[i]]; N.render(); }
+    else { const b = N.TBG, i = (Math.max(0, b.indexOf(st.bg)) + d + b.length) % b.length; window.stBg(b[i]); }
+    const box = document.querySelector('.st-editor'); if (nm && box && S.ed === E) { const n = document.createElement('div'); n.className = 'sx-fn'; n.textContent = nm; box.appendChild(n); setTimeout(() => n.remove(), 900); }
   };
   X.bgStop = () => { bg = null; };
   // निवडलेल्या स्टिकर/मजकुरासाठी छोटी पट्टी (स्लायडर नाहीत; आकार दोन बोटांनी)
