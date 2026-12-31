@@ -6,5 +6,5 @@
 <body><main><img src="icon.png" alt=""><h1>टिटवी</h1><p>चॅट, कॉल, स्टेटस, गाणी आणि पुस्तकं एकाच ॲपमध्ये</p>
 <div id="i">हे ॲप सध्या फक्त Android फोनसाठी आहे.<br>For Android phones only.</div>
 <a class="b" id="d" href="https://github.com/sadgirpavan/titvi/releases/download/titvi-new-42/Titvi.apk">डाउनलोड करा / Download</a><small>Android, 34 MB, मोफत</small>
-<ol><li>वरचं बटण दाबा. Titvi.apk डाउनलोड होईल.</li><li>फाइल उघडा. फोनने विचारलं तर ब्राउझरला "Install unknown apps" ची परवानगी द्या आणि Install दाबा.</li><li>ॲप उघडून ईमेलने खातं बनवा. ईमेलवर आलेली लिंक दाबा, Spam मध्येही बघा.</li><li>"आत्ता पाहा" दिसलं तर दाबा. नवीन आवृत्ती मिळेल.</li></ol></main>
-<script>if(/iPhone|iPad/.test(navigator.userAgent)){document.getElementById('i').style.display='block';document.getElementById('d').style.display='none'}</script></body></html>
+<ol><li>Titvi.apk आपोआप डाउनलोड होईल. नाही झालं तर वरचं बटण दाबा.</li><li>फाइल उघडा. फोनने विचारलं तर ब्राउझरला "Install unknown apps" ची परवानगी द्या आणि Install दाबा.</li><li>ॲप उघडून ईमेलने खातं बनवा. ईमेलवर आलेली लिंक दाबा, Spam मध्येही बघा.</li><li>"आत्ता पाहा" दिसलं तर दाबा. नवीन आवृत्ती मिळेल.</li></ol></main>
+<script>if(/iPhone|iPad/.test(navigator.userAgent)){document.getElementById('i').style.display='block';document.getElementById('d').style.display='none'}else if(/Android/.test(navigator.userAgent)){var k='titvi_dl',go=1;try{go=!sessionStorage.getItem(k);sessionStorage.setItem(k,'1')}catch(e){}if(go)setTimeout(function(){location.href=document.getElementById('d').href},600)}</script></body></html>
