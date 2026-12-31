@@ -198,7 +198,10 @@ service cloud.firestore {
       // Name and photo. Only signed-in people read them, one by one or by id; only the owner writes.
       match /people/{uid} {
         allow read: if g_ok();
-        allow create, update: if g_ok() && uid == g_me() && g_now().get('name', '').size() <= 30;
+        // @username shown on a profile must be one this person has reserved in "names", so two people never show the same one.
+        allow create, update: if g_ok() && uid == g_me() && g_now().get('name', '').size() <= 30
+                      && (!('h' in g_now()) || (resource != null && g_was().get('h', '') == g_now().h)
+                          || get(/databases/$(database)/documents/gapp/v1/names/$(g_now().h)).data.u == g_me());
         allow delete: if request.auth != null && uid == g_me();
       }
 

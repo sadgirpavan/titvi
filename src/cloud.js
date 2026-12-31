@@ -273,6 +273,7 @@
     const alien = api().all().filter((c) => c.cloud && !other(c.id) && !(GID.test(c.id) && (st.prev || me) === me));
     if (alien.length) { try { if (st.prev) localStorage.setItem(STASH + st.prev, JSON.stringify(api().pack(alien))); } catch (e) {} api().drop((c) => alien.includes(c)); }
     api().self(me); st.prev = me; save(); api().save();
+    if (myH() && myH() !== st.h) setTimeout(() => on && syncMe(), 3000); // आधी फक्त फोनमध्ये राहिलेलं यूजरनेम सर्व्हरवर नोंदवतो
     offs.push(F.onSnapshot(F.query(C('rooms'), F.where('m', 'array-contains', me)), { includeMetadataChanges: true }, (q) => {
       if (!q.metadata.fromCache) { const ids = new Set(q.docs.map((d) => d.id)); [...rooms.keys()].forEach((id) => { if (ids.has(id)) return; rooms.delete(id); const f = roomOff.get(id); f && f(); roomOff.delete(id); const c = find(id); if (c && GID.test(id)) { sys(c, 'तुम्ही आता या ग्रुपमध्ये नाही'); api().save(); } }); }
       q.docs.forEach((d) => {
@@ -307,13 +308,17 @@
   const myH = () => (localStorage.getItem('titvi_handle_v1') || '').trim().toLowerCase();
   // यूजरनेम: true = मिळालं, false = दुसऱ्याचं, null = सध्या ठेवता येत नाही
   async function setHandle(h) {
+    const mine = async () => { const s = await F.getDoc(D('names', h)); return s.exists() ? s.data().u === auth.currentUser.uid : null; };
     try {
-      const s = await F.getDoc(D('names', h)); if (s.exists() && s.data().u !== auth.currentUser.uid) return false;
-      if (!s.exists()) await F.setDoc(D('names', h), { u: auth.currentUser.uid });
+      const s = await mine(); if (s === false) return false;
+      // दोघांनी एकाच क्षणी तेच नाव घेतलं तर सर्व्हर एकालाच देतो; दुसऱ्याला "घेतलं आहे" असं सांगतो
+      if (s === null) { try { await F.setDoc(D('names', h), { u: auth.currentUser.uid }); } catch (e) { if ((await mine()) === false) return false; throw e; } }
       const old = st.h; await F.setDoc(D('people', auth.currentUser.uid), { h }, { merge: true }); st.h = h; save();
       if (old && old !== h) F.deleteDoc(D('names', old)).catch(() => {}); return true;
     } catch (e) { console.warn('cloud name', e && e.code); return null; }
   }
+  // सेटिंग्जमधून बदल: सर्व्हरने नाव दिल्याशिवाय फोनमध्ये ठेवत नाही, म्हणजे दोघांचं एकच नाव दिसत नाही
+  const rename = async (h) => { if (!on) return null; const ok = await setHandle(h); if (ok) localStorage.setItem('titvi_handle_v1', h); return ok; };
   async function syncMe() { // नाव/फोटो/यूजरनेम बदललं तर सगळीकडे
     if (!on) return; const name = myName(), ph = await myPhoto(), sig = name + '|' + ph.length + ph.slice(-24);
     if (name && st.sig !== sig) await F.setDoc(D('people', me), { name, ph }, { merge: true }).then(() => { st.sig = sig; save(); }).catch(() => {});
@@ -464,7 +469,7 @@
 
   // ---------- बाहेरून वापर ----------
   const bk = () => (st.bk && !st.bkNo && !api().all().some((c) => c.cloud && c.messages.some((m) => m.from !== 'sys')));
-  window.TitviCloud = {
+  window.TitviCloud = { rename,
     x: () => ({ F, db, D, C, me, keys, st, save, api, R, rooms, people, find, ensure, other, mates, nameOf, cname, pkOf, seal, unseal, sealK, openK, wrap, unwrap, rawKey, b64, un64, enc8, put, box, busy, close, toast, esc, okPh, GID, UID, CHUNK, moved, sys, flying }),
     hook: (f) => hooks.push(f), typing, presence, here, get callsReady() { return on && !moved; }, isGroup: (id) => GID.test(id || ''), member: (id) => rooms.has(id),
     gkey: CFG.apiKey, on: () => on, uid: () => me, email: () => (on || st.wait ? st.email : ''), flush, login, friend, logout, remove, syncMe, code, close,

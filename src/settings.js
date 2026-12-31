@@ -274,8 +274,10 @@
       const ok = (x) => /^[a-zA-Z0-9_]{3,20}$/.test(x.trim().replace(/^@/, ''));
       const v = ((await window.titviPrompt('तुमचं @यूजरनेम (इंग्रजी अक्षरं, अंक, _):', localStorage.getItem('titvi_handle_v1') || '', { max: 21, check: (x) => (ok(x) ? '' : '३ ते २० अक्षरं: a-z, 0-9 आणि _ एवढंच वापरा.') })) || '').trim().replace(/^@/, '').toLowerCase();
       if (!v) return;
-      localStorage.setItem('titvi_handle_v1', v); rerender(); if (window.TitviCloud) { await window.TitviCloud.syncMe(); rerender(); }
-      if (localStorage.getItem('titvi_handle_v1') === v && window.titviToast) window.titviToast('@' + v + ' यूजरनेम ठेवलं ✓');
+      const r = window.TitviCloud ? await window.TitviCloud.rename(v) : null; rerender();
+      if (r) { if (window.titviToast) window.titviToast('@' + v + ' यूजरनेम ठेवलं ✓'); }
+      else if (r === false) { await window.alert('@' + v + ' हे यूजरनेम दुसऱ्याने घेतलं आहे. वेगळं निवडा.'); return A.editHandle(); }
+      else window.alert('यूजरनेम बदललं नाही. इंटरनेट चालू आहे का ते पाहा आणि पुन्हा करा.');
     },
     editBio: async () => {
       const v = (await window.titviPrompt('माझ्याबद्दल (बायो):', localStorage.getItem('titvi_bio_v1') || '', { max: 140 }));

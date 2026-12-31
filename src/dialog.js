@@ -36,7 +36,7 @@
   })));
   window.titviPrompt = (m, d, o) => show('p', m, d, o || {});
   window.titviConfirm = (m, o) => show('c', m, null, o || {});
-  window.alert = (m) => { if (document.body) show('a', m, null, {}); else native(m); };
+  window.alert = (m) => { if (document.body) return show('a', m, null, {}); native(m); };
   // सगळ्या भाषांची यादी (लॉगिनचं पहिलं पान आणि सेटिंग्ज)
   let lang = null;
   window.titviLangPick = (done) => {
