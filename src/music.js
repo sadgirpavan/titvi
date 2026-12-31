@@ -70,11 +70,13 @@
   M.setEq = (name) => { D.set.eq = name; save(); if (window.titviSetting) { try { window.titviSetting('eq', name); } catch (e) {} } applyAudio(); };
 
   // ---------- Audius ----------
+  // उत्तर आलंच नाही तर किती वेळ थांबायचं
+  const lim = (ms) => (window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(ms) } : {});
   let host = '';
   try { host = sessionStorage.getItem('titvi_au_host') || ''; } catch (e) {}
   async function getHost() {
     if (host) return host;
-    const r = await fetch('https://api.audius.co', { cache: 'no-store' });
+    const r = await fetch('https://api.audius.co', { cache: 'no-store', ...lim(6000) });
     const j = await r.json(); const list = (j && j.data) || [];
     host = list[Math.floor(Math.random() * list.length)] || 'https://discoveryprovider.audius.co';
     try { sessionStorage.setItem('titvi_au_host', host); } catch (e) {}
@@ -84,7 +86,7 @@
     let h = await getHost();
     const q = new URLSearchParams(Object.assign({ app_name: APP }, params || {}));
     let r;
-    try { r = await fetch(`${h}/v1/${path}?${q}`); } catch (e) { host = ''; h = await getHost(); r = await fetch(`${h}/v1/${path}?${q}`); }
+    try { r = await fetch(`${h}/v1/${path}?${q}`, lim(7000)); } catch (e) { host = ''; if (e && e.name === 'TimeoutError') throw e; h = await getHost(); r = await fetch(`${h}/v1/${path}?${q}`, lim(7000)); }
     if (!r.ok) { host = ''; throw new Error('HTTP ' + r.status); }
     const j = await r.json(); return (j && j.data) || [];
   }
@@ -93,7 +95,7 @@
   const CACHE = {};
   // Audius जवळचे शब्दही देतं ('marathi' ला 'Marathon'): भारतीय शब्द व शोधासाठी नेमकं जुळणारंच ठेवा
   const IND = /marathi|abhang|lavani|powada|kirtan|bhajan|aarti|vitthal|dhol|diwali|hindi|tabla|shehnai|harmonium|veena|morning/i;
-  const fits = (q) => { const w = q.toLowerCase().split(/\s+/).filter((x) => x.length > 2); return (t) => { const s = ` ${t.title} ${(t.user && t.user.name) || ''} ${t.tags || ''} ${t.genre || ''}`.toLowerCase(); return !w.length || w.some((x) => new RegExp('(^|[^\\p{L}])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}])', 'u').test(s)); }; };
+  const fits = (q) => { const w = q.toLowerCase().split(/\s+/).filter((x) => x.length > 2); return (t) => { const s = ` ${t.title} ${(t.user && t.user.name) || ''} ${t.tags || ''} ${t.genre || ''}`.toLowerCase(); return !w.length || w.filter((x) => new RegExp('(^|[^\\p{L}])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}])', 'u').test(s)).length >= Math.ceil(w.length / 2); }; };
   M.fetchQ = async (q, g, strict) => {
     const k = 'q:' + q;
     if (CACHE[k] && Date.now() - CACHE[k].at < 600000) return CACHE[k].v;
@@ -721,7 +723,7 @@
   // ---------- शोध ----------
   S.sq = ''; S.smode = 'name'; S.ssrc = 'all'; S.sres = null;
   let sT = null, sSeq = 0;
-  M.sInput = (v) => { S.sq = v; clearTimeout(sT); sT = setTimeout(() => M.sRun(), 450); };
+  M.sInput = (v) => { S.sq = v; clearTimeout(sT); sT = setTimeout(() => { M.sRun(); sT = setTimeout(() => { if (S.view === 'search' && S.sq.trim().length > 3 && (S.ssrc === 'all' || S.ssrc === 'online') && M.ytGo) M.ytGo(S.sq, 1); }, 1300); }, 450); };
   M.sMode = (m) => { S.smode = m; if (m === 'voice') { M.voice(); return; } render(); setTimeout(() => { const i = document.getElementById('muQ'); if (i) i.focus(); }, 30); if (S.sq) M.sRun(); };
   M.sSrc = (s) => { S.ssrc = s; M.sRun(true); };
   M.sClear = () => { S.sq = ''; S.sres = null; render(); setTimeout(() => { const i = document.getElementById('muQ'); if (i) i.focus(); }, 30); };
@@ -758,6 +760,9 @@
     updUi(true);
   }
   M.sPaint = paintRes;
+  // हळू इंटरनेटवर बटणांची चित्रं आधीच आणून ठेवतो; एखादं आलं नाही तर पुन्हा मागवतो
+  ['b_star', 'm_phone', 'b_globe', 'b_download', 'b_search', 'b_note', 'mic', 'b_close', 'b_back'].forEach((n) => { new Image().src = IMG + n + '.webp'; });
+  document.addEventListener('error', (e) => { const i = e.target; if (!i || i.tagName !== 'IMG' || !i.classList.contains('mu-i') || (+i.dataset.rt || 0) > 2) return; const n = i.dataset.rt = (+i.dataset.rt || 0) + 1, u = i.src.split('?')[0]; setTimeout(() => { i.src = u + '?r=' + n; }, n * 1500); }, true);
   const mark = (q) => (s) => { const i = s.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
   function resHtml() {
     const R = S.sres;
@@ -771,7 +776,7 @@
     if (R.songs.length) h += M.sec('b_note', 'गाणी') + `<div class="mu-list">${M.regList('srch', R.songs) && R.songs.slice(0, 20).map((t) => M.row(t, 'srch', { mark: mk })).join('')}</div>`;
     if (R.line.length) h += M.sec('m_lyrics', 'ओळीत सापडलं') + R.line.map((x) => `<button class="mu-linehit" onclick="MU.lineFind('${jsq(x.title)}','${jsq(x.artist)}')">${I('m_lyrics', 40)}<span><span class="q">“${x.prev ? esc(x.prev) + ' ' : ''}${mk(x.line)}…”</span><small>${esc(x.title)} • ${esc(x.artist)}</small></span>${I('b_chev', 18)}</button>`).join('');
     if (R.pls.length || R.users.length) h += M.sec('b_star', 'प्लेलिस्ट व कलाकार') + `<div class="mu-hscroll">${R.pls.map((p) => `<button class="mu-hcard" onclick="MU.openAuPl('${jsq(p.id)}','${jsq(p.playlist_name)}')">${p.artwork && p.artwork['150x150'] ? `<img src="${esc(p.artwork['150x150'])}" alt="">` : `<span class="mu-hill c-pink">${I('m_playlist', 60)}</span>`}<b>${esc(p.playlist_name)}</b><small>प्लेलिस्ट • ${MR(p.track_count || 0)} गाणी</small></button>`).join('')}${R.users.map((u) => `<button class="mu-hcard" onclick="MU.openUser('${jsq(u.id)}','${jsq(u.name)}')">${u.profile_picture && u.profile_picture['150x150'] ? `<img class="round" src="${esc(u.profile_picture['150x150'])}" alt="">` : `<span class="mu-hill c-green">${I('group', 60)}</span>`}<b>${esc(u.name)}</b><small>कलाकार • ${MR(u.track_count || 0)} गाणी</small></button>`).join('')}</div>`;
-    if (R.busy) h += M.loading();
+    if (R.busy && !/mu-load/.test(yt)) h += M.loading();
     else if (!h && !yt) h = R.err ? M.err('srch') : M.empty('b_search', `"${esc(R.q)}" सापडलं नाही`, 'दुसरा शब्द किंवा इंग्रजी नाव वापरून पाहा');
     return yt + h;
   }

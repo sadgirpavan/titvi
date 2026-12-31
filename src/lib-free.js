@@ -9,7 +9,7 @@
   const NAME = { la: 'Latina', yi: 'ייִדיש', be: 'Беларуская', mk: 'Македонски', is: 'Íslenska', eu: 'Euskara', gl: 'Galego', cy: 'Cymraeg', jv: 'Basa Jawa', my: 'မြန်မာ', hy: 'Հայերեն', az: 'Azərbaycanca', et: 'Eesti', lt: 'Lietuvių', sk: 'Slovenčina', sl: 'Slovenščina', ca: 'Català', no: 'Norsk', da: 'Dansk', hr: 'Hrvatski', sr: 'Српски', bg: 'Български', sa: 'संस्कृतम्', or: 'ଓଡ଼ିଆ', as: 'অসমীয়া', eo: 'Esperanto' }, ALL = ['mr', 'hi', 'en', 'sa', ...W.slice(3), ...G.slice(1)];
   const nameOf = (c) => NAME[c] || String(((window.TITVI_LANGS || []).find((x) => x[0] === c) || [0, c.toUpperCase()])[1]).replace(/\s*\([^)]*\)$/, '');
   const F = S.free = { lang: '', q: '', list: [], show: 40, next: null, total: 0, loading: false, err: '', run: 0, job: null };
-  const isW = (c) => W.includes(c), appL = () => (window.getAppLang ? window.getAppLang() : 'mr'), inIndia = () => new Date().getTimezoneOffset() === -330 || 'mr hi sa gu bn kn te ta ml pa or as ne ur kok mai brx doi ks mni sat sd'.split(' ').includes(appL()), rt = () => { if (S.view === 'books' && S.bookCat === 'free') TL.render(); };
+  const isW = (c) => W.includes(c), appL = () => (window.getAppLang ? window.getAppLang() : 'mr'), inIndia = () => new Date().getTimezoneOffset() === -330 || 'mr hi sa gu bn kn te ta ml pa or as ne ur kok mai brx doi ks mni sat sd'.split(' ').includes(appL()), rt = () => { if (S.view === 'search') net(); else if (S.view === 'books' && S.bookCat === 'free') TL.render(); };
 
   // ---------- इंटरनेट: फोनमध्ये थेट, नाहीतर ब्राउझरची पद्धत ----------
   const native = () => { const P = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp; return P && P.get ? P : null; };
@@ -46,20 +46,36 @@
     await Promise.allSettled(jobs); if (run === F.run && !ok) throw new Error('net');
   }
   async function load(more) {
-    if (more && (F.more || F.loading)) return; const run = more ? F.run : ++F.run; F.err = '';
+    if (more && (F.more || F.loading)) return; const run = more ? F.run : ++F.run; F.err = ''; F.off = 0;
     if (!more) { F.list = []; F.map = new Map(); F.next = null; F.total = 0; F.show = 40; F.loading = true; F.more = false; F.alt = 0; F.as = ''; } else F.more = true; rt();
     try { await (F.q ? seek : isW(F.lang) || F.alt ? wPart : gPart)(run); if (run === F.run && !F.list.length) F.err = F.q ? 'सापडलं नाही. दुसरं नाव किंवा लेखक लिहून बघा.' : 'इथे अजून पुस्तकं नाहीत.'; }
-    catch (e) { if (run === F.run) F.err = navigator.onLine === false ? 'इंटरनेट बंद आहे. आधी जतन केलेली पुस्तकं "सगळी" मध्ये आहेत.' : 'यादी आणता आली नाही.'; }
+    catch (e) { if (run === F.run) F.off = 1; if (run === F.run) F.err = navigator.onLine === false ? 'इंटरनेट बंद आहे. आधी जतन केलेली पुस्तकं "सगळी" मध्ये आहेत.' : 'यादी आणता आली नाही.'; }
     if (run === F.run) { F.loading = F.more = false; rt(); }
   }
   const keyOf = (b) => (b.g ? 'g' + b.g : b.w + ':' + b.title), have = (b) => D.items.find((x) => x.free === keyOf(b));
-  function start() { if (!F.lang) { const l = window.getAppLang ? window.getAppLang() : 'mr'; F.lang = D.set.freeLang && ALL.includes(D.set.freeLang) ? D.set.freeLang : ALL.includes(l) ? l : 'en'; } if (!F.list.length && !F.loading) load(); }
+  function lang() { if (!F.lang) { const l = window.getAppLang ? window.getAppLang() : 'mr'; F.lang = D.set.freeLang && ALL.includes(D.set.freeLang) ? D.set.freeLang : ALL.includes(l) ? l : 'en'; } }
+  function start() { lang(); if (F.wait) { clearTimeout(nT); F.wait(); } else if (!F.list.length && !F.loading) load(); }
+  const row = (b, i) => { const c = F.lang; return `<button class="lb-li" onclick="TL.freeOpen(${i})">${b.pic ? `<img class="lb-cover" src="${esc(b.pic)}" alt="" style="width:40px;height:58px" loading="lazy">` : TL.cover(b, 40, 58)}<div><b>${U(b.title)}</b><small>${(b.w && b.w !== c ? U(nameOf(b.w)) + ' • ' : '') + (b.author ? U(b.author) : b.n ? MR(b.n) + ' प्रकरणं' : 'एक भाग')}</small></div>${have(b) ? `<span class="lb-off">${ic('check', 12)} जतन</span>` : ic('down', 18)}</button>`; };
+  // लायब्ररीच्या मुख्य शोधात: फोनमधल्या पुस्तकांखाली इंटरनेटवरची मोफत पुस्तकं
+  let nT = null;
+  function netFind(q) {
+    q = String(q || '').trim(); clearTimeout(nT); if (q.length < 3 || !['all', 'book'].includes(S.qType)) { net(); return; }
+    if (F.q === q && (F.loading || F.list.length || F.err)) { if (F.wait) nT = setTimeout(F.wait, 900); net(); return; }
+    F.run++; F.q = q; F.list = []; F.err = F.as = ''; F.loading = true; net();
+    F.wait = () => { F.wait = null; lang(); load(); }; nT = setTimeout(F.wait, 900);
+  }
+  function net() {
+    const x = document.getElementById('lbNet'); if (!x) return; const q = S.q.trim(); if (q.length < 3 || F.q !== q || !['all', 'book'].includes(S.qType)) { x.innerHTML = ''; return; }
+    x.innerHTML = `<div class="lb-sec">${I('ebook', 24)}<b>इंटरनेटवरची मोफत पुस्तकं</b></div>` + (F.as ? `<div class="lb-hint">“${U(F.as)}” <span>या नावानेही शोधलं.</span></div>` : '') + (F.list.length ? `<div class="lb-list">${F.list.slice(0, 20).map(row).join('')}</div>` : '')
+      + (F.loading || F.more ? '<div class="lb-load">मोफत पुस्तकं शोधत आहे…</div>' : F.err ? `<div class="lb-load">${F.off ? F.err : 'हे पुस्तक मोफत पुस्तकांत सापडलं नाही. तुमच्याकडे PDF असेल तर ती लायब्ररीत जोडा.'}<br><button class="lb-pill on" style="margin-top:10px" onclick="TL.freeAgain()">पुन्हा शोधा</button></div>` : '');
+    if (F.as && F.asDone !== q + F.as) { F.asDone = q + F.as; TL.localFind(); }
+  }
   function html() {
     const c = F.lang, l = appL(), IN = inIndia(), top = [...new Set([c, ALL.includes(l) ? l : 'en', ...(IN ? ['mr', 'hi', 'en', 'sa'] : ['en', 'es', 'fr', 'ar', 'zh'])])].slice(0, 5), left = F.list.length - F.show, n = F.total || F.list.length;
     return `<div class="lb-chips">${top.map((x) => TL.chip(x === c, U(nameOf(x)), `TL.freeLang('${x}')`)).join('')}${TL.chip(false, 'इतर भाषा', 'TL.freeLangs()')}</div>
       <form class="lb-sfield wide" onsubmit="event.preventDefault();TL.freeSearch(document.getElementById('lbFQ').value)"><span class="lb-sico">${ic('search', 18)}</span><span class="sr">मोफत पुस्तक शोधा</span><input id="lbFQ" value="${esc(F.q)}" placeholder="पुस्तक किंवा लेखक…"><button class="lb-pill on" type="submit">शोधा</button></form>
       <div class="lb-hint">${isW(c) || F.alt ? 'विकिस्रोत वरची मोफत पुस्तकं आणि लेख.' : 'Project Gutenberg वरची मोफत पुस्तकं.'} एकदा उघडलं की पुस्तक फोनमध्ये राहतं.</div>
-      ${F.loading ? '<div class="lb-load">पुस्तकं आणत आहे…</div>' : F.list.length ? `<div class="lb-sec">${I('ebook', 22)}<b>${F.as ? U(F.as) : F.q ? 'सापडलेली पुस्तकं' : 'मोफत पुस्तकं'}</b><small>${MR(n)}${F.next && !F.total ? '+' : ''}</small></div><div class="lb-list">${F.list.slice(0, F.show).map((b, i) => `<button class="lb-li" onclick="TL.freeOpen(${i})">${b.pic ? `<img class="lb-cover" src="${esc(b.pic)}" alt="" style="width:40px;height:58px" loading="lazy">` : TL.cover(b, 40, 58)}<div><b>${U(b.title)}</b><small>${(b.w && b.w !== c ? U(nameOf(b.w)) + ' • ' : '') + (b.author ? U(b.author) : b.n ? MR(b.n) + ' प्रकरणं' : 'एक भाग')}</small></div>${have(b) ? `<span class="lb-off">${ic('check', 12)} जतन</span>` : ic('down', 18)}</button>`).join('')}</div>` : ''}
+      ${F.loading ? '<div class="lb-load">पुस्तकं आणत आहे…</div>' : F.list.length ? `<div class="lb-sec">${I('ebook', 22)}<b>${F.as ? U(F.as) : F.q ? 'सापडलेली पुस्तकं' : 'मोफत पुस्तकं'}</b><small>${MR(n)}${F.next && !F.total ? '+' : ''}</small></div><div class="lb-list">${F.list.slice(0, F.show).map(row).join('')}</div>` : ''}
       ${F.err ? `<div class="lb-load">${F.err}<br><button class="lb-pill on" style="margin-top:10px" onclick="TL.freeAgain()">पुन्हा आणा</button></div>` : F.loading ? '' : F.more ? '<div class="lb-load">आणखी पुस्तकं आणत आहे…</div>' : left > 0 || F.next ? '<div class="lb-load"><button class="lb-pill on" onclick="TL.freeMore()">आणखी पुस्तकं दाखवा</button></div>' : ''}`;
   }
 
@@ -106,7 +122,7 @@
     } finally { if (F.job === job) F.job = null; }
   }
   Object.assign(TL, {
-    freeHtml: html, freeStart: start, freeOpen, freeAgain: () => load(!!F.list.length), freeSearch: (q) => { F.q = String(q || '').trim(); load(); },
+    netFind, freeHtml: html, freeStart: start, freeOpen, freeAgain: () => load(!!F.list.length), freeSearch: (q) => { F.q = String(q || '').trim(); load(); },
     freeLang: (c) => { if (!ALL.includes(c)) return; F.lang = D.set.freeLang = c; F.q = ''; save(); load(); },
     freeLangs: () => TL.menu('पुस्तकांची भाषा', ALL.map((c) => ({ label: U(nameOf(c)), ill: 'ebook', fn: () => TL.freeLang(c) }))),
     freeMore: () => { F.show += 40; if (F.show > F.list.length && F.next) load(true); else rt(); }

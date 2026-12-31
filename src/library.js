@@ -355,14 +355,16 @@
       <div class="lb-top"><button class="lb-circ" onclick="TL.back()" aria-label="मागे">${ic('back', 21)}</button>
         <label class="lb-sfield"><span class="lb-sico">${ic('search', 18)}</span><span class="sr">शोधा</span><input id="lbQ" value="${esc(S.q)}" placeholder="नाव, टॅग, तारीख किंवा मजकूर…" oninput="TL.qIn(this.value)" autocomplete="off">${S.q ? `<button class="lb-x" onclick="TL.qIn('');document.getElementById('lbQ').value=''" aria-label="पुसा">${ic('x', 14)}</button>` : ''}</label>
         <button class="lb-grad lb-micc" onclick="TL.voiceSearch()" aria-label="बोलून शोधा">${ic('mic', 20)}</button></div>
-      <div class="lb-chips">${types.map(([k, l]) => chip(S.qType === k, l + (S.qCounts ? ' ' + MR(S.qCounts[k] || 0) : ''), `TL.qType('${k}')`)).join('')}</div>
+      <div class="lb-chips">${types.map(([k, l]) => chip(S.qType === k, l + (S.qCounts && S.qCounts[k] ? ' ' + MR(S.qCounts[k]) : ''), `TL.qType('${k}')`)).join('')}</div>
       <div class="lb-row pad"><button class="lb-dash" onclick="TL.qTagPick()">${I('tag', 20)}टॅग: ${S.qTag ? catName(S.qTag) : 'सगळे'} ▾</button><button class="lb-dash" onclick="TL.qDatePick()">${I('cal', 20)}तारीख: ${dates[S.qDate]} ▾</button></div>
-      <div id="lbSRes">${S.q ? '<div class="lb-load">शोधत आहे…</div>' : recentHtml()}</div></div>`;
+      <div id="lbSRes">${S.q ? '<div class="lb-load">शोधत आहे…</div>' : recentHtml()}</div><div id="lbNet"></div></div>`;
   }
   const recentHtml = () => `<div class="lb-recent">${(D.set.recent || []).length ? 'अलीकडचे शोध:' + D.set.recent.map((r) => `<button class="lb-pill" onclick="TL.qSet('${esc(r).replace(/'/g, '')}')">${esc(r)}</button>`).join('') : '<div class="lb-hint">पुस्तकाचं नाव, लेखक, टॅग (उदा. शेती), तारीख किंवा पुस्तकाच्या आतला कोणताही शब्द शोधा. एकदा उघडलेल्या PDF च्या आतलाही मजकूर सापडतो.</div>'}</div>`;
-  async function runSearch() {
+  async function runSearch(again) {
+    const was = S.q;
     const box = document.getElementById('lbSRes'); if (!box) return;
-    const q = S.q.trim().toLowerCase(); if (!q) { S.qCounts = null; box.innerHTML = recentHtml(); return; }
+    const q = S.q.trim().toLowerCase(); if (!q) { S.qCounts = null; box.innerHTML = recentHtml(); TL.netFind(''); return; }
+    if (!again) TL.netFind(S.q); const q2 = S.free.q === S.q.trim() && S.free.as ? S.free.as.toLowerCase() : '', has = (t) => t.includes(q) || (!!q2 && t.includes(q2));
     const now = Date.now(); const inDate = (t) => S.qDate === 'any' || (S.qDate === 'today' && dayKey(t) === dayKey()) || (S.qDate === 'week' && now - t < 7 * DAY) || (S.qDate === 'month' && now - t < 31 * DAY);
     const pool = D.items.filter((x) => visible(x) && (!S.qTag || x.cat === S.qTag) && inDate(x.added));
     const mark = (s) => esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (m) => `<mark>${m}</mark>`);
@@ -372,19 +374,20 @@
       const pages = await textOf(it); if (!pages) continue;
       for (let p = 0; p < pages.length && inText.length < 30; p++) { const t = pages[p] || ''; const i = t.toLowerCase().indexOf(q); if (i >= 0) inText.push({ it, p: p + 1, s: snip(t, i) }); }
     }
-    const titleHit = pool.filter((x) => (x.title + ' ' + (x.name || '') + ' ' + catName(x.cat) + ' ' + (x.text || '') + ' ' + new Date(x.added).toLocaleDateString(window.titviLoc())).toLowerCase().includes(q));
+    const titleHit = pool.filter((x) => has((x.title + ' ' + (x.name || '') + ' ' + catName(x.cat) + ' ' + (x.text || '') + ' ' + new Date(x.added).toLocaleDateString(window.titviLoc())).toLowerCase()));
     const notes = D.notes.filter((n) => ((n.text || '') + ' ' + (n.note || '') + ' ' + (n.q || '')).toLowerCase().includes(q) && (!byId(n.itemId) || visible(byId(n.itemId))));
     const aud = pool.filter((x) => x.kind === 'audio' && (x.title.toLowerCase().includes(q) || (x.audio.marks || []).some((m) => (m.label || '').toLowerCase().includes(q)) || (x.audio.chapters || []).some((c) => (c.title || '').toLowerCase().includes(q)) || D.notes.some((n) => n.itemId === x.id && (n.text || '').toLowerCase().includes(q))));
     const files = titleHit.filter((x) => x.kind === 'file' || x.kind === 'link' || x.kind === 'saved');
+    if (S.q !== was) return; // तोपर्यंत दुसरं लिहिलं
     S.qCounts = { all: inText.length + titleHit.length + notes.length + aud.length, book: inText.length + titleHit.filter((x) => x.kind === 'book').length, note: notes.length + titleHit.filter((x) => x.kind === 'note').length, audio: aud.length, file: files.length };
-    document.querySelectorAll('.lb-pg .lb-chips .lb-chip').forEach((b, i) => { const k = ['all', 'book', 'note', 'audio', 'file'][i]; b.textContent = ['सगळे', 'पुस्तकांत', 'नोट्स', 'ऑडिओ', 'फाइल्स'][i] + ' ' + MR(S.qCounts[k] || 0); });
+    document.querySelectorAll('.lb-pg .lb-chips .lb-chip').forEach((b, i) => { const k = ['all', 'book', 'note', 'audio', 'file'][i]; b.textContent = ['सगळे', 'पुस्तकांत', 'नोट्स', 'ऑडिओ', 'फाइल्स'][i] + (S.qCounts[k] ? ' ' + MR(S.qCounts[k]) : ''); });
     const T = S.qType; let h = '';
     const books = titleHit.filter((x) => x.kind === 'book' || x.kind === 'note');
     if ((T === 'all' || T === 'book') && (inText.length || books.length)) h += `<div class="lb-sec">${I('ebook', 24)}<b>पुस्तकांत व नावांत</b></div><div class="lb-list">${books.map((x) => `<button class="lb-li" onclick="TL.open('${x.id}')">${cover(x, 36, 52)}<div><b>${mark(x.title)}</b><small>${catName(x.cat)} • ${ago(x.added)}</small></div></button>`).join('')}${inText.map((r) => `<button class="lb-li" onclick="TL.open('${r.it.id}',${r.p})">${cover(r.it, 36, 52)}<div><b>${U(r.it.title)} • पान ${MR(r.p)}</b><small class="snip">${mark(r.s)}</small></div></button>`).join('')}</div>`;
     if ((T === 'all' || T === 'note') && notes.length) h += `<div class="lb-sec">${I('note', 24)}<b>तुमचे हायलाइट्स व नोट्स</b></div>${notes.slice(0, 20).map((n) => `<button class="lb-hl" onclick="TL.open('${n.itemId}',${n.page || 1})"><span>“${mark(n.text || n.q || '')}”</span>${n.note ? `<small>नोट: ${mark(n.note)}</small>` : ''}<small>${esc((byId(n.itemId) || {}).title || '')}${n.page ? ' • पान ' + MR(n.page) : ''}</small></button>`).join('')}`;
     if ((T === 'all' || T === 'audio') && aud.length) h += `<div class="lb-sec">${I('music', 24)}<b>ऑडिओ (नाव, बुकमार्क, नोट्स)</b></div><div class="lb-list">${aud.map((x) => `<button class="lb-li" onclick="TL.open('${x.id}')">${I(x.audio.sub === 'voice' ? 'mic' : 'music', 40)}<div><b>${mark(x.title)}</b><small>${MR(Math.round((x.audio.dur || 0) / 60))} मि.</small></div></button>`).join('')}</div>`;
     if ((T === 'all' || T === 'file') && files.length) h += `<div class="lb-sec">${I('folder', 24)}<b>फाइल्स, लिंक्स व सेव्ह</b></div><div class="lb-list">${files.map((x) => `<button class="lb-li" onclick="TL.open('${x.id}')">${fileIcon(x, 40)}<div><b>${mark(x.title)}</b><small>${fmtSize(x.size)} • ${ago(x.added)}</small></div></button>`).join('')}</div>`;
-    box.innerHTML = h || `<div class="lb-load">“${U(S.q)}” सापडलं नाही. PDF च्या आतला मजकूर शोधायला ते पुस्तक एकदा उघडा.</div>`;
+    box.innerHTML = h || (q.length > 2 && (T === 'all' || T === 'book') ? '<div class="lb-hint">तुमच्या फोनमधल्या पुस्तकांत हे नाही.</div>' : `<div class="lb-load">“${U(S.q)}” सापडलं नाही. PDF च्या आतला मजकूर शोधायला ते पुस्तक एकदा उघडा.</div>`);
   }
   function qIn(v) { S.q = v; clearTimeout(sTimer); sTimer = setTimeout(() => { runSearch(); if (v.trim().length > 2) { D.set.recent = [v.trim()].concat((D.set.recent || []).filter((r) => r !== v.trim())).slice(0, 6); save(); } }, 350); }
   function voiceSearch() {
@@ -771,7 +774,7 @@
     media, openPdf, makeCover, extractText, textOf, TEXTS, addFiles, pickFiles, share, copy, dictate, recordVoice, itemMenu, open, download, removeItem, fileIcon,
     addSheet, addKind, noteEditor, linkSave, addPrivate, scanAdd, scanDel: (i) => { const p = SCAN.pages.splice(i, 1)[0]; if (p) URL.revokeObjectURL(p.url); scanSheet(); }, scanDoc: (v) => { SCAN.doc = v; },
     importChat: (id) => { importChatFile(id); addSheet(); }, offlineInfo: () => toast(`${MR(D.items.filter((x) => x.mediaId || x.free).length)} फाइल्स फोनमध्येच आहेत, इंटरनेटशिवाय उघडतात ${navigator.onLine ? '' : '(सध्या ऑफलाइन)'}`),
-    voiceSearch, qIn, qSet: (v) => { S.q = v; render(); }, qType: (k) => { S.qType = k; render(); }, qTagPick: () => menu('टॅग', [{ label: 'सगळे', fn: () => { S.qTag = ''; render(); } }].concat(CATS.map(([k, l, ill]) => ({ label: l, ill, fn: () => { S.qTag = k; render(); } })))),
+    localFind: () => runSearch(1), voiceSearch, qIn, qSet: (v) => { S.q = v; render(); }, qType: (k) => { S.qType = k; render(); }, qTagPick: () => menu('टॅग', [{ label: 'सगळे', fn: () => { S.qTag = ''; render(); } }].concat(CATS.map(([k, l, ill]) => ({ label: l, ill, fn: () => { S.qTag = k; render(); } })))),
     qDatePick: () => menu('तारीख', [['any', 'कधीही'], ['today', 'आज'], ['week', 'या आठवड्यात'], ['month', 'या महिन्यात']].map(([k, l]) => ({ label: l, ill: 'cal', fn: () => { S.qDate = k; render(); } }))),
     books: (c) => { S.bookCat = c || 'all'; if (c === 'free') TL.freeStart(); go('books'); }, bookCat: (c) => { S.bookCat = c; if (c === 'free') TL.freeStart(); render(); },
     bookSortPick: () => menu('क्रम', [['recent', 'अलीकडे उघडलेले'], ['name', 'नावानुसार'], ['progress', 'प्रगतीनुसार']].map(([k, l]) => ({ label: l, ill: 'tag', fn: () => { S.bookSort = k; render(); } }))),

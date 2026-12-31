@@ -54,7 +54,7 @@
   // YouTube Data API: प्रोजेक्टमध्ये चालू असेल तरच (नसेल तर शांतपणे YouTube ची oEmbed सेवा)
   const API = 'https://www.googleapis.com/youtube/v3/';
   const apiOn = () => { const k = window.TitviCloud && TitviCloud.gkey, o = LS('titvi_yt_api', {}); return k && !(o.off && Date.now() - o.off < 6e5) ? k : ''; };
-  async function api(path, q) { const k = apiOn(); if (!k) throw new Error('off'); const r = await fetch(API + path + '?' + new URLSearchParams(Object.assign({}, q, { key: k }))); if (!r.ok) { if (r.status === 400 || r.status === 403) put('titvi_yt_api', { off: Date.now() }); throw new Error('HTTP ' + r.status); } if (!LS('titvi_yt_api', {}).ok) put('titvi_yt_api', { ok: 1 }); return r.json(); }
+  async function api(path, q) { const k = apiOn(); if (!k) throw new Error('off'); const r = await fetch(API + path + '?' + new URLSearchParams(Object.assign({}, q, { key: k })), window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(12000) } : {}); if (!r.ok) { let why = ''; try { const e = (await r.json()).error; why = String((e.errors && e.errors[0] && e.errors[0].reason) || e.status || ''); } catch (e) {} if (r.status === 400 || r.status === 403) put('titvi_yt_api', { off: Date.now(), why: (why || r.status + '').slice(0, 40) }); throw new Error('HTTP ' + r.status); } if (!LS('titvi_yt_api', {}).ok) put('titvi_yt_api', { ok: 1 }); return r.json(); }
   const iso = (t) => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(t || '') || []; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };
   const busy = new Set(); let oeBad = 0;
   async function names(ids) {
@@ -262,27 +262,28 @@
     return `${M.sec('b_note', 'आजची गाणी')}<div class="yt-h">${ks.map((k) => card(k, 0) + `<b>${esc(Y[k][0])}</b><small>${esc(Y[k][2][0][2])}</small></button>`).join('')}</div>`; };
   // शोधात: आपल्या यादीतलं जुळणारं + YouTube वर शोध
   const EN = { abhang: 'abhang bhajan bhimsen vitthal', lavani: 'lavani', powada: 'powada povada shivaji', marathi: 'marathi zingaat party dance sairat', morning: 'bhupali morning bhakti', ganpati: 'ganpati ganesh aarti आरती गणेश', hindi: 'hindi kishore lata old bollywood', top: 'top trending india new', english: 'english pop taylor dua', punjabi: 'punjabi', tamil: 'tamil vijay', telugu: 'telugu', gujarati: 'gujarati garba navratri', bhojpuri: 'bhojpuri', kannada: 'kannada' };
-  M.ytSearch = (q) => { const w = q.toLowerCase().split(/\s+/).filter((t) => t.length > 2), hit = [], has = (x) => w.filter((t) => x.includes(t)).length;
+  M.ytSearch = (q) => { const w = q.toLowerCase().split(/\s+/).filter((t) => t.length > 2), hit = [], need = Math.ceil(w.length / 2), has = (x) => { const p = x.split(/[^\p{L}\p{M}\p{N}]+/u), n = w.filter((t) => p.some((y) => y.startsWith(t))).length; return n >= need ? n : 0; }; // शब्दाच्या मध्ये जुळलेलं चालत नाही, निम्मे तरी शब्द हवेत
     if (w.length) Object.keys(EN).forEach((k) => Y[k][2].forEach((x, i) => { const n = has((Y[k][0] + ' ' + x[1] + ' ' + x[2] + ' ' + EN[k]).toLowerCase()); if (n) hit.push([k, i, n]); }));
     const c = FIND[q.trim().toLowerCase()], got = c ? c.ids.map((id) => trk(id)) : [], seen = new Set(c ? c.ids : []);
     const mem = w.length ? Object.keys(META).map((id) => [id, has((META[id].t + ' ' + META[id].a).toLowerCase())]).filter((x) => x[1] && !seen.has(x[0])).sort((a, b) => b[1] - a[1]).slice(0, 12).map((x) => trk(x[0])) : [];
     const list = got.concat(mem);
-    return `${c ? '' : `<button class="yt-s" onclick="MU.ytGo('${jsq(q)}')">${I('b_search', 34)}<span><b>"${esc(q)}" YouTube वर शोधा</b><small>${LS('titvi_yt_api', {}).ok ? 'गाणी इथेच वाजतील' : 'सगळी गाणी YouTube मध्ये उघडतात'}</small></span>${I('b_chev', 16)}</button>`}${list.length ? `<div class="mu-list">${M.regList('ytq', list) && list.map((t) => M.row(t, 'ytq')).join('')}</div>` : ''}${hit.length ? `<div class="yt-l">${hit.sort((a, b) => b[2] - a[2]).slice(0, 5).map(([k, i]) => row(k, Y[k], Y[k][2][i], i)).join('')}</div>` : ''}`; };
+    const o = LS('titvi_yt_api', {}), busy = going === q.trim().toLowerCase();
+    return `${c ? '' : busy ? `<div class="mu-load"><span class="mu-spin"></span>YouTube वर शोधत आहे…</div>` : `<button class="yt-s" onclick="MU.ytGo('${jsq(q)}')">${I('b_search', 34)}<span><b>"${esc(q)}" YouTube वर शोधा</b><small>${apiOn() ? 'गाणी इथेच वाजतील' : /quota/i.test(o.why || '') ? 'आजचे मोफत शोध संपले, YouTube मध्ये उघडेल' : 'YouTube मध्ये उघडेल' + (o.why ? ' (' + esc(o.why) + ')' : '')}</small></span>${I('b_chev', 16)}</button>`}${list.length ? `<div class="mu-list">${M.regList('ytq', list) && list.map((t) => M.row(t, 'ytq')).join('')}</div>` : ''}${hit.length ? `<div class="yt-l">${hit.sort((a, b) => b[2] - a[2]).slice(0, 5).map(([k, i]) => row(k, Y[k], Y[k][2][i], i)).join('')}</div>` : ''}`; };
   // टिटवीतच शोध (Data API चालू असेल तर), नाहीतर YouTube उघडा
   let going = '';
   // auto = कीबोर्डवरचं शोध बटण: नाही जमलं तर YouTube आपोआप उघडत नाही, वरचं बटण दिसतं
   M.ytGo = async (q, auto) => {
     const k = q.trim().toLowerCase(); if (!k || going === k || (auto && FIND[k])) return;
     if (!apiOn()) { if (!auto) M.ytFind(q); return; }
-    going = k; if (!auto) M.toast('शोधत आहे…');
+    going = k; if (M.sPaint) M.sPaint();
     try {
       const j = await api('search', { part: 'snippet', type: 'video', videoCategoryId: 10, videoEmbeddable: 'true', maxResults: 25, ...(new Date().getTimezoneOffset() === -330 ? { regionCode: 'IN' } : {}), q, fields: 'items(id/videoId,snippet(title,channelTitle))' });
       const tx = document.createElement('textarea'), un = (x) => { tx.innerHTML = x; return tx.value; }, ids = [];
       (j.items || []).forEach((x) => { const id = x.id && x.id.videoId; if (id) { ids.push(id); learn(id, un(x.snippet.title), un(x.snippet.channelTitle)); } });
       if (!ids.length) { M.toast('गाणी सापडली नाहीत'); return; }
       const ks = Object.keys(FIND); if (ks.length > 30) ks.sort((a, b) => FIND[a].at - FIND[b].at).slice(0, 10).forEach((x) => delete FIND[x]);
-      FIND[k] = { ids, at: Date.now() }; put('titvi_yt_find', FIND); if (M.sPaint) M.sPaint();
-    } catch (e) { if (!auto) M.ytFind(q); } finally { going = ''; }
+      FIND[k] = { ids, at: Date.now() }; put('titvi_yt_find', FIND);
+    } catch (e) { if (!auto) M.ytFind(q); } finally { if (going === k) going = ''; if (M.sPaint) M.sPaint(); }
   };
   // ---------- न संपणारी गाणी ----------
   // शोध दिवसाला मोजकेच मिळतात, पण याद्या आणि चॅनेल उघडणं जवळजवळ मोफत. म्हणून: देशातली टॉप गाणी, आणि प्रत्येक भाषेच्या कंपन्यांची सगळी गाणी पानापानाने.
