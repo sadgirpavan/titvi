@@ -837,7 +837,7 @@
     if (k === 'alert') { grpAlertNew(); return; }
     if (k === 'text') sheet('नवीन पोस्ट', `<textarea id="pT" class="chn-in" rows="5" placeholder="तुमच्या सदस्यांसाठी लिहा... (लिंकही टाकू शकता)"></textarea>${imgBtn}`, async (d) => {
       const t = val(d, 'pT'); if (!t && !pendingImg) { alert('काहीतरी लिहा किंवा फोटो जोडा'); return false; }
-      if (OFF(c)) { const ok = d.querySelector('#grpOk'); if (ok.disabled) return false; ok.disabled = true; ok.textContent = 'पाठवतोय…'; try { await window.TitviOfficial.publish({ text: t, mediaId: pendingImg }); toast('सगळ्यांना पोस्ट गेली ✓'); return true; } catch (e) { alert('पोस्ट गेली नाही. इंटरनेट चालू आहे का ते पाहा.' + (e && e.code ? ' (' + e.code + ')' : '')); ok.disabled = false; ok.textContent = 'पोस्ट करा'; return false; } }
+      if (OFF(c)) { const ok = d.querySelector('#grpOk'); if (ok.disabled) return false; ok.disabled = true; ok.textContent = 'पाठवतोय…'; try { await window.TitviOfficial.publish({ text: t, mediaId: pendingImg }); toast('सगळ्यांना पोस्ट गेली ✓'); return true; } catch (e) { console.warn('official post', e && e.code); alert(e && e.code === 'permission-denied' ? 'पोस्ट गेली नाही. सर्व्हरने परवानगी दिली नाही.' : 'पोस्ट गेली नाही. इंटरनेट चालू आहे का ते पाहा.'); ok.disabled = false; ok.textContent = 'पोस्ट करा'; return false; } }
       publish(c, { type: 'text', text: t, mediaId: pendingImg }); S.tab = 'all'; render(); toast('पोस्ट झाली ✓'); }, 'पोस्ट करा');
     if (k === 'product') sheet(c.cat === 'व्यवसाय' ? 'सेवा / ऑफर' : 'उत्पादन / ऑफर', `${imgBtn}
       <label class="chn-fl">नाव</label><input id="pN" class="chn-in" maxlength="60" placeholder="उदा. पैठणी साडी / सोलर बसवणे">
