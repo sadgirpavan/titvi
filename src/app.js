@@ -57,6 +57,7 @@ window.openTab = function openTab(tabName) {
   try { window.psOnTab && window.psOnTab(safeTab); } catch {}
   try { window.gmOnTab && window.gmOnTab(safeTab); } catch {}
   try { window.rlOnTab && window.rlOnTab(safeTab); } catch {}
+  try { window.TitviWorld && window.TitviWorld.notCh(); } catch {}
   try { window.tcOnTab && window.tcOnTab(safeTab); } catch {}
   try { if (safeTab !== 'chats') window.TitviPin && window.TitviPin.secure(false, 'chat'); } catch {}
   try {
@@ -67,7 +68,7 @@ window.openTab = function openTab(tabName) {
     el.classList.toggle('active', el.dataset.tab === safeTab);
   });
 
-  document.body.classList.remove('chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full', 'ps-full', 'gm-full', 'rl-full', 'tc-full-on');
+  document.body.classList.remove('wd-full', 'chn-full', 'st-full', 'st-home', 'lib-full', 'mu-full', 'vd-full', 'nw-full', 'ps-full', 'gm-full', 'rl-full', 'tc-full-on');
   // षटकोनी बटणे फक्त Chats (होम) वर; Groups/Status/Calls/Games वर लपवा
   document.body.classList.toggle('hub-off', ['groups', 'status', 'calls', 'gems', 'profile', 'ai'].includes(safeTab));
   const view = document.getElementById('mainView');

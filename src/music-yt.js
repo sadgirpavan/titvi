@@ -73,7 +73,10 @@
   const row = (k, y, x, i) => `<button class="yt-r" onclick="MU.ytOpen('${k}',${i})"><span class="yt-th"><img src="${thumb(y, x)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='./img/mu/${y[1]}.webp'"></span><span class="yt-t"><b>${esc(x[1])}</b><small>${esc(x[2])}${isPl(x[0]) ? ' • प्लेलिस्ट' : ''}</small></span>${I('b_playw', 34)}</button>`;
   const card = (k, i) => { const y = Y[k], x = y[2][i]; return `<button onclick="MU.ytOpen('${k}',${i})"><span class="yt-th"><img src="${thumb(y, x)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='./img/mu/${y[1]}.webp'">${I('b_playw', 34)}</span>`; };
   // ३ ठिपके: भाषा + इतर गोष्टी
-  const langs = () => { const a = (M.D.set.langs || []).filter((k) => LG.some((l) => l[0] === k)); return a.length ? a : ['marathi']; };
+  const DL = { mr: 'marathi', hi: 'hindi', pa: 'punjabi', gu: 'gujarati', ta: 'tamil', te: 'telugu', kn: 'kannada' };
+  const abroad = () => new Date().getTimezoneOffset() !== -330 && !DL[window.getAppLang ? window.getAppLang() : 'mr'];
+  M.abroad = abroad;
+  const langs = () => { const a = (M.D.set.langs || []).filter((k) => LG.some((l) => l[0] === k)); return a.length ? a : [DL[window.getAppLang ? window.getAppLang() : 'mr'] || (new Date().getTimezoneOffset() === -330 ? 'marathi' : 'english')]; };
   M.dots = () => `<button class="mu-wb mu-3d" onclick="MU.moreMenu()" aria-label="भाषा व इतर पर्याय">${I('b_more', 30)}</button>`;
   const dot = (l, on) => `<button class="mm${on ? ' on' : ''}" onclick="MU.ytLang('${l[0]}')"><i style="background:linear-gradient(135deg,${l[3]})" data-notr>${l[1]}</i><b>${l[2]}</b></button>`;
   const mi = (ill, t, f) => `<button class="mm" onclick="MU.closeSheet();${f}"><i class="p">${I(ill, 36)}</i><b>${t}</b></button>`;
@@ -258,7 +261,7 @@
   const ap = M.after && M.after.player; M.after = M.after || {}; M.after.player = (a) => { const t = M.cur(); if (t && t.kind === 'yt') place(); else if (ap) ap(a); };
   M.ytFind = (q) => M.openUrl('https://www.youtube.com/results?search_query=' + encodeURIComponent(q));
   // होमवर: निवडलेल्या भाषेची गाणी आधी
-  M.ytHome = () => { const L = langs(), ks = L.slice(0, 3).concat('top', ['marathi', 'hindi', 'english', 'morning', 'abhang', 'lavani', 'powada', 'ganpati']).filter((k, i, a) => a.indexOf(k) === i);
+  M.ytHome = () => { const L = langs(), ks = L.slice(0, 3).concat(abroad() ? ['english', 'hindi', 'punjabi', 'tamil'] : 'top', abroad() ? [] : ['marathi', 'hindi', 'english', 'morning', 'abhang', 'lavani', 'powada', 'ganpati']).filter((k, i, a) => a.indexOf(k) === i);
     return `${M.sec('b_note', 'आजची गाणी')}<div class="yt-h">${ks.map((k) => card(k, 0) + `<b>${esc(Y[k][0])}</b><small>${esc(Y[k][2][0][2])}</small></button>`).join('')}</div>`; };
   // शोधात: आपल्या यादीतलं जुळणारं + YouTube वर शोध
   const EN = { abhang: 'abhang bhajan bhimsen vitthal', lavani: 'lavani', powada: 'powada povada shivaji', marathi: 'marathi zingaat party dance sairat', morning: 'bhupali morning bhakti', ganpati: 'ganpati ganesh aarti आरती गणेश', hindi: 'hindi kishore lata old bollywood', top: 'top trending india new', english: 'english pop taylor dua', punjabi: 'punjabi', tamil: 'tamil vijay', telugu: 'telugu', gujarati: 'gujarati garba navratri', bhojpuri: 'bhojpuri', kannada: 'kannada' };
@@ -311,6 +314,12 @@
       const first = !e.src; if (first) e.src = await srcs(k); for (let i = 0; i < 6 && n < 15 && e.src.some((x) => !x.end); i++) n += await pull(e);
       e.dry = n ? 0 : (e.dry || 0) + 1; if (e.dry > 2 || !e.src.some((x) => !x.end)) e.end = 1; if (first && n && !k.startsWith('v:')) { EC[k] = { at: Date.now(), ids: e.ids.slice(0, 120), src: e.src.map((x) => ({ ...x })), turn: e.turn }; put('titvi_yt_end', EC); }
     } catch (x) { e.err = 1; } return n; })().finally(() => { e.busy = null; }))); };
+  // एखाद्या देशातले सध्याचे गाजणारे व्हिडिओ (चॅनल पान). याद्यांना खर्च जवळजवळ नाही.
+  M.ytPopular = async (cat, tok) => {
+    const j = await api('videos', { part: 'snippet,contentDetails,status', chart: 'mostPopular', regionCode: region(), maxResults: 30, ...(cat && cat !== '0' ? { videoCategoryId: cat } : {}), ...(tok ? { pageToken: tok } : {}), fields: 'nextPageToken,' + VF });
+    const l = (j.items || []).filter((v) => v.snippet && (!v.status || v.status.embeddable !== false)); l.forEach((v) => learn(v.id, v.snippet.title, v.snippet.channelTitle, iso(v.contentDetails && v.contentDetails.duration)));
+    return { list: l.map((v) => ({ ...trk(v.id), title: v.snippet.title, artist: v.snippet.channelTitle })), next: j.nextPageToken || '' };
+  };
   M.ytMoreSongs = more; const EL = (k) => ((E[k] || {}).ids || []).map((x) => trk(x)), NM = (k) => (k === 'world' ? 'तुमच्या देशातली टॉप गाणी' : Y[k][0]);
   const endList = (k, from) => { const l = EL(k); M.regList('end:' + k, l); return l.slice(from || 0).map((t) => M.row(t, 'end:' + k)).join(''); };
   const foot = (k) => { const e = E[k] || {}; return e.err ? `<button class="mu-btn" onclick="MU.ytEndMore('${k}')">${I('b_repeat', 20)}पुन्हा प्रयत्न</button>` : e.end ? '' : M.loading(); };

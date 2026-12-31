@@ -32,7 +32,7 @@
 
   // ---------- या फोनवरची माहिती ----------
   const DEF = {
-    me: { h: '', bio: '', place: 'चोपडा', cover: 'vd/p_sunrise', coverMid: '', joined: Date.now() },
+    me: { h: '', bio: '', place: '', cover: 'vd/p_sunrise', coverMid: '', joined: Date.now() },
     posts: [], replies: {}, rx: {}, rp: {}, votes: {}, saved: {}, views: {}, hist: {},
     cols: [{ id: 'c1', n: 'आवडते' }, { id: 'c2', n: 'शेती माहिती' }, { id: 'c3', n: 'पाककृती' }],
     follows: (DATA.follows || []).slice(),
@@ -325,7 +325,7 @@ ${PS.body(p)}${th}${PS.acts(p)}</div></div></article>`;
     if (!D.seenNow) D.seenNow = Date.now();
     const list = PS.feedList();
     const top = `<div class="ps-top feed">${PS.rb('nw/b_back', 'टिटवी होम', 'PS.exit()')}<div class="ps-brand"><img src="${window.titviLogo()}" data-tlogo alt="">पोस्ट</div><button class="ps-rb me" aria-label="मेनू" onclick="PS.menuMain()">${PS.av('me', 40)}</button></div>`;
-    const tabs = PS.tabs([['people', 'mu/group', 'माझे लोक'], ['village', 'nw/n_house', 'गावात'], ['topics', 'p_hash', 'विषय']], S.tab, 'PS.setTab');
+    const tabs = PS.tabs([['people', 'mu/group', 'माझे लोक'], ['village', 'nw/n_house', window.titviWorld && window.titviWorld() ? 'जवळचे' : 'गावात'], ['topics', 'p_hash', 'विषय']], S.tab, 'PS.setTab');
     let pre = '';
     if (PS.pending) pre += `<div class="ps-undo">${I('nw/b_clock', 22)}<span>पोस्ट ${MR(PS.pending.left)} सेकंदात जाईल</span><button class="ps-chip sm" onclick="PS.undoPost()">थांबवा</button></div>`;
     const lim = D.set.limit; if (lim && D.usage.d === today() && D.usage.s >= lim * 60) pre += `<div class="ps-calm">${I('p_chai', 44)}<span><b>आज ${MR(lim)} मिनिटं पोस्ट बघून झाल्या</b><small>थोडा ब्रेक घ्या, डोळ्यांना आराम, मनाला शांतता ☕</small></span></div>`;

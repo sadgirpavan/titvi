@@ -52,8 +52,9 @@
     handle: localStorage.getItem('titvi_handle_v1') || 'me',
     av: localStorage.getItem('titvi_avatar_media_v1') || ''
   });
+  const smp = () => (window.titviWorld && window.titviWorld() ? [] : SAMPLE); // नमुना रील्स मराठी आहेत
   const mineItems = () => { const m = me(); return st.mine.map((r) => ({ ...r, mine: true, name: m.name, handle: m.handle, avMid: m.av, likes: 0, shares: 0, cm: [], music: 'मूळ आवाज, ' + m.name })); };
-  const all = () => [...mineItems(), ...SAMPLE];
+  const all = () => [...mineItems(), ...smp()];
   const byId = (id) => all().find((r) => r.id === id);
   const fmt = (n) => n >= 1e5 ? (n / 1e5).toFixed(1).replace(/\.0$/, '') + ' लाख' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
   const likesOf = (r) => r.likes + (st.likes[r.id] ? 1 : 0);
@@ -66,9 +67,9 @@
       return src;
     }
     const mine = mineItems();
-    if (tab === 'friends') return [...mine.filter((r) => r.vis !== 'me'), ...SAMPLE.filter((r) => st.follows[r.handle] && !st.hide[r.id])];
+    if (tab === 'friends') return [...mine.filter((r) => r.vis !== 'me'), ...smp().filter((r) => st.follows[r.handle] && !st.hide[r.id])];
     const fresh = mine.filter((r) => r.vis === 'pub' && Date.now() - r.at < 864e5);
-    return [...fresh, ...SAMPLE.filter((r) => !st.hide[r.id]), ...mine.filter((r) => r.vis === 'pub' && !fresh.includes(r))];
+    return [...fresh, ...smp().filter((r) => !st.hide[r.id]), ...mine.filter((r) => r.vis === 'pub' && !fresh.includes(r))];
   }
 
   function toast(t) {

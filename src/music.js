@@ -612,15 +612,14 @@
       <div class="mu-top"><button class="mu-back" onclick="openTab('chats')" aria-label="टिटवी होम">${I('b_back', 22)}</button><img class="mu-logo" src="${window.titviLogo()}" data-tlogo alt="टिटवी" onerror="this.style.display='none'"><div class="mu-tt"><h1>टिटवी <span class="mu-grad">म्युझिक</span></h1><small>तुमचा आवाज, तुमची शैली</small></div>
         ${M.dots ? M.dots() : ''}</div>
       <div class="mu-srow"><button class="mu-sbar" onclick="MU.go('search')">${I('b_search', 26)}<span>गाणं, गायक किंवा ओळ शोधा…</span><span class="mu-smic" onclick="event.stopPropagation();MU.go('search',{voice:1})">${I('mic', 28)}</span></button></div>
-      ${D.set.autoMood ? `<div class="mu-auto"><span>${I(T.img, 66)}</span><div><em>आपोआप • वेळेनुसार</em><b>${T.name}</b><small>${T.s}</small></div><button class="mu-ib" onclick="MU.playCat('time','${tk}')" aria-label="${T.name} वाजवा">${I('b_play', 58)}</button></div>` : ''}
+      ${D.set.autoMood && !(M.abroad && M.abroad()) ? `<div class="mu-auto"><span>${I(T.img, 66)}</span><div><em>आपोआप • वेळेनुसार</em><b>${T.name}</b><small>${T.s}</small></div><button class="mu-ib" onclick="MU.playCat('time','${tk}')" aria-label="${T.name} वाजवा">${I('b_play', 58)}</button></div>` : ''}
       ${M.ytHome ? M.ytHome() : ''}
-      ${M.sec('m_kandil', 'गाण्यांचे प्रकार', M.all("MU.go('moods')"))}
-      <div class="mu-ggrid">${Object.keys(M.GEN).map(gCard).join('')}</div>
+      ${M.abroad && M.abroad() ? '' : M.sec('m_kandil', 'गाण्यांचे प्रकार', M.all("MU.go('moods')")) + `<div class="mu-ggrid">${Object.keys(M.GEN).map(gCard).join('')}</div>`}
       ${M.sec('flame', 'जगात ट्रेंडिंग', M.all("MU.go('list',{k:'trend'})"))}
       ${trend == null ? M.loading() : M.ERR.trend ? M.err('trend') : `<div class="mu-trend">${M.regList('trend', trend) && trend.slice(0, 3).map((t, i) => `<button class="mu-tc ${i ? '' : 'big'}" onclick="MU.playFrom('trend','${jsq(t.id)}')"><img src="${esc(cover(t))}" alt=""><span class="mu-tshade"></span>${i ? '' : `<span class="mu-tbadge">${I('flame', 16)}#१ ट्रेंडिंग</span>`}<span class="mu-tt2"><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></span>${i ? '' : `<span class="mu-tplay">${I('b_playw', 52)}</span>`}</button>`).join('')}</div><div class="mu-dots"><i class="on"></i><i></i><i></i><i></i></div>`}
-      ${M.sec('cal', 'सणांचं संगीत <span class="mu-new">नवीन</span>', M.all("MU.go('moods')", 'सर्व'))}
+      ${M.abroad && M.abroad() ? '' : M.sec('cal', 'सणांचं संगीत <span class="mu-new">नवीन</span>', M.all("MU.go('moods')", 'सर्व')) + `
       <div class="mu-fest">${fest.map(([k, f]) => `<button class="mu-fc f-${k}" onclick="MU.openCat('fest','${k}')">${I(f.img, 58)}<b>${f.t}</b><small>${f.s}</small></button>`).join('')}</div>
-      <div class="mu-hint">सण जवळ आला की त्याची प्लेलिस्ट आपोआप वर येते</div>
+      <div class="mu-hint">सण जवळ आला की त्याची प्लेलिस्ट आपोआप वर येते</div>`}
       ${picks.length ? M.sec('m_lotus', recent.length >= 3 ? 'अलीकडे ऐकलेली' : 'तुमच्यासाठी निवडलेली', M.all(recent.length >= 3 ? "MU.go('list',{k:'recent'})" : "MU.go('list',{k:'trend'})")) + `<div class="mu-list">${M.regList('picks', picks) && picks.map((t) => M.row(t, 'picks')).join('')}</div>` : ''}
       ${M.miniHtml()}
     </div>`;
