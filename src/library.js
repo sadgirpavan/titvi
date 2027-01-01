@@ -328,13 +328,13 @@
     let tm = setInterval(() => { const el = document.getElementById('lbRecT'); if (el) { const s = Math.round((Date.now() - t0) / 1000); el.textContent = MR(Math.floor(s / 60)) + ':' + MR(String(s % 60).padStart(2, '0')); } if (Date.now() - t0 > 600000) stop(); }, 300);
     const stop = () => { clearInterval(tm); try { r.state !== 'inactive' && r.stop(); } catch (e) {} };
     r.onstop = async () => {
-      stream.getTracks().forEach((t) => t.stop()); rec = null;
+      clearInterval(tm); stream.getTracks().forEach((t) => t.stop()); rec = null;
       const blob = new Blob(chunks, { type: r.mimeType || 'audio/webm' }); const dur = (Date.now() - t0) / 1000;
       if (dur < 1) { closeSheet(true); return; }
       const mediaId = await media().put(blob);
       if (cb) { closeSheet(true); cb({ mediaId, dur, size: blob.size, mime: blob.type }); return; }
       const title = (document.getElementById('lbRecN') || {}).value || ('व्हॉईस नोट ' + new Date().toLocaleString(window.titviLoc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
-      D.items.unshift({ id: uid('v'), kind: 'audio', title, name: title + '.webm', mime: blob.type, size: blob.size, mediaId, cat: guessCat(title), added: Date.now(), audio: { sub: 'voice', pos: 0, dur, marks: [], chapters: [] } }); save(); closeSheet(true); toast('व्हॉईस नोट जतन ✓'); render();
+      D.items.unshift({ id: uid('v'), kind: 'audio', title, name: title + '.webm', mime: blob.type, size: blob.size, mediaId, cat: guessCat(title), added: Date.now(), audio: { sub: 'voice', pos: 0, dur, marks: [], chapters: [] } }); save(); closeSheet(true); toast('व्हॉईस नोट जतन ✓'); if (window.titviOn('library')) render();
     };
     r.start();
     sheet('रेकॉर्डिंग सुरू…', `<div class="lb-rec"><span class="lb-recdot"></span><b id="lbRecT">०:००</b></div>${cb ? '' : '<input id="lbRecN" class="lb-in" placeholder="नाव (ऐच्छिक)">'}<button class="lb-grad lb-big" onclick="TL.stopRec()">थांबवा व जतन करा</button>`, null, null, () => { stop(); });

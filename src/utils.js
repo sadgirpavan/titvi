@@ -33,3 +33,18 @@ function nameInitials(name, len = 2) {
 
 // मजकुराच्या सुरुवातीची इमोजी काढून साधा मजकूर (सूचना, छोट्या खिडक्या)
 window.titviPlain = (s) => (typeof s === 'string' ? s.replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)+/u, '') || s : s);
+
+// सेटिंग्ज → वेळ: १२ किंवा २४ तास, ॲपमध्ये सगळीकडे
+(function () {
+  const F = () => { try { return localStorage.getItem('titvi_time_set') ? JSON.parse(localStorage.getItem('titvi_settings_v1') || '{}').timeFmt : 'auto'; } catch (e) { return 'auto'; } };
+  ['toLocaleTimeString', 'toLocaleString'].forEach((k) => { const o = Date.prototype[k]; Date.prototype[k] = function (l, p) { const f = F(); return (f === '12' || f === '24') && p && (p.hour || p.timeStyle) && p.hour12 == null ? o.call(this, l, f === '24' ? { ...p, hourCycle: 'h23' } : { ...p, hour12: true }) : o.call(this, l, p); }; });
+})();
+
+// पान बदललं की माइक आणि कॅमेरा बंद (कॉल सोडून). रेकॉर्डिंग चालू असेल तर तिथपर्यंतचं जपलं जातं.
+(function () {
+  const M = navigator.mediaDevices, live = new Set(); if (!M || !M.getUserMedia) return; const g = M.getUserMedia.bind(M);
+  M.getUserMedia = async (c) => { const s = await g(c); live.add(s); return s; };
+  window.titviKeepMic = (s) => { live.delete(s); return s; };
+  window.titviFreeMic = () => { live.forEach((s) => s.getTracks().forEach((t) => { if (t.readyState === 'live') { t.stop(); } })); live.clear(); };
+  window.titviOn = (t) => localStorage.getItem('titvi_active_tab_v1') === t;
+})();

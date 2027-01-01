@@ -441,7 +441,7 @@
     q('#cdI').onclick = invite; if (first) q('#cdLater').onclick = close;
   }
   async function invite() {
-    const text = 'मी टिटवी ॲप वापरतोय. तूही ये, मग आपण गप्पा मारू!\nमला असं शोध: ' + (st.h ? '@' + st.h : st.email) + '\nॲप (Android): ' + APK;
+    const text = window.titviTr('मी टिटवी ॲप वापरतोय. तूही ये, मग आपण गप्पा मारू!') + '\n' + window.titviTr('मला असं शोध:') + ' ' + (st.h ? '@' + st.h : st.email) + '\n' + 'https://sadgirpavan.github.io/titvi/app';
     try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(text); toast('📋 आमंत्रण कॉपी झालं. मित्राला पेस्ट करून पाठवा.'); } catch (e) { alert(text); }
   }

@@ -206,7 +206,7 @@ ${types}<div class="ps-panel pad comp"><div class="ps-cme">${PS.av('me', 42)}<b>
     let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('माइकची परवानगी द्या, किंवा आवाजाची फाइल निवडा'); return; }
     R = { on: true, sec: 0, text: R ? R.text || '' : '', chunks: [], st, blob: null };
     const rec = new MediaRecorder(st); R.rec = rec; rec.ondataavailable = (e) => { if (e.data.size) R.chunks.push(e.data); };
-    rec.onstop = () => { R.blob = new Blob(R.chunks, { type: rec.mimeType || 'audio/webm' }); st.getTracks().forEach((t) => t.stop()); PS.render(); };
+    rec.onstop = () => { if (!R || R.rec !== rec) { st.getTracks().forEach((t) => t.stop()); return; } clearInterval(R.tm); clearInterval(R.lv); R.blob = new Blob(R.chunks, { type: rec.mimeType || 'audio/webm' }); st.getTracks().forEach((t) => t.stop()); R.on = false; try { R.ac && R.ac.close(); } catch (e) {} R.ac = R.an = null; if (window.titviOn('post')) PS.render(); };
     rec.start();
     try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const an = ac.createAnalyser(); an.fftSize = 64; ac.createMediaStreamSource(st).connect(an); R.ac = ac; R.an = an; } catch (e) {}
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;

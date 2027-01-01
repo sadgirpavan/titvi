@@ -60,6 +60,7 @@ window.openTab = function openTab(tabName) {
   try { window.TitviWorld && window.TitviWorld.notCh(); } catch {}
   try { window.tcOnTab && window.tcOnTab(safeTab); } catch {}
   try { if (safeTab !== 'chats') window.TitviPin && window.TitviPin.secure(false, 'chat'); } catch {}
+  try { if (localStorage.getItem('titvi_active_tab_v1') !== safeTab) window.titviFreeMic && window.titviFreeMic(); } catch {}
   try {
     localStorage.setItem('titvi_active_tab_v1', safeTab);
   } catch {}
@@ -84,8 +85,9 @@ window.openTab = function openTab(tabName) {
 
 updateClock();
 updateSpeed();
-setInterval(updateClock, 1000);
-setInterval(updateSpeed, 3000);
+// ॲप दिसत नसताना घड्याळ आणि नेटचा वेग मोजायची गरज नाही
+setInterval(() => { if (!document.hidden) updateClock(); }, 1000);
+setInterval(() => { if (!document.hidden) updateSpeed(); }, 3000);
 window.addEventListener('online', updateSpeed);
 window.addEventListener('offline', updateSpeed);
 

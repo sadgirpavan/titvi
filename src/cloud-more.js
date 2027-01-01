@@ -18,13 +18,13 @@
   const openFrom = async (rid, label, p) => { const x = X(), pk = await x.pkOf(x.other(rid)); if (!p || p.s !== pk || p.r !== x.keys.pub) throw new Error('key'); return JSON.parse(dec(await x.unseal(p.s, rid, 'call|' + label, p.c))); };
   const doc = () => X().D('calls', c.id);
   async function media(kind, facing) {
-    const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-    try { return await navigator.mediaDevices.getUserMedia({ audio, video: kind === 'video' ? { facingMode: facing || 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false }); }
-    catch (e) { if (kind !== 'video') throw e; return navigator.mediaDevices.getUserMedia({ audio, video: false }); }
+    const o = S(), low = !!o.lowDataCall, audio = { echoCancellation: true, noiseSuppression: o.noiseCut !== false, autoGainControl: true };
+    try { return window.titviKeepMic(await navigator.mediaDevices.getUserMedia({ audio, video: kind === 'video' ? { facingMode: facing || 'user', width: { ideal: low ? 320 : 640 }, height: { ideal: low ? 240 : 480 }, frameRate: { ideal: low ? 15 : 30 } } : false })); }
+    catch (e) { if (kind !== 'video') throw e; return window.titviKeepMic(await navigator.mediaDevices.getUserMedia({ audio, video: false })); }
   }
   function peer() {
     const pc = c.pc = new RTCPeerConnection({ iceServers: ICE }), me = c; let buf = [], t = 0;
-    c.local.getTracks().forEach((k) => pc.addTrack(k, c.local));
+    c.local.getTracks().forEach((k) => { const sn = pc.addTrack(k, c.local); if (S().lowDataCall) try { const p = sn.getParameters(); if (p.encodings && p.encodings[0]) { p.encodings[0].maxBitrate = k.kind === 'video' ? 150000 : 20000; sn.setParameters(p).catch(() => {}); } } catch (e) {} });
     c.remote = new MediaStream(); c.audio = new Audio(); c.audio.autoplay = true;
     window.titviHushMusic && window.titviHushMusic(); // कॉलमध्ये गाणं नको
     pc.ontrack = (e) => { me.remote.addTrack(e.track); if (e.track.kind === 'audio') { me.audio.srcObject = new MediaStream([e.track]); me.audio.play().catch(() => {}); } else me.rv = true; ui(); };
@@ -88,7 +88,7 @@
       document.body.insertAdjacentHTML('beforeend', `<div class="tci" id="tcIn" role="alertdialog" aria-label="येणारा कॉल"><small>${me.kind === 'video' ? 'व्हिडिओ कॉल' : 'आवाज कॉल'}</small>${ch.avatar ? `<img class="av" src="${esc(ch.avatar)}" alt="" />` : `<i class="av" data-notr>${esc(ch.initials || '')}</i>`}<h3 data-notr>${esc(nm)}</h3><p>तुम्हाला कॉल करत आहे…</p>
         <button class="msg" onclick="TitviRTC.later()">मेसेज पाठवा: "थोड्या वेळाने कॉल करतो"</button><div><button class="no" onclick="TitviRTC.end()"><img src="./img/cl/cl_end.webp" alt="" />नको</button><button class="yes" onclick="TitviRTC.accept()"><img src="./img/cl/cl_phone.webp" alt="" />उचला</button></div></div>`);
       const q = window.TC && window.TC._quiet && window.TC._quiet();
-      if (!q) { const r = () => { window.TC && window.TC._ring && window.TC._ring(ch.name); try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {} }; r(); ringI = setInterval(r, 3000); }
+      if (!q) { const r = () => { window.TC && window.TC._ring && window.TC._ring(ch.name); try { S().callVibrate !== false && navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {} }; r(); ringI = setInterval(r, 3000); }
       if (document.hidden) notify(nm, me.kind === 'video' ? 'व्हिडिओ कॉल येतोय' : 'कॉल येतोय', true);
       me.ringT = setTimeout(() => { if (c === me && me.phase === 'in') finish('', 1); }, 60000);
     }).catch((e) => { console.warn('cloud call', e && e.message); if (c === me) c = null; });
@@ -122,7 +122,7 @@
     mute(v) { c && c.local && c.local.getAudioTracks().forEach((t) => { t.enabled = !v; }); },
     cam(off) { c && c.local && c.local.getVideoTracks().forEach((t) => { t.enabled = !off; }); },
     async flip() { if (!c || !c.pc || c.kind !== 'video') return; const me = c, f = me.facing === 'user' ? 'environment' : 'user'; const old = me.local.getVideoTracks()[0]; if (!old) return; old.stop();
-      try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: f } }), t = s.getVideoTracks()[0]; const sn = me.pc.getSenders().find((k) => k.track && k.track.kind === 'video'); await sn.replaceTrack(t); me.local.removeTrack(old); me.local.addTrack(t); me.facing = f; } catch (e) { toast('कॅमेरा बदलता आला नाही'); } ui(); }
+      try { const s = window.titviKeepMic(await navigator.mediaDevices.getUserMedia({ video: { facingMode: f } })), t = s.getVideoTracks()[0]; const sn = me.pc.getSenders().find((k) => k.track && k.track.kind === 'video'); await sn.replaceTrack(t); me.local.removeTrack(old); me.local.addTrack(t); me.facing = f; } catch (e) { toast('कॅमेरा बदलता आला नाही'); } ui(); }
   };
 
   // ==================== २. ग्रुप ====================

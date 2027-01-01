@@ -395,6 +395,8 @@
   });
 
   // पोस्ट विभागातून चॅटमध्ये पाठवणं
+  window.titviBlocked = () => chats.filter((c) => c.blocked).map((c) => ({ id: c.id, name: c.name }));
+  window.titviUnblock = (id) => { const c = chats.find((x) => x.id === id); if (!c) return; c.blocked = false; if (c.cloud) window.TitviCloud.block(c.id, false); saveChats(); };
   window.titviChatList = () => chats.filter((c) => (vis(c) || c.cloud === 'g') && !c.locked && !c.hidden).sort((a, b) => (a.self ? 1 : 0) - (b.self ? 1 : 0)).map((c) => ({ self: !!c.self, group: !!c.group, id: c.id, name: c.name, avatar: c.avatar || '', initials: c.initials || '' }));
   window.titviChatName = (id) => { const c = chats.find((x) => x.id === id); return c ? c.name : ''; };
   window.titviSendToChat = (id, text) => {

@@ -668,8 +668,8 @@
     try { recStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch (e) { sheet('मायक्रोफोन चालू झाला नाही', '<p style="margin:0 4px 6px;line-height:1.55">या फोनवर टिटवीला मायक्रोफोनची परवानगी मिळाली नाही. आवाज रेकॉर्ड करण्यासाठी टिटवीचं नवीन ॲप (APK) एकदा इन्स्टॉल करा आणि परवानगी विचारल्यावर “परवानगी द्या” दाबा.<br><br>तोपर्यंत फोनमधली ऑडिओ फाइल निवडून व्हॉईस स्टेटस टाकता येईल.</p>', () => stVoiceFile(), 'ऑडिओ फाइल निवडा'); return; }
     recChunks = []; rec = new MediaRecorder(recStream); rec.ondataavailable = (e) => e.data.size && recChunks.push(e.data);
-    rec.onstop = async () => { const blob = new Blob(recChunks, { type: rec.mimeType || 'audio/webm' }); recStream.getTracks().forEach((t) => t.stop()); voiceDraft.blob = blob; voiceDraft.dur = (Date.now() - recStart) / 1000; voiceDraft.state = 'done'; render(); };
-    try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaStreamSource(recStream); analyser = ac.createAnalyser(); analyser.fftSize = 64; src.connect(analyser); } catch (e) { analyser = null; }
+    let vac = null; rec.onstop = async () => { clearInterval(recTimer); const blob = new Blob(recChunks, { type: rec.mimeType || 'audio/webm' }); recStream.getTracks().forEach((t) => t.stop()); try { vac && vac.close(); } catch (e) {} analyser = null; if (!voiceDraft || voiceDraft.state !== 'rec') return; voiceDraft.blob = blob; voiceDraft.dur = (Date.now() - recStart) / 1000; voiceDraft.state = 'done'; if (window.titviOn('status')) render(); };
+    try { const ac = new (window.AudioContext || window.webkitAudioContext)(); vac = ac; const src = ac.createMediaStreamSource(recStream); analyser = ac.createAnalyser(); analyser.fftSize = 64; src.connect(analyser); } catch (e) { analyser = null; }
     rec.start(); recStart = Date.now(); voiceDraft.state = 'rec'; render();
     recTimer = setInterval(() => {
       const s = Math.round((Date.now() - recStart) / 1000); const t = document.getElementById('stVTime'); if (t) t.textContent = MR(Math.floor(s / 60)) + ':' + MR(String(s % 60).padStart(2, '0'));
@@ -862,6 +862,9 @@
     if (vOk(arr[V.i]) || arr[V.i].mine) vGo(V.a, V.i, 0); else V.elapsed = 0;
   };
   window.stPause = (p) => { if (S.vw) { S.vw.paused = p; X('pause', 0, p); if (vMedia) p ? vMedia.pause() : vMedia.play().catch(() => {}); if (vMusic) p ? vMusic.pause() : vMusic.play().catch(() => {}); } };
+  // ॲप मागे गेलं की स्टेटस थांबतं, परत आलं की तिथूनच पुढे
+  let hidP = false;
+  document.addEventListener('visibilitychange', () => { if (S.view !== 'viewer' || !S.vw) { hidP = false; return; } if (document.hidden) { if (!S.vw.paused) { hidP = true; stPause(true); } } else if (hidP) { hidP = false; stPause(false); } });
   window.stPauseToggle = () => { stPause(!S.vw.paused); const b = document.querySelector('.st-vhead button[aria-label="थांबवा"]'); if (b) b.innerHTML = I(S.vw.paused ? 'play' : 'pause', 18); };
   window.titviStatusApi = {
     all: () => items, fav: () => SET.fav, save, render: () => { if (S.view === 'home' && document.querySelector('#mainView .sq-home')) render(); },
@@ -973,7 +976,7 @@
       <div class="st-top"><button class="st-ib" onclick="stBack()" aria-label="मागे">${I('back', 23)}</button><div class="st-tt"><b>स्टेटस प्रायव्हसी आणि सेटिंग्ज</b><small>टिटवी स्टेटस</small></div></div>
       <div class="st-pad">
         <div class="st-list p"><div class="st-lh">${I('users', 19)} <b>कोणाला दिसेल? (डिफॉल्ट)</b></div>
-          <div class="st-chips in">${Object.keys(AUD).map((k) => `<button class="${SET.aud === k ? 'on' : ''}" onclick="stSetAud('${k}')">${AUD[k][0]}</button>`).join('')}</div>
+          <div class="st-chips in">${audKeys().map((k) => `<button class="${(audKeys().includes(SET.aud) ? SET.aud : 'all') === k ? 'on' : ''}" onclick="stSetAud('${k}')">${AUD[k][0]}</button>`).join('')}</div>
           <button class="st-srow btn" onclick="stHideDefault()">${I('x', 18)}<div><b>ठराविक व्यक्तींपासून लपवा</b><small>${SET.hide.length ? SET.hide.map(esc).join(', ') : 'कोणीही नाही'}</small></div>${I('chev', 16)}</button></div>
         <div class="st-list p"><div class="st-lh">${I('cal', 19)} <b>वेळ व संग्रह</b></div>
           <div class="st-srow"><div><b>२४ तास ऑटो-डिलीट</b><small>२४ तासांनंतर स्टेटस आपोआप जाईल</small></div>${sw('autoDel')}</div>
@@ -981,7 +984,6 @@
           <button class="st-srow btn" onclick="stGo('memories')"><div><b>माझ्या आठवणी</b><small>${MR(getJ(MEM_KEY, []).length)} जुने स्टेटस</small></div>${I('chev', 16)}</button></div>
         <div class="st-list p"><div class="st-lh">${I('lock', 19)} <b>मोबाइल व सुरक्षा</b></div>
           <div class="st-srow"><div><b>रिप्लाय लॉक (डिफॉल्ट)</b><small>नवीन स्टेटसवर रिप्लाय बंद</small></div>${sw('noReply')}</div>
-          <div class="st-srow"><div><b>शेअर अलर्ट</b><small>कोणी पुढे शेअर केलं तर इनसाइट्समध्ये सूचना</small></div>${sw('ssAlert')}</div>
           <div class="st-srow"><div><b>फक्त पुढचे ३ स्टेटस प्री-लोड</b><small>डेटा बचत, फोन गरम होत नाही</small></div>${sw('preload')}</div>
           <div class="st-srow"><div><b>डेटा लिमिट मोड</b><small>फोटो आपोआप लहान, धूसर हलका प्रिव्ह्यू</small></div>${sw('dataLimit')}</div>
           <div class="st-lh2">स्नूझ / म्यूट केलेले (${MR(muted.length)})</div>

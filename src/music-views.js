@@ -331,7 +331,7 @@
       const mid = await window.TitviMedia.put(new File([blob], (t.title || 'cover') + '.webm', { type: blob.type }));
       D.recordings.unshift({ id: 'r_' + Date.now(), song: M.slim(t), mid, dur, at: Date.now(), mode: S.duet.mode, voc: S.duet.voc, me: S.duet.me }); M.save();
       const o = document.getElementById('muOverlay'); if (o) o.remove();
-      toast('रेकॉर्डिंग जतन ✓'); M.render();
+      toast('रेकॉर्डिंग जतन ✓'); if (window.titviOn('music')) M.render();
     };
     M.play(t, null, 0); setTimeout(() => { try { M.el().volume = S.duet.mode === 'duet' ? S.duet.voc : S.duet.voc * 0.6; } catch (e) {} }, 1600);
     rec.start(); recStart = Date.now();

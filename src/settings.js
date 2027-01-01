@@ -51,6 +51,10 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const WHO = [['all', 'सर्व'], ['contacts', 'संपर्क'], ['none', 'कोणीच नाही']];
+  const FR = [['all', 'माझे मित्र'], ['none', 'कोणीच नाही']]; // टिटवीत फक्त मित्रच मेसेज आणि कॉल करू शकतात
+  ['lastSeen', 'photoWho', 'callWho', 'groupAdd'].forEach((k) => { if (S[k] !== 'none') S[k] = 'all'; });
+  if (!/"timeFmt"/.test(localStorage.getItem('titvi_time_set') || '')) S.timeFmt = 'auto';
+  const blockedList = () => (window.titviBlocked ? window.titviBlocked() : []);
   const WALLS = [
     ['none', 'साधी', 'linear-gradient(180deg,#f1f5fb,#faf7f2)'],
     ['lavender', 'लव्हेंडर', 'linear-gradient(160deg,#ede9fe,#fdf2f8)'],
@@ -175,7 +179,7 @@
     if (S.sound) {
       try {
         ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-        const o = ac.createOscillator(); const g = ac.createGain();
+        if (ac.state === 'suspended') ac.resume(); const o = ac.createOscillator(); o.onended = () => { try { ac.suspend(); } catch (e) {} }; const g = ac.createGain();
         o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.06;
         o.connect(g); g.connect(ac.destination); o.start();
         g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.12); o.stop(ac.currentTime + 0.13);
@@ -299,7 +303,6 @@
         [P && P.hasRec(), 'सुरक्षा प्रश्न ठेवला आहे (PIN विसरल्यास)', 'सेटिंग्ज → सुरक्षा प्रश्न'],
         [!!S.appLock, 'ॲप लॉक चालू', 'ॲप लॉक चालू करा'],
         [S.appLock && +S.autoLock <= 1, 'मागे गेल्यावर लगेच/१ मिनिटात पुन्हा लॉक', 'पुन्हा लॉक: लगेच किंवा १ मिनिट'],
-        [!!S.spamGuard, 'स्पॅम / फसवणूक संरक्षण चालू', 'स्पॅम संरक्षण चालू करा'],
         [S.lastSeen !== 'all', 'लास्ट सीन सगळ्यांना दिसत नाही', 'गोपनीयता → लास्ट सीन: संपर्क'],
         [!(P && P.failures().some((f) => f.t > Date.now() - 7 * 864e5)), 'या आठवड्यात चुकीचे PIN प्रयत्न नाहीत', 'कोणी PIN ओळखायचा प्रयत्न केला, PIN बदला']
       ];
@@ -342,22 +345,26 @@
       wipe();
     },
     invite: async () => {
-      const text = 'मी टिटवी (Titvi) वापरतोय, चॅट, ग्रुप, स्टेटस, कॉल, म्युझिक, पुस्तकं सगळं एकाच ॲपमध्ये! 🐦';
+      const text = window.titviTr('मी टिटवी वापरतोय. चॅट, कॉल, स्टेटस, गाणी आणि पुस्तकं एकाच ॲपमध्ये. इथून डाऊनलोड कर:') + ' https://sadgirpavan.github.io/titvi/app';
       try { if (navigator.share) { await navigator.share({ title: 'Titvi', text }); return; } } catch (e) { return; }
       try { await navigator.clipboard.writeText(text); alert('आमंत्रणाचा मेसेज कॉपी झाला. WhatsApp/SMS मध्ये पेस्ट करा.'); } catch (e) { alert(text); }
     },
-    help: () => alert('❓ मदत\n\n• सेटिंग्समध्ये 🔍 शोधा वापरा\n• काही अडलं तर स्क्रीनशॉट काढून पाठवा\n• "नंतर" लिहिलेल्या सेटिंग्ज अजून चालू नाहीत'),
-    report: async () => { const t = (await window.titviPrompt('काय अडचण आली ते थोडक्यात लिहा:')); if (t) { const r = JSON.parse(localStorage.getItem('titvi_reports_v1') || '[]'); r.push({ t, d: Date.now() }); localStorage.setItem('titvi_reports_v1', JSON.stringify(r)); alert('धन्यवाद! तक्रार नोंदवली.'); } },
+    help: () => alert('❓ मदत\n\n• सेटिंग्समध्ये 🔍 शोधा वापरा\n• काही अडलं तर स्क्रीनशॉट काढून पाठवा\n• चॅटवर बोट दाबून ठेवलं की लपवा, लॉक, ब्लॉक असे पर्याय दिसतात'),
+    report: async () => { const t = (await window.titviPrompt('काय अडचण आली ते थोडक्यात लिहा:')); if (t) { const r = JSON.parse(localStorage.getItem('titvi_reports_v1') || '[]'); r.push({ t, d: Date.now() }); localStorage.setItem('titvi_reports_v1', JSON.stringify(r)); alert('धन्यवाद! तक्रार या फोनमध्ये जपून ठेवली.'); } },
     terms: () => alert('📜 नियम व प्रायव्हसी\n\n• मित्रांशी केलेले चॅट, ग्रुप, स्टेटस आणि कॉल सांकेतिक होऊन सर्व्हरमार्फत (Google Firebase) जातात; मजकूर फक्त तुम्हा दोघांना वाचता येतो.\n• सर्व्हरवर तुमचं नाव, यूजरनेम, ईमेल, प्रोफाइल फोटो आणि कोणाशी कधी बोललात , ग्रुपची नावं आणि सदस्य एवढी माहिती असते.\n• गाणी, पुस्तकं आणि बाकीची माहिती फोनमध्येच राहते.\n• टिटवी तुमचा डेटा विकत नाही.\n• इतरांना त्रास देणारा, बेकायदेशीर कंटेंट पाठवू नका.\n• सविस्तर पॉलिसी Play Store प्रकाशनावेळी जोडली जाईल.'),
     logout: () => window.TitviCloud && window.TitviCloud.logout(),
     cloudLogin: () => window.TitviCloud && window.TitviCloud.friend(),
     myCode: async () => { const u = window.TitviCloud.uid(); try { await navigator.clipboard.writeText(u); alert('📋 खाते कोड कॉपी झाला:\n\n' + u + '\n\nहा कोड गुप्त नाही. मदत मागताना पाठवता येतो.'); } catch (e) { (await window.titviPrompt('खाते कोड:', u)); } },
     sessions: () => alert('📱 या खात्याचे मेसेज एका वेळी एकाच फोनवर येतात.\n\nदुसऱ्या फोनवर लॉगिन केलं तर तिथे मेसेज सुरू होतात आणि इथे तसा इशारा दिसतो.'),
     blocked: async () => {
-      const list = JSON.parse(localStorage.getItem('titvi_blocked_v1') || '[]');
-      const add = (await window.titviPrompt((list.length ? 'ब्लॉक केलेले:\n' + list.join('\n') + '\n\n' : 'अजून कोणी ब्लॉक नाही.\n\n') + 'ब्लॉक करायचं नाव लिहा (रिकामं सोडलं तर काही बदल नाही):'));
-      if (add && add.trim()) { list.push(add.trim()); localStorage.setItem('titvi_blocked_v1', JSON.stringify(list)); alert(add.trim() + ' ब्लॉक केलं.'); }
+      const l = blockedList(); if (!l.length) { alert('कोणीही ब्लॉक नाही.\n\nब्लॉक करायला: चॅट यादीत त्या नावावर बोट दाबून ठेवा → "ब्लॉक करा".'); return; }
+      const el = document.createElement('div'); el.className = 'app-lock';
+      el.innerHTML = `<div class="app-lock-box"><div style="font-weight:800;font-size:18px;margin-bottom:10px">ब्लॉक केलेले लोक</div>${l.map((c, i) => `<div class="set-row" style="gap:10px"><span data-notr><b>${esc(c.name)}</b></span><button type="button" class="pill-btn active" data-i="${i}">अनब्लॉक करा</button></div>`).join('')}<button class="app-lock-cancel" data-x="1">बंद करा</button></div>`;
+      el.onclick = (e) => { const b = e.target.closest('button'); if (!b) { if (e.target === el) el.remove(); return; } if (b.dataset.i) window.titviUnblock(l[+b.dataset.i].id); el.remove(); rerender(); };
+      document.body.appendChild(el);
     },
+    statusSet: () => { window.openTab('status'); window.stGo('settings'); },
+    callRing: () => { window.openTab('calls'); window.TC.ringSheet(''); },
     closeFriends: async () => {
       const v = (await window.titviPrompt('क्लोज फ्रेंड्सची नावं (स्वल्पविराम , ने वेगळी):', localStorage.getItem('titvi_close_friends_v1') || ''));
       if (v !== null) { localStorage.setItem('titvi_close_friends_v1', v); rerender(); }
@@ -416,7 +423,7 @@
     el.innerHTML = `<div class="app-lock-box qr-box"><div style="font-weight:800;font-size:18px;">माझा टिटवी QR</div><div id="qrHere" class="qr-here">QR बनवत आहे...</div><div style="color:#7c3aed;font-weight:700;">@${esc(handle)}</div><button class="app-lock-cancel">बंद करा</button></div>`;
     document.body.appendChild(el);
     el.querySelector('button').onclick = () => el.remove();
-    const draw = () => { const box = el.querySelector('#qrHere'); box.textContent = ''; new window.QRCode(box, { text: 'titvi://user/' + handle, width: 200, height: 200, colorDark: '#4c1d95', colorLight: '#ffffff' }); };
+    const draw = () => { const box = el.querySelector('#qrHere'); box.textContent = ''; new window.QRCode(box, { text: 'https://sadgirpavan.github.io/titvi/app?u=' + handle, width: 200, height: 200, colorDark: '#4c1d95', colorLight: '#ffffff' }); };
     if (window.QRCode) draw();
     else { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.onload = draw; sc.onerror = () => { el.querySelector('#qrHere').textContent = 'QR साठी इंटरनेट लागेल.'; }; document.head.appendChild(sc); }
   }
@@ -427,7 +434,6 @@
   const C = (k, label, opts, server, sub) => ({ kind: 'c', k, label, opts, server, sub });
   const X = (fn, label, sub, danger, server) => ({ kind: 'a', fn, label, sub, danger, server });
   const H = (html, label) => ({ kind: 'h', html, label });
-  const SOON = (label, sub) => ({ kind: 'a', fn: 'soon', label, sub, server: 'soon' });
   const ls = (k, d) => esc(localStorage.getItem(k) || d);
   const listCount = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]').length; } catch (e) { return 0; } };
 
@@ -441,7 +447,7 @@
       X('editName', 'नाव', esc(window.getProfileName ? getProfileName() : '')),
       X('editHandle', 'यूजरनेम (बदला)', localStorage.getItem('titvi_handle_v1') ? '@' + ls('titvi_handle_v1', '') : 'अजून ठेवलं नाही'),
       X('editBio', 'बायो', ls('titvi_bio_v1', 'काहीतरी लिहा...')),
-      X('qr', 'माझा QR कोड', 'स्कॅन करून लोक तुम्हाला जोडतील'),
+      X('qr', 'माझा QR कोड', 'स्कॅन केलं की टिटवी डाऊनलोड होतं; मग तुमचं यूजरनेम शोधायचं'),
       X('editPhone', 'मोबाइल नंबर (बदला)', ls('titvi_phone_v1', 'जोडा')),
       window.TitviCloud && window.TitviCloud.email() ? X('editEmail', 'ईमेल', esc(window.TitviCloud.email())) : X('editEmail', 'ईमेल (बदला)', ls('titvi_email_v1', 'जोडा')),
       X('sessions', 'लिंक केलेले डिव्हाइस', 'कुठे कुठे टिटवी उघडं आहे'),
@@ -451,25 +457,14 @@
       X('deleteAccount', 'खातं डिलीट करा', 'या फोनवरचा सगळा डेटा जाईल', true)
     ] },
     { id: 'privacy', ic: PIC('rl/rl_lock'), t: 'गोपनीयता', s: 'कोण काय पाहू शकतो', items: () => [
-      C('lastSeen', 'लास्ट सीन व ऑनलाइन', WHO),
-      C('photoWho', 'प्रोफाइल फोटो कोण पाहू शकतो', [['all', 'सर्व'], ['none', 'कोणीच नाही']]),
-      C('aboutWho', 'बायो कोण पाहू शकतो', WHO, true),
-      C('phoneWho', 'मोबाइल नंबर कोण पाहू शकतो', WHO, true),
+      C('lastSeen', 'लास्ट सीन व ऑनलाइन', FR),
+      C('photoWho', 'प्रोफाइल फोटो कोण पाहू शकतो', FR),
       T('readTicks', 'वाचल्याच्या खुणा (✓✓)', 'बंद केलं तर ✓✓ दिसणार नाहीत'),
       T('typingShow', 'टाइप करतोय... दाखवा', ''),
-      T('recordingShow', 'व्हॉइस रेकॉर्ड करतोय... दाखवा', '', true),
-      T('screenshotAlert', 'स्क्रीनशॉट अलर्ट', '', true),
-      C('dmFrom', 'कोण मला मेसेज करू शकतो', WHO, true),
-      C('callWho', 'कोण मला कॉल करू शकतो', WHO),
-      C('groupAdd', 'कोण मला ग्रुपमध्ये जोडू शकतो', WHO),
-      C('mentionWho', 'कोण मला टॅग/मेन्शन करू शकतो', WHO, true),
-      C('liveLoc', 'लाइव्ह लोकेशन', [['off', 'बंद (घोस्ट)'], ['close', 'क्लोज फ्रेंड्स'], ['contacts', 'संपर्क']], true),
-      C('statusWho', 'स्टेटस कोण पाहू शकतो', [['all', 'सर्व'], ['contacts', 'संपर्क'], ['close', 'क्लोज फ्रेंड्स']], true),
-      X('closeFriends', 'क्लोज फ्रेंड्स', ls('titvi_close_friends_v1', 'अजून कोणी नाही')),
-      X('hiddenStatus', 'स्टेटस कोणापासून लपवायचं', `${listCount('titvi_hide_status_v1')} लोक`),
-      X('mutedUsers', 'म्यूट केलेले लोक', `${listCount('titvi_muted_users_v1')} लोक`),
-      X('mutedWords', 'म्यूट शब्द', esc(S.mutedWords || 'हे शब्द असलेलं काही दिसू नये')),
-      X('blocked', 'ब्लॉक केलेले लोक', `${listCount('titvi_blocked_v1')} लोक`)
+      C('callWho', 'कोण मला कॉल करू शकतो', FR),
+      C('groupAdd', 'कोण मला ग्रुपमध्ये जोडू शकतो', FR),
+      X('statusSet', 'स्टेटस कोणाला दिसेल', 'लपवा, म्यूट, आठवणी'),
+      X('blocked', 'ब्लॉक केलेले लोक', `${blockedList().length} लोक`)
     ] },
     { id: 'security', ic: PIC('nw/m_shield'), t: 'सुरक्षा', s: 'ॲप लॉक, व्हॉल्ट, PIN, संरक्षण', items: () => [
       T('appLock', 'ॲप लॉक', 'टिटवी उघडताना PIN विचारा'),
@@ -480,68 +475,35 @@
       T('bioUnlock', 'फिंगरप्रिंट / फेस अनलॉक', 'ॲप लॉक उघडताना बोट लावा (PIN ऐवजी)'),
       X('changePin', 'PIN / पासवर्ड बदला', 'सध्या ••••'),
       X('pinQuestion', 'सुरक्षा प्रश्न (PIN विसरल्यास)', window.TitviPin && window.TitviPin.hasRec() ? 'ठेवला आहे ✓ बदलण्यासाठी दाबा' : 'ठेवा, PIN विसरल्यास चॅट न गमावता नवीन PIN'),
-      T('twoStep', 'दोन टप्प्यांची पडताळणी', '', true),
       X('sessions', 'विश्वासू डिव्हाइस', ''),
-      T('loginAlert', 'लॉगिन अलर्ट', '', true),
-      T('spamGuard', 'स्पॅम संरक्षण', 'संशयास्पद लिंक्सबद्दल सावध करा', true),
-      T('unknownSeparate', 'अनोळखी मेसेज फिल्टर', 'वेगळ्या यादीत ठेवा', true),
       T('silenceUnknown', 'अनोळखी कॉल संरक्षण', 'अनोळखी कॉल शांत करा'),
       X('safetyCheck', '🛡️ सुरक्षा तपासणी', '')
     ] },
-    { id: 'chats', ic: PIC('rl/rl_chat'), t: 'चॅट्स', s: 'थीम, भाषांतर, बॅकअप, फोल्डर', items: () => [
+    { id: 'chats', ic: PIC('rl/rl_chat'), t: 'चॅट्स', s: 'थीम, अक्षर, बॅकअप', items: () => [
       H(`<div class="wall-grid">${WALLS.map(([v, t, bg]) => `
         <button type="button" class="wall-opt ${S.wall === v ? 'active' : ''}" onclick="window.titviSetting('wall','${v}')" style="background:${bg};">
           <span style="${v === 'night' ? 'color:#fff;' : ''}">${t}</span></button>`).join('')}</div>`, 'चॅट वॉलपेपर'),
       C('bubble', 'चॅट थीम (माझ्या मेसेजचा रंग)', [['theme', 'थीम रंग'], ['sky', 'निळा'], ['violet', 'जांभळा'], ['mint', 'हिरवा'], ['rose', 'गुलाबी']]),
       C('font', 'अक्षराचा आकार', [['s', 'लहान'], ['m', 'मध्यम'], ['l', 'मोठा']]),
-      T('enterSend', 'Enter दाबून पाठवा', ''),
-      T('autoTranslate', 'आपोआप भाषांतर', ''),
-      C('translateLang', 'भाषांतराची भाषा', [['mr', 'मराठी'], ['hi', 'हिंदी'], ['en', 'English']]),
-      T('voiceText', 'व्हॉइस → मजकूर', '', true),
-      X('schedInfo', '⏰ शेड्यूल मेसेज (टाइम-कॅप्सूल)', 'चॅट उघडा → ⋮ → शेड्यूल मेसेज'),
+      X('schedInfo', '⏰ शेड्यूल मेसेज', 'चॅट उघडा → ⋮ → शेड्यूल मेसेज'),
       T('drafts', 'ड्राफ्ट मेसेज जपा', ''),
       X('backupChats', 'चॅट बॅकअप घ्या', 'पासवर्डने सुरक्षित, तुमच्या खात्यात'),
       X('restoreChats', 'बॅकअप परत आणा', 'नवीन फोनवर किंवा ॲप पुन्हा टाकल्यावर'),
-      T('keepArchived', 'आर्काइव्ह चॅट्स आर्काइव्हमध्येच ठेवा', ''),
-      X('folderInfo', '📁 चॅट फोल्डर्स', 'कुटुंब, मित्र, काम, अभ्यास'),
       X('starred', '⭐ Star केलेल्या चॅट्स', ''),
-      X('expenseInfo', '💰 ग्रुप खर्च विभागणी', 'ग्रुपमध्ये "+ खर्च" वापरा'),
       X('clearChats', 'सगळ्या चॅट्स साफ करा', '', true)
     ] },
-    { id: 'media', ic: PIC('rl/rl_camera'), t: 'स्टेटस, पोस्ट व रील्स', s: 'प्रायव्हसी, आर्काइव्ह, क्वालिटी', items: () => [
-      C('statusWho', 'स्टेटस प्रायव्हसी', [['all', 'सर्व'], ['contacts', 'संपर्क'], ['close', 'क्लोज फ्रेंड्स']], true),
-      T('statusArchive', 'स्टेटस आर्काइव्ह', '२४ तासांनंतर फक्त तुम्हाला दिसेल'),
-      C('statusLife', 'स्टेटस आपोआप डिलीट', [['24h', '२४ तास'], ['48h', '४८ तास'], ['7d', '७ दिवस']]),
-      T('statusDrafts', 'स्टेटस ड्राफ्ट्स जपा', ''),
-      C('postWho', 'पोस्ट व रील्स कोण पाहू शकतो', WHO, true),
-      C('commentWho', 'कमेंट कोण करू शकतो', WHO, true),
-      T('hideLikes', 'लाइक्सची संख्या लपवा', '', true),
-      T('allowDownload', 'डाउनलोडला परवानगी', '', true),
-      T('allowRemix', 'रिमिक्सला परवानगी', '', true),
-      T('hdUpload', 'HD अपलोड क्वालिटी', ''),
+    { id: 'media', ic: PIC('rl/rl_camera'), t: 'स्टेटस, पोस्ट व रील्स', s: 'प्रायव्हसी, आठवणी, व्हिडिओ', items: () => [
+      X('statusSet', 'स्टेटस सेटिंग्ज', 'कोणाला दिसेल, आठवणी, म्यूट'),
+      T('hideLikes', 'लाइक्सची संख्या लपवा', ''),
       C('autoplay', 'व्हिडिओ ऑटो-प्ले', [['always', 'नेहमी'], ['wifi', 'फक्त WiFi'], ['off', 'बंद']]),
-      C('sensitive', 'संवेदनशील कंटेंट फिल्टर', [['more', 'कमी फिल्टर'], ['less', 'मध्यम'], ['least', 'जास्त फिल्टर']]),
       X('openPosts', '🔖 सेव्ह केलेल्या पोस्ट व रील्स', '')
     ] },
-    { id: 'groups', ic: PIC('cl/cl_group'), t: 'ग्रुप्स, चॅनेल्स व कम्युनिटी', s: 'परवानग्या, स्लो मोड', items: () => [
-      T('joinApproval', 'जॉइन रिक्वेस्ट (आधी परवानगी)', '', true),
-      C('inviteWho', 'कोण इतरांना आमंत्रण देऊ शकतो', [['all', 'सर्व सदस्य'], ['admins', 'फक्त ॲडमिन']], true),
-      C('adminCtl', 'ॲडमिन नियंत्रण', [['strict', 'कडक'], ['normal', 'साधारण']], true),
-      C('memberEdit', 'सदस्य ग्रुपची माहिती बदलू शकतात', [['yes', 'हो'], ['no', 'नाही']], true),
-      C('communityWrite', 'पोस्ट कोण करू शकतो', [['all', 'सर्व'], ['admins', 'फक्त ॲडमिन']], true),
-      C('replyWho', 'उत्तर कोण देऊ शकतो', WHO, true),
-      C('slowMode', 'स्लो मोड', [['off', 'बंद'], ['10s', '१० से.'], ['1m', '१ मि.'], ['5m', '५ मि.']], true),
-      T('announceMode', 'घोषणा मोड', 'फक्त ॲडमिन मेसेज पाठवू शकतात', true),
-      T('channelNotif', 'चॅनेल नोटिफिकेशन', '')
-    ] },
     { id: 'calls', ic: PIC('cl/cl_phone'), t: 'कॉल्स', s: 'रिंगटोन, गोंगाट, डेटा', items: () => [
-      C('ringtone', 'रिंगटोन', [['titvi', '🐦 टिटवी'], ['classic', 'क्लासिक'], ['soft', 'सौम्य']]),
+      X('callRing', 'रिंगटोन', 'ऐकून निवडा'),
       T('callVibrate', 'व्हायब्रेशन', ''),
-      T('noiseCut', 'नॉइज कॅन्सलेशन', ''),
-      T('lowDataCall', 'कमी डेटा मोड', ''),
+      T('noiseCut', 'नॉइज कॅन्सलेशन', 'आजूबाजूचा गोंगाट कमी'),
+      T('lowDataCall', 'कमी डेटा मोड', 'व्हिडिओ कॉल लहान, नेट कमी लागतं'),
       T('silenceUnknown', 'अनोळखी कॉल शांत करा', ''),
-      T('liveCaptions', 'लाइव्ह कॅप्शन', '', true),
-      T('hideIp', 'IP ॲड्रेस लपवा', '', true)
     ] },
     { id: 'notif', ic: PIC('cl/cl_bell'), t: 'नोटिफिकेशन', s: 'आवाज, प्रिव्ह्यू, शांत वेळ', items: () => [
       T('nMsg', 'मेसेज', ''), T('nGroup', 'ग्रुप', ''), T('nCall', 'कॉल', ''), T('nStatus', 'स्टेटस', ''),
@@ -551,34 +513,23 @@
       T('quiet', '🌙 शांत वेळ', `${S.quietFrom} ते ${S.quietTo}`),
       X('quietTime', 'शांत वेळ बदला', `${S.quietFrom} – ${S.quietTo}`)
     ] },
-    { id: 'music', ic: PIC('lib/music'), t: 'म्युझिक व लायब्ररी', s: 'क्वालिटी, ऑफलाइन, वाचन', items: () => [
+    { id: 'music', ic: PIC('lib/music'), t: 'म्युझिक व लायब्ररी', s: 'क्वालिटी, ऑफलाइन', items: () => [
       C('musicQuality', 'ऑडिओ क्वालिटी', [['high', 'उच्च'], ['normal', 'साधारण'], ['low', 'कमी डेटा']]),
       X('openMusic', 'ऑफलाइन डाउनलोड्स', 'म्युझिक → माझं संगीत → ऑफलाइन'),
       X('openMusic', '📝 गाण्याचे बोल (Lyrics)', 'प्लेअरमध्ये स्वतःच्या गाण्याचे बोल लिहा'),
       C('eq', '🎚️ इक्वलायझर', [['flat', 'साधा'], ['vocal', 'व्होकल'], ['bass', 'बास बूस्ट'], ['lofi', 'लो-फाय'], ['bhajan', 'भजन / कीर्तन'], ['car', 'गाडीत'], ['night', 'रात्री हळू']], false, 'फोनमधील व ऑफलाइन गाण्यांसाठी'),
       X('openMusic', 'सेव्ह केलेली गाणी', ''),
       X('openLibrary', 'सेव्ह केलेली पुस्तकं', ''),
-      T('rememberPage', 'वाचनाची प्रगती (शेवटचं पान) लक्षात ठेवा', '')
-    ] },
-    { id: 'news', ic: PIC('nw/n_paper'), t: 'बातम्या', s: 'भाषा, आवडते विषय, अलर्ट', items: () => [
-      C('newsLang', 'बातम्यांची भाषा', [['mr', 'मराठी'], ['hi', 'हिंदी'], ['en', 'English']]),
-      H(`<div class="set-choices">${NEWS_CATS.map(([v, t]) => `<button type="button" class="pill-btn ${S.newsCats.split(',').includes(v) ? 'active' : ''}" onclick="window.titviSetAction('toggleNewsCat','${v}')">${t}</button>`).join('')}</div>`, 'आवडते विषय (अनेक निवडा)'),
-      T('breakingAlerts', 'ब्रेकिंग न्यूज अलर्ट', ''),
-      T('personalFeed', 'माझ्या आवडीनुसार फीड', '')
     ] },
     { id: 'ai', ic: PIC('lib/ai'), t: 'टिटवी AI', s: 'AI चालू/बंद, स्मार्ट उत्तरं', items: () => [
       T('aiOn', 'AI चालू / बंद', ''),
       T('aiOffline', 'ऑफलाइन AI मोड', 'नेट नसतानाही साधी उत्तरं'),
-      T('smartReply', 'स्मार्ट उत्तरं', ''),
-      T('chatSummary', 'चॅटचा सारांश', ''),
       X('openAi', 'टिटवी AI उघडा', 'Gemini, Claude, GPT-6 Luna आणि जुन्या गप्पा'),
       X('clearAi', 'AI इतिहास साफ करा', '', true)
     ] },
-    { id: 'lang', ic: PIC('mu/b_globe'), t: 'भाषा', s: 'ॲपची भाषा, तारीख', items: () => [
+    { id: 'lang', ic: PIC('mu/b_globe'), t: 'भाषा', s: 'ॲपची भाषा, वेळ', items: () => [
       X('appLang', 'ॲपची भाषा', `<span data-notr>${esc(((window.TITVI_LANGS || []).find((x) => x[0] === window.getAppLang()) || [0, 'मराठी'])[1])}</span>`),
-      C('translateLang', 'भाषांतराची भाषा', [['mr', 'मराठी'], ['hi', 'हिंदी'], ['en', 'English']]),
-      C('dateFmt', 'तारखेचा प्रकार', [['dmy', '22/12/2026'], ['mdy', '12/22/2026'], ['ymd', '2026-12-22']]),
-      C('timeFmt', 'वेळ', [['12', '१२ तास'], ['24', '२४ तास']])
+      C('timeFmt', 'वेळ', [['auto', 'भाषेप्रमाणे'], ['12', '१२ तास'], ['24', '२४ तास']])
     ] },
     { id: 'look', ic: PIC('gm/b_paint'), t: 'दिसणं', s: 'थीम, लोगो, रंग, फॉन्ट', items: () => [
       C('theme', 'थीम', [['sun', '☀️ लाइट'], ['aurora', '🌌 डार्क'], ['auto', 'फोनप्रमाणे']]),
@@ -602,12 +553,9 @@
       T('compact', 'कॉम्पॅक्ट मोड', 'यादीत जास्त चॅट्स'),
       T('reduceMotion', 'ॲनिमेशन कमी करा', '')
     ] },
-    { id: 'storage', ic: PIC('lib/folder'), t: 'स्टोरेज व नेटवर्क', s: 'जागा, डाउनलोड, बॅटरी', items: () => [
+    { id: 'storage', ic: PIC('lib/folder'), t: 'स्टोरेज व नेटवर्क', s: 'जागा, फोटो, बॅटरी', items: () => [
       X('storage', 'स्टोरेज वापर', 'टिटवीने किती जागा घेतली'),
       X('clearCache', 'कॅशे साफ करा', 'तुमचा डेटा जाणार नाही'),
-      C('dlMobile', 'मोबाइल डेटावर आपोआप डाउनलोड', [['none', 'काहीच नाही'], ['photos', 'फोटो'], ['all', 'सगळं']]),
-      C('dlWifi', 'WiFi वर आपोआप डाउनलोड', [['none', 'काहीच नाही'], ['photos', 'फोटो'], ['all', 'सगळं']]),
-      T('dataSaver', 'डेटा सेव्हर', ''),
       T('compress', 'इमेज कॉम्प्रेशन', 'फोटो आपोआप लहान करा'),
       T('cooling', '🔋 बॅटरी सेव्हर', 'ॲनिमेशन बंद, फोन गरम होणार नाही')
     ] },
@@ -615,36 +563,19 @@
       T('largeText', 'मोठी अक्षरं', ''),
       T('highContrast', 'जास्त कॉन्ट्रास्ट', ''),
       T('reduceMotion', 'हालचाल कमी', ''),
-      T('imgCaptions', 'स्क्रीन रीडर (फोटोंचं वर्णन)', ''),
-      T('liveCaptions', 'लाइव्ह कॅप्शन', '', true)
     ] },
     { id: 'time', ic: PIC('gm/b_clock'), t: 'डिजिटल वेलबीइंग', s: `आज ${minutesToday()} मिनिटं`, items: () => [
       H(`<div class="time-today"><b>${minutesToday()}</b><span>मिनिटं आज टिटवीवर (स्क्रीन टाइम)</span></div>`, ''),
       C('dailyLimit', 'रोजची मर्यादा', [['off', 'बंद'], ['30', '३० मि.'], ['60', '१ तास'], ['120', '२ तास']]),
       C('breakEvery', 'ब्रेक आठवण', [['off', 'बंद'], ['20', 'दर २० मि.'], ['40', 'दर ४० मि.']]),
       T('sleepMode', '🌙 झोपेचा मोड', 'रात्री आवाज/व्हायब्रेशन बंद'),
-      T('focusMode', '🎯 फोकस मोड', 'आवाज बंद, रील्सचे नोटिफिकेशन बंद')
-    ] },
-    { id: 'family', ic: PIC('nw/t_kids'), t: 'पालक नियंत्रण', s: 'मुलांसाठी सुरक्षित टिटवी', items: () => [
-      T('parentMode', 'मुलांचं खातं', 'संवेदनशील कंटेंट व अनोळखी मेसेज बंद'),
-      C('dailyLimit', 'स्क्रीन टाइम नियंत्रण', [['off', 'बंद'], ['30', '३० मि.'], ['60', '१ तास'], ['120', '२ तास']]),
-      C('sensitive', 'कंटेंट फिल्टर', [['more', 'कमी'], ['less', 'मध्यम'], ['least', 'जास्त']]),
+      T('focusMode', '🎯 फोकस मोड', 'सगळे आवाज बंद'),
       X('activity', 'ॲक्टिव्हिटी रिपोर्ट', 'गेल्या ७ दिवसांचा वापर')
-    ] },
-    { id: 'games', ic: PIC('gm/b_dice'), t: 'गेम्स व रिवॉर्ड्स', s: 'गेम सेटिंग्स, Gems', items: () => [
-      T('gameSound', 'गेममधले आवाज', ''),
-      T('gameNotif', 'गेम नोटिफिकेशन', ''),
-      X('openGames', '💎 रिवॉर्ड्स व Gems', 'तुमचे Gems पाहा, गेम खेळा')
     ] },
     { id: 'premium', ic: PIC('gm/b_crown'), t: 'प्रीमियम', s: 'लवकरच सुरू होईल', items: () => [
       H(`<div class="premium-box"><div class="premium-title">💎 Titvi Premium</div>
         <ul><li>जाहिराती नाहीत</li><li>HD अपलोड व जास्त स्टोरेज</li><li>खास थीम व आयकॉन</li><li>क्रिएटर्सना कमाई</li></ul>
-        <div class="premium-soon">लवकरच सुरू होईल</div></div>`, ''),
-      SOON('प्रीमियम प्लॅन्स', ''),
-      SOON('सबस्क्रिप्शन', ''),
-      SOON('पेमेंट पद्धती', ''),
-      SOON('बिलिंग इतिहास', ''),
-      SOON('खरेदी परत आणा (Restore)', '')
+        <div class="premium-soon">लवकरच सुरू होईल</div></div>`, '')
     ] },
     { id: 'help', ic: PIC('nw/v_q'), t: 'मदत व माहिती', s: 'मदत, तक्रार, नियम, आवृत्ती', items: () => [
       X('easy', '👋 सोपी मदत', 'काय करायचंय ते निवडा, टिटवी तिथे नेईल'),
@@ -655,7 +586,6 @@
       X('terms', 'प्रायव्हसी पॉलिसी', ''),
       X('terms', 'नियम व अटी', ''),
       H(`<div class="set-row"><span><b>ॲप आवृत्ती</b><small>Titvi 2.2 • ${window.titviVersion ? 'आवृत्ती ' + window.titviVersion.slice(0, 7) : 'लाइव्ह अपडेट चालू'}</small></span><button class="cb" style="padding:8px 14px;border-radius:999px;background:var(--accent,#7c3aed);color:#fff;font-weight:700;border:none" onclick="window.titviCheckUpdate ? window.titviCheckUpdate() : location.reload()">अपडेट तपासा</button></div>`, ''),
-      SOON('ॲपला रेटिंग द्या ⭐', 'Play Store वर आल्यावर'),
       X('invite', 'ॲप शेअर करा', '')
     ] }
   ];
@@ -734,7 +664,7 @@
     // ॲप लॉक चालू करताना स्वतःचा PIN असायलाच हवा (1234 नको)
     if (k === 'appLock' && v && window.TitviPin && !window.TitviPin.has()) { window.TitviPin.ensure(() => { S.appLock = true; save(); rerender(); }); rerender(); return; }
     if (k === 'appLock' && !v && window.TitviPin && window.TitviPin.has()) { window.TitviPin.ask('ॲप लॉक बंद करण्यासाठी PIN', () => { S.appLock = false; save(); rerender(); }); rerender(); return; }
-    S[k] = v; save();
+    S[k] = v; if (k === 'timeFmt') localStorage.setItem('titvi_time_set', '"timeFmt"'); save();
     if (k === 'secureScreen') { window.titviSecureAlways = !!v; window.TitviPin && window.TitviPin.secure(false, 'setting'); }
     rerender();
   };
