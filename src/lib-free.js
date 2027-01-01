@@ -55,10 +55,10 @@
     catch (e) { if (run === F.run) F.off = 1; if (run === F.run) F.err = navigator.onLine === false ? 'इंटरनेट बंद आहे. आधी जतन केलेली पुस्तकं "सगळी" मध्ये आहेत.' : 'यादी आणता आली नाही.'; }
     if (run === F.run) { F.loading = F.more = false; rt(); }
   }
-  const keyOf = (b) => (b.g ? 'g' + b.g : b.w + ':' + b.title), have = (b) => D.items.find((x) => x.free === keyOf(b));
+  const keyOf = (b) => (b.g ? 'g' + b.g : b.w + ':' + b.title), have = (b) => D.items.find((x) => x.free === keyOf(b)), gone = (b) => (D.set.freeNo || []).includes(keyOf(b));
   function lang() { if (!F.lang) { const l = window.getAppLang ? window.getAppLang() : 'mr'; F.lang = D.set.freeLang && ALL.includes(D.set.freeLang) ? D.set.freeLang : ALL.includes(l) ? l : 'en'; } }
   function start() { lang(); if (F.wait) { clearTimeout(nT); F.wait(); } else if (!F.list.length && !F.loading) load(); }
-  const row = (b, i) => { const c = F.lang; return `<button class="lb-li" onclick="TL.freeOpen(${i})">${b.pic ? `<img class="lb-cover" src="${esc(b.pic)}" alt="" style="width:40px;height:58px" loading="lazy">` : TL.cover(b, 40, 58)}<div><b>${U(b.title)}</b><small>${(b.w && b.w !== c ? U(nameOf(b.w)) + ' • ' : '') + (b.author ? U(b.author) : b.n ? MR(b.n) + ' प्रकरणं' : 'एक भाग')}</small></div>${have(b) ? `<span class="lb-off">${ic('check', 12)} जतन</span>` : ic('down', 18)}</button>`; };
+  const row = (b, i) => { const c = F.lang; return `<button class="lb-li" onclick="TL.freeOpen(${i})">${b.pic ? `<img class="lb-cover" src="${esc(b.pic)}" alt="" style="width:40px;height:58px" loading="lazy">` : TL.cover(b, 40, 58)}<div><b>${U(b.title)}</b><small>${(b.w && b.w !== c ? U(nameOf(b.w)) + ' • ' : '') + (b.author ? U(b.author) : gone(b) ? 'फक्त माहिती, पूर्ण पुस्तक नाही' : b.n > 1 ? MR(b.n) + ' प्रकरणं' : 'एक भाग')}</small></div>${have(b) ? `<span class="lb-off">${ic('check', 12)} जतन</span>` : gone(b) ? '' : ic('down', 18)}</button>`; };
   // लायब्ररीच्या मुख्य शोधात: फोनमधल्या पुस्तकांखाली इंटरनेटवरची मोफत पुस्तकं
   let nT = null;
   function netFind(q) {
@@ -126,7 +126,7 @@
       const it = { id: uid('i'), kind: 'book', title: b.title, name: b.title + '.txt', mime: 'text/plain', size: blob.size, textId, free: keyOf(b), author: b.author || '', outline: out.length > 1 ? out.slice(0, 200) : [], from: b.g ? 'https://www.gutenberg.org/ebooks/' + b.g : `https://${b.w}.wikisource.org/wiki/` + encodeURIComponent(b.title.replace(/ /g, '_')), cat: /चरित्र|biograph/i.test(b.title) ? 'आत्मचरित्र' : TL.catName(TL.guessCat(b.title)) === 'इतर' ? 'साहित्य' : TL.guessCat(b.title), added: Date.now(), page: 1, pages: pages.length, chk: 1 };
       D.items.unshift(it); if (!save()) { D.items.shift(); TL.media().del(textId); return; } F.job = null; TL.closeSheet(true); rt(); TL.open(it.id);
     } catch (e) {
-      if (job.stop) return; F.job = null; TL.closeSheet(true);
+      if (job.stop) return; F.job = null; TL.closeSheet(true); if (e.stub && !gone(b)) { D.set.freeNo = [keyOf(b), ...(D.set.freeNo || [])].slice(0, 60); save(); } if (e.stub) { if (document.getElementById('lbNet')) { net(); TL.localFind(); } else rt(); }
       toast(e.full ? 'फोनमध्ये जागा कमी आहे' : e.stub ? 'या नावाचं फक्त माहितीचं पान आहे, पूर्ण पुस्तक अजून तिथे नाही.' : e.message === 'empty' ? 'या पुस्तकाचा मजकूर अजून तयार नाही. दुसरं निवडा.' : navigator.onLine === false ? 'इंटरनेट बंद आहे' : 'पुस्तक आणता आलं नाही. पुन्हा दाबा.');
     } finally { if (F.job === job) F.job = null; }
   }

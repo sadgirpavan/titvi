@@ -65,24 +65,26 @@
   window.renderNewsModule = () => { if (!world()) return news0 && news0(); put('news', newsHtml()); loadNews(); return true; };
 
   // ---------- चॅनल ----------
-  const CAT = [['0', 'nw/flame', 'गाजणारे'], ['10', 'mu/b_note', 'गाणी'], ['17', 'mu/m_trophy', 'खेळाचे सामने'], ['20', 'vd/v_play', 'गेमिंग'], ['1', 'vd/v_cam', 'चित्रपट'], ['23', 'vd/v_laugh', 'विनोद'], ['26', 'nw/m_diya', 'कसं करायचं'], ['28', 'nw/b_globe', 'विज्ञान']];
-  const C = { cat: '0', L: {} }; let ob = null;
+  const CAT = [['0', 'nw/flame', 'गाजणारे'], ['10', 'mu/b_note', 'गाणी'], ['17', 'mu/m_trophy', 'खेळाचे सामने'], ['20', 'vd/v_play', 'गेमिंग'], ['1', 'vd/v_cam', 'चित्रपट'], ['23', 'vd/v_laugh', 'विनोद'], ['26', 'nw/m_diya', 'कसं करायचं'], ['28', 'nw/b_globe', 'विज्ञान'], ['24', 'nw/b_star', 'मनोरंजन'], ['25', 'nw/n_press', 'बातम्या'], ['22', 'nw/cal', 'लोकांचे व्हिडिओ'], ['2', 'vd/v_play', 'गाड्या'], ['15', 'nw/b_star', 'प्राणी']];
+  const C = { cat: '0', L: {}, find: false, typ: '' }; let ob = null;
   const cur = () => C.L[C.cat] || (C.L[C.cat] = { l: [], tok: '', busy: false, err: false, end: false, at: 0 });
   async function loadCh() {
     const k = C.cat, e = cur(); if (e.busy || e.end) return; e.busy = true; e.err = false; paintCh();
+    if (k.startsWith('q:')) { try { e.l = await MU.ytFindVideos(k.slice(2)); e.end = true; e.at = Date.now(); } catch (x) { e.err = true; } e.busy = false; if (C.cat === k) paintCh(); return; }
     try { const r = await MU.ytPopular(k, e.tok); const has = new Set(e.l.map((x) => x.yt)); e.l.push(...r.list.filter((x) => !has.has(x.yt))); e.tok = r.next; e.end = !r.next; e.at = Date.now(); } catch (x) { if (/HTTP 40[04]/.test(x.message) && k !== '0') e.end = true; else e.err = true; }
     e.busy = false; if (C.cat === k) paintCh();
   }
   const mins = (s) => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
   function chHtml() {
-    const e = cur();
-    return top('vd/v_play', 'चॅनल', 'तुमच्या देशात गाजणारे', `<button class="wd-rb" onclick="TitviWorld.yt()" aria-label="YouTube वर शोधा">${im('nw/b_search', 22)}</button>`)
+    const e = cur(), Q = C.cat.startsWith('q:');
+    return top('vd/v_play', 'चॅनल', Q ? 'YouTube वर सापडलेले' : 'तुमच्या देशात गाजणारे', `<button class="wd-rb" onclick="TitviWorld.find()" aria-label="व्हिडिओ शोधा">${im('nw/b_search', 22)}</button>`)
+      + (C.find ? `<form class="wd-find" onsubmit="event.preventDefault();TitviWorld.seek()"><input id="wdQ" type="search" enterkeyhint="search" value="${esc(C.typ)}" oninput="TitviWorld.typ(this.value)" placeholder="कोणताही व्हिडिओ शोधा" aria-label="कोणताही व्हिडिओ शोधा"><button type="submit">शोधा</button></form>` : '')
       + `<div class="wd-chips">${CAT.map(([k, ic, t]) => `<button class="${k === C.cat ? 'on' : ''}" onclick="TitviWorld.cat('${k}')">${im(ic, 20)}${t}</button>`).join('')}</div>`
       + `<div data-notr>${e.l.map((x, i) => `<button class="wd-vid" onclick="TitviWorld.play(${i})"><span><img src="${esc(x.art)}" alt="" loading="lazy">${x.dur ? `<em>${mins(x.dur)}</em>` : ''}</span><b dir="auto">${esc(x.title)}</b><small dir="auto">${esc(x.artist)}</small></button>`).join('')}</div>`
-      + (e.busy ? wait('व्हिडिओ आणत आहे…') : e.err ? fail('TitviWorld.again()') + (MU.ytWhy() && navigator.onLine !== false ? `<p class="wd-src" data-notr>YouTube: ${esc(MU.ytWhy())}</p>` : '') : !e.l.length ? '<div class="wd-fail"><b>या प्रकारात सध्या व्हिडिओ नाहीत</b></div>' : '') + '<i id="wdEnd"></i>';
+      + (e.busy ? wait('व्हिडिओ आणत आहे…') : e.err && Q && /quota|rateLimit/i.test(MU.ytWhy()) ? '<div class="wd-fail"><b>आजचे मोफत शोध संपले. उद्या पुन्हा शोधता येईल.</b></div>' : e.err ? fail('TitviWorld.again()') + (MU.ytWhy() && navigator.onLine !== false ? `<p class="wd-src" data-notr>YouTube: ${esc(MU.ytWhy())}</p>` : '') : !e.l.length ? '<div class="wd-fail"><b>' + (Q ? 'असा व्हिडिओ सापडला नाही' : 'या प्रकारात सध्या व्हिडिओ नाहीत') + '</b></div>' : '') + (Q && !e.busy ? '<button class="wd-btn ghost" onclick="TitviWorld.yt()">YouTube ॲपमध्ये आणखी पाहा</button>' : '') + '<i id="wdEnd"></i>';
   }
   function paintCh() {
-    if (!here('ch')) return; const v = main(), y = v.scrollTop, w = v.querySelector('.wd-chips'), x = w ? w.scrollLeft : 0; put('ch', chHtml()); v.scrollTop = y; const c = v.querySelector('.wd-chips'); if (c) c.scrollLeft = x;
+    if (!here('ch')) return; const foc = document.activeElement && document.activeElement.id === 'wdQ'; const v = main(), y = v.scrollTop, w = v.querySelector('.wd-chips'), x = w ? w.scrollLeft : 0; put('ch', chHtml()); v.scrollTop = y; const c = v.querySelector('.wd-chips'); if (c) c.scrollLeft = x; if (foc) { const n = document.getElementById('wdQ'); if (n) { n.focus(); n.setSelectionRange(C.typ.length, C.typ.length); } }
     if (ob) ob.disconnect(); const f = document.getElementById('wdEnd'), e = cur(); if (f && !e.busy && !e.err && !e.end && e.l.length) { ob = new IntersectionObserver((r) => { if (r.some((z) => z.isIntersecting)) { ob.disconnect(); loadCh(); } }, { rootMargin: '600px' }); ob.observe(f); }
   }
   const vid0 = window.renderVideoModule;
@@ -108,7 +110,9 @@
   window.TitviWorld = {
     open: (i) => out(L[i]), more: () => { N.more = 1; paintNews(); }, reload: () => { N.err = false; loadNews(true); },
     paper: () => { document.body.classList.remove('wd-full'); if (news0) news0(); if (window.NW) window.NW.go('stand'); },
-    cat: (k) => { C.cat = k; const v = main(); if (v) v.scrollTop = 0; if (cur().l.length) paintCh(); else loadCh(); }, again: () => { MU.ytWake(); loadCh(); }, yt: () => out('https://www.youtube.com/results?search_query='),
+    cat: (k) => { C.cat = k; const v = main(); if (v) v.scrollTop = 0; if (cur().l.length) paintCh(); else loadCh(); }, again: () => { MU.ytWake(); loadCh(); }, yt: () => out('https://www.youtube.com/results?search_query=' + encodeURIComponent(C.cat.startsWith('q:') ? C.cat.slice(2) : '')),
+    find: () => { C.find = !C.find; if (!C.find) { C.typ = ''; if (C.cat.startsWith('q:')) { window.TitviWorld.cat('0'); return; } } const v = main(); if (v) v.scrollTop = 0; paintCh(); const n = document.getElementById('wdQ'); if (n) n.focus(); },
+    typ: (t) => { C.typ = t; }, seek: () => { const q = C.typ.trim().replace(/\s+/g, ' ').slice(0, 100); if (!q) return; const n = document.getElementById('wdQ'); if (n) n.blur(); window.TitviWorld.cat('q:' + q); },
     play: (i) => { const l = cur().l; if (!l[i]) return; document.body.classList.remove('wd-full'); fromCh = true; MU.play(l[i], l); MU.S.stack = []; MU.go('player'); }, notCh: () => { fromCh = false; }
   };
 })();

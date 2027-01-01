@@ -320,6 +320,18 @@
     const l = (j.items || []).filter((v) => v.snippet && (!v.status || v.status.embeddable !== false)); l.forEach((v) => learn(v.id, v.snippet.title, v.snippet.channelTitle, iso(v.contentDetails && v.contentDetails.duration)));
     return { list: l.map((v) => ({ ...trk(v.id), title: v.snippet.title, artist: v.snippet.channelTitle })), next: j.nextPageToken || '' };
   };
+  // चॅनल पानावरचा शोध: कोणताही व्हिडिओ. दिवसाचे शोध मोजकेच, म्हणून एकच पान आणि तोच शोध दिवसभर जपलेला.
+  M.ytFindVideos = async (q) => {
+    const k = 'v ' + q.trim().toLowerCase().replace(/\s+/g, ' '), old = FIND[k]; let ids = old && Date.now() - old.at < DAY ? old.ids : null;
+    if (!ids) {
+      const j = await api('search', { part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: 50, regionCode: region(), q, fields: 'items(id/videoId)' });
+      ids = [...new Set((j.items || []).map((x) => x.id && x.id.videoId).filter(Boolean))]; if (!ids.length) return [];
+      const ks = Object.keys(FIND); if (ks.length > 30) ks.sort((a, b) => FIND[a].at - FIND[b].at).slice(0, 10).forEach((x) => delete FIND[x]);
+      FIND[k] = { ids, at: Date.now() }; put('titvi_yt_find', FIND);
+    }
+    const by = new Map((await info(ids)).map((v) => [v.id, v]));
+    return ids.map((i) => by.get(i)).filter((v) => v && v.snippet && (!v.status || v.status.embeddable !== false)).map((v) => { learn(v.id, v.snippet.title, v.snippet.channelTitle, iso(v.contentDetails && v.contentDetails.duration)); return { ...trk(v.id), title: v.snippet.title, artist: v.snippet.channelTitle }; });
+  };
   M.ytWhy = () => LS('titvi_yt_api', {}).why || '';
   M.ytWake = () => { const o = LS('titvi_yt_api', {}); if (o.off) put('titvi_yt_api', {}); };
   M.ytMoreSongs = more; const EL = (k) => ((E[k] || {}).ids || []).map((x) => trk(x)), NM = (k) => (k === 'world' ? 'तुमच्या देशातली टॉप गाणी' : Y[k][0]);
