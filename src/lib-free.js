@@ -18,7 +18,10 @@
   async function get(url, asText) { const l = native() ? (asText ? [phone, web] : [web, phone]) : [web]; let e; for (const f of l) { try { return await f(url, asText); } catch (x) { e = x; } } throw e; }
   const api = (c, q) => get(`https://${c}.wikisource.org/w/api.php?` + new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...q }));
   const dig = (s) => String(s).replace(/[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF\u0A66-\u0A6F\u0AE6-\u0AEF\u0B66-\u0B6F\u0BE6-\u0BEF\u0C66-\u0C6F\u0CE6-\u0CEF\u0D66-\u0D6F]/g, (d) => { const n = d.charCodeAt(0); return n < 0x06F0 ? n - 0x0660 : n < 0x0900 ? n - 0x06F0 : (n - 0x0966) % 128; });
-  const byNo = (a, b) => dig(a).localeCompare(dig(b), undefined, { numeric: true });
+  // "रात्र पहिली, दुसरी, तिसरी…" अक्षरांत लिहिलेले क्रमही बरोबर लागतात
+  const ORD = 'पहिल दुसर तिसर चौथ पाचव सहाव सातव आठव नवव दहाव अकराव बाराव तेराव चौदाव पंधराव सोळाव सतराव अठराव एकोणिसाव विसाव एकविसाव बाविसाव तेविसाव चोविसाव पंचविसाव सव्विसाव सत्ताविसाव अठ्ठाविसाव एकोणतिसाव तिसाव एकतिसाव बत्तिसाव तेहतिसाव चौतिसाव पस्तिसाव छत्तिसाव सदतिसाव अडतिसाव एकोणचाळिसाव चाळिसाव एकेचाळिसाव बेचाळिसाव'.split(' ');
+  const ord = (t) => { for (const w of String(t).split('/').pop().replace(/ी/g, 'ि').split(/\s+/)) { const i = ORD.findIndex((x) => w.startsWith(x)); if (i >= 0) return i + 1; } return 0; };
+  const byNo = (a, b) => (ord(a) && ord(b) && ord(a) - ord(b)) || dig(a).localeCompare(dig(b), undefined, { numeric: true });
 
   // ---------- यादी ----------
   // विकिस्रोत: "पुस्तक/प्रकरण" अशी पानं येतात, ती एका पुस्तकात जोडतो
@@ -39,8 +42,8 @@
   // शोध: निवडलेली भाषा + माणसाच्या जवळच्या भाषा, सगळीकडे एकदम. इंग्रजी अक्षरांत लिहिलेलं मराठी नाव (Shyamchi aai) आधी देवनागरीत बदलतो.
   async function seek(run) {
     const q = F.q, l = appL(), ls = [...new Set([F.lang, ...(ALL.includes(l) ? [l] : []), ...(inIndia() ? ['mr', 'hi'] : []), 'en'])], latin = !/[^\u0000-\u024f]/.test(q), dv = ls.filter((c) => c === 'mr' || c === 'hi' || c === 'sa');
-    const norm = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ''), add = (l2, v) => { if (run !== F.run) return; const n = norm(v), sc = (b) => (norm(b.title) === n ? 3 : norm(b.title).includes(n) ? 2 : 0) + (b.w === F.lang || (b.g && b.gl === F.lang) ? 0.5 : 0); l2.forEach((b) => { b.sc = Math.max(b.sc || 0, sc(b)); if (!F.list.includes(b)) F.list.push(b); }); F.list.sort((x, y) => y.sc - x.sc); if (F.list.length) { F.loading = false; F.more = true; rt(); } };
-    let ok = 0; const W1 = async (c, v) => { const j = await api(c, { action: 'query', list: 'search', srsearch: v, srnamespace: '0', srlimit: '40', srprop: '' }); ok++; if (run === F.run) { const t = ((j.query && j.query.search) || []).map((x) => x.title); group(t, F.map, c); add([...new Set(t.map((x) => F.map.get(c + ':' + x.split('/')[0].trim())).filter(Boolean))], v); } };
+    const norm = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ''), add = (l2, v) => { if (run !== F.run) return; const n = norm(v), sc = (b) => (norm(b.title) === n ? 3 : norm(b.title).includes(n) ? 2 : 0) - (b.sz && b.sz < 1500 && !b.n ? 1.5 : 0) + (b.w === F.lang || (b.g && b.gl === F.lang) ? 0.5 : 0); l2.forEach((b) => { b.sc = Math.max(b.sc || 0, sc(b)); if (!F.list.includes(b)) F.list.push(b); }); F.list.sort((x, y) => y.sc - x.sc); if (F.list.length) { F.loading = false; F.more = true; rt(); } };
+    let ok = 0; const W1 = async (c, v) => { const j = await api(c, { action: 'query', list: 'search', srsearch: v, srnamespace: '0', srlimit: '40', srprop: 'size' }); ok++; if (run === F.run) { const t = ((j.query && j.query.search) || []).map((x) => x.title); group(t, F.map, c); ((j.query && j.query.search) || []).forEach((x) => { const b = F.map.get(c + ':' + x.title); if (b) b.sz = x.size; }); add([...new Set(t.map((x) => F.map.get(c + ':' + x.split('/')[0].trim())).filter(Boolean))], v); } };
     const jobs = ls.filter((c) => c !== 'tl' && !(latin && dv.includes(c))).map((c) => W1(c, q)); if (!isW(F.lang)) jobs.push(gut(F.lang, q).then((j) => { ok++; add((j.results || []).map(gRow).filter((b) => b.url).map((b) => ({ ...b, gl: F.lang })), q); }));
     if (latin && dv.length) jobs.push((async () => { let v = ''; try { v = String((window.titviAsk && (await Promise.race([window.titviAsk(`"${q.slice(0, 80)}" is probably an Indian book title or author typed in Roman letters, maybe misspelled. Write only its correct name in ${dv[0] === 'hi' ? 'Hindi' : 'Marathi'} Devanagari, nothing else. If it is an English name, write the same text back.`), new Promise((r) => setTimeout(() => r(''), 9000))]))) || '').replace(/["'*“”.\n]/g, ' ').trim().slice(0, 80); } catch (e) {} if (/[\u0900-\u097f]/.test(v) && run === F.run) F.as = v; await Promise.allSettled(dv.map((c) => W1(c, F.as || q))); })());
     await Promise.allSettled(jobs); if (run === F.run && !ok) throw new Error('net');
@@ -85,7 +88,7 @@
     const d = new DOMParser().parseFromString(h, 'text/html'); // DOMParser: त्यातला कोड किंवा चित्रं चालत नाहीत
     d.querySelectorAll('style,script,.noprint,.ws-noexport,.mw-editsection,.pagenum,.ws-pagenum,.pagenumber,sup.reference,.toc,.navbox,.metadata,.mw-empty-elt,.licenseContainer,.catlinks,#headertemplate,.headertemplate,.wst-header,.ws-header').forEach((x) => x.remove());
     let o = ''; const walk = (n) => { for (const x of n.childNodes) { if (x.nodeType === 3) { o += x.nodeValue.replace(/\s+/g, ' '); continue; } if (x.nodeType !== 1) continue; if (x.tagName === 'BR') { o += '\n'; continue; } const b = BLOCK.test(x.tagName); if (b) o += '\n\n'; else if (x.tagName === 'TD') o += ' '; walk(x); if (b) o += '\n\n'; } }; walk(d.body);
-    return { t: o.replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim(), links: [...d.querySelectorAll('a[title]')].map((a) => a.getAttribute('title')) };
+    return { t: o.replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim(), links: [...d.querySelectorAll('a[title]')].filter((a) => !a.classList.contains('new') && !a.classList.contains('extiw')).map((a) => a.getAttribute('title')) };
   }
   // वाक्य किंवा शब्द न तोडता पानं
   function cut(t, max) { const o = []; t = String(t); while (t.length > max) { const s = t.slice(0, max); let k = s.lastIndexOf('\n'); if (k < max * 0.5) k = Math.max(s.lastIndexOf('. '), s.lastIndexOf('। '), s.lastIndexOf('? '), s.lastIndexOf('! ')) + 1; if (k < max * 0.5) k = s.lastIndexOf(' '); if (k < max * 0.3) k = max; o.push(t.slice(0, k).trim()); t = t.slice(k).trim(); } if (t) o.push(t); return o; }
@@ -93,6 +96,12 @@
     const pre = b.title + '/', page = async (t) => { for (let i = 0; ; i++) { try { const j = await api(b.w, { action: 'parse', page: t, prop: 'text', redirects: '1', disableeditsection: '1', disablelimitreport: '1' }); if (!j.parse) return { t: '', links: [] }; return plain(j.parse.text); } catch (e) { if (i > 1 || job.stop) throw e; await new Promise((r) => setTimeout(r, 1500 * (i + 1))); } } };
     const root = await page(b.title), subs = new Set(); let nx = null;
     do { const j = await api(b.w, { action: 'query', list: 'allpages', apnamespace: '0', apfilterredir: 'nonredirects', apprefix: pre, aplimit: '500', ...(nx ? { apcontinue: nx } : {}) }); ((j.query && j.query.allpages) || []).forEach((x) => subs.add(x.title)); nx = j.continue && j.continue.apcontinue; } while (nx && !job.stop);
+    // फक्त नावाचं पान (एकाच नावाची दोन पुस्तकं, किंवा पुढच्या पानाची लिंक): त्या लिंकवरचं खरं पुस्तक आणतो
+    if (!subs.size && root.t.length < 900 && !job.hop && !job.stop) {
+      const key = b.title.replace(/\s*\(.*?\)\s*$/, ''), to = [...new Set(root.links)].filter((t) => t !== b.title && t.split('/')[0] !== b.title && t.includes(key) && !/^[^\s:]+:/.test(t)).slice(0, 6); job.hop = 1; let best = null;
+      for (const t of [...new Set(to.map((x) => x.split('/')[0]))]) { const r = await wBook({ ...b, title: t }, job).catch(() => []), n = r.reduce((a, x) => a + x.t.length, 0); if (n > 900 && (!best || n > best.n)) best = { r, n }; }
+      if (best) return best.r; if (/निःसंदिग्धीकरण|नि:संदिग्धीकरण|निसंदिग्धीकरण|बहुविकल्पी|disambiguation/i.test(root.t) || root.t.length < 160) throw Object.assign(new Error('stub'), { stub: 1 });
+    }
     const first = [...new Set(root.links)].filter((t) => subs.has(t)), rest = [...subs].filter((t) => !first.includes(t)).sort(byNo), list = [...first, ...rest], got = new Array(list.length); let i = 0, n = 0;
     const one = async () => { while (i < list.length && !job.stop) { const k = i++; got[k] = (await page(list[k])).t; job.at(++n, list.length); } }; await Promise.all([one(), one(), one()]);
     return [{ h: b.title, t: root.t }, ...list.map((t, k) => ({ h: t.slice(pre.length), t: got[k] }))].filter((x) => x.t);
@@ -105,7 +114,7 @@
     return o.filter((x) => x.t.trim());
   }
   async function freeOpen(i) {
-    const b = F.list[i]; if (!b) return; const old = have(b); if (old) { TL.open(old.id); return; } if (F.job) return;
+    const b = F.list[i]; if (!b) return; let old = have(b); if (old && b.w && old.pages === 1 && old.size < 2600 && !old.chk) { D.items.splice(D.items.indexOf(old), 1); TL.media().del(old.textId); save(); old = null; } if (old) { TL.open(old.id); return; } if (F.job) return;
     const job = F.job = { stop: false, at: (n, m) => { const e = document.getElementById('lbFJ'); if (e) e.textContent = `${MR(n)} / ${MR(m)} भाग आले`; const w = document.getElementById('lbFJb'); if (w) w.style.width = Math.round(n / m * 100) + '%'; } };
     const end = () => { job.stop = true; if (F.job === job) F.job = null; };
     TL.sheet('पुस्तक आणत आहे', `<div class="lb-menu" style="text-align:center;padding:6px 0 12px">${I('ebook', 64)}<p style="margin:8px 0"><b>${U(b.title)}</b></p><i class="lb-bar big"><i id="lbFJb" style="width:4%"></i></i><p id="lbFJ" class="lb-hint c">थोडा वेळ थांबा…</p></div>`, null, '', end);
@@ -114,11 +123,11 @@
       ch.forEach((c) => { if (c.h) out.push({ title: c.h.slice(0, 60), page: pages.length + 1 }); cut((c.h && !c.t.startsWith(c.h) ? c.h + '\n\n' : '') + c.t, 1700).forEach((p) => pages.push(p)); });
       if (!pages.length) throw new Error('empty');
       const blob = new Blob([JSON.stringify(pages)], { type: 'application/json' }), textId = await TL.media().put(blob); if (!textId) throw Object.assign(new Error('full'), { full: 1 }); if (job.stop) { TL.media().del(textId); return; }
-      const it = { id: uid('i'), kind: 'book', title: b.title, name: b.title + '.txt', mime: 'text/plain', size: blob.size, textId, free: keyOf(b), author: b.author || '', outline: out.length > 1 ? out.slice(0, 200) : [], from: b.g ? 'https://www.gutenberg.org/ebooks/' + b.g : `https://${b.w}.wikisource.org/wiki/` + encodeURIComponent(b.title.replace(/ /g, '_')), cat: /चरित्र|biograph/i.test(b.title) ? 'आत्मचरित्र' : TL.catName(TL.guessCat(b.title)) === 'इतर' ? 'साहित्य' : TL.guessCat(b.title), added: Date.now(), page: 1, pages: pages.length };
+      const it = { id: uid('i'), kind: 'book', title: b.title, name: b.title + '.txt', mime: 'text/plain', size: blob.size, textId, free: keyOf(b), author: b.author || '', outline: out.length > 1 ? out.slice(0, 200) : [], from: b.g ? 'https://www.gutenberg.org/ebooks/' + b.g : `https://${b.w}.wikisource.org/wiki/` + encodeURIComponent(b.title.replace(/ /g, '_')), cat: /चरित्र|biograph/i.test(b.title) ? 'आत्मचरित्र' : TL.catName(TL.guessCat(b.title)) === 'इतर' ? 'साहित्य' : TL.guessCat(b.title), added: Date.now(), page: 1, pages: pages.length, chk: 1 };
       D.items.unshift(it); if (!save()) { D.items.shift(); TL.media().del(textId); return; } F.job = null; TL.closeSheet(true); rt(); TL.open(it.id);
     } catch (e) {
       if (job.stop) return; F.job = null; TL.closeSheet(true);
-      toast(e.full ? 'फोनमध्ये जागा कमी आहे' : e.message === 'empty' ? 'या पुस्तकाचा मजकूर अजून तयार नाही. दुसरं निवडा.' : navigator.onLine === false ? 'इंटरनेट बंद आहे' : 'पुस्तक आणता आलं नाही. पुन्हा दाबा.');
+      toast(e.full ? 'फोनमध्ये जागा कमी आहे' : e.stub ? 'या नावाचं फक्त माहितीचं पान आहे, पूर्ण पुस्तक अजून तिथे नाही.' : e.message === 'empty' ? 'या पुस्तकाचा मजकूर अजून तयार नाही. दुसरं निवडा.' : navigator.onLine === false ? 'इंटरनेट बंद आहे' : 'पुस्तक आणता आलं नाही. पुन्हा दाबा.');
     } finally { if (F.job === job) F.job = null; }
   }
   Object.assign(TL, {

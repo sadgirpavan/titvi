@@ -60,7 +60,7 @@
     R.timer = setInterval(tick, 15000);
     document.addEventListener('selectionchange', onSel);
   }
-  function tick() { if (!R) return; if (document.visibilityState === 'visible' && Date.now() - R.last < 180000) R.sec += 15; const el = document.getElementById('lbRTime'); if (el) el.innerHTML = I('hour', 18) + MR(Math.floor(R.sec / 60)) + ' मि. वाचन'; }
+  function tick() { if (!R) return; if (document.visibilityState === 'visible' && Date.now() - R.last < 180000) R.sec += 15; const el = document.getElementById('lbRTime'); if (el) el.innerHTML = I('hour', 18) + (R.sec < 60 ? 'वाचन सुरू' : MR(Math.floor(R.sec / 60)) + ' मि. वाचन'); }
   function closeReader(silent) {
     if (!R) { document.getElementById('libReader')?.remove(); return; }
     clearInterval(R.timer); stopTts(); document.removeEventListener('selectionchange', onSel);
@@ -81,16 +81,16 @@
   const curChapter = () => { if (!R || !R.outline) return 'पान ' + MR(R ? R.page : 1); let t = ''; R.outline.forEach((o) => { if (o.page <= R.page) t = o.title; }); return t || 'पान ' + MR(R.page); };
   function shell() {
     const el = document.getElementById('libReader'); if (!el || !R) return;
-    const it = R.it; const bm = isBm(); const modes = [['day', 'दिवस'], ['sepia', 'सेपिया'], ['night', 'रात्र'], ['sun', 'सूर्यप्रकाश']];
+    const it = R.it; const bm = isBm(); const modes = [['day', 'पांढरं'], ['sepia', 'सेपिया'], ['night', 'रात्र'], ['sun', 'सूर्यप्रकाश']];
     el.className = 'lb-reader m-' + (D.set.mode || 'sepia') + (D.set.lowRam ? ' low' : '');
-    el.innerHTML = `<div class="lb-rhead"><button class="lb-rb" onclick="libClose()" aria-label="मागे">${ic('back', 22)}</button><div class="lb-rt"><b>${U(it.title)}</b><small id="lbRCh">${esc(curChapter())}</small></div>
+    el.innerHTML = `<div class="lb-rhead"><button class="lb-rb" onclick="libClose()" aria-label="मागे">${ic('back', 22)}</button><div class="lb-rt"><b>${U(it.title)}</b><small id="lbRCh" ${R.outline ? 'data-notr' : ''}>${esc(curChapter())}</small></div>
         <button class="lb-rb" onclick="TL.rView()" aria-label="${R.view === 'page' ? 'मजकूर मोड' : 'पान मोड'}"><b class="lb-aa">${R.view === 'page' ? 'Aa' : '▤'}</b></button>
         <button class="lb-rb" onclick="TL.rIndex()" aria-label="क्विक इंडेक्स">${ic('list', 21)}</button>
         ${it.external ? '' : `<button class="lb-rb ${bm ? 'on' : ''}" id="lbRBm" onclick="TL.rBm()" aria-label="${bm ? 'बुकमार्क काढा' : 'बुकमार्क करा'}"><svg width="19" height="19" viewBox="0 0 24 24" fill="${bm ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>`}
         <button class="lb-rb" onclick="TL.rMore()" aria-label="अधिक पर्याय">${ic('more', 20)}</button></div>
       <div class="lb-rbody" id="lbRB" onscroll="TL.rAct()" ontouchstart="TL.rAct()"><div class="lb-rmsg">${I('ebook', 70)}<b>पुस्तक उघडत आहे…</b></div></div>
       <div class="lb-rpanel">
-        <div class="lb-rrow"><span id="lbRPg">पान ${MR(R.page)} / ${MR(R.pages || '…')} (${MR(R.pages ? Math.round(R.page / R.pages * 100) : 0)}%)</span><span class="lb-rtime" id="lbRTime">${I('hour', 18)}${MR(Math.floor(R.sec / 60))} मि. वाचन</span></div>
+        <div class="lb-rrow"><span id="lbRPg">पान ${MR(R.page)} / ${MR(R.pages || '…')} (${MR(R.pages ? Math.round(R.page / R.pages * 100) : 0)}%)</span><span class="lb-rtime" id="lbRTime">${I('hour', 18)}${R.sec < 60 ? 'वाचन सुरू' : MR(Math.floor(R.sec / 60)) + ' मि. वाचन'}</span></div>
         <div class="lb-rrow"><input type="range" class="lb-rslide" id="lbRSl" min="1" max="${R.pages || 1}" value="${R.page}" onchange="TL.rGo(+this.value)" aria-label="पान"><button class="lb-rb sm" onclick="TL.rStep(-1)" aria-label="मागचं पान">${ic('back', 18, 'style="transform:none"')}</button><button class="lb-rb sm" onclick="TL.rStep(1)" aria-label="पुढचं पान">${ic('chev', 18)}</button></div>
         <div class="lb-rrow"><button class="lb-rpill ${R.tts ? 'on' : ''}" onclick="TL.rTts()">${I('music', 22)}${R.tts ? 'थांबवा' : 'ऐकत वाचा'}<i onclick="event.stopPropagation();TL.rRate()">${MR(D.set.ttsRate)}x</i></button><button class="lb-rsq" onclick="TL.rSize(-1)" aria-label="लहान">A−</button><button class="lb-rsq big" onclick="TL.rSize(1)" aria-label="मोठे">A+</button><small>${R.view === 'page' ? MR(Math.round(R.zoom * 100)) + '%' : MR(D.set.fontPx) + ' pt'}</small></div>
         <div class="lb-rmodes">${modes.map(([k, l]) => `<button class="lb-rm k-${k} ${D.set.mode === k ? 'on' : ''}" onclick="TL.rMode('${k}')">${l}</button>`).join('')}<button class="lb-rm ${D.set.lowRam ? 'on' : ''}" onclick="TL.rLow()">लो-रॅम</button></div>
@@ -119,7 +119,7 @@
       const paras = t ? t.split(/\n{2,}|\n(?=[\u0900-\u097F0-9A-Z])/).map((p) => p.trim()).filter(Boolean) : [];
       let si = 0;
       paras.forEach((p) => { html += '<p dir="auto">' + sentences(p).map((s) => { let h = esc(s); hls.forEach((x) => { const e = esc(x.text); if (e && h.includes(e)) h = h.split(e).join(`<mark class="hl">${e}</mark>`); }); return `<span class="lb-s" data-i="${si++}">${h}</span>`; }).join(' ') + '</p>'; });
-      box.innerHTML = `<div class="lb-rtext" style="font-size:${D.set.fontPx}px">${html || `<div class="lb-rmsg">${I('note', 60)}<b>या पानावर निवडता येईल असा मजकूर नाही</b><small>हे पान स्कॅन केलेलं (फोटो) असावं. "पान" मोडमध्ये वाचा.</small></div>`}</div>`;
+      box.innerHTML = `<div class="lb-rtext" data-notr style="font-size:${D.set.fontPx}px">${html || `<div class="lb-rmsg">${I('note', 60)}<b>या पानावर निवडता येईल असा मजकूर नाही</b><small>हे पान स्कॅन केलेलं (फोटो) असावं. "पान" मोडमध्ये वाचा.</small></div>`}</div>`;
       box.scrollTop = 0; return;
     }
     if (!R.pdf) return;
@@ -146,7 +146,8 @@
     if (!bar) { bar = document.createElement('div'); bar.id = 'lbSel'; bar.className = 'lb-sel'; document.body.appendChild(bar); }
     const b = (k, ill, l) => `<button onmousedown="event.preventDefault()" onclick="TL.selDo('${k}')">${I(ill, 24)}<span>${l}</span></button>`;
     bar.innerHTML = b('mean', 'ebook', 'अर्थ') + b('ai', 'ai', 'AI सारांश') + b('voice', 'mic', 'व्हॉईस नोट') + b('hl', 'note', 'हायलाइट') + b('card', 'target', 'फ्लॅशकार्ड') + b('ref', 'link', 'संदर्भ');
-    try { const r = s.getRangeAt(0).getBoundingClientRect(); const top = Math.max(70, r.top - 72); bar.style.top = top + 'px'; } catch (e) { bar.style.top = '80px'; }
+    // फोनची Copy/Share पट्टी निवडीच्या वर येते, म्हणून आपली खाली
+    try { const r = s.getRangeAt(0).getBoundingClientRect(); const pn = document.querySelector('#libReader .lb-rpanel'), low = (pn ? pn.getBoundingClientRect().top : innerHeight) - bar.offsetHeight - 8; bar.style.top = Math.max(70, Math.min(low, r.bottom + 40)) + 'px'; } catch (e) { bar.style.top = '80px'; }
   }
   function hideSel() { document.getElementById('lbSel')?.remove(); }
   function selDo(k) {

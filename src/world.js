@@ -76,10 +76,10 @@
   const mins = (s) => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
   function chHtml() {
     const e = cur();
-    return top('vd/v_play', 'चॅनल', 'तुमच्या देशात सध्या गाजणारे व्हिडिओ', `<button class="wd-rb" onclick="TitviWorld.yt()" aria-label="YouTube वर शोधा">${im('nw/b_search', 22)}</button>`)
+    return top('vd/v_play', 'चॅनल', 'तुमच्या देशात गाजणारे', `<button class="wd-rb" onclick="TitviWorld.yt()" aria-label="YouTube वर शोधा">${im('nw/b_search', 22)}</button>`)
       + `<div class="wd-chips">${CAT.map(([k, ic, t]) => `<button class="${k === C.cat ? 'on' : ''}" onclick="TitviWorld.cat('${k}')">${im(ic, 20)}${t}</button>`).join('')}</div>`
       + `<div data-notr>${e.l.map((x, i) => `<button class="wd-vid" onclick="TitviWorld.play(${i})"><span><img src="${esc(x.art)}" alt="" loading="lazy">${x.dur ? `<em>${mins(x.dur)}</em>` : ''}</span><b dir="auto">${esc(x.title)}</b><small dir="auto">${esc(x.artist)}</small></button>`).join('')}</div>`
-      + (e.busy ? wait('व्हिडिओ आणत आहे…') : e.err ? fail('TitviWorld.again()') : !e.l.length ? '<div class="wd-fail"><b>या प्रकारात सध्या व्हिडिओ नाहीत</b></div>' : '') + '<i id="wdEnd"></i>';
+      + (e.busy ? wait('व्हिडिओ आणत आहे…') : e.err ? fail('TitviWorld.again()') + (MU.ytWhy() && navigator.onLine !== false ? `<p class="wd-src" data-notr>YouTube: ${esc(MU.ytWhy())}</p>` : '') : !e.l.length ? '<div class="wd-fail"><b>या प्रकारात सध्या व्हिडिओ नाहीत</b></div>' : '') + '<i id="wdEnd"></i>';
   }
   function paintCh() {
     if (!here('ch')) return; const v = main(), y = v.scrollTop, w = v.querySelector('.wd-chips'), x = w ? w.scrollLeft : 0; put('ch', chHtml()); v.scrollTop = y; const c = v.querySelector('.wd-chips'); if (c) c.scrollLeft = x;
@@ -108,7 +108,7 @@
   window.TitviWorld = {
     open: (i) => out(L[i]), more: () => { N.more = 1; paintNews(); }, reload: () => { N.err = false; loadNews(true); },
     paper: () => { document.body.classList.remove('wd-full'); if (news0) news0(); if (window.NW) window.NW.go('stand'); },
-    cat: (k) => { C.cat = k; const v = main(); if (v) v.scrollTop = 0; if (cur().l.length) paintCh(); else loadCh(); }, again: loadCh, yt: () => out('https://www.youtube.com/results?search_query='),
+    cat: (k) => { C.cat = k; const v = main(); if (v) v.scrollTop = 0; if (cur().l.length) paintCh(); else loadCh(); }, again: () => { MU.ytWake(); loadCh(); }, yt: () => out('https://www.youtube.com/results?search_query='),
     play: (i) => { const l = cur().l; if (!l[i]) return; document.body.classList.remove('wd-full'); fromCh = true; MU.play(l[i], l); MU.S.stack = []; MU.go('player'); }, notCh: () => { fromCh = false; }
   };
 })();

@@ -54,7 +54,7 @@
   // YouTube Data API: प्रोजेक्टमध्ये चालू असेल तरच (नसेल तर शांतपणे YouTube ची oEmbed सेवा)
   const API = 'https://www.googleapis.com/youtube/v3/';
   const apiOn = () => { const k = window.TitviCloud && TitviCloud.gkey, o = LS('titvi_yt_api', {}); return k && !(o.off && Date.now() - o.off < 6e5) ? k : ''; };
-  async function api(path, q) { const k = apiOn(); if (!k) throw new Error('off'); const r = await fetch(API + path + '?' + new URLSearchParams(Object.assign({}, q, { key: k })), window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(12000) } : {}); if (!r.ok) { let why = ''; try { const e = (await r.json()).error; why = String((e.errors && e.errors[0] && e.errors[0].reason) || e.status || ''); } catch (e) {} if (r.status === 400 || r.status === 403) put('titvi_yt_api', { off: Date.now(), why: (why || r.status + '').slice(0, 40) }); throw new Error('HTTP ' + r.status); } if (!LS('titvi_yt_api', {}).ok) put('titvi_yt_api', { ok: 1 }); return r.json(); }
+  async function api(path, q) { const k = apiOn(); if (!k) throw new Error('off'); const r = await fetch(API + path + '?' + new URLSearchParams(Object.assign({}, q, { key: k })), window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(12000) } : {}); if (!r.ok) { let why = ''; try { const e = (await r.json()).error; why = String(((e.details || []).find((x) => x && x.reason) || {}).reason || (e.errors && e.errors[0] && e.errors[0].reason) || e.status || ''); } catch (e) {} if (r.status === 400 || r.status === 403) put('titvi_yt_api', { off: Date.now(), why: (why || r.status + '').slice(0, 40) }); throw new Error('HTTP ' + r.status); } if (!LS('titvi_yt_api', {}).ok) put('titvi_yt_api', { ok: 1 }); return r.json(); }
   const iso = (t) => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(t || '') || []; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };
   const busy = new Set(); let oeBad = 0;
   async function names(ids) {
@@ -320,6 +320,8 @@
     const l = (j.items || []).filter((v) => v.snippet && (!v.status || v.status.embeddable !== false)); l.forEach((v) => learn(v.id, v.snippet.title, v.snippet.channelTitle, iso(v.contentDetails && v.contentDetails.duration)));
     return { list: l.map((v) => ({ ...trk(v.id), title: v.snippet.title, artist: v.snippet.channelTitle })), next: j.nextPageToken || '' };
   };
+  M.ytWhy = () => LS('titvi_yt_api', {}).why || '';
+  M.ytWake = () => { const o = LS('titvi_yt_api', {}); if (o.off) put('titvi_yt_api', {}); };
   M.ytMoreSongs = more; const EL = (k) => ((E[k] || {}).ids || []).map((x) => trk(x)), NM = (k) => (k === 'world' ? 'तुमच्या देशातली टॉप गाणी' : Y[k][0]);
   const endList = (k, from) => { const l = EL(k); M.regList('end:' + k, l); return l.slice(from || 0).map((t) => M.row(t, 'end:' + k)).join(''); };
   const foot = (k) => { const e = E[k] || {}; return e.err ? `<button class="mu-btn" onclick="MU.ytEndMore('${k}')">${I('b_repeat', 20)}पुन्हा प्रयत्न</button>` : e.end ? '' : M.loading(); };

@@ -6788,3 +6788,7 @@ body.wd-full .app-header, body.wd-full .top-nav, body.wd-full .sys-bar, body.wd-
 body.theme-dark .wd { --wdc: rgba(255,255,255,.08); color: #f3f0ff; } body.theme-dark .wd .wd-btn.ghost, body.theme-dark .wd-row em { color: #c4b5fd; }
 .wd { padding-left: 2px; padding-right: 2px; } .wd-chips { margin-left: -8px; margin-right: -8px; padding-left: 8px; padding-right: 8px; }
 #mainView#mainView .wd .wd-rb { border-radius: 50% !important; } #mainView#mainView .ps-empty .ps-btn { min-height: 46px; padding: 10px 22px; }
+/* उभा फोटो गोलातच राहावा, लांबुळका होऊ नये */
+.st-av { overflow: hidden; } .st-av > img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; } .sq-av .st-av { display: block; }
+.wd-chips { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+body .lb-reader input.lb-rslide { -webkit-appearance: none; appearance: none; height: 28px; background: none !important; border: 0 !important; padding: 0 !important; } .lb-rslide::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(196,138,63,.32); } .lb-rslide::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #c48a3f; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
